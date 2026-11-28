@@ -51,3 +51,8 @@ and the section doc in `docs/logic/` before changing anything.
 `api/` (Lambda API, Google proxy + guard, daily backup) · `infra/aws/` (SAM/CloudFormation template, samconfig dev/prod, deploy/ops/teardown) ·
 `docs/` (architecture, data model, logic per section, operations, decisions, rebuild runbook) ·
 `schemas/` · `samples/` · `tests/` · `tools/` · `mockups/` · `stories/`.
+
+
+## Publishing to the artifact (learned the hard way)
+- Never do a full-page publish with a locally kept store: the team's live data only lives in the artifact, and a local copy is stale the moment someone clicks Save for team. Publish code as targeted edits against the live version (`edit_version`), which leaves the store untouched.
+- Store changes are additive, anchored edits only (e.g. `seedBudgets`, which the app expands into real budgets as an unsaved change).

@@ -3946,7 +3946,20 @@ async function tcWrite(sid,range,values){
   if(!sid||TC_RO.has(sid)||!own)throw {code:'blocked',message:'Refused: the To check page only writes to a budget’s own backup sheet'};
   const mm=String(range).match(/^'To check'!K(\d+):L(\d+)$/);
   if(!mm||mm[1]!==mm[2]||+mm[1]<3||!Array.isArray(values)||values.length!==1||values[0].length!==2)throw {code:'blocked',message:'Refused: only the Status and Resolution columns (K:L) of the To check tab can be written'};
-  return tcCall('update_values',{spreadsheetId:sid,range,values});}
+  await tcGrid(sid);
+  try{return await tcCall('update_values',{spreadsheetId:sid,range,values});}
+  catch(e){if(/exceeds grid limits/i.test(errText(e)+' '+String(e&&e.message||''))){TC_GRID.delete(sid);await tcGrid(sid,true);return tcCall('update_values',{spreadsheetId:sid,range,values});}throw e;}}
+// The To check tab can be narrower than A:L (e.g. made with 10 columns). Add the missing empty columns at the end
+// of that tab only (no existing cell changes), one time per sheet per session.
+const TC_GRID=new Set();
+async function tcGrid(sid,force){if(TC_GRID.has(sid)&&!force)return;
+  const r=await tcCall('get_spreadsheet',{spreadsheetId:sid,fields:['sheets.properties.sheetId','sheets.properties.title','sheets.properties.gridProperties']});
+  const pl=(r&&r.payload)||{},P=(((pl.sheets)||(pl.content&&pl.content.sheets)||[]).map(x=>x.properties||x)).find(p=>p.title==='To check');
+  if(!P){TC_GRID.add(sid);return;}
+  if(!P.gridProperties||!P.gridProperties.columnCount){TC_GRID.add(sid);return;}
+  const n=P.gridProperties.columnCount;
+  if(n<12)await tcCall('update_spreadsheet',{spreadsheetId:sid,requests:[{appendDimension:{sheetId:P.sheetId,dimension:'COLUMNS',length:12-n}}]});
+  TC_GRID.add(sid);}
 async function tcLoad(force){const b=curBud();
   if(!b){TC={bid:null,sid:null,st:'nobud',items:[],err:''};tcPaint();return;}
   if(!force&&TC.bid===b.id&&TC.sid===(b.sheetId||null)&&!['idle','nomcp'].includes(TC.st))return;
@@ -3978,6 +3991,11 @@ function tcFind(x){const v=tcVer();if(!v)return null;const it=tcLineItem(v,x.lin
     if(x.inv&&iv.no&&tcNorm(iv.no)===tcNorm(x.inv))s+=2;if(x.date&&iv.date===x.date)s+=1;if(i===it)s+=1;
     if(s>bs){bs=s;best={it:i,iv};}}
   return best;}
+// invoices already being deleted by OTHER rows' unsaved answers (saved answers are already applied to the budget)
+function tcDupGone(x){const g=new Set();(TC.items||[]).forEach(y=>{if(y===x||!y.pending||!y.pending.ops)return;y.pending.ops.forEach(o=>{if(o.op==='del')g.add(o.iv);});});return g;}
+// other open "Likely duplicate" rows that point at the same invoice group (same line, vendor, amount, invoice no.)
+function tcDupSiblings(x,f){if(!f||!f.iv)return [];const ids=new Set(tcDupSet(x,f).map(iv=>iv.id));
+  return (TC.items||[]).filter(y=>y!==x&&y.type==='dup'&&(tcOpen(y)||y.pending)).filter(y=>{const g=tcFind(y);return g&&g.iv&&(ids.has(g.iv.id)||tcDupSet(y,g).some(iv=>ids.has(iv.id)));}).map(y=>y.r);}
 function tcDupSet(x,f){if(!f||!f.iv)return [];return (f.it.invs||[]).filter(iv=>Math.abs((+iv.amt||0)-(+f.iv.amt||0))<0.005&&tcNorm(iv.vendor)===tcNorm(f.iv.vendor)&&tcNorm(iv.no)===tcNorm(f.iv.no));}
 function tcRec(x){const b=curBud();return b&&b.toCheck&&b.toCheck[x.key]&&b.toCheck[x.key].vendor===x.vendor?b.toCheck[x.key]:null;}
 // ----- effects on the budget (latest version; reversible) -----
@@ -3991,7 +4009,9 @@ function tcApply(v,ops,dir){const list=dir>0?ops:[...ops].reverse();
     else if(o.op==='move'){const a=tcItem(v,dir>0?o.from:o.to),b=tcItem(v,dir>0?o.to:o.from);if(!a||!b)continue;const iv=(a.invs||[]).find(x=>x.id===o.iv);if(!iv)continue;
       a.invs.splice(a.invs.indexOf(iv),1);(b.invs=b.invs||[]).push(iv);const ps=(a.pays||[]).filter(p=>p.inv===o.iv);a.pays=(a.pays||[]).filter(p=>p.inv!==o.iv);(b.pays=b.pays||[]).push(...ps);}
     else if(o.op==='del'){const i=tcItem(v,o.item);if(!i)continue;
-      if(dir>0){const iv=(i.invs||[]).find(x=>x.id===o.iv);if(!iv)continue;o.snap={iv:structuredClone(iv),idx:i.invs.indexOf(iv),pays:(i.pays||[]).map((p,k)=>p.inv===o.iv?{p:structuredClone(p),k}:null).filter(Boolean)};i.invs.splice(o.snap.idx,1);i.pays=(i.pays||[]).filter(p=>p.inv!==o.iv);}
+      if(dir>0){const iv=(i.invs||[]).find(x=>x.id===o.iv);if(!iv)continue;
+        if(o.dup&&!(i.invs||[]).some(x=>x!==iv&&Math.abs((+x.amt||0)-(+iv.amt||0))<0.005&&tcNorm(x.vendor)===tcNorm(iv.vendor)&&tcNorm(x.no)===tcNorm(iv.no))){o.skipped=true;continue;}
+        o.snap={iv:structuredClone(iv),idx:i.invs.indexOf(iv),pays:(i.pays||[]).map((p,k)=>p.inv===o.iv?{p:structuredClone(p),k}:null).filter(Boolean)};i.invs.splice(o.snap.idx,1);i.pays=(i.pays||[]).filter(p=>p.inv!==o.iv);}
       else if(o.snap&&!(i.invs||[]).some(x=>x.id===o.iv)){(i.invs=i.invs||[]).splice(Math.min(o.snap.idx,i.invs.length),0,structuredClone(o.snap.iv));i.pays=i.pays||[];o.snap.pays.forEach(({p,k})=>i.pays.splice(Math.min(k,i.pays.length),0,structuredClone(p)));}}
     else if(o.op==='field'){const i=tcItem(v,o.item);const iv=i&&(i.invs||[]).find(x=>x.id===o.iv);if(iv){const val=dir>0?o.to:o.from;if(val===undefined)delete iv[o.key];else iv[o.key]=o.key==='amt'?r2(val):val;}}
     else if(o.op==='pfield'){const i=tcItem(v,o.item);const p=i&&(i.pays||[]).find(x=>x.id===o.py);if(p){const val=dir>0?o.to:o.from;if(val===undefined)delete p[o.key];else p[o.key]=val;}}
@@ -4041,9 +4061,11 @@ function tcSugDate(x,f){const d=(f&&f.iv&&f.iv.date)||x.date;if(!d||!/^\d{4}-\d\
 function tcMoveOps(f,toId){return [{op:'move',iv:f.iv.id,from:f.it.id,to:toId}];}
 function tcActs(x){const f=tcFind(x),A=[];const v=tcVer();
   if(!f||(!f.iv&&!f.py&&x.type!=='ownline')){A.push({k:'mark',label:'Mark as resolved',cls:'pri',ops:[],res:'Marked resolved (no change in the calculator)',sub:'This row isn’t in the calculator’s budget, so nothing changes there'});A.forEach(a=>a.nf=true);return {A,f};}
-  if(x.type==='dup'){const set=tcDupSet(x,f);
-    if(set.length>=2){const del=set.find(iv=>iv.id===(tcS.keep[x.key]||f.iv.id))||f.iv;
-      A.push({k:'deldup',label:'Delete the copy',cls:'pri',ops:[{op:'del',item:f.it.id,iv:del.id}],res:`Deleted the duplicate (${del.vendor}${del.no?' #'+del.no:''}, ${tcFdn(del.date)})`});}
+  if(x.type==='dup'){const set0=tcDupSet(x,f),gone=tcDupGone(x),set=set0.filter(iv=>!gone.has(iv.id)),oth=tcDupSiblings(x,f);
+    if(set.length>=2){let del=set.find(iv=>iv.id===(tcS.keep[x.key]||f.iv.id))||(gone.has(f.iv.id)?null:f.iv)||set[set.length-1];
+      A.push({k:'deldup',label:'Delete the copy',cls:'pri',ops:[{op:'del',dup:true,item:f.it.id,iv:del.id}],res:`Deleted the duplicate (${del.vendor}${del.no?' #'+del.no:''}, ${tcFdn(del.date)})`,subX:oth.length?' · row '+oth.join(', ')+' is about the same invoice':''});}
+    else if(set0.length>=2&&gone.size){A.push({k:'deldup',label:'Delete the copy',dis:true,sub:'Another row for this invoice already deletes a copy; deleting again would leave none'});
+      A.push({k:'samegrp',label:'Mark resolved: same invoice as row '+(oth.join(', ')||'above'),cls:'pri',ops:[],res:'Same invoice as row '+(oth.join(', ')||'above')+'; that answer deletes the copy'});}
     else A.push({k:'deldup',label:'Delete the copy',dis:true,sub:'Only one copy is left in the calculator'});
     A.push({k:'keepboth',label:'Both are real, keep both',ops:[],res:'Kept both: two real charges'});}
   if(x.type==='cat'||x.type==='other'){const s=tcSugLine(x,f);
@@ -4226,10 +4248,18 @@ function tcRenderPbar(){const el=$('#tcpbar');if(!el)return;const n=tcPendingN()
   el.hidden=false;el.innerHTML=`<div class="pin"><span class="sp"><b>${n} resolution${n>1?'s':''} not saved.</b> <span class="hide-xs">Saving updates the backup sheet’s To check tab and applies budget changes as unsaved changes.</span></span><button class="pbtn" data-act="tc-discardall" ${busy?'disabled':''}>Discard all</button><button class="pbtn p" data-act="tc-saveall" ${busy?'disabled':''}>${busy?'Saving…':`Save all (${n})`}</button></div>`;
   requestAnimationFrame(()=>document.documentElement.style.setProperty('--tcpbh',(innerWidth<=640?el.offsetHeight:0)+'px'));}
 // ----- bulk -----
+// bulk delete: one copy per invoice group at most, and never the last copy
+function tcBulkDup(items,D){const gone=tcDupGone({}),list=[];let ok=true;
+  items.forEach(it=>{const f=tcFind(it);const set=f?tcDupSet(it,f).filter(iv=>!gone.has(iv.id)):[];
+    if(set.length>=2){const del=gone.has(f.iv.id)?set[set.length-1]:f.iv;gone.add(del.id);list.push({it,ops:[{op:'del',dup:true,item:f.it.id,iv:del.id}],res:`Deleted the duplicate (${del.vendor}${del.no?' #'+del.no:''}, ${tcFdn(del.date)})`});}
+    else if(f&&tcDupSet(it,f).length>=2)list.push({it,ops:[],res:'Same invoice as another selected row; that answer deletes the copy'});
+    else ok=false;});
+  if(!ok||!list.some(l=>l.ops.length))return;const ops=list.flatMap(l=>l.ops);
+  D.push({k:'deldup',label:'Delete the extra copies',cls:'pri',sub:tcEffect(ops)+(list.some(l=>!l.ops.length)?' · rows about the same invoice delete only one copy':''),list});}
 function tcBulkDefs(items){const types=[...new Set(items.map(i=>i.type))];if(types.length!==1)return {mixed:true,acts:[]};const D=[];
   const mk=(k,label,cls)=>{const as=items.map(i=>tcActs(i).A.find(a=>a.k===k));if(as.some(a=>!a||!a.ops||a.dis||a.nf))return;const ops=as.flatMap(a=>a.ops);D.push({k,label,cls,sub:ops.length?tcEffect(ops):'No change to the budget',list:items.map((it,j)=>({it,ops:as[j].ops,res:as[j].res}))});};
   const t=types[0];
-  if(t==='dup'){mk('deldup','Delete all the copies','pri');mk('keepboth','Keep all: they’re real');}
+  if(t==='dup'){tcBulkDup(items,D);mk('keepboth','Keep all: they’re real');}
   if(t==='cat'||t==='other'){mk('keep','Keep all on their current line');const ls=items.map(i=>{const a=tcActs(i).A.find(z=>z.k==='sugmove');return a&&a.label;});if(ls[0]&&ls.every(z=>z===ls[0]))mk('sugmove',ls[0].replace('Move to','Move all to'),'pri');}
   if(t==='nocat')mk('keep','Keep all on their current line','pri');
   if(t==='date'){mk('save','Use the suggested dates','pri');mk('asis','All correct as is');}
@@ -4427,6 +4457,14 @@ function openInBudget(bid,itemId){if(!(store.budgets||[]).some(b=>b.id===bid))re
 async function coSave(filename,data){if(!downloads){status('Download is not available in this view.','warn');return false;}
   try{const d=typeof data==='string'?new TextEncoder().encode(data):data;await downloads.save({filename,data:d});status('Saved: '+filename);return true;}
   catch(e){if(e&&e.code==='declined'){status('Download cancelled.','ok');return false;}status('Could not save the file'+(e&&e.message?': '+e.message:'.'),'warn');return false;}}
+/* One-time seed: budgets handed over in compact form (store.seedBudgets: [{id,name,date,rate,cats,designs:[{id,name,note,above,base,sell,lot}],rows:[[catIndex,name,amt per design...]]}])
+   become real budgets with designs, shown as an unsaved change so the team reviews and saves them. */
+try{const seed=store.seedBudgets||(()=>{try{return JSON.parse(PRISTINE).seedBudgets;}catch(_){return null;}})();
+  if(Array.isArray(seed)){let n=0;seed.forEach(s=>{if(!s||!s.id||!Array.isArray(s.rows)||store.budgets.some(b=>b.id===s.id))return;
+      const mk=(pre,k)=>s.rows.map((r,i)=>({id:pre+String(i+1).padStart(2,'0'),cat:s.cats[r[0]],name:r[1],amt:k==null?0:(+r[2+k]||0),act:0,note:'',pays:[],invs:[]}));
+      store.budgets.push({id:s.id,name:s.name,versions:[{id:s.id+'-v1',label:'v1',date:s.date||today(),note:'',above:0,base:0,rate:s.rate||120,cats:[...s.cats],items:mk(s.id+'-b',null)}],
+        designs:(s.designs||[]).map((d,k)=>({id:d.id,name:d.name,note:d.note||'',above:d.above||0,base:d.base||0,rate:s.rate||120,sell:d.sell,lot:d.lot,cats:[...s.cats],items:mk(d.id+'-i',k)}))});n++;});
+    delete store.seedBudgets;if(n){store=migrate(store);persist();try{renderBudget();refresh();}catch(_){}}}}catch(_){}
 /*MODULES*/
 /* ==================== MODULE: payables ==================== */
 /* ---------- Payables: who do we owe, across all projects ----------

@@ -65,3 +65,8 @@ Each action shows its effect preview (`tcEffect`: "Garbage truck −$452.67", ca
 * Leaving the page with staged rows asks (Save all / Discard / Go back, `tcGuard`, `#tcleave`).
 * Budget page: banner with open count and chips on lines that have open rows.
 * Not built (follow-up): a "Waiting / Ask someone" status (sheet K holds only Open / Resolved).
+
+
+## Safety rules added Nov 28
+- Before writing K:L, the page makes sure the To check tab is at least 12 columns wide (appends empty columns at the end of that tab only; no cell is changed). A tab made with 10 columns used to fail with "exceeds grid limits".
+- Two "Likely duplicate" rows about the same invoice (row 38 says "same as 39", row 39 says "same as 38") can never delete both copies: once one row's answer deletes a copy, the other row offers "Mark resolved: same invoice as row N" and its delete is disabled; bulk "Delete the extra copies" deletes one copy per invoice group; and a duplicate delete is skipped when it would remove the last copy.
