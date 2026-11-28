@@ -40,6 +40,9 @@ Line totals never change.
 "See who we owe →" inside the Budget page "Still owed on invoices" tile (only when the budget has invoices) opens
 Payables filtered to that budget, with "← Back to Budget" and "Show all projects".
 
+## 9.5b Links and change count
+`payOpenFor({vendor, budgetId, back, backLabel})` opens Payables filtered (used by the Budget tile and Vendors "See in Payables"), with "← Back to …"; the company bar shows the budget name when filtered. "Vendor details" / "Review on the Vendors page" open the vendor card / clean-up view. One action = one line in "See what changed": the readable Payables line replaces the generic Budget lines it created (wrapper around `diffStores`).
+
 ## 9.6 Company payments (`store.coPays`)
 Spending not tied to a project or invoice (office rent, insurance, software / phone, vehicle & fuel, professional
 fees, wages & contractors, marketing, bank & interest, other). Card below the list, grouped by month (newest first)

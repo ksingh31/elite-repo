@@ -1226,6 +1226,9 @@ label:has(>input[type=checkbox]){cursor:default;pointer-events:auto}label:has(>i
 @media(max-width:600px){.brandrow{margin:-6px 0 -4px}.thsw button{min-height:40px;min-width:44px;padding:0 10px}.thsw button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 @media print{.thsw{display:none}}
 /* ==== company pages scaffold ==== */
+@media(max-width:480px){.bkpts li{flex-wrap:wrap}.bkpts .bkgo{flex:1 1 100%}}
+#pay-h,#ven-h{color:var(--teal,#0d7a75);font-size:18px;font-weight:700}
+.toast.warn,.toast.err{background:#14263d;color:#fff;margin-top:0;font-size:15px;padding:14px 14px 14px 16px;border-radius:12px}
 .cochip{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:8px;background:#1d3350;border:1px solid #3a5272;color:#fff;font-weight:700;font-size:14px}
 .cosub{color:#b9c9d8;font-size:13px}
 #comodal .mbox{max-height:calc(100vh - 32px);overflow:auto}
@@ -1247,6 +1250,12 @@ label:has(>input[type=checkbox]){cursor:default;pointer-events:auto}label:has(>i
 .pay-pill.p-due{background:var(--tc-duebg);color:var(--tc-duefg)}.pay-pill.p-pur{background:var(--tc-purbg);color:var(--tc-purfg)}
 .pay-pill.p-red{background:var(--tc-redbg);color:var(--red)}.pay-pill.p-no{background:var(--tc-nobg);color:var(--tc-nofg)}
 .pay-pill.p-chg{background:var(--pay-chgbg);color:var(--pay-chgfg)}
+/* page header (same pattern as Vendors / Billing) */
+.pay-head{margin-bottom:12px}
+.pay-head h2{font-size:22px;margin:0;font-weight:800;line-height:1.2;color:var(--ink)}
+.pay-head h2:focus{outline:none}.pay-head h2:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:4px}
+.pay-head .lead{margin:2px 0 0}
+@media(max-width:640px){.pay-head h2{font-size:20px}}
 /* scope banner */
 .pay-scope{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--tealbg);border:1px solid var(--teal);border-radius:10px;padding:8px 14px;margin-bottom:14px;font-size:14px}
 .pay-scope .sp{flex:1 1 220px}
@@ -1439,7 +1448,7 @@ table.pay-it{width:100%;border-collapse:separate;border-spacing:0;font-size:14px
 .ven-mute{color:var(--mute)}
 .ven-num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .ven-head{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
-.ven-head h2{font-size:22px;margin:0}
+.ven-head h2{font-size:22px;margin:0;color:var(--ink)}
 .ven-head h2:focus{outline:none}
 .ven-head h2:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:4px}
 .ven-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -1488,6 +1497,8 @@ table.pay-it{width:100%;border-collapse:separate;border-spacing:0;font-size:14px
 .ven-flag.tag{background:var(--tealbg);color:var(--teal)}
 .ven-more{display:flex;justify-content:center;padding:12px;border-top:1px solid var(--line)}
 .ven-empty{padding:28px 16px;text-align:center;color:var(--mute)}
+.ven-backs{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center;margin:-6px 0 4px}
+.ven-backs .ven-back{margin:0}
 .ven-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;background:none;border:0;color:var(--teal);font:inherit;font-weight:700;cursor:pointer;padding:0 4px;margin:-6px 0 4px}
 .ven-title{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
 .ven-title h2{font-size:24px;margin:0;color:var(--ink);overflow-wrap:anywhere}
@@ -1549,7 +1560,7 @@ details.ven-d>.bd{padding:0 16px 14px}
 .ven-chlist li{margin:4px 0}
 /* dialogs (inside the shared #comodal) */
 #comodal .mbox.ven-mid{max-width:600px}
-.ven-dlg h2,.ven-ask h2{color:var(--ink);margin:0}
+.ven-dlg h2{color:var(--ink);margin:0}
 .ven-dlg .fields{margin:12px 0}
 .ven-dlg .ven-f1{grid-template-columns:1fr}
 .ven-dlg label.f>span:first-child{font-size:13px;color:var(--mute)}
@@ -1558,7 +1569,6 @@ details.ven-d>.bd{padding:0 16px 14px}
 .ven-dlg .in textarea{padding:8px 0;resize:vertical}
 .ven-dlg .wide{grid-column:1/-1}
 .ven-dlg .ven-ctrl{margin-top:4px}
-.ven-ask p{margin:8px 0 14px}
 .ven-pick{list-style:none;margin:10px 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .ven-pick li{display:flex;gap:12px;align-items:center;padding:4px 12px;border-bottom:1px solid var(--line);min-height:52px}
 .ven-pick li:last-child{border-bottom:0}
@@ -1610,7 +1620,7 @@ details.ven-d>.bd{padding:0 16px 14px}
   .ven-menuwrap>button{flex:1}
   .ven-hcard .ven-ctrl{position:relative}
   .ven-menu{left:0;right:0;min-width:0}
-  .ven-dlg .ven-ctrl>button,.ven-ask .ven-ctrl>button{flex:1 1 auto}
+  .ven-dlg .ven-ctrl>button{flex:1 1 auto}
   .ven-grp .ven-ctrl>button{flex:1 1 auto}
   .ven-warn .ghost{flex:1 1 auto}
   .ven-tidy button{flex:1 1 100%}
@@ -1627,6 +1637,14 @@ details.ven-d>.bd{padding:0 16px 14px}
 .ven-t td small,.ven-t td b{overflow-wrap:anywhere}
 .ven-t td.full,.ven-t td.full small{white-space:normal}
 #ven-inhint{margin:-4px 0 0}
+/* company payments: own figure, not inside Paid */
+.ven-coline{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;margin:-6px 0 14px;padding:8px 14px;border:1px dashed var(--line);border-radius:10px;background:var(--card);font-size:14px;color:var(--ink)}
+.ven-coline .ven-mute{font-size:13px}
+/* phones: links inside tiles and the vendor link in the Invoices window get a 44px tap area (padding, not bigger text) */
+@media (max-width:700px){
+  #v-vendors .tile .sub .lnk{min-height:44px;display:inline-flex;align-items:center;padding:0 6px;margin:-4px -6px}
+  .iv .lnk.ven-vlink{min-height:44px;display:inline-flex;align-items:center;padding:0 6px;margin:-10px -6px}
+}
 /* ==== MODULE: billing ==== */
 /* Billing (customer invoices). Uses the app's variables; extra status colours below work in light and dark. */
 :root{--bil-okbg:light-dark(#e3f4ee,#123a31);--bil-okfg:light-dark(#0d6b52,#7fe0c4);--bil-duebg:light-dark(#fdecdc,#3d2610);--bil-duefg:light-dark(#a24a07,#ffb877);--bil-kbg:light-dark(#e8edf3,#22334a);--bil-kfg:light-dark(#3b4b60,#c2cfdc);--bil-redbg:light-dark(#fde7e4,#3d1613);--bil-bluebg:light-dark(#e3edfb,#152c4d);--bil-bluefg:light-dark(#1d4f9c,#9cc3ff);--bil-purbg:light-dark(#efe8fb,#2b2147);--bil-purfg:light-dark(#5b3aa6,#c9b5ff)}
@@ -1640,6 +1658,8 @@ details.ven-d>.bd{padding:0 16px 14px}
 .bil-m .ghost.bil-sm{min-height:40px;padding:0 12px;font-size:14px}
 .bil .linkbtn,.bil-m .linkbtn{color:var(--teal);font-weight:600}
 .bil-h{font-size:22px;margin:0;font-weight:800;line-height:1.2;color:var(--ink)}
+/* page titles: same as the app's h2 page titles (base h2 style, like Payables / Vendors) */
+.bil h2.bil-h.cotitle{font-size:18px;font-weight:700;color:var(--teal);margin:0 0 4px;line-height:normal}
 .bil-h3{font-size:16px;margin:0 0 6px;font-weight:800;color:var(--ink)}
 .bil .lead{margin:4px 0 0}
 .bil-note{font-size:13px;color:var(--mute);margin:10px 0 0}
@@ -1735,6 +1755,13 @@ table.bil-itab{width:100%;border-collapse:collapse;font-size:14px}
 .bil-totbox{margin:14px 0 0 auto;max-width:400px}
 .bil-tr{display:flex;justify-content:space-between;gap:12px;padding:5px 0;align-items:center}
 .bil-tr .chk{min-height:44px}
+/* checkboxes: only the box toggles; box 24px inside a 44px tap area (same as the Payables checkboxes) */
+.bil .chk,.bil-m .chk{pointer-events:none!important;cursor:default!important;display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--ink)}
+.bil .chk input[type=checkbox],.bil-m .chk input[type=checkbox]{appearance:none;-webkit-appearance:none;width:44px;height:44px;margin:0 0 0 -10px;border:0;border-radius:6px;background:var(--cbu) center/24px 24px no-repeat;cursor:pointer;flex:none;pointer-events:auto!important;accent-color:auto}
+.bil .chk input[type=checkbox]:checked,.bil-m .chk input[type=checkbox]:checked{background-image:var(--cbc)}
+.bil .chk input[type=checkbox]:focus-visible,.bil-m .chk input[type=checkbox]:focus-visible{outline:2px solid var(--teal);outline-offset:-7px}
+.bil .chk input[type=checkbox]:disabled,.bil-m .chk input[type=checkbox]:disabled{opacity:.5;cursor:not-allowed}
+.bil-banner.bil-unsaved{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.bil-banner.bil-unsaved .ghost{margin-left:auto}
 .bil-big{border-top:2px solid var(--ink);margin-top:6px;padding-top:10px;font-size:20px;font-weight:800}
 .bil-actbar{position:sticky;bottom:0;background:var(--card);border:1px solid var(--line);border-radius:12px 12px 0 0;padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end;box-shadow:0 -6px 18px rgba(10,20,32,.08);z-index:5}
 .bil-grow{flex:1 1 auto;font-size:13px;color:var(--mute)}
@@ -1838,6 +1865,10 @@ details.bil-set[open]{padding-bottom:14px}
 /* budget hook */
 .bil-uphook{display:flex;justify-content:flex-end;align-items:center;padding:0 0 8px;font-size:14px}
 .bil-uphook .bil-s{font-size:13px}
+/* toasts stay clear of Billing dialogs (their main buttons are at the bottom) */
+body:has(#comodal:not([hidden]) .bil-m) .toasts{top:16px;bottom:auto;margin-bottom:0}
+/* the invoice editor's sticky action bar: messages show just above it */
+body:has(#v-billing.on .bil-actbar):not(:has(#comodal:not([hidden]) .bil-m)) .toasts{bottom:calc(var(--bil-abh,72px) + 16px)}
 /* responsive */
 @media(max-width:1000px){.bil-dgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.bil .linkbtn,.bil-m .linkbtn{padding:12px 0;margin:-12px 0;min-height:44px}.bil-tl .linkbtn{display:inline-block}.bil .ghost.bil-sm,.bil-m .ghost.bil-sm,.bil-uphook .ghost.bil-sm{min-height:44px}table.bil-itab{display:none}.bil-icards{display:block}.bil-tiles,.bil-dtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.bil-g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bil-g3>:first-child{grid-column:1/-1}}
@@ -1848,11 +1879,14 @@ details.bil-set[open]{padding-bottom:14px}
  .bil-listcard .bil-flt{flex-wrap:wrap;margin:0 0 12px;padding:0}
  .bil-listcard .bil-flt .bil-chip{padding:0 12px}
  .bil-g3,.bil-g2{grid-template-columns:minmax(0,1fr)}
- .bil-lrow{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1.3fr) 44px;gap:6px 8px;padding:12px 0}
+ .bil-lrow{grid-template-columns:72px minmax(0,1fr) 44px;gap:6px 8px;padding:12px 0}
  .bil-lrow.bil-lh{display:none}.bil-lrow .bil-d{grid-column:1/-1}
  .bil-lbl2{display:block;font-size:11.5px;color:var(--mute);font-weight:700}
- .bil-lrow .bil-amt{align-self:end;padding-bottom:10px;grid-column:1/4;text-align:right}
- .bil-lrow .x{grid-column:4;grid-row:2;align-self:end}
+ .bil-lrow .bil-amt{grid-column:1/-1;grid-row:3;text-align:right;font-size:15px}
+ .bil-lrow .bil-amt::before{content:"Amount  ";white-space:pre;font-size:12.5px;font-weight:700;color:var(--mute)}
+ .bil-lrow .x{grid-column:3;grid-row:2;align-self:end}
+ .bil-lrow .in.bil-r{padding-left:8px;padding-right:8px}
+ .bil-actbar .ghost{min-height:44px}
  .bil-totbox{max-width:none}
  .bil-actbar{margin:0 -14px;border-radius:0;border-left:0;border-right:0;padding:8px 12px;flex-wrap:nowrap}.bil-actbar .bil-grow{display:none}.bil-actbar .ghost{flex:0 1 auto;padding:0 10px;white-space:normal;line-height:1.15}.bil-actbar .ghost.bil-pri{flex:1 1 auto}
  .bil-acts .ghost{flex:1 1 calc(50% - 4px)}
@@ -4399,7 +4433,7 @@ async function coSave(filename,data){if(!downloads){status('Download is not avai
    store.coPays (company payments not tied to a project). Additive fields on payments: grp, from, vendor. */
 const PAY_CATS=['Office rent','Insurance','Software & phone','Vehicle & fuel','Professional fees','Wages & contractors','Marketing','Bank & interest','Other'];
 const PAY_MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
-let payS={bud:'',from:null,q:'',age:'',type:'',look:'',group:'vendor',sort:'owed',open:new Set(),bopen:new Set(),showF:false,cq:'',ccat:''};
+let payS={bud:'',back:null,q:'',age:'',type:'',look:'',group:'vendor',sort:'owed',open:new Set(),bopen:new Set(),showF:false,cq:'',ccat:''};
 let payP={s:null,amt:new Map()},payD=null,payBack=null;
 const pr2=x=>Math.round((+x||0)*100)/100;
 const pm=x=>{x=pr2(x);return x<-0.004?'−'+m(-x):m(Math.abs(x));};
@@ -4470,12 +4504,12 @@ function payView(M){const q=payS.q.trim().toLowerCase();
 
 /* ---------- page ---------- */
 function renderPayables(el){el=el||$('#v-payables');if(!el)return;
-  if(payS.bud&&!(store.budgets||[]).some(b=>b.id===payS.bud)){payS.bud='';payS.from=null;}
+  if(payS.bud&&!(store.budgets||[]).some(b=>b.id===payS.bud)){payS.bud='';if(payS.back&&payS.back.to==='budget')payS.back=null;}
   const ae=document.activeElement;let fk=null,sel=null;
   if(ae&&el.contains(ae)){fk=ae.id?'#'+CSS.escape(ae.id):ae.dataset&&ae.dataset.act?'[data-act="'+ae.dataset.act+'"]'+(ae.dataset.k!=null?'[data-k="'+CSS.escape(ae.dataset.k)+'"]':'')+(ae.dataset.v!=null?'[data-v="'+CSS.escape(ae.dataset.v)+'"]':'')+(ae.dataset.id!=null?'[data-id="'+CSS.escape(ae.dataset.id)+'"]':''):null;
     try{if(ae.tagName==='INPUT'&&ae.type!=='checkbox')sel=[ae.selectionStart,ae.selectionEnd];}catch(_){}}
   const M=payModel(),rows=payView(M),bud=(store.budgets||[]).find(b=>b.id===payS.bud);
-  const scope=bud?payProj(bud):'all projects';
+  const scope=bud?payProj(bud):'all projects';payCobar(bud);
   const tiles=`<div class="tiles pay-tiles">
     <div class="tile${M.total>0.5?' warn':''}"><div class="lbl">We owe in total</div><div class="v">${pm0(M.total)}</div><small class="upsub">${M.Y>0.005?`${m0(M.X)} on open invoices − ${m0(M.Y)} paid but not matched to an invoice`:esc(scope)}${M.over.length?` · ${pPlural(M.over.length,'vendor')} overpaid by ${m0(-M.over.reduce((t,o)=>t+o.owed,0))} (shown in red)`:''}</small></div>
     <div class="tile${M.older>0.5?' warn':''}"><div class="lbl">Older than 30 days</div><div class="v">${m0(M.older)}</div><small class="upsub">${M.nodateAmt>0.5?'plus '+m0(M.nodateAmt)+' on invoices with no date':'by invoice date'}</small></div>
@@ -4496,15 +4530,16 @@ function renderPayables(el){el=el||$('#v-payables');if(!el)return;
   const looks=[M.Y>0.005?lk('loose','#e0a100',`<span class="n">${m(M.Y)}</span> paid but not matched to an invoice`):'',nNod?lk('nodate','#7c5ce0',`<span class="n">${nNod}</span> with no date`):'',nEst?lk('est','#7c5ce0',`<span class="n">${nEst}</span> estimated`):'',
     nSp?lk('spell','#d4520f',`<span class="n">${nSp}</span> vendor${nSp>1?'s':''} spelled two ways`):'',M.over.length?lk('over','#c0362c',`<span class="n">${M.over.length}</span> overpaid`):''].filter(Boolean);
   const lookBar=looks.length?`<div class="pay-look" role="group" aria-label="Needs a look"><span class="pay-gl">Needs a look</span>${looks.join('')}</div>`:'';
-  const spellNote=payS.look==='spell'?`<div class="pay-flag f-red pay-spnote"><div class="tx">These look like the same vendor written in different ways. Merging them is done on the Vendors page; amounts do not change.</div><button type="button" class="ghost" data-act="pay-vendors">Review on the Vendors page →</button></div>`:'';
-  const banner=bud&&payS.from===bud.id?`<div class="pay-scope"><span class="sp">Showing only <b>${esc(bud.name)}</b>, opened from its Budget page.</span><button type="button" class="ghost" data-act="pay-back">← Back to Budget</button><button type="button" class="ghost" data-act="pay-all">Show all projects</button></div>`:'';
+  const spellNote=payS.look==='spell'?`<div class="pay-flag f-red pay-spnote"><div class="tx">These look like the same vendor written in different ways. Merging them is done on the Vendors page; amounts do not change.</div><button type="button" class="ghost" data-act="pay-vendors" data-v="clean">Review on the Vendors page →</button></div>`:'';
+  const bk=payS.back,bkV=bk&&bk.to==='vendors'&&payS.q?payS.q:'';
+  const banner=bk?`<div class="pay-scope"><span class="sp">${bud?`Showing only <b>${esc(bud.name)}</b>`:bkV?`Showing <b>${esc(bkV)}</b>`:'Showing all projects'}${bud&&bkV?` · <b>${esc(bkV)}</b>`:''}, opened from ${bk.to==='budget'?'its Budget page':'the Vendors page'}.</span><button type="button" class="ghost" data-act="pay-back">← Back to ${esc(bk.label)}</button>${bud||payS.q?`<button type="button" class="ghost" data-act="pay-all">${bud?'Show all projects':'Show all vendors'}</button>`:''}</div>`:'';
   const shownOwed=rows.reduce((t,r)=>t+Math.max(0,r.owed),0),nOpen=rows.reduce((t,r)=>t+r.sh.filter(x=>x.owed>0.005).length,0);
   const seg=`<div class="pay-seg" role="group" aria-label="Group the list"><button type="button" data-act="pay-group" data-v="vendor" aria-pressed="${payS.group==='vendor'}">By vendor</button><button type="button" data-act="pay-group" data-v="project" aria-pressed="${payS.group==='project'}">By project</button></div>`;
   const lbar=`<div class="pay-lbar"><span>We owe <b>${m(shownOwed)}</b></span><span class="sub">${pPlural(rows.filter(r=>r.owed>0.005).length,'vendor')} · ${pPlural(nOpen,'open invoice')}${rows.some(r=>r.owed<-0.005)?' · overpaid vendors not counted':''}</span><span class="sp"></span>${seg}</div>`;
   const list=payS.group==='project'?payByProject(M,rows):payByVendor(rows);
   const un=M.unattr.length?`<div class="card pay-unattr"><h2>Payments not matched to a vendor</h2><p class="lead">Recorded in a budget without an invoice and without a vendor name we could find in the reference or note. Open the line to tie them to an invoice.</p>
     <div class="pay-ul">${M.unattr.map(r=>`<div class="pay-urow"><span class="num"><b>${pm(r.amt)}</b></span><span>${esc(pDate(r.p.date)||'No date')} · ${esc(r.p.method||'')}${r.p.ref?' · '+esc(r.p.ref):''}<span class="s">${esc(payProj(r.b))} › ${esc(r.it.name)}</span></span><button type="button" class="ghost" data-act="pay-openb" data-b="${esc(r.b.id)}" data-i="${esc(r.it.id)}">Open in budget ↗</button></div>`).join('')}</div></div>`:'';
-  el.innerHTML=`<div class="pay-page">${banner}${tiles}${filters}${lookBar}${spellNote}${lbar}${list}${un}
+  el.innerHTML=`<div class="pay-page">${banner}<div class="pay-head"><h2 id="pay-h" tabindex="-1">Who we owe</h2><p class="lead">Every supplier and trade invoice we still owe on, across all projects. Pay it here; the payment is written onto its budget line.</p></div>${tiles}${filters}${lookBar}${spellNote}${lbar}${list}${un}
     <p class="note pay-foot">Amounts include GST. “We owe” = invoice amount minus payments recorded in the budgets. Age is counted from the invoice date to today (${pDate(today())}). Paying here writes the payment onto the same budget line the invoice is on.</p>
     ${payCoCard()}</div>`;
   payBind(el);paySticky(el);
@@ -4532,7 +4567,7 @@ function payTable(L,withVendor){const ta=L.reduce((t,r)=>t+(+r.iv.amt||0),0),tp=
   return `<table class="pay-it"><thead><tr><th class="l">${withVendor?'Vendor · budget line':'Project · budget line'}</th><th class="l">Invoice no.</th><th class="l">Date</th><th>Invoice</th><th>Paid</th><th>Owed</th><th><span class="pay-sr">Actions</span></th></tr></thead>
     <tbody>${L.map(r=>payInvRow(r,withVendor)).join('')}</tbody><tfoot><tr><td class="l" colspan="3">${pPlural(L.length,'invoice')}</td><td>${pm(ta)}</td><td>${pm(tp)}</td><td>${pm(to)}</td><td></td></tr></tfoot></table>`;}
 function payByVendor(rows){
-  if(!rows.length)return `<div class="pay-list"><div class="pay-empty">${payS.q||payS.age||payS.type||payS.look?'Nothing matches these filters.':'We don’t owe anyone right now. Every invoice is paid.'}</div></div>`;
+  if(!rows.length)return `<div class="pay-list"><div class="pay-empty">${payS.back&&payS.back.vendor&&payS.q&&!payS.age&&!payS.type&&!payS.look?`We don’t owe ${esc(payS.q)} anything${payS.bud?' on this budget':''} right now.`:payS.q||payS.age||payS.type||payS.look?'Nothing matches these filters.':'We don’t owe anyone right now. Every invoice is paid.'}</div></div>`;
   return `<div class="pay-list"><div class="pay-colh"><span></span><span>Vendor <button type="button" class="pay-linkb pay-srt" data-act="pay-sort">Sorted: ${({owed:'most owed first',old:'oldest first',az:'A to Z'})[payS.sort]} ⇅</button></span><span class="r">Open invoices</span><span>Oldest invoice</span><span class="r">We owe</span></div>
     ${rows.map(R=>{const o=R.o,k=esc(o.key),open=payS.open.has(o.key),nOpen=R.sh.filter(r=>r.owed>0.005).length,old=o.oldest&&R.sh.includes(o.oldest)?o.oldest:R.sh.filter(r=>r.owed>0.005&&r.age!=null)[0];
       const sub=R.owed<-0.005?'they owe us':R.lo.length&&R.lo.some(x=>x.amt)?'after unmatched payments':R.filtered?'on these invoices':'';
@@ -4548,11 +4583,11 @@ function payVBody(o,R){const k=esc(o.key),F=[];
     F.push(`<div class="pay-flag f-due"><div class="tx"><b>Unapplied payments: <span class="m">${m(o.lump)}</span></b> — money already paid to this vendor that is not matched to any invoice. Open invoices <span class="m">${pm(o.invOwed)}</span> − these payments = <b class="m">${pm(o.owed)}</b> really owed.
       <ul class="pay-ulist">${o.loose.map(l=>`<li><span class="num">${pm(l.amt)}</span><span>${esc(pDate(l.p.date)||'No date')} · ${esc(l.p.method||'')} · ${esc(payProj(l.b))} › ${esc(l.it.name)}${l.guess?` · <span class="pay-pill p-no">matched by note “${esc(l.p.ref||l.p.note||'')}”</span>`:''}</span></li>`).join('')}</ul></div>
       ${can?`<button type="button" class="ghost pri" data-act="pay-apply" data-k="${k}">Apply to invoices</button>`:'<span class="pay-s">No open invoices of this vendor on the same budget line to apply them to.</span>'}</div>`);}
-  if(o.spell.length)F.push(`<div class="pay-flag f-red"><div class="tx"><b>Looks like the same vendor written ${o.spell.length+1} ways:</b> “${esc(o.key)}” and ${o.spell.map(x=>`“${esc(x.key)}” (${pm(x.owed)}, ${pPlural(x.open.length,'invoice')})`).join(', ')}. Merge them so the total is right.</div><button type="button" class="ghost" data-act="pay-vendors">Review on the Vendors page →</button></div>`);
+  if(o.spell.length)F.push(`<div class="pay-flag f-red"><div class="tx"><b>Looks like the same vendor written ${o.spell.length+1} ways:</b> “${esc(o.key)}” and ${o.spell.map(x=>`“${esc(x.key)}” (${pm(x.owed)}, ${pPlural(x.open.length,'invoice')})`).join(', ')}. Merge them so the total is right.</div><button type="button" class="ghost" data-act="pay-vendors" data-v="clean" data-k="${k}">Review on the Vendors page →</button></div>`);
   if(o.est)F.push('<div class="pay-flag f-pur"><div class="tx"><b>Estimated amount.</b> Somebody typed a guess because the real invoice has not arrived. Replace it with the real invoice before paying.</div></div>');
   if(o.owed<-0.005)F.push(`<div class="pay-flag f-red"><div class="tx"><b>Overpaid by ${m(-o.owed)}.</b> We paid more than the invoices we have. An invoice may be missing, or ask the vendor for a refund or credit. Not taken off “We owe”.</div></div>`);
   return `<div class="pay-vbody">${F.join('')}${R.sh.length?payTable(R.sh,false):''}
-    <div class="pay-vfoot">${o.open.some(r=>r.owed>0.005)?`<button type="button" class="ghost pri" data-act="pay-rec" data-k="${k}">Record payment (one or several invoices)</button>`:''}${typeof renderVendors==='function'?`<button type="button" class="ghost" data-act="pay-vendors">Vendor details</button>`:''}</div></div>`;}
+    <div class="pay-vfoot">${o.open.some(r=>r.owed>0.005)?`<button type="button" class="ghost pri" data-act="pay-rec" data-k="${k}">Record payment (one or several invoices)</button>`:''}${typeof renderVendors==='function'?`<button type="button" class="ghost" data-act="pay-vendors" data-v="card" data-k="${k}">Vendor details</button>`:''}</div></div>`;}
 function payByProject(M,rows){const byB=new Map();
   rows.forEach(R=>{R.sh.forEach(r=>{if(!byB.has(r.b.id))byB.set(r.b.id,{b:r.b,invs:[],lo:[]});byB.get(r.b.id).invs.push(r);});R.lo.forEach(l=>{if(!byB.has(l.b.id))byB.set(l.b.id,{b:l.b,invs:[],lo:[]});byB.get(l.b.id).lo.push(l);});});
   if(!byB.size)return `<div class="pay-list"><div class="pay-empty">Nothing matches these filters.</div></div>`;
@@ -4685,11 +4720,11 @@ function payApplySum(){let anyBad=false,any=false;payD.lines.forEach((Ln,li)=>{c
   el.innerHTML=`<div class="pay-sbig"><span>Matched: ${m(T)}</span><span>Stays unmatched: ${m(Math.max(0,pr2(Ln.pool-T)))}</span></div>${errs.length?`<p class="pay-err">${errs.map(esc).join(' ')}</p>`:''}
     <ul>${P.lumps.filter(l=>l.parts.length).map(l=>`<li>Payment ${m(l.amt)} (${esc(pDate(l.date)||'no date')}) → ${l.parts.length>3?pPlural(l.parts.length,'invoice'):l.parts.map(p=>p.lbl.replace(/ · .*/,'')+' '+m(p.amt)).join(', ')}${l.left>0.004?`; ${m(l.left)} stays unmatched`:''}</li>`).join('')}</ul>`;});
   const b=$('#pay-asave');if(b)b.disabled=anyBad||!any;}
-function payApplySave(){payApplySum();if($('#pay-asave').disabled)return;let tot=0,n=0;
+function payApplySave(){payApplySum();if($('#pay-asave').disabled)return;let tot=0,n=0;const ag=uid();
   payD.lines.forEach(Ln=>{const f=payFind(Ln.bid,Ln.itId);if(!f.it)return;const P=payApplyPlan(Ln);if(P.bad)return;
     P.lumps.forEach(l=>{if(!l.parts.length)return;const orig=f.it.pays.find(p=>p.id===l.id);if(!orig)return;
       const used=pr2(l.parts.reduce((t,p)=>t+p.amt,0));orig.amt=pr2((+orig.amt||0)-used);
-      l.parts.forEach(p=>{f.it.pays.push({id:uid(),date:orig.date||'',method:orig.method||'',amt:p.amt,ref:orig.ref||'',inv:p.ivId,from:orig.id});n++;tot+=p.amt;});
+      l.parts.forEach(p=>{f.it.pays.push({id:uid(),date:orig.date||'',method:orig.method||'',amt:p.amt,ref:orig.ref||'',inv:p.ivId,from:orig.id,grp:ag});n++;tot+=p.amt;});
       if(Math.abs(orig.amt)<0.005)f.it.pays=f.it.pays.filter(p=>p!==orig);});});
   if(!n)return;const key=payD.key;persist();payS.open.add(key);payBack='[data-act="pay-tog"][data-k="'+CSS.escape(key)+'"]';coClose();renderPayables();
   status(m(tot)+' of '+key+'’s unmatched payments applied to '+pPlural(n,'invoice row')+'. Line totals did not change. Click Save for team to share it.','ok');}
@@ -4725,9 +4760,9 @@ function payBind(el){if(el._payB)return;el._payB=1;
     if(a==='pay-sort'){payS.sort={owed:'old',old:'az',az:'owed'}[payS.sort];renderPayables();return;}
     if(a==='pay-filters'){payS.showF=!payS.showF;renderPayables();return;}
     if(a==='pay-csv'){payCsv();return;}
-    if(a==='pay-back'){const b=payS.from;payS.from=null;payS.bud='';openInBudget(b);return;}
-    if(a==='pay-all'){payS.from=null;payS.bud='';renderPayables();return;}
-    if(a==='pay-vendors'){location.hash='#vendors';return;}
+    if(a==='pay-back'){payGoBack();return;}
+    if(a==='pay-all'){payS.back=null;payS.bud='';payS.q='';renderPayables();return;}
+    if(a==='pay-vendors'){payToVendors(v,k);return;}
     if(a==='pay-openb'){openInBudget(t.dataset.b,t.dataset.i);return;}
     const back='[data-act="'+a+'"]'+(k!=null?'[data-k="'+CSS.escape(k)+'"]':'')+(t.dataset.id!=null?'[data-id="'+CSS.escape(t.dataset.id)+'"]':'');
     if(a==='pay-rec'){payRecOpen(k);payOpener=back;return;}
@@ -4739,7 +4774,7 @@ function payBind(el){if(el._payB)return;el._payB=1;
     if(a==='pay-codel'){const c=(store.coPays||[]).find(x=>x.id===t.dataset.id);if(!c)return;
       askQ('Delete this company payment?',`<p>${esc(c.vendor||'')} · ${esc(c.cat||'')} · ${m(+c.amt||0)} on ${esc(pDate(c.date)||'no date')}. It is removed when you click Save for team.</p>`,'Delete',()=>{store.coPays=store.coPays.filter(x=>x!==c);persist();renderPayables();status('Company payment to '+(c.vendor||'')+' deleted. Click Save for team to share it.','ok');});return;}});
   el.addEventListener('input',e=>{const t=e.target;if(t.id==='pay-q'){payS.q=t.value;renderPayables();}else if(t.id==='pay-cq'){payS.cq=t.value;renderPayables();}});
-  el.addEventListener('change',e=>{const t=e.target;if(t.id==='pay-bud'){payS.bud=t.value;if(payS.from&&payS.from!==t.value)payS.from=null;renderPayables();}else if(t.id==='pay-ccat'){payS.ccat=t.value;renderPayables();}});
+  el.addEventListener('change',e=>{const t=e.target;if(t.id==='pay-bud'){payS.bud=t.value;if(payS.back&&payS.back.to==='budget'&&payS.back.bid!==t.value)payS.back=null;renderPayables();}else if(t.id==='pay-ccat'){payS.ccat=t.value;renderPayables();}});
   // the shared company dialog
   const mo=$('#comodal');if(!mo||mo._payB)return;mo._payB=1;
   const inDlg=t=>t&&t.closest&&t.closest('[data-pay-dlg]');
@@ -4772,24 +4807,73 @@ function payBind(el){if(el._payB)return;el._payB=1;
 let payOpener=null;
 // Budget page: "See who we owe →" in the "Still owed on invoices" tile
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act="pay-frombud"]');if(!t)return;
-  payS.bud=t.dataset.bid;payS.from=t.dataset.bid;payS.q='';payS.age='';payS.type='';payS.look='';payS.open.clear();location.hash='#payables';});
+  payOpenFor({budgetId:t.dataset.bid,back:'budget',backLabel:'Budget'});});
 
-/* ---------- "See what changed" ---------- */
-function payDiff(A,B,add,J){try{
-  const pa=new Map(),ia=new Map();(A.budgets||[]).forEach(b=>(b.versions||[]).forEach(v=>(v.items||[]).forEach(i=>{(i.pays||[]).forEach(p=>pa.set(p.id,p));(i.invs||[]).forEach(x=>ia.set(x.id,x));})));
-  const grps=new Map(),froms=new Map(),place=(b,i)=>payProj(b)+' · '+i.name;
+/* ---------- coming in from other pages / going back ----------
+   payOpenFor({vendor?:name, budgetId?, back?:'vendors'|'budget', backLabel?}) — used by the Budget tile ("See who we owe →")
+   and by the Vendors page ("See in Payables →"): clears the filters, filters to that budget / vendor, opens the vendor's row,
+   scrolls to the top and shows "← Back to <label>". */
+function payAfterRoute(fn){let done=false;const go=()=>{if(done)return;done=true;removeEventListener('hashchange',h);setTimeout(fn,0);},h=()=>go();addEventListener('hashchange',h);setTimeout(go,120);}
+function payOpenFor(o){o=o||{};
+  payS.q='';payS.age='';payS.type='';payS.look='';payS.group='vendor';payS.open.clear();payS.bopen.clear();payS.showF=false;
+  payS.bud=o.budgetId&&(store.budgets||[]).some(b=>b.id===o.budgetId)?o.budgetId:'';
+  let key='';if(o.vendor){const c=vCanon(o.vendor),M=payModel(),hit=M.vend.find(x=>x.key===c)||M.vend.find(x=>x.key===o.vendor)||M.vend.find(x=>vKey(x.key)===vKey(o.vendor));key=hit?hit.key:(c||String(o.vendor));payS.q=key;payS.open.add(key);}
+  const to=o.back==='budget'||o.back==='vendors'?o.back:null;
+  payS.back=to?{to,label:o.backLabel||(to==='budget'?'Budget':'Vendors'),bid:payS.bud||o.budgetId||'',vendor:o.vendor?String(o.vendor):''}:null;
+  payBack=key?'[data-act="pay-tog"][data-k="'+CSS.escape(key)+'"]':'#pay-h';
+  if(location.hash!=='#payables'){location.hash='#payables';payAfterRoute(()=>window.scrollTo(0,0));}else{renderPayables();window.scrollTo(0,0);}}
+try{window.payOpenFor=payOpenFor;}catch(_){}
+function payGoBack(){const bk=payS.back;payS.back=null;payS.bud='';payS.q='';payS.open.clear();if(!bk){renderPayables();return;}
+  if(bk.to==='budget'&&bk.bid&&(store.budgets||[]).some(b=>b.id===bk.bid)){openInBudget(bk.bid);
+    payAfterRoute(()=>{const t=document.querySelector('#v-budget [data-act="pay-frombud"]'),tile=t&&t.closest('.tile');if(!tile)return;tile.scrollIntoView({block:'center'});try{t.focus({preventScroll:true});}catch(_){}});return;}
+  if(bk.to==='vendors'&&bk.vendor&&typeof venOpenFromElsewhere==='function'){venOpenFromElsewhere(bk.vendor);return;}
+  location.hash=bk.to==='vendors'?'#vendors':'#budget';payAfterRoute(()=>window.scrollTo(0,0));}
+// "Review on the Vendors page →" (kind 'clean': the name clean-up view) and "Vendor details" (kind 'card': that vendor's card)
+function payToVendors(kind,name){
+  if(kind==='clean'&&typeof venGo==='function'){const go=()=>{try{venGo('clean',name||null);}catch(e){console.error(e);}window.scrollTo(0,0);};
+    if(location.hash!=='#vendors'){location.hash='#vendors';payAfterRoute(go);}else go();return;}
+  if(name&&typeof venOpenFromElsewhere==='function'){venOpenFromElsewhere(name);setTimeout(()=>window.scrollTo(0,0),40);return;}
+  if(location.hash!=='#vendors')location.hash='#vendors';payAfterRoute(()=>window.scrollTo(0,0));}
+// the company bar says which budget the page is filtered to; back to the default text on the other company pages
+function payCobar(bud){const c=$('#cobar .cochip');if(!c)return;if(c.dataset.payDef==null)c.dataset.payDef=c.textContent;c.textContent=bud?bud.name:c.dataset.payDef;}
+addEventListener('hashchange',()=>{if(location.hash!=='#payables')payCobar(null);});
+
+/* ---------- "See what changed" ----------
+   One action = one counted change. The yellow bar counts every line of diffStores(); the Budget part already writes a
+   generic line per payment row ("Plumber: new payment $5,000.00 (Cheque)"). Each readable Payables line lists the exact
+   generic lines its action produced ("covers"); after diffStores has run, those generic lines are taken out, so one
+   Record payment / Apply to invoices / Add date = one line. If none of them is found (e.g. the whole budget is new), the
+   Payables line is dropped instead, because the Budget part already counts that change. See scratch/payables/DIFFCOUNT.md. */
+let payAbs=[];
+function payDiff(A,B,add,J){payAbs=[];try{
+  const pa=new Map(),ia=new Map(),ab=new Map((A.budgets||[]).map(b=>[b.id,b]));
+  (A.budgets||[]).forEach(b=>(b.versions||[]).forEach(v=>(v.items||[]).forEach(i=>{(i.pays||[]).forEach(p=>pa.set(p.id,p));(i.invs||[]).forEach(x=>ia.set(x.id,x));})));
+  const grps=new Map(),froms=new Map(),place=(b,i)=>payProj(b)+' · '+i.name,G=b=>'Budget: '+b.name;
+  const pre=(b,v)=>{const o=ab.get(b.id);return ((o&&o.versions||[]).length>1||(b.versions||[]).length>1)?v.label+' · ':'';};
+  const rec=(t,c,covers)=>{add('Payables',t,c);payAbs.push({g:'Payables',t,covers});};
+  const newLine=c=>({g:G(c.b),t:pre(c.b,c.v)+c.i.name+': new payment '+m(+c.p.amt||0)+(c.p.method?' ('+c.p.method+')':'')});
+  const invTx=x=>(x.vendor||'Invoice')+(x.no?' #'+x.no:'')+' '+m(+x.amt||0);
   (B.budgets||[]).forEach(b=>(b.versions||[]).forEach(v=>(v.items||[]).forEach(i=>{
-    (i.pays||[]).forEach(p=>{if(pa.has(p.id))return;const iv=(i.invs||[]).find(x=>x.id===p.inv),c={b,i,iv,p};
-      if(p.from){if(!froms.has(p.from))froms.set(p.from,[]);froms.get(p.from).push(c);}else if(p.grp){if(!grps.has(p.grp))grps.set(p.grp,[]);grps.get(p.grp).push(c);}});
-    (i.invs||[]).forEach(x=>{const o=ia.get(x.id);if(o&&!o.date&&x.date)add('Payables','Added date '+pDate(x.date)+' to invoice '+(x.no||'(no invoice no.)')+' from '+(x.vendor||'unknown vendor')+', '+place(b,i),'');});})));
+    (i.pays||[]).forEach(p=>{if(pa.has(p.id))return;const iv=(i.invs||[]).find(x=>x.id===p.inv),c={b,v,i,iv,p};
+      if(p.from){const k='f:'+(p.grp||p.from);if(!froms.has(k))froms.set(k,[]);froms.get(k).push(c);}else if(p.grp){if(!grps.has(p.grp))grps.set(p.grp,[]);grps.get(p.grp).push(c);}});
+    (i.invs||[]).forEach(x=>{const o=ia.get(x.id);if(!o||o.date||!x.date)return;
+      const f=['vendor','no','date','kind','amt','note'].filter(k=>J(o[k])!==J(x[k]));if(f.length!==1)return; // other fields changed too: the Budget line already says it
+      rec('Added date '+pDate(x.date)+' to invoice '+(x.no||'(no invoice no.)')+' from '+(x.vendor||'unknown vendor')+', '+place(b,i),'',[{g:G(b),t:pre(b,v)+i.name+': invoice '+invTx(o)+' — date'}]);});})));
   grps.forEach(L=>{const tot=L.reduce((t,c)=>t+(+c.p.amt||0),0),vend=vCanon((L.find(c=>c.iv)||{iv:{}}).iv.vendor||L[0].p.vendor||'')||'a vendor',nos=L.filter(c=>c.iv).map(c=>c.iv.no||'no invoice no.'),ex=L.filter(c=>!c.iv).reduce((t,c)=>t+(+c.p.amt||0),0);
-    add('Payables','Payment '+m(tot)+' to '+vend+(nos.length?' for INV '+nos.join(', '):'')+(ex>0.004?' (incl. '+m(ex)+' not matched to an invoice)':'')+', '+[...new Set(L.map(c=>place(c.b,c.i)))].join('; ')+(L[0].p.method?' · '+L[0].p.method:'')+(L[0].p.ref?' '+L[0].p.ref:''),'add');});
-  froms.forEach(L=>{const tot=L.reduce((t,c)=>t+(+c.p.amt||0),0),vend=vCanon((L.find(c=>c.iv)||{iv:{}}).iv.vendor||'')||'a vendor';
-    add('Payables','Applied '+m(tot)+' of an unmatched payment to '+(L.length>1?L.length+' invoices':'INV '+(L[0].iv&&L[0].iv.no||'(no invoice no.)'))+' of '+vend+', '+place(L[0].b,L[0].i),'');});
+    rec('Payment '+m(tot)+' to '+vend+(nos.length?' for INV '+nos.join(', '):'')+(ex>0.004?' (incl. '+m(ex)+' not matched to an invoice)':'')+', '+[...new Set(L.map(c=>place(c.b,c.i)))].join('; ')+(L[0].p.method?' · '+L[0].p.method:'')+(L[0].p.ref?' '+L[0].p.ref:''),'add',L.map(newLine));});
+  froms.forEach(L=>{const tot=L.reduce((t,c)=>t+(+c.p.amt||0),0),vend=vCanon((L.find(c=>c.iv)||{iv:{}}).iv.vendor||'')||'a vendor',cov=L.map(newLine);
+    // the unmatched payment(s) it came from: smaller now ("changed to") or gone ("deleted")
+    const seen=new Set();L.forEach(c=>{const id=c.p.from;if(seen.has(id))return;seen.add(id);const oy=pa.get(id);if(!oy)return;const y=(c.i.pays||[]).find(q=>q.id===id),P=pre(c.b,c.v)+c.i.name;
+      cov.push({g:G(c.b),t:y?P+': payment '+m(+oy.amt||0)+' changed'+((+oy.amt||0)!==(+y.amt||0)?' to '+m(+y.amt||0):''):P+': deleted payment '+m(+oy.amt||0)});});
+    rec('Applied '+m(tot)+' of '+(seen.size>1?seen.size+' unmatched payments':'an unmatched payment')+' to '+(L.length>1?L.length+' invoices':'INV '+(L[0].iv&&L[0].iv.no||'(no invoice no.)'))+' of '+vend+', '+[...new Set(L.map(c=>place(c.b,c.i)))].join('; '),'',cov);});
   const ca=new Map((A.coPays||[]).map(c=>[c.id,c])),cb=new Set((B.coPays||[]).map(c=>c.id)),cl=c=>(c.vendor||'?')+' · '+(c.cat||'Other')+' · '+m(+c.amt||0)+(c.date?' on '+pDate(c.date):'');
   (B.coPays||[]).forEach(c=>{const o=ca.get(c.id);if(!o){add('Payables','Company payment added: '+cl(c),'add');return;}if(J(o)!==J(c))add('Payables','Company payment changed: '+cl(o)+' → '+cl(c),'');});
   (A.coPays||[]).forEach(c=>{if(!cb.has(c.id))add('Payables','Company payment deleted: '+cl(c),'del');});
 }catch(e){console.error(e);}}
+function payAbsorb(list){const R=payAbs;payAbs=[];R.forEach(r=>{if(!r.covers||!r.covers.length)return;let hit=0;
+  r.covers.forEach(c=>{const k=list.findIndex(x=>x.g===c.g&&x.t===c.t);if(k>=0){list.splice(k,1);hit++;}});
+  if(!hit){const k=list.findIndex(x=>x.g===r.g&&x.t===r.t);if(k>=0)list.splice(k,1);}});}
+{const _payDS=diffStores;diffStores=function(A,B){payAbs=[];const r=_payDS.apply(this,arguments);try{if(r&&Array.isArray(r.list))payAbsorb(r.list);}catch(e){console.error(e);}return r;};}
 /* ==================== MODULE: vendors ==================== */
 /* ================= VENDORS: company-wide directory (agent "vendors") =================
    The list is built from invoice vendor names (all budgets, current version), payment p.vendor, company payments
@@ -4808,7 +4892,7 @@ const VEN_ICON={tel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
   mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
   sms:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>'};
 const venPhone=()=>innerWidth<700;
-let VUI={view:'list',card:null,q:'',type:'All',owed:false,review:false,arch:false,sort:'name',limit:0,invAll:false,invUnpaid:false,menu:false,open:{same:true,maybe:false,typo:false,ph:false}};
+let VUI={view:'list',card:null,q:'',type:'All',owed:false,review:false,arch:false,sort:'name',limit:0,invAll:false,invUnpaid:false,menu:false,from:null,open:{same:true,maybe:false,typo:false,ph:false}};
 let venM=null,venP=null,venF=null,venCache=null;
 function venPl(n,w,p){return n+' '+(n===1?w:(p||w+'s'));}
 function venZ(n){return Math.abs(n)<0.005?0:Math.round(n*100)/100;}
@@ -4840,7 +4924,7 @@ function venData(){
     if(!n)return;const v=get(n);v.loose.push(Object.assign({byRef},x));v.unm+=+x.p.amt||0;});
   const used={};(store.budgets||[]).forEach(b=>b.versions.forEach(ver=>ver.items.forEach(it=>{(it.invs||[]).forEach(iv=>{const n=vCanon(iv.vendor);used[n]=(used[n]||0)+1;});(it.pays||[]).forEach(p=>{if(p.vendor){const n=vCanon(p.vendor);used[n]=(used[n]||0)+1;}});})));
   V.forEach(v=>{const r=venRec(v.name);v.rec=r||{};v.invoiced=venZ(v.invoiced);v.paidInv=venZ(v.paidInv);v.unm=venZ(v.unm);v.coPaid=venZ(v.coPaid);
-    v.paid=venZ(v.paidInv+v.coPaid);v.owed=venZ(v.invoiced-v.paidInv);
+    v.paid=v.paidInv;v.owed=venZ(v.invoiced-v.paidInv);
     v.type=(r&&r.type)||(Object.entries(v.kinds).sort((a,b)=>b[1]-a[1])[0]||['Other'])[0];
     v.does=Object.entries(v.lines).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,2).map(x=>x[0]).join(', ');
     const aka=new Set((r&&r.aka)||[]);Object.entries(store.vendorAlias||{}).forEach(([o,t])=>{if(vCanon(t)===v.name&&o!==v.name)aka.add(o);});v.aka=[...aka];
@@ -4946,16 +5030,19 @@ function venListHtml(D){const all=[...D.V.values()],act=all.filter(v=>!v.rec.arc
   const nb=new Set();act.forEach(v=>v.buds.forEach((o,id)=>nb.add(id)));
   const chip=(a,v,t,n,on,w)=>'<button type="button" class="ghost'+(w?' w':'')+'" data-act="'+a+'" data-v="'+v+'" aria-pressed="'+on+'">'+t+' <b>'+n+'</b></button>';
   let h='<div class="ven-head"><div><h2 id="ven-h">Vendors</h2><p class="lead" style="margin:2px 0 0">Every trade and supplier you have an invoice from, across all projects. The list builds itself from your invoices.</p></div><div class="ven-ctrl"><button type="button" class="ghost ven-go" data-act="ven-add">+ Add vendor</button></div></div>';
-  h+='<div class="tiles ven-tiles"><div class="tile"><div class="lbl">Vendors</div><div class="v">'+act.length+'</div><div class="sub">in '+venPl(nb.size,'project')+'</div></div><div class="tile"><div class="lbl">Invoiced</div><div class="v">'+m0(T('invoiced'))+'</div></div><div class="tile"><div class="lbl">Paid</div><div class="v">'+m0(T('paid'))+'</div>'+(T('unm')?'<div class="sub">+ '+m0(T('unm'))+' not matched to an invoice</div>':'')+'</div><div class="tile warn"><div class="lbl">Still owed</div><div class="v">'+m0(T('owed'))+'</div><div class="sub">to '+venPl(ow.length,'vendor')+' · <button type="button" class="lnk" data-act="ven-payables">See in Payables →</button></div></div></div>';
+  h+='<div class="tiles ven-tiles"><div class="tile"><div class="lbl">Vendors</div><div class="v">'+act.length+'</div><div class="sub">in '+venPl(nb.size,'project')+'</div></div><div class="tile"><div class="lbl">Invoiced</div><div class="v">'+m0(T('invoiced'))+'</div></div><div class="tile"><div class="lbl">Paid on invoices</div><div class="v">'+m0(T('paid'))+'</div>'+(T('unm')?'<div class="sub">+ '+m0(T('unm'))+' not matched to an invoice</div>':'')+'</div><div class="tile warn"><div class="lbl">Still owed</div><div class="v">'+m0(T('owed'))+'</div><div class="sub">to '+venPl(ow.length,'vendor')+' · <button type="button" class="lnk" data-act="ven-payables">See in Payables →</button></div></div></div>'+venCoLine(T('coPaid'),act.filter(v=>v.coPaid).length);
   if(I.n){const dup=I.same.length+I.maybe.length;h+='<div class="ven-tidy"><div class="t"><b>Tidy up names:</b> '+[dup&&venPl(dup,'possible duplicate'),I.typo.length&&venPl(I.typo.length,'possible typo'),I.ph.length&&I.ph.length+' that may not be real '+(I.ph.length===1?'vendor':'vendors')].filter(Boolean).join(' · ')+'. Fixing them makes the totals per vendor right.</div><button type="button" class="ghost" data-act="ven-clean">Review and fix</button></div>';}
   h+='<div class="ven-tools"><span class="in"><input type="search" id="ven-q" placeholder="Search vendor, trade, contact or tag" aria-label="Search vendors" value="'+venA(VUI.q)+'"></span><label class="ven-sortlbl">Sort by <select id="ven-sort" aria-label="Sort vendors">'+[['name','Name A to Z'],['owed','Most owed'],['paid','Most paid'],['inv','Most invoiced'],['last','Latest invoice']].map(o=>'<option value="'+o[0]+'"'+(VUI.sort===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label></div>';
   h+='<div class="bflt ven-chips">'+chip('ven-ftype','All','All',act.length,VUI.type==='All')+VEN_TYPES.map(t=>chip('ven-ftype',t,t,cnt(t),VUI.type===t)).join('')+'<span class="sep"></span>'+chip('ven-fowed','','Owed money',ow.length,VUI.owed,1)+chip('ven-frev','','Needs review',act.filter(v=>v.rev.length).length,VUI.review)+'</div>';
   if(narch)h+='<label class="chk ven-archk"><input type="checkbox" id="ven-arch"'+(VUI.arch?' checked':'')+'> Show archived ('+narch+')</label>';
   return h+'<div id="ven-rows">'+venRowsHtml(D)+'</div>';}
 
+// company payments (paid by the company, not on a project invoice): their own figure, never inside "Paid on invoices"
+function venCoLine(amt,nv,np){if(!amt)return '';return '<p class="ven-coline"><span>Company payments</span> <b class="ven-num">'+m0(amt)+'</b> <span class="ven-mute">'+(np?venPl(np,'payment')+' ':'')+'paid by the company, not on a project invoice'+(nv?' · '+venPl(nv,'vendor'):'')+(np?' · listed below':'')+'</span></p>';}
 /* ---------- vendor card ---------- */
 function venCardHtml(D){const v=D.V.get(VUI.card),r=v.rec,n=venA(v.name),I=D.issues;
-  let h='<button type="button" class="ven-back" data-act="ven-list">‹ All vendors</button>';
+  const fb=VUI.from&&VUI.from.card===v.name&&(store.budgets||[]).find(x=>x.id===VUI.from.bid);
+  let h='<div class="ven-backs">'+(fb?'<button type="button" class="ven-back" data-act="ven-tobud">← Back to '+esc(fb.name)+'</button>':'')+'<button type="button" class="ven-back" data-act="ven-list">‹ All vendors</button></div>';
   const projs=[...v.buds.values()].map(o=>o.b.name);
   h+='<div class="card ven-hcard"><div class="ven-head" style="margin:0"><div style="min-width:0;flex:1 1 300px"><div class="ven-title"><h2 id="ven-ch" tabindex="-1">'+esc(venNm(v.name))+'</h2><span class="pill k" style="margin:0">'+esc(v.type)+'</span>'+(r.tags||[]).map(t=>'<span class="ven-flag tag">'+esc(t)+'</span>').join('')+venFlags(v,1)+'</div>'
     +'<p class="ven-sub">'+[esc(v.does)||(v.invs.length?'':'No invoices yet'),projs.length?esc(projs.join(', ')):'',v.last?'last invoice '+esc(v.last):''].filter(Boolean).join(' · ')+(v.aka.length?'<br>Also written as: '+v.aka.map(esc).join(', '):'')+'</p></div>'
@@ -4977,8 +5064,8 @@ function venCardHtml(D){const v=D.V.get(VUI.card),r=v.rec,n=venA(v.name),I=D.iss
   if(e==='expired'||e2==='expired')h+='<div class="ven-warn red"><div class="t"><b>'+[e==='expired'&&'WCB coverage expired '+esc(r.wcb),e2==='expired'&&'Insurance expired '+esc(r.ins)].filter(Boolean).join(' · ')+'.</b> Ask for a new letter before the next job.</div><button type="button" class="ghost" data-act="ven-edit">Update date</button></div>';
   if(e==='soon'||e2==='soon')h+='<div class="ven-warn"><div class="t"><b>'+[e==='soon'&&'WCB coverage ends '+esc(r.wcb),e2==='soon'&&'Insurance ends '+esc(r.ins)].filter(Boolean).join(' · ')+'.</b> Ask for the new paperwork.</div><button type="button" class="ghost" data-act="ven-edit">Update date</button></div>';
   // tiles
-  h+='<div class="tiles ven-tiles"><div class="tile"><div class="lbl">Invoiced</div><div class="v">'+m0(v.invoiced)+'</div></div><div class="tile"><div class="lbl">Paid</div><div class="v">'+m0(v.paid)+'</div>'+(v.unm?'<div class="sub">+ '+m0(v.unm)+' not matched</div>':'')+(v.coPaid?'<div class="sub">incl. '+m0(v.coPaid)+' company payments</div>':'')+'</div>'
-    +'<div class="tile'+(v.owed>0?' warn':'')+'"><div class="lbl">Still owed</div><div class="v">'+m0(v.owed)+'</div>'+(v.owed>0?'<div class="sub"><button type="button" class="lnk" data-act="ven-payables">See in Payables →</button></div>':'<div class="sub">Nothing owed</div>')+'</div><div class="tile"><div class="lbl">Invoices</div><div class="v">'+v.invs.length+'</div><div class="sub">'+v.unpaid+' not fully paid</div></div></div>';
+  h+='<div class="tiles ven-tiles"><div class="tile"><div class="lbl">Invoiced</div><div class="v">'+m0(v.invoiced)+'</div></div><div class="tile"><div class="lbl">Paid on invoices</div><div class="v">'+m0(v.paid)+'</div>'+(v.unm?'<div class="sub">+ '+m0(v.unm)+' not matched</div>':'')+'</div>'
+    +'<div class="tile'+(v.owed>0?' warn':'')+'"><div class="lbl">Still owed</div><div class="v">'+m0(v.owed)+'</div>'+(v.owed>0?'<div class="sub"><button type="button" class="lnk" data-act="ven-payables">See in Payables →</button></div>':'<div class="sub">Nothing owed</div>')+'</div><div class="tile"><div class="lbl">Invoices</div><div class="v">'+v.invs.length+'</div><div class="sub">'+v.unpaid+' not fully paid</div></div></div>'+venCoLine(v.coPaid,0,v.co.length);
   if(v.unm)h+='<div class="ven-warn"><div class="t"><b>'+m0(v.unm)+' was paid but is not matched to an invoice.</b> '+(v.unm>=v.owed?'That is at least the '+m0(v.owed)+' shown as owed, so you may owe nothing, or an invoice is missing.':'After matching, about '+m0(v.owed-v.unm)+' would still be owed.')+'</div><button type="button" class="ghost" data-act="ven-jump" data-v="ven-loose">Show these payments</button></div>';
   // contact + by project
   const row=(k,val)=>val?'<dt>'+k+'</dt><dd>'+val+'</dd>':'';
@@ -5030,7 +5117,7 @@ function venMergeStart(names,tickAll){const D=venCache||venGet();names=names.fil
 function venMergeDlg(first){const D=venCache||venGet(),M=venM,on=M.names.filter(n=>M.on[n]);if(M.keep!=='*'&&!on.includes(M.keep))M.keep=on[0]||'';
   const keep=M.keep==='*'?vClean(M.custom):M.keep,gone=on.filter(n=>n!==keep),im=venImpact(gone),exists=M.keep==='*'&&keep&&D.V.has(keep)&&!on.includes(keep);
   const others=[...D.V.keys()].filter(n=>n&&!M.names.includes(n)).sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
-  let h='<h2 id="comt">Merge into one vendor</h2><p class="lead" style="margin:4px 0 0">Tick the names that are the same vendor. Only the box is clickable.</p><ul class="ven-pick">'+M.names.map(n=>{const v=D.V.get(n);return '<li class="'+(M.on[n]?'':'off')+'"><label class="chk"><input type="checkbox" data-act="ven-mon" data-v="'+venA(n)+'"'+(M.on[n]?' checked':'')+' aria-label="Include '+venA(n)+'"></label><span class="n"><b>'+esc(n)+'</b><span>'+venPl(v.invs.length,'invoice')+' · '+m0(v.invoiced)+(M.on[n]?'':' · left as a separate vendor')+'</span></span></li>';}).join('')+'</ul>';
+  let h='<h2 id="comt">Merge into one vendor</h2><p class="lead" style="margin:4px 0 0">Tick the names that are the same vendor.</p><ul class="ven-pick">'+M.names.map(n=>{const v=D.V.get(n);return '<li class="'+(M.on[n]?'':'off')+'"><label class="chk"><input type="checkbox" data-act="ven-mon" data-v="'+venA(n)+'"'+(M.on[n]?' checked':'')+' aria-label="Include '+venA(n)+'"></label><span class="n"><b>'+esc(n)+'</b><span>'+venPl(v.invs.length,'invoice')+' · '+m0(v.invoiced)+(M.on[n]?'':' · left as a separate vendor')+'</span></span></li>';}).join('')+'</ul>';
   h+='<div class="fields ven-f1"><label class="f"><span>Add another name to this merge</span><span class="in"><select data-act="ven-madd"><option value="">Choose a vendor…</option>'+others.map(n=>'<option value="'+venA(n)+'">'+esc(n)+'</option>').join('')+'</select></span></label>';
   h+='<label class="f"><span>Name to keep</span><span class="in"><select data-act="ven-mkeep">'+on.map(n=>'<option value="'+venA(n)+'"'+(M.keep===n?' selected':'')+'>'+esc(n)+'</option>').join('')+'<option value="*"'+(M.keep==='*'?' selected':'')+'>Type a different name…</option></select></span></label>';
   if(M.keep==='*')h+='<label class="f"><span>Correct name</span><span class="in"><input data-act="ven-mcustom" value="'+venA(M.custom)+'" placeholder="Company name as on their invoice"></span></label>';
@@ -5041,18 +5128,13 @@ function venMergeDlg(first){const D=venCache||venGet(),M=venM,on=M.names.filter(
     $('#cobody').innerHTML='<div class="ven-dlg">'+h+'</div>';const f=sel&&$('#cobody '+sel);if(f){f.focus();if(pos!=null&&f.setSelectionRange)try{f.setSelectionRange(pos,pos);}catch(_){}}}}
 function venRenameStart(from,to){venP={from,to:to!=null?to:from};venP.init=venP.to;venDlgReturn=document.activeElement;
   venOpenDlg('<h2 id="comt">Rename vendor everywhere</h2><p class="lead" style="margin:4px 0 0">Now: <b>'+esc(from)+'</b></p><div class="fields ven-f1"><label class="f"><span>New name</span><span class="in"><input data-act="ven-rto" autofocus value="'+venA(venP.to)+'"></span></label></div><div id="ven-rwhat" role="status"></div><div class="ven-ctrl"><button type="button" class="ghost ven-go" data-act="ven-rgo" id="ven-rgo">Rename</button><button type="button" class="ghost" data-act="ven-x">Cancel</button></div>',
-    {guard:()=>venTypedGuard(()=>!!venP&&venP.to!==venP.init,()=>$('#ven-rgo')&&!$('#ven-rgo').disabled&&$('#ven-rgo').click())});
+    {guard:()=>venTypedGuard(()=>!!venP&&venP.to!==venP.init)});
   venRenameSync();const i=$('#cobody [data-act=ven-rto]');if(i){i.focus();i.select();}}
 function venRenameSync(){const D=venCache||venGet(),to=vClean(venP.to),b=$('#ven-rgo');if(!b)return;const ok=to&&to!==venP.from,ex=ok&&D.V.has(to);
   b.disabled=!ok;b.textContent=ex?'Rename and merge':'Rename';
   $('#ven-rwhat').innerHTML=(ex?'<div class="ven-hint q" style="margin:0 0 10px">“'+esc(to)+'” is already a vendor. Renaming will <b>merge</b> the two.</div>':'')+'<div class="ven-what ok">'+venImpactHtml(venImpact([venP.from]))+'<p style="margin:8px 0 0" class="ven-mute">The old name is remembered, so typing it later still finds this vendor. Undo with Discard until you save.</p></div>';}
-// typed-text guard: Save / Discard / Go back
-function venTypedGuard(isDirty,save){const box=$('#cobody .ven-ask');if(box){venAskHide();return true;}if(!isDirty())return false;
-  const d=$('#cobody .ven-dlg');if(!d)return false;d.hidden=true;const a=document.createElement('div');a.className='ven-ask';a.setAttribute('role','alertdialog');
-  a.innerHTML='<h2>Save what you typed?</h2><p>You typed in this window. If you close it now, what you typed is lost.</p><div class="ven-ctrl"><button type="button" class="ghost ven-go" data-act="ven-asksave">Save</button><button type="button" class="ghost" data-act="ven-askdiscard">Discard</button><button type="button" class="ghost" data-act="ven-askback">Go back</button></div>';
-  $('#cobody').appendChild(a);venAskSave=save;a.querySelector('[data-act=ven-askback]').focus();return true;}
-let venAskSave=null;
-function venAskHide(){const a=$('#cobody .ven-ask');if(a)a.remove();const d=$('#cobody .ven-dlg');if(d){d.hidden=false;const f=d.querySelector('input,select,textarea');if(f)f.focus();}}
+// typed-text guard: the app's standard "Discard what you typed?" popup (#dmodal), same as Payables / Billing
+function venTypedGuard(isDirty){if(!isDirty())return false;askDiscard(()=>{if(venF)venF.dirty=false;venP=null;coClose();});return true;}
 function venEditDlg(name,preset){const D=venCache||venGet(),isNew=name==null,r=isNew?{}:(venRec(name)||{}),v=!isNew&&D.V.get(name);venF={name,isNew,dirty:false,dup:null};venDlgReturn=document.activeElement;
   const inp=(k,l,t,ph,w,x)=>'<label class="f'+(w?' wide':'')+'"><span>'+l+'</span><span class="in"><input data-vf="'+k+'" type="'+(t||'text')+'" value="'+venA(k==='tags'?(r.tags||[]).join(', '):r[k]||'')+'"'+(ph?' placeholder="'+ph+'"':'')+(x||'')+'></span></label>';
   let h='<h2 id="comt">'+(isNew?'Add vendor':'Edit details')+'</h2><p class="lead" style="margin:4px 0 0">'+(isNew?'Use this for a trade you have not had an invoice from yet. Only the name is needed.':'<b>'+esc(venNm(name))+'</b> · everything here is optional.')+'</p><div class="fields ven-f2">';
@@ -5064,13 +5146,13 @@ function venEditDlg(name,preset){const D=venCache||venGet(),isNew=name==null,r=i
   h+='<label class="f wide"><span>Notes</span><span class="in"><textarea data-vf="notes" rows="2">'+esc(r.notes||'')+'</textarea></span></label></div>';
   if(!isNew&&name)h+='<p class="note" style="margin:0 0 12px">To change the name, use <button type="button" class="lnk" style="padding:0 2px;min-height:0" data-act="ven-rename" data-v="'+venA(name)+'">Rename vendor everywhere</button>.</p>';
   h+='<div class="ven-ctrl"><button type="button" class="ghost ven-go" data-act="ven-fsave">'+(isNew?'Add vendor':'Save details')+'</button><button type="button" class="ghost" data-act="ven-x">Cancel</button></div>';
-  venOpenDlg(h,{guard:()=>venTypedGuard(()=>venF&&venF.dirty,venSaveForm)});if(isNew){if(preset)venF.dirty=true;venAddHint();}}
+  venOpenDlg(h,{guard:()=>venTypedGuard(()=>!!venF&&venF.dirty)});if(isNew){if(preset)venF.dirty=true;venAddHint();}}
 function venAddHint(){const el=$('#ven-fhint');if(!el||!venF)return;const t=vClean(($('#cobody [data-vf=name]')||{}).value),D=venCache||venGet();let same=null;
   if(t){const c=vCanon(t);same=D.V.has(c)?c:([...D.V.keys()].find(n=>n&&vKey(n)===vKey(t))||null);}
   venF.dup=same;el.innerHTML=same!=null?'<div class="ven-hint q">“'+esc(same)+'” is already in your list. <button type="button" class="lnk" data-act="ven-open" data-v="'+venA(same)+'">Open it</button></div>':'';}
 function venSaveForm(){if(!venF)return;const g=k=>{const e=$('#cobody [data-vf='+k+']');return e?String(e.value).trim():'';};let name=venF.name;
-  if(venF.isNew){name=vClean(g('name'));if(!name){status('Type the vendor name first.','warn');venAskHide();const i=$('#cobody [data-vf=name]');if(i)i.focus();return;}
-    venAddHint();if(venF.dup!=null){status('That vendor is already in your list.','warn');venAskHide();return;}}
+  if(venF.isNew){name=vClean(g('name'));if(!name){status('Type the vendor name first.','warn');const i=$('#cobody [data-vf=name]');if(i)i.focus();return;}
+    venAddHint();if(venF.dup!=null){status('That vendor is already in your list.','warn');return;}}
   const vals={};VEN_FIELDS.forEach(k=>vals[k]=g(k));vals.tags=[...new Set(g('tags').split(',').map(s=>s.trim()).filter(Boolean))];
   const isNew=venF.isNew;venF.dirty=false;coClose();
   venChange(isNew?'Added vendor “'+name+'”.':'Saved details for “'+venNm(name)+'”.',()=>{const r=venRecOrNew(name);Object.assign(r,vals);VUI.view='card';VUI.card=name;VUI.menu=false;});
@@ -5078,16 +5160,22 @@ function venSaveForm(){if(!venF)return;const g=k=>{const e=$('#cobody [data-vf='
 function venFocusLater(sel){setTimeout(()=>{const f=$(sel);if(f)try{f.focus();}catch(_){}},0);}
 
 /* ---------- navigation ---------- */
-function venGo(view,card,focusSel){const from=VUI.card;VUI.view=view;VUI.card=card==null?null:card;VUI.menu=false;VUI.invAll=false;VUI.invUnpaid=false;
+function venGo(view,card,focusSel){const from=VUI.card;if(view==='list'||card!==VUI.from?.card)VUI.from=null;VUI.view=view;VUI.card=card==null?null:card;VUI.menu=false;VUI.invAll=false;VUI.invUnpaid=false;
   if(view==='list'&&from!=null){const D=venCache||venGet(),i=venRows(D).findIndex(v=>v.name===from);if(i>=VUI.limit)VUI.limit=i+1;focusSel=focusSel||'.ven-row[data-v="'+CSS.escape(from)+'"]';}
   if(view!=='list')try{history.pushState({ven:view,card:VUI.card},'',location.hash||'#vendors');}catch(_){}
   venRender(null,focusSel||(view==='card'?'#ven-ch':view==='clean'?'#ven-th':'#ven-h'));if(view!=='list'||!focusSel)window.scrollTo(0,0);}
+// "See in Payables →": open Payables filtered to this vendor (card) or unfiltered (list), with a way back here; always at the top
+function venPayArgs(){const o={back:'vendors'};if(VUI.view==='card'&&VUI.card!=null){o.vendor=VUI.card;o.backLabel=venNm(VUI.card);}else o.backLabel='Vendors';return o;}
+function venToPayables(){const o=venPayArgs();VUI.menu=false;
+  if(typeof payOpenFor==='function')payOpenFor(o);else location.hash='#payables';venTop();}
+function venTop(){window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));setTimeout(()=>window.scrollTo(0,0),60);}
 function venBack(){if(history.state&&history.state.ven)history.back();else venGo('list');}
-addEventListener('popstate',e=>{if(curView!=='vendors')return;const s=e.state;const from=VUI.card;
+addEventListener('popstate',e=>{if(curView!=='vendors'||location.hash!=='#vendors')return;const s=e.state;const from=VUI.card;
   if(s&&s.ven){VUI.view=s.ven;VUI.card=s.card;VUI.menu=false;venRender(null,s.ven==='card'?'#ven-ch':'#ven-th');}
-  else{VUI.view='list';VUI.menu=false;const D=venGet();let sel='#ven-h';if(from!=null){const i=venRows(D).findIndex(v=>v.name===from);if(i>=VUI.limit)VUI.limit=i+1;sel='.ven-row[data-v="'+CSS.escape(from)+'"]';}VUI.card=null;venRender(null,sel);}});
-function venOpenFromElsewhere(name){const c=vCanon(name);VUI.view='card';VUI.card=c;VUI.menu=false;VUI.invAll=false;VUI.invUnpaid=false;
-  if(location.hash!=='#vendors')location.hash='#vendors';else venRender(null,'#ven-ch');setTimeout(()=>{const f=$('#ven-ch');if(f)f.focus();window.scrollTo(0,0);},30);}
+  else{VUI.view='list';VUI.menu=false;VUI.from=null;const D=venGet();let sel='#ven-h';if(from!=null){const i=venRows(D).findIndex(v=>v.name===from);if(i>=VUI.limit)VUI.limit=i+1;sel='.ven-row[data-v="'+CSS.escape(from)+'"]';}VUI.card=null;venRender(null,sel);}});
+function venOpenFromElsewhere(name,from){const c=vCanon(name);VUI.view='card';VUI.card=c;VUI.menu=false;VUI.invAll=false;VUI.invUnpaid=false;VUI.from=from?Object.assign({card:c},from):null;
+  if(location.hash!=='#vendors')location.hash='#vendors';else venRender(null,'#ven-ch');window.scrollTo(0,0);
+  setTimeout(()=>{const f=$('#ven-ch');if(f)try{f.focus({preventScroll:true});}catch(_){}venTop();},30);}
 
 /* ---------- events (one delegated listener per type) ---------- */
 document.addEventListener('click',e=>{
@@ -5096,16 +5184,17 @@ document.addEventListener('click',e=>{
   if(!inPage&&!inDlg&&!inPay)return;
   const b=e.target.closest('[data-act^="ven-"]');if(!b||b.disabled)return;const a=b.dataset.act,v=b.dataset.v;
   if(a==='ven-mon')return; // checkbox: handled on change
-  if(inPay){if(a==='ven-vlink'){e.preventDefault();closePay();venOpenFromElsewhere(v);}else if(a==='ven-use'){const i=$('#in-vendor');if(i){i.value=v;i.focus();venInHint();}}return;}
+  if(inPay){if(a==='ven-vlink'){e.preventDefault();let from=null;try{const c=payCtx();if(c.b)from={bid:c.b.id,bname:c.b.name,item:c.it?c.it.id:null};}catch(_){}closePay();venOpenFromElsewhere(v,from);}else if(a==='ven-use'){const i=$('#in-vendor');if(i){i.value=v;i.focus();venInHint();}}return;}
   const D=venCache||venGet();
   switch(a){
     case 'ven-list':venBack();break;
+    case 'ven-tobud':{const f=VUI.from;VUI.from=null;if(f&&(store.budgets||[]).some(x=>x.id===f.bid))openInBudget(f.bid,f.item);else venGo('list');}break;
     case 'ven-clean':venGo('clean');break;
     case 'ven-open':if(inDlg){venF=null;coClose();}venGo('card',v);break;
     case 'ven-add':venEditDlg(null,v);break;
     case 'ven-edit':VUI.menu=false;venEditDlg(VUI.card);break;
     case 'ven-menu':VUI.menu=!VUI.menu;$('.ven-menu').hidden=!VUI.menu;b.setAttribute('aria-expanded',VUI.menu);if(VUI.menu){const f=$('.ven-menu button:not([disabled])');if(f)f.focus();}break;
-    case 'ven-payables':location.hash='#payables';break;
+    case 'ven-payables':venToPayables();break;
     case 'ven-ftype':VUI.type=v;VUI.limit=venPhone()?10:25;venRender();break;
     case 'ven-fowed':VUI.owed=!VUI.owed;if(VUI.owed)VUI.sort='owed';VUI.limit=venPhone()?10:25;venRender();break;
     case 'ven-frev':VUI.review=!VUI.review;VUI.limit=venPhone()?10:25;venRender();break;
@@ -5137,9 +5226,6 @@ document.addEventListener('click',e=>{
     case 'ven-delete':{VUI.menu=false;const x=D.V.get(v);if(x&&x.used){status('Invoices or payments use this name, so it can only be archived.','warn');break;}
       askQ('Delete this vendor record?','<p>“'+esc(venNm(v))+'” has no invoices or payments. Its saved details will be removed. You can undo with Discard until you save.</p>','Delete vendor',()=>venChange('Deleted vendor “'+venNm(v)+'”.',()=>{store.vendors=store.vendors.filter(r=>vClean(r.name)!==vClean(v));VUI.view='list';VUI.card=null;}));}break;
     case 'ven-fsave':venSaveForm();break;
-    case 'ven-asksave':{const f=venAskSave;venAskSave=null;if(f)f();}break;
-    case 'ven-askdiscard':venAskSave=null;if(venF)venF.dirty=false;coClose();break;
-    case 'ven-askback':venAskHide();break;
   }});
 document.addEventListener('input',e=>{const t=e.target;if(!t)return;
   if(t.id==='in-vendor'){venInHint();return;}
@@ -5165,19 +5251,43 @@ function venInHint(){const i=$('#in-vendor'),el=$('#ven-inhint');if(!i||!el)retu
   const ok=v=>v&&v.name&&!v.rec.archived&&!v.rec.placeholder&&!VEN_PH.test(v.name);
   if(ex&&ok(ex))h='Saved vendor · '+esc(ex.type)+' · '+venPl(ex.invs.length,'invoice')+(ex.owed>0?' · '+m0(ex.owed)+' owed':'');
   else{let near=c!==t&&ok(D.V.get(c))?D.V.get(c):null;
-    if(!near){const k=vKey(t);let best=null;D.V.forEach(v=>{if(!ok(v)||v.name===t)return;const kk=vKey(v.name);const hit=kk===k||(k.length>=5&&kk.length>=5&&venLev(kk,k)<=2)||v.aka.some(x=>vKey(x)===k);if(hit&&(!best||v.invs.length>best.invs.length))best=v;});near=best;}
+    if(!near){const k=vKey(t);let best=null;D.V.forEach(v=>{if(!ok(v)||v.name===t)return;const kk=vKey(v.name);const hit=kk===k||(k.length>=4&&kk.includes(k))||(k.length>=5&&kk.length>=5&&venLev(kk,k)<=2)||v.aka.some(x=>{const ak=vKey(x);return ak===k||(k.length>=4&&ak.includes(k));});if(hit&&(!best||v.invs.length>best.invs.length))best=v;});near=best;}
     if(near){h='Did you mean <b>'+esc(near.name)+'</b>? <button type="button" class="lnk" data-act="ven-use" data-v="'+venA(near.name)+'">Use this name</button>';cls=' q';}
     else if(ex){h=esc(t)+' is '+(ex.rec.archived?'archived':'marked as a placeholder')+', so it is not suggested.';cls=' q';}
     else{h='New vendor — it will appear in Vendors';cls=' new';}}
   el.className='ven-hint'+cls;el.innerHTML=h;el.hidden=false;}
 
-/* ---------- "See what changed" lines ---------- */
-function vendDiff(A,B,add,J){try{
+/* ---------- "See what changed" lines ----------
+   One action = one counted change (same mechanism as Payables, see scratch/payables/DIFFCOUNT.md): a rename / merge line
+   lists the generic lines the Budget part wrote for the same action ("<line>: invoice <old vendor> … — vendor",
+   "<line>: payment $x changed", Payables' "Company payment changed: …" when only the vendor differs). After diffStores
+   has run, those generic lines are taken out, so the readable Vendors line replaces them and the bar counts it once. */
+var venAbs=[];
+function venCovers(A,B,J){const out=new Map(),ab=new Map((A.budgets||[]).map(b=>[b.id,b])),aA=A.vendorAlias||{},bA=B.vendorAlias||{},cl=x=>String(x==null?'':x).replace(/\s+/g,' ').trim();
+  const key=(ov,nv)=>{const o=cl(ov),n=cl(nv);if(o===n||!(o in bA)||aA[o]===bA[o]||cl(bA[o])!==n)return null;return o;};
+  const put=(o,c)=>{if(!out.has(o))out.set(o,[]);out.get(o).push(c);};
+  const noV=x=>{const y=Object.assign({},x);delete y.vendor;return J(y);};
+  const inv=x=>(x.vendor||'Invoice')+(x.no?' #'+x.no:'')+' '+m(+x.amt||0);
+  (B.budgets||[]).forEach(b=>{const o=ab.get(b.id);if(!o)return;const G='Budget: '+b.name,va=new Map((o.versions||[]).map(v=>[v.id,v]));
+    (b.versions||[]).forEach(v=>{const ov=va.get(v.id);if(!ov||(v.design&&ov.design!==v.design))return;const pre=(o.versions.length>1||b.versions.length>1)?v.label+' · ':'';
+      const ia=new Map((ov.items||[]).map(i=>[i.id,i]));
+      (v.items||[]).forEach(i=>{const oi=ia.get(i.id);if(!oi)return;
+        const xa=new Map((oi.invs||[]).map(x=>[x.id,x]));(i.invs||[]).forEach(x=>{const ox=xa.get(x.id);if(!ox)return;const k=key(ox.vendor,x.vendor);if(k==null||noV(ox)!==noV(x))return;
+          if(['no','date','kind','amt','note'].some(f=>J(ox[f])!==J(x[f])))return;put(k,{g:G,t:pre+i.name+': invoice '+inv(ox)+' — vendor'});});
+        const ya=new Map((oi.pays||[]).map(y=>[y.id,y]));(i.pays||[]).forEach(y=>{const oy=ya.get(y.id);if(!oy)return;const k=key(oy.vendor,y.vendor);if(k==null||noV(oy)!==noV(y))return;
+          put(k,{g:G,t:pre+i.name+': payment '+m(+oy.amt||0)+' changed'});});});});});
+  if(typeof pDate==='function'){const ca=new Map((A.coPays||[]).map(c=>[c.id,c])),cl2=c=>(c.vendor||'?')+' · '+(c.cat||'Other')+' · '+m(+c.amt||0)+(c.date?' on '+pDate(c.date):'');
+    (B.coPays||[]).forEach(c=>{const oc=ca.get(c.id);if(!oc)return;const k=key(oc.vendor,c.vendor);if(k==null||noV(oc)!==noV(c))return;put(k,{g:'Payables',t:'Company payment changed: '+cl2(oc)+' → '+cl2(c)});});}
+  return out;}
+function venAbsorb(list){const R=venAbs;venAbs=[];R.forEach(r=>(r.covers||[]).forEach(c=>{const k=list.findIndex(x=>x.g===c.g&&x.t===c.t);if(k>=0)list.splice(k,1);}));}
+{const _venDS=diffStores;diffStores=function(A,B){venAbs=[];const r=_venDS.apply(this,arguments);try{if(r&&Array.isArray(r.list))venAbsorb(r.list);}catch(e){console.error(e);}return r;};}
+function vendDiff(A,B,add,J){venAbs=[];try{
+  let cov=new Map();try{cov=venCovers(A,B,J);}catch(e){console.error(e);}
   const curNames=st=>{const s={},c=st&&st.budgets||[];c.forEach(b=>{const v=b.versions&&b.versions[b.versions.length-1];if(!v)return;v.items.forEach(it=>(it.invs||[]).forEach(iv=>{const n=String(iv.vendor==null?'':iv.vendor).replace(/\s+/g,' ').trim();(s[n]=s[n]||{});s[n][b.name]=(s[n][b.name]||0)+1;}));});return s;};
   const aN=curNames(A),aA=A.vendorAlias||{},bA=B.vendorAlias||{},aR=A.vendors||[],bR=B.vendors||[];
   const recName=r=>String(r.name||'').replace(/\s+/g,' ').trim()||'(No vendor name)';
   const where=n=>{const o=aN[n]||{},ks=Object.keys(o);if(!ks.length)return '';const t=ks.reduce((s,k)=>s+o[k],0);return ' ('+t+' invoice'+(t===1?'':'s')+' in '+ks.join(', ')+')';};
-  Object.keys(bA).forEach(o=>{if(aA[o]===bA[o])return;const t=bA[o];add('Vendors',(aN[t]||aR.some(r=>recName(r)===t)?'Merged “'+o+'” into “'+t+'”':'Renamed “'+o+'” to “'+t+'”')+where(o),'');});
+  Object.keys(bA).forEach(o=>{if(aA[o]===bA[o])return;const t=bA[o],tx=(aN[t]||aR.some(r=>recName(r)===t)?'Merged “'+o+'” into “'+t+'”':'Renamed “'+o+'” to “'+t+'”')+where(o);add('Vendors',tx,'');venAbs.push({g:'Vendors',t:tx,covers:cov.get(o)||[]});});
   const aById={};aR.forEach(r=>aById[r.id]=r);const bIds=new Set(bR.map(r=>r.id));
   bR.forEach(r=>{const o=aById[r.id],n=recName(r);
     if(!o){if(!aN[n])add('Vendors','Added vendor “'+n+'”','add');
@@ -5191,7 +5301,7 @@ function vendDiff(A,B,add,J){try{
   const key=p=>[p[0],p[1]].sort().join('\u0001'),aS=new Set((A.vendorNotSame||[]).map(key));
   (B.vendorNotSame||[]).forEach(p=>{if(!aS.has(key(p)))add('Vendors','Marked “'+p[0]+'” and “'+p[1]+'” as different vendors','');});
 }catch(e){console.error(e);}}
-try{window.__ven={ui:()=>VUI,data:()=>venData(),issues:()=>venData().issues,hidden:venHidden,openPay:id=>openPay(id)};}catch(_){}
+try{window.__ven={ui:()=>VUI,data:()=>venData(),issues:()=>venData().issues,hidden:venHidden,openPay:id=>openPay(id),payArgs:()=>venPayArgs(),hasPayOpenFor:()=>typeof payOpenFor==='function'};}catch(_){}
 /* ==================== MODULE: billing ==================== */
 /* ================= BILLING: customer invoices (agent "billing") =================
    store.billing = {settings:{prefix,counters{year:lastNo},company{},templates{}}, customers[], invoices[]}
@@ -5208,6 +5318,7 @@ const BIL_PL={draft:'Draft',notsent:'Not sent yet',sent:'Sent',partly:'Partly pa
 const BIL_METH=['E-transfer','Cheque','Cash','Card','Bank transfer','Other'];
 let bv={view:'list',id:null,flt:'all',q:'',snap:undefined,tmp:null,nc:null,ce:false,from:null,hist:null};
 let bs=null,bpk=null,bilTm=null;
+const bilUns=new Map(); // invoice id -> {no,kind:'issue'|'fix',copy}: changes that must reach the team but whose team save failed
 
 /* ---------- data helpers ---------- */
 const bilB=()=>store.billing;
@@ -5228,7 +5339,11 @@ const bilUnsent=iv=>!!iv.no&&!iv.void&&!bilSends(iv).length&&bilSt(iv)!=='paid';
 function bilPills(iv){const s=bilSt(iv);let h=`<span class="bil-pill ${s}">${BIL_PL[s]}</span>`;if(s==='overdue'&&bilTot(iv).paid>0.005)h+=` <span class="bil-pill partly">Partly paid</span>`;return h;}
 const bilYear=()=>today().slice(0,4);
 const bilFmtNo=(p,y,n)=>p+'-'+y+'-'+String(n).padStart(4,'0');
-function bilNext(){const se=bilSe(),y=bilYear(),used=new Set(bilB().invoices.map(x=>x.no).filter(Boolean));let n=(+se.counters[y]||0)+1;while(used.has(bilFmtNo(se.prefix,y,n)))n++;return {y,n,no:bilFmtNo(se.prefix,y,n)};}
+function bilHw(){try{const o=JSON.parse(localStorage.getItem('ec-bill-hw')||'{}');return o&&typeof o==='object'?o:{};}catch(_){return {};}}
+function bilHwSet(y,n){try{const o=bilHw();if(!(+o[y]>=n)){o[y]=n;localStorage.setItem('ec-bill-hw',JSON.stringify(o));}}catch(_){}}
+function bilNext(){const se=bilSe(),y=bilYear(),used=new Set(bilB().invoices.map(x=>x.no).filter(Boolean));let top=+se.counters[y]||0;
+  bilB().invoices.forEach(x=>{const r=x.no&&String(x.no).match(/-(\d{4})-(\d+)$/);if(r&&r[1]===y)top=Math.max(top,+r[2]);});top=Math.max(top,+bilHw()[y]||0);
+  let n=top+1;while(used.has(bilFmtNo(se.prefix,y,n)))n++;return {y,n,no:bilFmtNo(se.prefix,y,n)};}
 const bilLocked=()=>bilB().invoices.some(x=>x.no)||Object.values(bilSe().counters||{}).some(v=>+v>0);
 const bil2=v=>(+v||0).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2});
 const bilD=d=>{if(!d)return '';const t=new Date(String(d).slice(0,10)+'T12:00:00');return isNaN(t)?'':t.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});};
@@ -5237,11 +5352,11 @@ const bilTerms=t=>+t?'Due in '+(+t)+' days':'Due on receipt';
 const bilProj=iv=>{const p=(store.projects||[]).find(x=>x.id===iv.proj);return p?p.name:'';};
 function bilHowOf(iv){const co=bilCoOf(iv);return {et:iv.etransfer!=null?iv.etransfer:(co.etransfer||''),ch:iv.chequeTo!=null?iv.chequeTo:(co.chequeTo||co.name||'')};}
 function bilHowTxt(iv){const h=bilHowOf(iv),a=[];if(h.et)a.push('E-transfer to '+h.et);if(h.ch)a.push('Cheque payable to '+h.ch);return a.join('\n')||'Ask us for payment details.';}
-function bilFirst(n){n=String(n||'').trim();if(!n)return 'there';const w=n.split(/\s+/);if(/&| and /i.test(n)&&w.length>2)return w.slice(0,-1).join(' ');return w[0];}
+function bilFirst(n){n=String(n||'').replace(/\s+/g,' ').trim();if(!n)return 'there';if(/\b(family|inc|ltd|llc|corp|homes)\.?$/i.test(n))return n;return n.split(' ')[0];}
 function bilFill(s,iv){const T=bilTot(iv),c=bilCustOf(iv)||{},co=bilCoOf(iv),late=bilLate(iv);
   const map={name:bilFirst(c.name),no:iv.no||'(number given at issue)',amount:m(Math.max(0,T.owing)),due:(+iv.terms||late>0)?bilD(bilDue(iv)):'on receipt',job:iv.job||'',company:co.name||'',howtopay:bilHowTxt(iv),days:String(late)};
-  return String(s==null?'':s).replace(/\{(\w+)\}/g,(x,k)=>Object.prototype.hasOwnProperty.call(map,k)?map[k]:x);}
-function bilFile(iv){const c=bilCustOf(iv)||{},ln=String(c.name||'').trim().split(/\s+/).pop()||'';return ((iv.no||'DRAFT')+(ln?' '+ln:'')+(iv.job?' - '+iv.job:'')).replace(/[\\/:*?"<>|]+/g,'-').slice(0,120).trim()+'.pdf';}
+  return String(s==null?'':s).replace(/\{(\w+)\}(\.?)/g,(x,k,dot)=>{if(!Object.prototype.hasOwnProperty.call(map,k))return x;const v=String(map[k]);return v+(dot&&/\.$/.test(v)?'':dot);});}
+function bilFile(iv){const c=bilCustOf(iv)||{},nm=String(c.name||'').replace(/\s+/g,' ').trim();return ((iv.no||'DRAFT')+(nm?' '+nm:'')+(iv.job?' - '+iv.job:'')).replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'-').replace(/\s+/g,' ').slice(0,120).replace(/[. ]+$/,'').trim()+'.pdf';}
 function bilUpUse(bid,lid,upid,skip){let best=null;bilB().invoices.concat(bv.tmp?[bv.tmp]:[]).forEach(iv=>{if(iv.void||iv.id===skip)return;if(iv.lines.some(l=>l.src&&l.src.upgradeId===upid&&l.src.budgetId===bid&&(!lid||l.src.lineId===lid))){if(!best||(iv.no&&!best.no))best=iv;}});return best;}
 function bilUpFind(src){if(!src)return null;const b=(store.budgets||[]).find(x=>x.id===src.budgetId),v=curVerOf(b);if(!v)return null;const it=v.items.find(i=>i.id===src.lineId);if(!it)return null;const u=upsOf(it).find(x=>x.id===src.upgradeId);return u?{b,v,it,u}:null;}
 function bilProjOfBud(bid){const P=store.projects||[];const p=P.find(x=>x.budget&&x.budget.use&&x.budget.id===bid)||P.find(x=>x.budget&&x.budget.id===bid);return p?p.id:null;}
@@ -5255,7 +5370,7 @@ function bilSave(now){clearTimeout(bilTm);bilTm=null;if(now)persist();else bilTm
 function bilGo(view,id,o){Object.assign(bv,{view,id:id||null},o||{});renderBilling();try{window.scrollTo(0,0);}catch(_){}}
 function bilOpen(id){const iv=bilIv(id);if(!iv)return;if(iv.no)bilGo('detail',id);else bilEdit(id);}
 function bilEdit(id){const iv=bilIv(id);bilGo('edit',id,{snap:JSON.stringify(iv),nc:null,ce:false});}
-function bilNew(o){const iv=bilBlank(o);bv.tmp=iv;bilGo('edit',iv.id,{snap:null,nc:null,ce:false});}
+function bilNew(o){const iv=bilBlank(o);bv.tmp=iv;bilGo('edit',iv.id,{snap:null,nc:null,ce:false,fc:true});}
 function bilLeave(go){const iv=bilIv(bv.id),ncT=bv.nc&&Object.values(bv.nc).some(v=>String(v||'').trim());
   const done=()=>{bv.snap=undefined;bv.nc=null;bv.ce=false;bv.tmp=null;go();};
   if(!iv||iv.no){done();return;}
@@ -5277,9 +5392,16 @@ function renderBilling(el){el=el||$('#v-billing');if(!el)return;
   if(bv.view==='detail'&&iv&&!iv.no)bv.view='edit';
   const h=bv.view==='edit'?bilEditor(iv):bv.view==='detail'?bilDetail(iv):bv.view==='pdf'?bilPdfView(iv):bilList();
   el.innerHTML=`<div class="bil bil-v-${bv.view}">${h}</div>`;
-  if(bv.view==='pdf')bilScale(el);}
+  if(bv.view==='pdf')bilScale(el);
+  bilAbh();
+  if(bv.fc&&bv.view==='edit'){bv.fc=false;const go=()=>{try{window.scrollTo(0,0);}catch(_){}const c=$('#bil-cust');if(c&&document.activeElement!==c)try{c.focus({preventScroll:true});}catch(_){}};go();setTimeout(go,0);setTimeout(go,120);}}
+/* "issued / voided but not saved for the team" banner (stays until the team save works) */
+function bilUnsBan(ids){if(!dirty){bilUns.clear();return '';}let h='';bilUns.forEach((u,id)=>{if(ids&&!ids.includes(id)&&!ids.includes(u.copy))return;if(!bilB().invoices.some(x=>x.id===id&&x.no===u.no&&(u.kind!=='fix'||x.void)))return;
+  h+=`<div class="bil-banner red bil-unsaved" role="alert"><b>${esc(u.no)} is ${u.kind==='fix'?'void':'issued'} but NOT saved for the team yet — click Save for team now.</b> ${u.kind==='fix'?'Until it is saved, someone else could still see it as not void.':'Don’t send it until it is saved.'} <button type="button" class="ghost bil-pri bil-sm" data-act="bil-teamsave" data-id="${id}">Save for team</button></div>`;});return h;}
+async function bilTeamSave(){let ok=false;try{ok=(await saveTeam())===true;}catch(e){ok=false;}return ok;}
 function bilScale(root){(root||document).querySelectorAll('.bil-paperwrap').forEach(w=>{const s=w.querySelector('.bil-paperscale');if(!s)return;const k=Math.min(1,w.clientWidth/816)||1;s.style.transform=k<1?`scale(${k})`:'';w.style.height=(s.firstElementChild?s.firstElementChild.offsetHeight*k:1056*k)+'px';});}
-addEventListener('resize',()=>{if(curView==='billing'||!$('#comodal').hidden)bilScale();});
+function bilAbh(){const a=document.querySelector('#v-billing .bil-actbar');if(a)document.body.style.setProperty('--bil-abh',a.offsetHeight+'px');}
+addEventListener('resize',()=>{if(curView==='billing'||!$('#comodal').hidden)bilScale();if(curView==='billing')bilAbh();});
 
 /* ---------- list ---------- */
 function bilList(){const B=bilB(),L=B.invoices,nx=bilNext(),mo=today().slice(0,7);
@@ -5287,11 +5409,12 @@ function bilList(){const B=bilB(),L=B.invoices,nx=bilNext(),mo=today().slice(0,7
   L.forEach(iv=>{const s=bilSt(iv),T=bilTot(iv);if(s==='draft'){dr++;return;}if(s==='void')return;if(bilUnsent(iv))ns++;
     if(T.owing>0.005){out+=T.owing;outN++;}if(s==='overdue'){od+=T.owing;odN++;}
     iv.payments.forEach(p=>{if(String(p.date||'').slice(0,7)===mo){pm+=+p.amt||0;pmN++;}});});
-  const cnt={all:L.length,tosend:dr+ns,sent:0,overdue:0,paid:0,void:0,owing:outN};
-  L.forEach(iv=>{const s=bilSt(iv);if(s==='sent'||s==='partly')cnt.sent++;if(s==='overdue')cnt.overdue++;if(s==='paid')cnt.paid++;if(s==='void')cnt.void++;});
+  // one rule for chip counts and the filtered rows: a void invoice only ever matches All and Void
+  const inF=(iv,f)=>{const s=bilSt(iv);if(f==='all')return true;if(s==='void'||iv.void)return f==='void';
+    return f==='tosend'?(s==='draft'||bilUnsent(iv)):f==='sent'?(s==='sent'||s==='partly'):f==='overdue'?s==='overdue':f==='paid'?s==='paid':f==='owing'?(s!=='draft'&&bilTot(iv).owing>0.005):false;};
+  const cnt={};['all','tosend','sent','overdue','paid','void','owing'].forEach(f=>{cnt[f]=L.filter(iv=>inF(iv,f)).length;});
   const fl=bv.flt,q=bv.q.trim().toLowerCase();
-  const keep=iv=>{const s=bilSt(iv);if(fl==='tosend'&&!(s==='draft'||bilUnsent(iv)))return false;if(fl==='sent'&&!(s==='sent'||s==='partly'))return false;
-    if(fl==='overdue'&&s!=='overdue')return false;if(fl==='paid'&&s!=='paid')return false;if(fl==='void'&&s!=='void')return false;if(fl==='owing'&&(s==='draft'||s==='void'||bilTot(iv).owing<=0.005))return false;
+  const keep=iv=>{if(!inF(iv,fl))return false;
     if(q){const c=bilCustOf(iv)||{};if(![iv.no,c.name,iv.job,bilProj(iv)].some(x=>String(x||'').toLowerCase().includes(q)))return false;}return true;};
   const rows=L.filter(keep).sort((a,b)=>{if(!a.no!==!b.no)return a.no?1:-1;return String(b.no||'').localeCompare(String(a.no||''))||String(b.date||'').localeCompare(String(a.date||''));});
   const monthName=new Date(today()+'T12:00:00').toLocaleDateString('en-US',{month:'long'});
@@ -5313,7 +5436,7 @@ function bilList(){const B=bilB(),L=B.invoices,nx=bilNext(),mo=today().slice(0,7
     return `<div class="bil-icard${iv.void?' bil-isvoid':''}" data-act="bil-open" data-id="${iv.id}" role="button" tabindex="0"><div class="bil-r1"><b>${esc(c.name||'No customer yet')}</b><span class="bil-tot num">${m(T.total)}</span></div>
       <div class="bil-r2"><span>${esc(iv.job||'Untitled')}</span>${(s==='overdue'||s==='partly')&&T.paid>0.005?`<span class="bil-s num">${m(T.owing)} left</span>`:''}</div><div class="bil-s">${meta}</div>
       <div class="bil-r3"><span>${bilPills(iv)}</span>${next(iv)}</div></div>`;};
-  return `<div class="bil-pagehead"><div><h2 class="bil-h">Customer invoices</h2><p class="lead">Invoices <b>we send to customers</b> for small jobs and after-sale upgrades. Supplier invoices stay inside each budget.</p></div>
+  return `${bilUnsBan()}<div class="bil-pagehead"><div><h2 class="bil-h cotitle">Customer invoices</h2><p class="lead">Invoices <b>we send to customers</b> for small jobs and after-sale upgrades. Supplier invoices stay inside each budget.</p></div>
     <div class="bil-right"><button type="button" class="bil-nextno" data-act="bil-settings" aria-label="Billing settings. Next number ${nx.no}">Next number <b>${nx.no}</b> <span aria-hidden="true">⚙</span></button><button type="button" class="ghost bil-pri" data-act="bil-new">+ New invoice</button></div></div>
   <div class="tiles bil-tiles">${tile('owing','','Outstanding (not paid yet)',m(out),outN+' invoice'+(outN===1?'':'s'))}${tile('overdue',' bil-warn','Overdue',m(od),odN?odN+' invoice'+(odN===1?'':'s')+' past their due date':'Nothing past due')}
     ${tile('paid','','Paid this month',m(pm),pmN+' payment'+(pmN===1?'':'s')+' in '+monthName)}${tile('tosend','','To send',String(dr+ns),dr+' draft'+(dr===1?'':'s')+' · '+ns+' issued, not sent yet')}</div>
@@ -5342,7 +5465,7 @@ function bilEditor(iv){const T=bilTot(iv),nx=bilNext(),se=bilSe(),co=se.company,
       ${l.src?`<div class="bil-srcnote">From approved buyer upgrade${up?': '+esc(up.it.cat||'')+' · '+esc(up.it.name||''):' (no longer in the budget)'}${up&&iv.gst?` · ${m(+up.u.amt||0)} with GST in the budget, so ${m(r2((+up.u.amt||0)/1.05))} before GST`:''}</div>`:''}</div>`;}).join('');
   const gstNote=!iv.gst?'GST not charged. The invoice says “GST not charged”.':co.gstNo?`GST no. ${esc(co.gstNo)} is printed on the invoice.`:`No GST number yet. <button type="button" class="linkbtn" data-act="bil-settings">Add it in Billing settings</button> before you issue.`;
   return `<button type="button" class="bil-back" data-act="bil-leave">← All customer invoices</button>
-  <div class="bil-edhead"><h2 class="bil-h">Customer invoice</h2><span class="bil-pill draft">Draft</span></div>
+  ${bilUnsBan([iv.id])}<div class="bil-edhead"><h2 class="bil-h cotitle">Customer invoice</h2><span class="bil-pill draft">Draft</span></div>
   <p class="bil-sub2">No number yet. It gets <b class="bil-mono">${nx.no}</b> (the next number) when you issue it.</p>
   ${rep?`<div class="bil-banner">Corrected copy of <b>${esc(rep.no||'')}</b>, which is now void. <button type="button" class="linkbtn" data-act="bil-open" data-id="${rep.id}">Open ${esc(rep.no||'')}</button></div>`:''}
   <div class="card"><h3 class="bil-h3"><span class="bil-step">1</span>Who is it for?</h3>
@@ -5413,7 +5536,7 @@ function bilDetail(iv){const T=bilTot(iv),s=bilSt(iv),c=bilCustOf(iv)||{},pj=bil
   const dueS=s==='paid'?'Paid':s==='void'?'Void':late>0?`<span class="bil-late">${late} day${late===1?'':'s'} late</span>`:+iv.terms?(dt===0?'Due today':'Due in '+dt+' day'+(dt===1?'':'s')):'On receipt';
   const md=bilDefMode(iv),sendL={invoice:'Send invoice…',reminder:'Send a reminder…',resend:'Resend…'}[md];
   const acts=iv.void?`<button type="button" class="ghost" data-act="bil-pdf">View PDF</button>`:
-    `<button type="button" class="ghost${s==='notsent'||s==='overdue'?' bil-pri':''}" data-act="bil-send" data-id="${iv.id}" data-m="${md}">${sendL}</button>
+    `<button type="button" class="ghost${(s==='notsent'||s==='overdue')&&!(dirty&&bilUns.has(iv.id))?' bil-pri':''}" data-act="bil-send" data-id="${iv.id}" data-m="${md}">${sendL}</button>
      ${T.owing>0.005?`<button type="button" class="ghost${s==='sent'||s==='partly'?' bil-pri':''}" data-act="bil-pay" data-id="${iv.id}">Record payment…</button>`:''}
      <button type="button" class="ghost" data-act="bil-pdf">View PDF</button>
      ${T.paid>0.005?`<button type="button" class="ghost" data-act="bil-send" data-id="${iv.id}" data-m="receipt">Send a receipt…</button>`:''}
@@ -5421,7 +5544,7 @@ function bilDetail(iv){const T=bilTot(iv),s=bilSt(iv),c=bilCustOf(iv)||{},pj=bil
   const lines=iv.lines.map(l=>`<div class="bil-dl"><div>${esc(l.d||'')}<span class="bil-s">${esc(fmtN(+l.q||0))} × ${m(+l.p||0)}</span></div><b class="num">${m(bilLineAmt(l))}</b></div>`).join('');
   const pays=iv.payments.length?iv.payments.map(p=>`<div class="bil-dl"><div><b>${m(+p.amt||0)}</b><span class="bil-s">${esc([bilD(p.date),p.method,p.ref?'ref '+p.ref:''].filter(Boolean).join(' · '))}</span></div><button type="button" class="x" data-act="bil-paydel" data-id="${iv.id}" data-p="${p.id}" aria-label="Remove payment of ${m(+p.amt||0)}">×</button></div>`).join(''):'<p class="bil-note">No payments recorded yet.</p>';
   const hist=iv.hist.map((h,i)=>[h,i]).reverse().map(([h,i])=>bilHistItem(h,i,iv)).join('');
-  return `<button type="button" class="bil-back" data-act="bil-back">← All customer invoices</button>${ban}
+  return `<button type="button" class="bil-back" data-act="bil-back">← All customer invoices</button>${bilUnsBan([iv.id])}${ban}
   <div class="bil-dgrid"><div><div class="card"><div class="bil-dhead"><span class="bil-bigno${iv.void?' bil-strike':''}">${esc(iv.no)}</span>${bilPills(iv)}<span class="bil-lock">🔒 Number can't be changed or reused</span></div>
       <h3 class="bil-h3 bil-job">${esc(iv.job||'Untitled')}</h3><div>${esc(c.name||'')}${pj?' · '+esc(pj):''}</div>
       <div class="tiles bil-dtiles"><div class="tile bil-tile plain"><span class="lbl">Total</span><span class="v">${m(T.total)}</span></div><div class="tile bil-tile plain"><span class="lbl">Paid</span><span class="v">${m(T.paid)}</span></div>
@@ -5527,20 +5650,21 @@ async function bilDownload(iv,h){const md=bilModel(iv,h?{paidThen:h.paidThen||0,
 /* ---------- dialogs ---------- */
 function bilDlg(title,sub,body,foot,o){o=o||{};coOpen(`<div class="bil-m${o.sm?' sm':''}" id="${o.id||'bil-dlg'}"><div class="bil-mh"><div><h2 id="comt">${title}</h2>${sub?`<p class="bil-s">${sub}</p>`:''}</div><button type="button" class="bil-mx" data-act="bil-x" aria-label="Close">×</button></div><div class="bil-mb">${body}</div>${foot?`<div class="bil-mf">${foot}</div>`:''}</div>`,{guard:o.guard,onClose:o.onClose});
   const fc=$('#cobody').querySelector(o.focus||'.bil-mb input:not([readonly]):not([type=checkbox]),.bil-mb select,.bil-mb textarea,.bil-mf .bil-pri');if(fc)setTimeout(()=>{try{fc.focus({preventScroll:true});}catch(_){}},0);}
-function bilSettings(miss){miss=miss||[];const se=bilSe(),co=se.company,nx=bilNext(),lk=bilLocked(),y=bilYear(),open=bv.setOpen||(bv.setOpen={nums:1});
+function bilSettings(miss){miss=miss||[];bv.setDone=false;const se=bilSe(),co=se.company,nx=bilNext(),lk=bilLocked(),y=bilYear(),open=bv.setOpen||(bv.setOpen={nums:1});
   const yrs=Object.keys(se.counters||{}).sort().reverse().filter(k=>+se.counters[k]>0);
   const ML={name:'company name',addr:'address',gstNo:'GST number'};
   const tpl=k=>{const t=bilTpl(k),ch=!!(se.templates||{})[k];return `<div class="bil-tplbox"><b>${BIL_TPLN[k]}</b>${ch?` <button type="button" class="linkbtn" data-act="bil-tplreset" data-k="${k}">Reset to the standard wording</button>`:''}${bilFld('Subject','tpl.'+k+'.subject',t.subject)}${bilFld('Message','tpl.'+k+'.body',t.body,{ta:1,rows:8})}</div>`;};
   bilDlg('Billing settings','',`${miss.length?`<div class="bil-banner red">Before you can issue, fill in the ${miss.map(k=>ML[k]).join(', ')}. They are printed on the invoice.</div>`:''}
     <details class="bil-set" data-k="nums"${open.nums?' open':''}><summary>Invoice numbers</summary><div class="bil-nextbox"><span>Next invoice will be</span><b class="bil-bigprev" id="bil-se-next">${nx.no}</b></div>
       <div class="bil-g3">${bilFld('Prefix','se.prefix',se.prefix,{ro:lk})}<label class="bil-f"><span>Year</span><span class="in ro"><input readonly value="${y}"></span></label><label class="bil-f"><span>Issued so far</span><span class="in ro"><input readonly value="${+se.counters[y]||0}"></span></label></div>
-      <p class="bil-note">${lk?'🔒 Locked since the first invoice was issued. ':'You can change the prefix until the first invoice is issued. '}Numbers go up by one each time an invoice is issued, never skip and never repeat. A voided invoice keeps its number. The count starts again at 0001 each January with the new year in the number.</p>
+      <p class="bil-note">${lk?'🔒 Locked since the first invoice was issued. ':'You can change the prefix until the first invoice is issued. '}Numbers go up by one each time an invoice is issued and never repeat (if a save fails and is discarded, that number is skipped, never reused). A voided invoice keeps its number. The count starts again at 0001 each January with the new year in the number.</p>
       ${yrs.length?`<p class="bil-note">${yrs.map(k=>`${k}: ${+se.counters[k]} issued, next ${k===y?nx.no:bilFmtNo(se.prefix,k,+se.counters[k]+1)}`).join(' · ')}</p>`:''}</details>
     <details class="bil-set" data-k="co"${open.co||miss.length?' open':''}><summary>Company details printed on the invoice</summary><p class="bil-note">Issued invoices keep the details they were issued with, so changing these never changes an old invoice.</p>
       <div class="fields bil-fields">${bilFld('Company name','co.name',co.name||'',{miss:miss.includes('name'),cls:'bil-wide'})}${bilFld('Address','co.addr',co.addr||'',{ta:1,rows:2,miss:miss.includes('addr'),cls:'bil-wide'})}${bilFld('Phone','co.phone',co.phone||'',{type:'tel'})}${bilFld('Email','co.email',co.email||'',{type:'email'})}${bilFld('GST number','co.gstNo',co.gstNo||'',{miss:miss.includes('gstNo'),ph:'e.g. 12345 6789 RT0001'})}</div>
       <b class="bil-subh">How to pay (defaults for new invoices)</b><div class="fields bil-fields">${bilFld('E-transfer to','co.etransfer',co.etransfer||'',{type:'email'})}${bilFld('Cheque payable to','co.chequeTo',co.chequeTo||'')}</div></details>
     <details class="bil-set" data-k="tpl"${open.tpl?' open':''}><summary>Email wording (templates)</summary><p class="bil-note">Fill-in words are replaced when you send:</p><div class="bil-vars">${BIL_WORDS.map(([w,d])=>`<code title="${d}">${w}</code>`).join('')}</div>${['invoice','resend','reminder','receipt'].map(tpl).join('')}</details>`,
-    `<button type="button" class="ghost bil-pri" data-act="bil-x">Done</button>`,{id:'bil-settings',onClose:()=>{if(curView==='billing')renderBilling();},focus:miss.length?'.bil-miss input,.bil-miss textarea':'.bil-mf .bil-pri'});}
+    `<button type="button" class="ghost bil-pri" data-act="bil-setdone">Done</button>`,{id:'bil-settings',onClose:()=>{const done=bv.setDone;bv.setDone=false;if(curView!=='billing')return;renderBilling();
+      if(miss.length&&done&&bv.view==='edit'){const iv=bilIv(bv.id);if(iv&&!iv.no&&!bilMissing(iv).length)bilIssueAsk();}},focus:miss.length?'.bil-miss input,.bil-miss textarea':'.bil-mf .bil-pri'});}
 function bilPicker(all){const iv=bilIv(bv.id);if(!iv)return;bpk=bpk&&bpk.id===iv.id?bpk:{id:iv.id,tick:new Set()};const pb=iv.proj&&bilBudOfProj(iv.proj);if(all==null)all=!pb;bpk.all=all;
   const groups=new Map();
   (store.budgets||[]).forEach(b=>{if(!all&&b.id!==pb)return;const v=curVerOf(b);if(!v)return;v.items.forEach(it=>upsOf(it).forEach(u=>{if(u.by!=='Buyer'||u.status!=='Approved')return;
@@ -5570,13 +5694,19 @@ function bilIssueAsk(){const iv=bilIv(bv.id);if(!iv||iv.no)return;const T=bilTot
     <li>Issuing <b>saves all unsaved changes for the team now</b>${dirty?' (your other unsaved changes too)':''}, so nobody else can get the same number.${artifact?'':' Team save isn’t available in this view, so it stays on this device until you click Save for team.'}</li></ul>`,
     `<button type="button" class="ghost" data-act="bil-x">Go back</button><button type="button" class="ghost bil-pri" data-act="bil-issuego">Issue as ${nx.no}</button>`,{sm:1,id:'bil-issue'});}
 async function bilIssueGo(){const iv=bilIv(bv.id);if(!iv||iv.no)return;bilTouch();const se=bilSe(),nx=bilNext(),c=bilB().customers.find(x=>x.id===iv.cust),h=bilHowOf(iv);
-  se.counters[nx.y]=nx.n;iv.no=nx.no;iv.issuedAt=new Date().toISOString();iv.etransfer=h.et;iv.chequeTo=h.ch;
+  se.counters[nx.y]=nx.n;bilHwSet(nx.y,nx.n);iv.no=nx.no;iv.issuedAt=new Date().toISOString();iv.etransfer=h.et;iv.chequeTo=h.ch;
   iv.issuedWith={company:JSON.parse(JSON.stringify(se.company||{})),customer:c?JSON.parse(JSON.stringify(c)):{}};iv.hist.push({t:'issued',at:iv.issuedAt,no:iv.no});
   clearTimeout(bilTm);bilTm=null;persist();coClose();bv.snap=undefined;bv.nc=null;bv.view='detail';renderBilling();
   const no=iv.no,id=iv.id;
-  if(artifact){const ok=await saveTeam();status(ok?`Issued ${no} and saved for the team.`:`Issued ${no}, but the team save didn’t work. Click Save for team before anyone else issues.`,ok?'ok':'warn');}
+  if(artifact){bilUns.set(id,{no,kind:'issue'});const ok=await bilTeamSave();
+    if(!ok){if(curView==='billing'){renderBilling();try{window.scrollTo(0,0);}catch(_){}}status(`${no} is issued but NOT saved for the team yet. Click Save for team now, and don’t send it until it is saved.`,'warn');return;}
+    bilUns.delete(id);status(`Issued ${no} and saved for the team.`,'ok');}
   else status(`Issued ${no}. Saved on this device only; click Save for team.`,'warn');
   if(curView==='billing'){renderBilling();if(bilIv(id))bilSend(id,'invoice');}}
+async function bilRetrySave(id){const u=bilUns.get(id);const ok=await bilTeamSave();if(curView==='billing')renderBilling();
+  if(!ok){status('The team save still didn’t work. Your changes are on this device only. Try Save for team again.','warn');return;}
+  bilUns.delete(id);status(u?`${u.no} is saved for the team.`:'Saved for the team.','ok');
+  if(u&&u.kind==='issue'&&curView==='billing'){const iv=bilIv(id);if(iv&&bilUnsent(iv)){bv.view='detail';bv.id=id;renderBilling();bilSend(id,'invoice');}}}
 function bilSendRead(){if(!bs)return;const g=id=>{const e=$('#'+id);return e?e.value:null;};const t=g('bil-s-to'),c=g('bil-s-cc'),s=g('bil-s-subj'),b=g('bil-s-body');if(t!=null)bs.to=t;if(c!=null)bs.cc=c;if(s!=null)bs.subject=s;if(b!=null)bs.body=b;}
 function bilSend(id,mode){const iv=bilIv(id);if(!iv||!iv.no||iv.void)return;mode=mode||bilDefMode(iv);if(mode==='invoice'&&bilSends(iv).length)mode='resend';
   const t=bilTpl(mode),c=bilCustOf(iv)||{};bs={id,mode,step:1,how:'email',showCc:false,to:c.email||'',cc:'',subject:bilFill(t.subject,iv),body:bilFill(t.body,iv),typed:false,prev:false,words:false,saved:false,mailto:''};bilSendDraw();}
@@ -5630,16 +5760,22 @@ function bilPayGo(id){const v=bilPayAfter();if(v==null){const a=$('#bil-p-amt');
   status(`Payment of ${m(v)} recorded on ${iv.no}.`);if(rc)bilSend(id,'receipt');}
 function bilVoidDlg(fix){const iv=bilIv(bv.id);if(!iv||!iv.no||iv.void)return;if(iv.payments.length){status('This invoice has payments, so it can’t be voided. Remove the payment first.','warn');return;}
   const nx=bilNext(),sent=bilSends(iv).length,R=fix?['Wrong amount','Wrong customer','Wrong job or description','Wrong date or terms','Other']:['Job cancelled','Sent by mistake','Duplicate invoice','Other'];
-  const body=fix?`<p>An issued invoice can't be edited, so this does two things:</p><ol class="bil-ul"><li><b>${esc(iv.no)}</b> is marked <b>VOID</b>. It stays in the list and its number is never used again.</li><li>A <b>draft copy</b> opens for you to correct. It gets the next number (${nx.no}) when you issue it.</li></ol>`
+  const body=fix?`<p>An issued invoice can't be edited, so this does two things:</p><ol class="bil-ul"><li><b>${esc(iv.no)}</b> is marked <b>VOID</b>. It stays in the list and its number is never used again.</li><li>A <b>draft copy</b> opens for you to correct. It gets the next number (${nx.no}) when you issue it.</li><li>This <b>saves all unsaved changes for the team now</b>${dirty?' (your other unsaved changes too)':''}, so everyone sees ${esc(iv.no)} as void.${artifact?'':' Team save isn’t available in this view, so it stays on this device until you click Save for team.'}</li></ol>`
     :`<p><b>${esc(iv.no)}</b> stays in the list marked <b>VOID</b>, and its number is never used again. Nothing replaces it.</p>`;
   bilDlg((fix?'Fix a mistake on ':'Void ')+esc(iv.no)+(fix?'':'?'),'',body+`<label class="bil-f"><span>Why? (kept in the history)</span><span class="in"><select id="bil-v-why">${R.map(x=>`<option>${x}</option>`).join('')}</select></span></label><label class="bil-f"><span>More detail (optional)</span><span class="in"><input id="bil-v-more"></span></label>${sent?'<p class="bil-note">This invoice was already sent to the customer. Let them know to ignore it.</p>':''}`,
     `<button type="button" class="ghost" data-act="bil-x">Go back</button><button type="button" class="ghost bil-danger" data-act="bil-voidgo" data-fix="${fix?1:0}">${fix?'Void and start corrected copy':'Void invoice'}</button>`,{sm:1,id:'bil-void',focus:'#bil-v-why',
     guard:()=>{const e=$('#bil-v-more');if(e&&e.value.trim()){askDiscard(()=>coClose());return true;}return false;}});}
-function bilVoidGo(fix){const iv=bilIv(bv.id);if(!iv||iv.void||iv.payments.length)return;const why=$('#bil-v-why').value,more=$('#bil-v-more').value.trim(),reason=why+(more?': '+more:''),at=new Date().toISOString();
+async function bilVoidGo(fix){const iv=bilIv(bv.id);if(!iv||iv.void||iv.payments.length)return;const why=$('#bil-v-why').value,more=$('#bil-v-more').value.trim(),reason=why+(more?': '+more:''),at=new Date().toISOString();
   iv.void={date:today(),reason};iv.hist.push({t:'void',at,reason});
   if(fix){const n=bilBlank({cust:iv.cust,job:iv.job,proj:iv.proj,date:today(),terms:iv.terms,gst:iv.gst,gstRate:iv.gstRate,lines:JSON.parse(JSON.stringify(iv.lines)),notes:iv.notes,etransfer:iv.etransfer,chequeTo:iv.chequeTo,replaces:iv.id,hist:[{t:'created',at,note:'Corrected copy of '+iv.no}]});
     if(!bilB().customers.some(c=>c.id===n.cust)&&iv.issuedWith&&iv.issuedWith.customer&&iv.issuedWith.customer.id){bilB().customers.push(JSON.parse(JSON.stringify(iv.issuedWith.customer)));}
-    iv.replacedBy=n.id;iv.hist.push({t:'fixed',at,note:'Corrected copy started as a draft'});bilB().invoices.push(n);persist();coClose();bilGo('edit',n.id,{snap:JSON.stringify(n),nc:null,ce:false});status(iv.no+' is void. Correct the copy, then issue it.');return;}
+    iv.replacedBy=n.id;iv.hist.push({t:'fixed',at,note:'Corrected copy started as a draft'});bilB().invoices.push(n);persist();coClose();bilGo('edit',n.id,{snap:JSON.stringify(n),nc:null,ce:false});
+    const no=iv.no,id=iv.id;
+    if(artifact){bilUns.set(id,{no,kind:'fix',copy:n.id});const ok=await bilTeamSave();
+      if(!ok){if(curView==='billing'){renderBilling();try{window.scrollTo(0,0);}catch(_){}}status(`${no} is void but NOT saved for the team yet. Click Save for team now.`,'warn');return;}
+      bilUns.delete(id);if(bv.view==='edit'&&bv.id===n.id)bv.snap=JSON.stringify(bilIv(n.id));if(curView==='billing')renderBilling();status(no+' is void and saved for the team. Correct the copy, then issue it.','ok');}
+    else status(no+' is void. Correct the copy, then issue it. Saved on this device only; click Save for team.','warn');
+    return;}
   persist();coClose();renderBilling();status(iv.no+' is void. Its number stays used.');}
 
 /* ---------- budget hook: called from upPanel (mods/billing.edits.py) ---------- */
@@ -5652,7 +5788,7 @@ function bilToBilling(fn){const go=()=>{fn();navOK=true;if(location.hash==='#bil
 function bilBillUp(bid,lid,upid){const f=bilUpFind({budgetId:bid,lineId:lid,upgradeId:upid});if(!f)return;const a=+f.u.amt||0;
   bilToBilling(()=>{if(bilUpUse(bid,lid,upid)){bilOpen(bilUpUse(bid,lid,upid).id);return;}
     const iv=bilBlank({job:f.u.name||'',proj:bilProjOfBud(bid),lines:[{d:f.u.name||'Upgrade',q:1,p:r2(a/1.05),src:{budgetId:bid,lineId:lid,upgradeId:upid}}]});
-    bilB().invoices.push(iv);persist();bv.tmp=null;Object.assign(bv,{view:'edit',id:iv.id,snap:null,nc:null,ce:false});status('Draft invoice started from the upgrade. Choose the customer.');});}
+    bilB().invoices.push(iv);persist();bv.tmp=null;Object.assign(bv,{view:'edit',id:iv.id,snap:null,nc:null,ce:false,fc:true});status('Draft invoice started from the upgrade. Choose the customer.');});}
 
 /* ---------- events (one delegated listener per type) ---------- */
 function bilScope(t){return t&&t.closest&&t.closest('#v-billing,#comodal,#v-budget');}
@@ -5681,6 +5817,8 @@ function bilAct(a,b){const id=b.dataset.id;
   case 'dl':bilDownload(bilIv(id),bv.hist!=null?bilIv(id).hist[bv.hist]:null);return;
   case 'issue':bilIssueAsk();return;
   case 'issuego':bilIssueGo();return;
+  case 'teamsave':bilRetrySave(id);return;
+  case 'setdone':bv.setDone=true;coRequestClose();return;
   case 'send':bilSend(id,b.dataset.m);return;
   case 'sndcc':bilSendRead();bs.showCc=true;bs.focus='#bil-s-cc';bilSendDraw();return;
   case 'sndwords':bilSendRead();bs.words=!bs.words;bs.focus='[data-act="bil-sndwords"]';bilSendDraw();return;
@@ -5743,7 +5881,7 @@ function billDiff(A,B,add,J){const S='Billing',a=(A&&A.billing)||{},b=(B&&B.bill
     ((x&&x.payments)||[]).forEach(p=>{if(!pb.has(p.id))add(S,'Payment '+m(+p.amt||0)+' removed from '+(y.no||''),'del');});
     (y.hist||[]).slice(((x&&x.hist)||[]).length).forEach(h=>{if(SENT[h.t])add(S,(y.no||'')+' marked as '+SENT[h.t]+' '+(h.to||'(no address)'),'');});});
   (a.invoices||[]).forEach(x=>{if(!(b.invoices||[]).some(y=>y.id===x.id))add(S,'Deleted draft invoice: '+nm(a,x),'del');});}
-try{window.__bil={bv:()=>bv,model:id=>bilModel(bilIv(id)),pdf:(id,h)=>{const iv=bilIv(id);return bilPdf(bilModel(iv,h!=null?{paidThen:iv.hist[h].paidThen||0,hist:true}:{}));},st:id=>bilSt(bilIv(id)),tot:id=>bilTot(bilIv(id)),next:()=>bilNext().no,fill:bilFill};}catch(_){}
+try{window.__bil={bv:()=>bv,toast:(t,k)=>status(t,k),first:bilFirst,file:id=>bilFile(bilIv(id)),uns:()=>[...bilUns.keys()],model:id=>bilModel(bilIv(id)),pdf:(id,h)=>{const iv=bilIv(id);return bilPdf(bilModel(iv,h!=null?{paidThen:iv.hist[h].paidThen||0,hist:true}:{}));},st:id=>bilSt(bilIv(id)),tot:id=>bilTot(bilIv(id)),next:()=>bilNext().no,fill:bilFill};}catch(_){}
 /* ==================== MODULE: backup ==================== */
 /* ---- Backups: structured Drive folders + company backup sheet (agent "backup") ----
    Drive layout under BACKUP_FOLDER:  "Budget sheets" (new per-budget sheets), "Company" ("Company – backup" sheet),

@@ -23,13 +23,13 @@ draft is dropped; otherwise "Keep changes and close" / "Undo my changes and clos
 ## 11.4 Numbers
 `PREFIX-YYYY-NNNN` (e.g. EC-2026-0001), per-year counter in `settings.counters`, year = year of issue. Given only
 at Issue, skipping any number already used; never reused; a void keeps its number. Only drafts can be deleted.
-Prefix locks after the first issue.
+Prefix locks after the first issue. Each device also keeps the highest number it issued per year (localStorage `ec-bill-hw`); the next number is max(counter, highest in store, that mark) + 1, so a number is never reused even if a failed save is discarded (that number is then skipped).
 
 ## 11.5 Issue
 Confirm dialog: the number is permanent, and issuing saves all unsaved changes for the team now. Needs company
 name, address and (with GST) GST number, else Billing settings opens with those fields highlighted. Then: assign
 number, freeze `issuedWith` (company + customer), history `issued`, `persist()`, `await saveTeam()` when the
-artifact runtime exists (else "Saved on this device only; click Save for team"), then the Send dialog.
+artifact runtime exists (else "Saved on this device only; click Save for team"), then the Send dialog. If the team save fails, Send does not open; a red banner "EC-… is issued but NOT saved for the team yet" with its own Save for team button stays on the invoice and the list until a save works or Discard.
 
 ## 11.6 Fix a mistake / Void
 Issued invoices cannot be edited. Not offered once payments exist. "Fix a mistake" voids and opens a linked draft
