@@ -9,6 +9,12 @@
 //      check 'Summary (updating)'!A2 is not empty, delete the old data tabs + rename/unhide the new ones in ONE batchUpdate,
 //      check 'Summary'!A2 shows this backup time, then append the restore point ('Backup data') and the log line ('Backup log')
 // Never touches any other tab; never changes the store (a new sheet id is reported, like the Claude task does).
+//
+// Then the company sheet ("Company – backup" in the "Company" sub-folder of the backup folder), when the app has
+// buildCompanySheets() inside its SHEETS markers and the store has company data (customer invoices, customers, company
+// payments, vendors): skipped when the last 'Backup log' row has the same data check (column F) and either the same
+// savedAt (column G) or is < 2 hours old; otherwise every tab is written IN PLACE (no tab is ever deleted) and a log row
+// is appended. Daily snapshots + 30-day retention are done by the Claude task only for now (see daily-backup-task.md).
 import { loadEngine, zonedNow } from './engine.mjs';
 import { callTool } from './tools.mjs';
 
@@ -16,6 +22,15 @@ const colL = (n) => { let s = ''; while (n > 0) { const r = (n - 1) % 26; s = St
 const vals = (r) => (r && r.payload && r.payload.values) || [];
 const tabsOf = (r) => ((r && r.payload && r.payload.sheets) || []).map((s) => s.properties || s).filter((p) => p && p.title != null);
 const minutesBetween = (a, b) => { const p = (s) => { const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2}) (\d{1,2}):(\d{2})/); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : NaN; }; return (p(b) - p(a)) / 60000; };
+
+const FOLDER_MIME = 'application/vnd.google-apps.folder';
+// company builders from the app (null when the published app does not have them yet)
+export function loadCompany(html) {
+  const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i + a.length); return i < 0 || j < 0 ? '' : html.slice(i + a.length, j); };
+  const src = cut('/*BACKUP*/', '/*ENDBACKUP*/') + cut('/*SHEETS*/', '/*ENDSHEETS*/');
+  if (!/function buildCompanySheets\(/.test(src)) return null;
+  return new Function(src + ';return {buildCompanySheets, coBackupInfo};')();
+}
 
 async function withRetry(fn, sleep) {
   let last;
@@ -84,6 +99,58 @@ export async function runDailyBackup({ store, appHtml, gapi, guard, cfg, now = n
       await S('append_values', { spreadsheetId: sid, range: "'Backup data'!A1", values: plan.data });
       await S('append_values', { spreadsheetId: sid, range: "'Backup log'!A1", values: plan.log });
       results.push({ ...res, status: 'backed up', when });
+    } catch (e) {
+      results.push({ ...res, status: 'failed', step: e && e.step, why: (e && (e.message || e.code)) || String(e) });
+    }
+  }
+  const co = loadCompany(appHtml);
+  if (co) {
+    const res = { budget: 'Company sheet', id: 'company' };
+    try {
+      const info = co.coBackupInfo(store);
+      if (!info.has) results.push({ ...res, status: 'skipped', why: 'no company data yet' });
+      else {
+        const q = (s) => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const find = async (parent, title, folder) => {
+          const r = await D('search_files', { query: "parentId = '" + parent + "' and title = '" + q(title) + "' and trashed = false" + (folder ? " and mimeType = '" + FOLDER_MIME + "'" : ''), pageSize: 5 });
+          return ((r.payload.files || [])[0] || {}).id || null;
+        };
+        let sid = store.coSheet || null;
+        if (!sid) {
+          if (!cfg.backupFolderId) throw { step: 'finding the sheet', message: 'no sheet id and no backup folder configured' };
+          let folder = (store.bkFolders || {}).company || null;
+          try {
+            if (!folder) folder = await find(cfg.backupFolderId, 'Company', true);
+            if (!folder) { folder = (await D('create_file', { title: 'Company', contentMimeType: FOLDER_MIME, parentId: cfg.backupFolderId })).payload.id; res.folderCreated = true; }
+          } catch (_) { folder = null; }
+          const title = 'Company – backup';
+          sid = (await find(cfg.backupFolderId, title)) || (folder ? await find(folder, title) : null);
+          if (!sid) { sid = (await D('create_file', { title, contentMimeType: 'application/vnd.google-apps.spreadsheet', parentId: folder || cfg.backupFolderId })).payload.id; res.created = true; }
+          res.note = 'company sheet not remembered in the calculator: click Back up now or Save for team so it stores the sheet id';
+        }
+        res.sheet = 'https://docs.google.com/spreadsheets/d/' + sid + '/edit';
+        let logRows = [];
+        try { logRows = vals(await S('get_values', { spreadsheetId: sid, range: "'Backup log'!A1:G" })); } catch (_) {}
+        const last = logRows.filter((r) => /^\d{4}-\d{2}-\d{2}/.test(String(r[0] || ''))).pop();
+        const age = last ? minutesBetween(String(last[0]), when) : NaN;
+        if (last && String(last[5] || '') === info.hash && (String(last[6] || '') === String(store.savedAt || '') || (age >= 0 && age < 120))) {
+          results.push({ ...res, status: 'skipped', why: 'nothing changed since the last backup' });
+        } else {
+          const ex = tabsOf(await S('get_spreadsheet', { spreadsheetId: sid, fields: ['sheets.properties.sheetId', 'sheets.properties.title'] }));
+          const plan = co.buildCompanySheets(store, 'Daily backup', when, ex);
+          if (plan.structure.length) await S('update_spreadsheet', { spreadsheetId: sid, requests: plan.structure });
+          for (const t of plan.perTab) {
+            const w = t.values[0] ? t.values[0].length : 1, qq = "'" + t.title.replace(/'/g, "''") + "'!";
+            for (let r = 0; r < t.values.length; r += 250) {
+              const part = t.values.slice(r, r + 250);
+              await S('update_values', { spreadsheetId: sid, range: qq + 'A' + (r + 1) + ':' + colL(w) + (r + part.length), values: part });
+            }
+            for (let k = 0; k < t.requests.length; k += 400) await S('update_spreadsheet', { spreadsheetId: sid, requests: t.requests.slice(k, k + 400) });
+          }
+          await S('append_values', { spreadsheetId: sid, range: "'Backup log'!A1", values: plan.log });
+          results.push({ ...res, status: 'backed up', when });
+        }
+      }
     } catch (e) {
       results.push({ ...res, status: 'failed', step: e && e.step, why: (e && (e.message || e.code)) || String(e) });
     }

@@ -4,14 +4,33 @@
 are the calculator's own backup sheets: **one Google Sheet per budget**, named `<budget name> – backup` (en dash), inside
 the backup Drive folder (`BACKUP_FOLDER` constant in the app; placeholder `YOUR_BACKUP_FOLDER_ID` in this repo). The
 invoice sheet and the retired master sheet are never written (`TC_RO`, and the server deny list in the AWS build). There
-is no master backup sheet any more (`opt.main` code path is kept but unused).
+is no master backup sheet any more (`opt.main` code path is kept but unused). The company records (customer invoices,
+company payments, vendors, payables) have one more backup sheet, `Company – backup` (7.8).
+
+**Folders (structured):** inside the backup folder the app and the daily task keep three sub-folders, found by title with
+Drive `search_files` (`parentId = '<folder>' and title = '<name>' and trashed = false and mimeType =
+'application/vnd.google-apps.folder'`) and made with `create_file` (folder mime type) when missing:
+
+| Sub-folder | Holds | Store field |
+|---|---|---|
+| `Budget sheets` | new per-budget sheets (`sheetFor` creates them here; older sheets stay in the root and are still found there first) | `store.bkFolders.budgets` |
+| `Company` | `Company – backup` | `store.bkFolders.company` (sheet id: `store.coSheet`) |
+| `Daily snapshots` | `planner-snapshot-YYYY-MM-DD-HHMM.json` files (7.9) | `store.bkFolders.snapshots` |
+
+Folder and sheet ids are additive store fields, saved like `budget.sheetId` (a new id = unsaved change, "click Save for
+team so the calculator remembers it"). Any folder failure (search or create) falls back to the backup folder itself and
+is not remembered, so a backup is never blocked by the folders (`bkFolder`, `bkSheetIn`).
 
 ## 7.1 When backups run
 * **Save for team** → backs up every budget first (failure = warning only, save continues).
 * **Back up now** (Backups window) → every budget, includes unsaved changes ("This includes your unsaved changes").
+* Both then back up the **company sheet** (7.8) when there is company data. A company failure is reported in the message
+  ("The backup of the company sheet stopped while …") and in the Backups window; it never undoes or blocks the budget
+  backups (a budget failure still lets the company sheet run, then the budget error is shown).
 * **Daily** at 22:37 America/Edmonton: Claude scheduled task ([../daily-backup-task.md](../daily-backup-task.md)) or, in
   the AWS build, the EventBridge Scheduler Lambda (`api/src/backup.mjs`). Skips a budget whose last log row is < 2 h old
-  or whose log column G equals the store `savedAt` (nothing changed).
+  or whose log column G equals the store `savedAt` (nothing changed). It then backs up the company sheet, writes a
+  daily snapshot and applies the 30-day retention (7.9).
 
 ## 7.2 Pure builders (shared by app, daily task and Lambda)
 `buildBackup(store, calc, source, when)` between `/*BACKUP*/ … /*ENDBACKUP*/` and
@@ -98,6 +117,10 @@ Budget picker, Open sheet ↗ (or "No sheet yet"), **Back up now**, message line
 `Backup data` with a date in A, newest first, "Latest" tag, source) each with a primary **Restore this copy** button →
 confirmation (see 6.6). **Bring changes back from the sheet** (sync check).
 
+**Where backups are kept** (`#bkwhere`, bottom of the window): links to the backup folder, Budget sheets, the Company
+sheet and Daily snapshots (a grey label with "made at the next backup" when not known yet), the company sheet's last
+backup time (read from its Backup log, Edmonton time) and the last company backup error if any.
+
 ## 7.6 Sync check (`syncCheck` / `syncApply`) — edits made in the backup sheet
 Reads `Budget!A1:J400`, `Summary!A2`, `Backup log!A1:G`, each type tab `A1:J2000`, the spreadsheet title.
 * Refuses old sheets without row ids (type tab header column J not "Row id").
@@ -116,10 +139,54 @@ Reads `Budget!A1:J400`, `Summary!A2`, `Backup log!A1:G`, each type tab `A1:J2000
 `api/src/guard.mjs` enforces the same rules for every write coming through `/api/mcp` and for the daily Lambda: deny list
 always wins; target must be in the backup folder (Drive parent check) or the explicit allow list; only the request types
 above; `deleteSheet` only for the six data tabs (or their "(updating)" copies); To check only one K:L row; Backup data / log
-append-only; `create_file` only as a Google Sheet in the backup folder.
+append-only. Drive: a sheet counts as a backup sheet when its parent is the backup folder **or a direct sub-folder of
+it**; `create_file` makes folders only directly in the backup folder, Google Sheets in the backup folder or a direct
+sub-folder, JSON only as `planner-snapshot-YYYY-MM-DD-HHMM.json` in `Daily snapshots`; `trash_file` only for those
+snapshot files; `update_file` / `copy_file` / `share_file` refused. `deleteSheet` stays limited to the six budget data
+tabs — the company sheet never needs it.
 
 
 **Designs** tab (budget sheets only, when the budget has designs): one column per design (★ building), every line grouped
 by category with category totals, Total budget, per sq ft, sq ft, selling price, lot price and Gross return. It is written
 **in place** like `Read me` (added once, cleared and rewritten at each backup, never staged, never deleted), so backups
 still delete only the six data tabs. All other tabs (Summary, Budget, Trade, Material, Service, Other) are unchanged.
+
+## 7.8 Company sheet (`Company – backup`, in `Company`)
+Built by `buildCompanySheets(store, source, when, existing)` inside `/*SHEETS*/ … /*ENDSHEETS*/` (pure, cut out by the
+daily task and the Lambda), with `coBackupInfo(store)` → `{has, hash, invoices, coPays, vendors}`. `has` = any customer
+invoice, customer, company payment or vendor record; with none, no company sheet is made or written. `hash` = FNV-1a
+(8 hex) of everything the sheet is made from (billing, coPays, vendors, vendorAlias, project↔budget links, latest-version
+lines with their invoices and payments).
+
+**Written in place** (no safe swap, no deletes): `structure` renames sheet 0 to `Read me`, adds missing tabs once, and
+for existing tabs sets index, unhides and resizes the grid to exactly rows + 20 (min 30) × columns
+(`updateSheetProperties gridProperties`), so cells of a longer old table disappear; each `perTab` clears all formats
+(`repeatCell` with empty format), writes the full padded grid of values, then formats (navy header row, white bold text,
+frozen row 1, money `$#,##0.00;-$#,##0.00;"-"`, teal-light bold total rows, column widths, a basic filter on the main
+table). No conditional formats (they would pile up). `finalize` is `null`.
+
+| Tab | Content |
+|---|---|
+| Read me | what each tab is, when it updates, last backup |
+| Customer invoices | Invoice no., Status, Customer, Job, Project, Date, Due, Subtotal, GST, Total, Paid, Owing, Last sent + total row. Subtotal = Σ lines (`amt`, else `qty × rate`); GST = taxable lines (not `gst:false`) × rate (`invoice.gstRate` → `billing.settings.gstRate` → `company.gstRate` → 5 %); void/cancelled owe 0; Last sent = newest history entry mentioning sent/email |
+| Invoice lines | Invoice no., Customer, Description, Qty, Rate, Amount, GST applies |
+| Customer payments | Date, Invoice no., Customer, Amount, Method, Reference, Note |
+| Customers | Customer, Contact, Phone, Email, Address, Invoices, Invoiced, Paid, Owing |
+| Company payments | Date, Paid to (vendor after alias merge), Category, Amount, GST, Method, Reference, Note + total; then **Monthly totals** (Month, Payments, Amount, GST) |
+| Vendors | every vendor record plus every vendor name on budget invoices, unmatched payments and company payments: Vendor, Type, Contact, Phone, Email, GST no., WCB clearance, Insurance expires, Pay by, Invoiced (projects), Paid (projects, incl. unmatched payments with that vendor), Owed, Company payments, Projects |
+| Payables | unpaid budget invoices (owed > $0.005): Vendor, Budget, Budget line, Invoice no., Date, Age (days, to the backup date), Amount, Paid, Owed + total; **Who we owe, by vendor**; **Payments not matched to an invoice** (Vendor, Budget, Budget line, Date, Amount, Method, Reference) |
+| Backup log (hidden) | When, What triggered it, Customer invoices, Company payments, Vendors, Data check (hash), Calculator saved at |
+
+**Up to date:** the app skips the company sheet when the last dated Backup log row has the same hash (F) **and** the same
+`savedAt` (G) ("Company sheet already up to date"). The daily task / Lambda skip when F matches and G matches or the row
+is < 2 h old (a Save for team logs the pre-save `savedAt`).
+
+## 7.9 Daily snapshots and retention (daily task)
+After the sheets, the daily task writes the whole saved store as `planner-snapshot-YYYY-MM-DD-HHMM.json`
+(`snapshotName(when)`, Edmonton time) into `Daily snapshots` when the newest snapshot is older than the store's `savedAt`.
+Retention (`snapshotsToTrash(files, when, 30, 7)`): only files in `Daily snapshots` named exactly
+`planner-snapshot-YYYY-MM-DD-HHMM.json`, dated (by name) more than 30 days before the backup day, and never the newest 7,
+are moved to trash; nothing else is ever trashed. Restore: download the file and use **Import** in the calculator
+(loads as unsaved changes). The AWS Lambda does the company sheet but not snapshots yet (follow-up in
+[../daily-backup-task.md](../daily-backup-task.md)).
+

@@ -13,3 +13,6 @@ Precise enough to re-implement the app. Read with [../data-model.md](../data-mod
 | 6 | [06-save-drafts-undo.md](06-save-drafts-undo.md) | device drafts, stale drafts, diff / notice bar, guards, Save for team, restore + undo, checkbox rule |
 | 7 | [07-backups-sheets.md](07-backups-sheets.md) | buildBackup / buildSheets, per-budget sheet layout (Summary, Budget with upgrade sub-rows, type tabs), safe swap, restore points, sync check, daily backup, server guard |
 | 8 | [08-ui.md](08-ui.md) | visual system, standing UI rules, layouts, windows, QA sweep |
+| 9 | [09-payables.md](09-payables.md) | Payables: who we owe across projects, record / split payments, apply lump payments, CSV, company payments (`coPays`) |
+| 10 | [10-vendors.md](10-vendors.md) | Vendors: directory built from invoices, vendor card, details, clean-up groups, merge / rename, hooks |
+| 11 | [11-billing.md](11-billing.md) | Billing: customer invoices, never-repeating numbers, issue, PDF, send / resend / reminder / receipt, payments, void and fix a mistake |

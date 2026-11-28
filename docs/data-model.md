@@ -37,9 +37,20 @@ store
 │       └─ items[]
 │           ├─ id, cat, name, amt (base), act (invoiced), note, done?
 │           ├─ invs[{id, vendor, no, date, kind 'Trade'|'Material'|'Service'|'Other', amt, note, est?}]
-│           ├─ pays[{id, date, method, amt, ref, inv: invoiceId|null, deposit?}]
+│           ├─ pays[{id, date, method, amt, ref, inv: invoiceId|null, deposit?, grp?, from?, vendor?}]
 │           └─ ups?[{id, name, amt, yes, by 'Buyer'|'Builder', status 'Quoted'|'Approved'|'Declined', note}]
-└─ catalog[{cat, items[]}]          item types per category (Manage item types)
+├─ catalog[{cat, items[]}]          item types per category (Manage item types)
+├─ vendors[{id, name, type, contact, phone, email, addr, gst, wcb, ins, pay, notes, tags[], archived, placeholder, aka[]}]   optional vendor details (the directory itself is built from invoices)
+├─ vendorAlias {oldName: keptName}  names merged on the Vendors page
+├─ vendorNotSame [[keyA, keyB]]     pairs marked "these are different"
+├─ coPays[{id, date, vendor, cat, amt, gst, method, ref, note}]   company payments not tied to a project or invoice
+├─ billing
+│   ├─ settings {prefix, counters {YYYY: n}, company {name, addr, phone, email, gstNo, etransfer, chequeTo}, templates? {invoice, reminder, resend, receipt: {subject, body}}}
+│   ├─ customers[{id, name, email, phone, addr}]
+│   └─ invoices[{id, no: null|'EC-YYYY-NNNN', issuedAt, cust, job, proj, date, terms 0|15|30, gst, gstRate, lines[{d, q, p, src?}], notes, etransfer, chequeTo,
+│                 issuedWith {company, customer}, payments[{id, date, method, amt, ref}], void: null|{date, reason}, replaces, replacedBy, hist[{t, at, to, cc, subject, body, paidThen, no}]}]
+├─ bkFolders? {budgets, company, snapshots}   Drive sub-folder ids under the backup folder
+└─ coSheet?                         id of the "Company – backup" sheet
 ```
 
 ## Field notes
@@ -61,6 +72,13 @@ store
 | `payment.method` | one of Cheque, E-transfer, Visa, Mastercard, Amex, Debit, Cash, Refund / credit, Other, Not recorded |
 | `payment.inv` | linked invoice id or null ("not tied to an invoice") |
 | `budget.sheetId` | set by the first backup that finds/creates the sheet (then Save for team to remember it) |
+| `payment.grp` | same id on every row written by one cheque split across invoices (Payables) |
+| `payment.from` | id of the lump payment a row was split from by "Apply to invoices"; line totals never change |
+| `payment.vendor` | vendor of a payment not tied to an invoice (Payables "Pay more than owed") |
+| `billing.invoices[].no` | given only at Issue from `settings.counters[year of issue]`; never reused, kept when voided; only drafts (no number) can be deleted |
+| `billing.invoices[].issuedWith` | company + customer frozen at Issue so old PDFs never change |
+| status of a customer invoice | always worked out: Draft, Issued, Sent, Partly paid, Paid, Overdue, Void (never stored) |
+| `coPays[].gst` | GST part of `amt` (amt includes GST); defaults to amt × 5/105 when left empty |
 | `catalog` | migrate builds it from the template when missing and adds every category / item name used by any version |
 
 ## Defaults for new things

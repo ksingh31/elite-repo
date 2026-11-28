@@ -40,7 +40,7 @@ with sync_playwright() as p:
   b=p.chromium.launch();pg=b.new_page(viewport={'width':1300,'height':900});errs=[]
   pg.on('pageerror',lambda e:errs.append(str(e)))
   pg.add_init_script(INIT);pg.goto(URL);pg.wait_for_timeout(700)
-  chk('Builder report tab in nav after Investor report',pg.evaluate("[...document.querySelectorAll('.tabs a')].map(a=>a.getAttribute('href')).join(',')")=='#inputs,#builder,#investors,#breport,#budget,#tocheck')
+  chk('Builder report tab in nav after Investor report',pg.evaluate("[...document.querySelectorAll('.tabs a')].map(a=>a.getAttribute('href')).join(',')")=='#inputs,#builder,#investors,#breport,#budget,#payables,#vendors,#tocheck,#billing')
   for key,proj in [('ap','birch'),('priv','p1795641367331'),('cash','maple'),('lot','p1795639960151'),('cp','maple')]:
     pg.click('.tabs a[href="#inputs"]');pg.wait_for_timeout(150)
     pg.select_option('#proj',proj);pg.wait_for_timeout(250)
