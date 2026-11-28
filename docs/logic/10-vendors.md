@@ -13,6 +13,10 @@ Owed = invoice − payments tied to it. Unmatched payments are shown separately,
 A payment without `p.vendor` is attributed when the first part of its reference is exactly a known vendor name;
 the card says so.
 
+Project filter (select "Project", shown when there are 2+ budgets): tiles, chips and rows show only invoices and
+payments in that budget (company payments left out); "Show all projects" resets; the company bar names the project.
+The vendor card and dialogs always show all projects.
+
 ## 10.2 Vendor card
 Header (name, type, tags, flags, what they do = 2 most-used budget lines, projects, last invoice, "Also written
 as"); Call / Text / Email only when saved; WCB / insurance warnings (red expired, amber within 30 days); tiles;

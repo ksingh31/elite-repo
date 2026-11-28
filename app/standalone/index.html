@@ -1466,6 +1466,8 @@ table.pay-it{width:100%;border-collapse:separate;border-spacing:0;font-size:14px
 .ven-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}
 .ven-tools .in{flex:1 1 240px;min-width:0;border:1px solid var(--line)!important;border-radius:8px!important;background:var(--field)!important}
 .ven-tools .in input{width:100%;border:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);min-height:42px;outline:0}
+.ven-projlbl select{max-width:min(320px,100%)}
+.ven-allp{min-height:44px;padding:0 4px;background:none;border:0;color:var(--teal);text-decoration:underline;font:inherit;cursor:pointer}
 .ven-sortlbl{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px}
 .ven-sortlbl select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:inherit;font-size:16px;padding:0 10px;max-width:100%}
 .ven-chips button{color:var(--ink)}
@@ -4892,7 +4894,7 @@ const VEN_ICON={tel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
   mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
   sms:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>'};
 const venPhone=()=>innerWidth<700;
-let VUI={view:'list',card:null,q:'',type:'All',owed:false,review:false,arch:false,sort:'name',limit:0,invAll:false,invUnpaid:false,menu:false,from:null,open:{same:true,maybe:false,typo:false,ph:false}};
+let VUI={view:'list',card:null,q:'',proj:'',type:'All',owed:false,review:false,arch:false,sort:'name',limit:0,invAll:false,invUnpaid:false,menu:false,from:null,open:{same:true,maybe:false,typo:false,ph:false}};
 let venM=null,venP=null,venF=null,venCache=null;
 function venPl(n,w,p){return n+' '+(n===1?w:(p||w+'s'));}
 function venZ(n){return Math.abs(n)<0.005?0:Math.round(n*100)/100;}
@@ -4998,6 +5000,7 @@ function venRender(el,focusSel){el=el||$('#v-vendors');if(!el)return;const D=ven
   if(VUI.view==='card'&&!D.V.has(VUI.card))VUI.view='list';
   const ae=document.activeElement,keep=!focusSel&&ae&&el.contains(ae)&&ae.dataset&&ae.dataset.act?'[data-act="'+ae.dataset.act+'"]'+(ae.dataset.v!=null?'[data-v="'+CSS.escape(ae.dataset.v)+'"]':''):null;
   el.innerHTML=VUI.view==='card'?venCardHtml(D):VUI.view==='clean'?venCleanHtml(D):venListHtml(D);
+  try{const c=document.querySelector('#cobar .cochip'),pb=VUI.view==='list'&&VUI.proj&&(store.budgets||[]).find(b=>b.id===VUI.proj);if(c)c.textContent=pb?pb.name+' · one project':'Whole company · all projects';}catch(_){}
   const f=(focusSel&&el.querySelector(focusSel))||(keep&&el.querySelector(keep));if(f)try{f.focus({preventScroll:!focusSel});}catch(_){}}
 function venFlags(v,full){const r=v.rec;let h='';
   if(r.archived)h+='<span class="ven-flag ar">Archived</span>';if(r.placeholder)h+='<span class="ven-flag ph">Placeholder</span>';
@@ -5006,17 +5009,27 @@ function venFlags(v,full){const r=v.rec;let h='';
   if(e2==='expired')h+='<span class="ven-flag exp">Insurance expired</span>';else if(e2==='soon')h+='<span class="ven-flag soon">Insurance ends soon</span>';
   if(v.rev.length)h+='<span class="ven-flag rev">'+(full?{dup:'Possible duplicate',maybe:'Possible duplicate',typo:'Looks misspelled',ph:'Not a real vendor?'}[v.rev[0]]:'Needs review')+'</span>';
   return h;}
-function venRows(D){const q=VUI.q.trim().toLowerCase();
+// project filter: the list (tiles, chips, rows) shows only what happened in one budget; the card and dialogs keep all projects
+function venScope(D){const bid=VUI.proj;if(!bid||D.scoped)return D;if(!(store.budgets||[]).some(b=>b.id===bid)){VUI.proj='';return D;}
+  const V=new Map();D.V.forEach((v,n)=>{const o=v.buds.get(bid);const lo=v.loose.filter(x=>x.b.id===bid);if(!o&&!lo.length)return;
+    const invs=v.invs.filter(x=>x.b.id===bid),a=o?o.a:0,pd=o?o.p:0,kinds={};invs.forEach(x=>{const k=x.iv.kind||'Other';kinds[k]=(kinds[k]||0)+1;});
+    V.set(n,Object.assign({},v,{invs,invoiced:venZ(a),paidInv:venZ(pd),paid:venZ(pd),owed:venZ(a-pd),unm:venZ(lo.reduce((t,x)=>t+(+x.p.amt||0),0)),loose:lo,co:[],coPaid:0,
+      buds:o?new Map([[bid,o]]):new Map(),last:invs.reduce((m,x)=>(x.iv.date||'')>m?x.iv.date:m,''),unpaid:invs.filter(x=>x.owed>0.005).length,
+      does:o?Object.keys(o.lines).slice(0,2).join(', '):v.does}));});
+  return {V,issues:D.issues,scoped:true};}
+function venProjSel(){const B=store.budgets||[];if(B.length<2&&!VUI.proj)return '';
+  return '<label class="ven-sortlbl ven-projlbl">Project <select id="ven-proj" aria-label="Show vendors for one project"><option value="">All projects</option>'+B.map(b=>{const pn=(typeof projNamesOf==='function'?projNamesOf(b):[]);const t=b.name+(pn&&pn.length&&!pn.includes(b.name)?' · '+pn.join(', '):'');return '<option value="'+venA(b.id)+'"'+(VUI.proj===b.id?' selected':'')+'>'+esc(t)+'</option>';}).join('')+'</select></label>';}
+function venRows(D){D=venScope(D);const q=VUI.q.trim().toLowerCase();
   let a=[...D.V.values()].filter(v=>{if(v.rec.archived&&!VUI.arch&&!q)return false;
     if(q){const r=v.rec,hay=[v.name,v.does,v.type,r.contact,...(r.tags||[]),...v.aka].join('\n').toLowerCase();if(!hay.includes(q))return false;}
     if(VUI.type!=='All'&&v.type!==VUI.type)return false;if(VUI.owed&&!(v.owed>0))return false;if(VUI.review&&!v.rev.length)return false;return true;});
   const s=VUI.sort,nm=(x,y)=>x.name.localeCompare(y.name,undefined,{sensitivity:'base'});
   a.sort((x,y)=>(s==='paid'?y.paid-x.paid:s==='owed'?y.owed-x.owed:s==='inv'?y.invoiced-x.invoiced:s==='last'?(y.last||'').localeCompare(x.last||''):0)||nm(x,y));return a;}
-function venRowsHtml(D){const a=venRows(D),show=a.slice(0,VUI.limit),tot=a.reduce((t,v)=>t+v.owed,0);
+function venRowsHtml(D){D=venScope(D);const a=venRows(D),show=a.slice(0,VUI.limit),tot=a.reduce((t,v)=>t+v.owed,0);
   let h='<p class="ven-count" role="status">'+(a.length?venPl(a.length,'vendor')+(VUI.owed?' · '+m0(tot)+' owed in total':''):'')+'</p><div class="ven-list">';
   const sb=(k,t,r)=>'<span class="'+(r?'r':'')+'"><button type="button" data-act="ven-sort" data-v="'+k+'" aria-pressed="'+(VUI.sort===k)+'">'+t+(VUI.sort===k?' ▾':'')+'</button></span>';
   h+='<div class="ven-hrow">'+sb('name','Vendor')+'<span class="r">Projects</span><span class="r">Invoices</span>'+sb('inv','Invoiced',1)+sb('paid','Paid',1)+sb('owed','Owed',1)+sb('last','Last invoice',1)+'<span></span></div>';
-  if(!a.length){const q=vClean(VUI.q);h+='<div class="ven-empty"><p style="margin:0 0 10px"><b>No vendor matches.</b><br>'+(q?'Nothing found for “'+esc(q)+'”.':'Try another filter.')+'</p><div class="ven-ctrl" style="justify-content:center"><button type="button" class="ghost" data-act="ven-clearf">Clear search and filters</button>'+(q?'<button type="button" class="ghost ven-go" data-act="ven-add" data-v="'+venA(q)+'">+ Add “'+esc(q)+'” as a vendor</button>':'')+'</div></div>';}
+  if(!a.length){const q=vClean(VUI.q);h+='<div class="ven-empty"><p style="margin:0 0 10px"><b>No vendor matches.</b><br>'+(q?'Nothing found for “'+esc(q)+'”.':VUI.proj&&!D.V.size?'This project has no invoices or payments yet.':'Try another filter.')+'</p><div class="ven-ctrl" style="justify-content:center"><button type="button" class="ghost" data-act="ven-clearf">Clear search and filters</button>'+(q?'<button type="button" class="ghost ven-go" data-act="ven-add" data-v="'+venA(q)+'">+ Add “'+esc(q)+'” as a vendor</button>':'')+'</div></div>';}
   show.forEach(v=>{const ow=v.owed>0?m0(v.owed):v.owed<0?m0(v.owed):'—';
     h+='<button type="button" class="ven-row'+(v.rec.archived?' arch':'')+'" data-act="ven-open" data-v="'+venA(v.name)+'"><span class="nm"><b>'+esc(venNm(v.name))+'</b><span class="pill k">'+esc(v.type)+'</span>'+venFlags(v)+'<span class="does">'+(esc(v.does)||(v.invs.length?'':'No invoices yet'))+'</span></span>'
       +'<span class="c pj r ven-num">'+v.buds.size+'</span><span class="c ni r ven-num">'+v.invs.length+'</span>'
@@ -5025,14 +5038,14 @@ function venRowsHtml(D){const a=venRows(D),show=a.slice(0,VUI.limit),tot=a.reduc
       +'<span class="c dt r ven-num ven-mute">'+(esc(v.last)||'—')+'</span><span class="chev" aria-hidden="true">›</span></button>';});
   if(a.length>show.length)h+='<div class="ven-more"><button type="button" class="ghost" data-act="ven-more">Show all '+a.length+' vendors</button></div>';
   return h+'</div>';}
-function venListHtml(D){const all=[...D.V.values()],act=all.filter(v=>!v.rec.archived),I=D.issues;
+function venListHtml(D){D=venScope(D);const all=[...D.V.values()],act=all.filter(v=>!v.rec.archived),I=D.issues;
   const T=k=>venZ(act.reduce((t,v)=>t+v[k],0)),ow=act.filter(v=>v.owed>0),narch=all.length-act.length,cnt=t=>act.filter(v=>v.type===t).length;
   const nb=new Set();act.forEach(v=>v.buds.forEach((o,id)=>nb.add(id)));
   const chip=(a,v,t,n,on,w)=>'<button type="button" class="ghost'+(w?' w':'')+'" data-act="'+a+'" data-v="'+v+'" aria-pressed="'+on+'">'+t+' <b>'+n+'</b></button>';
-  let h='<div class="ven-head"><div><h2 id="ven-h">Vendors</h2><p class="lead" style="margin:2px 0 0">Every trade and supplier you have an invoice from, across all projects. The list builds itself from your invoices.</p></div><div class="ven-ctrl"><button type="button" class="ghost ven-go" data-act="ven-add">+ Add vendor</button></div></div>';
+  let h='<div class="ven-head"><div><h2 id="ven-h">Vendors</h2><p class="lead" style="margin:2px 0 0">'+(VUI.proj?'Vendors with invoices or payments in <b>'+esc(((store.budgets||[]).find(b=>b.id===VUI.proj)||{}).name||'')+'</b> only. Figures are for this project. <button type="button" class="lnk ven-allp" data-act="ven-allproj">Show all projects</button>':'Every trade and supplier you have an invoice from, across all projects. The list builds itself from your invoices.')+'</p></div><div class="ven-ctrl"><button type="button" class="ghost ven-go" data-act="ven-add">+ Add vendor</button></div></div>';
   h+='<div class="tiles ven-tiles"><div class="tile"><div class="lbl">Vendors</div><div class="v">'+act.length+'</div><div class="sub">in '+venPl(nb.size,'project')+'</div></div><div class="tile"><div class="lbl">Invoiced</div><div class="v">'+m0(T('invoiced'))+'</div></div><div class="tile"><div class="lbl">Paid on invoices</div><div class="v">'+m0(T('paid'))+'</div>'+(T('unm')?'<div class="sub">+ '+m0(T('unm'))+' not matched to an invoice</div>':'')+'</div><div class="tile warn"><div class="lbl">Still owed</div><div class="v">'+m0(T('owed'))+'</div><div class="sub">to '+venPl(ow.length,'vendor')+' · <button type="button" class="lnk" data-act="ven-payables">See in Payables →</button></div></div></div>'+venCoLine(T('coPaid'),act.filter(v=>v.coPaid).length);
   if(I.n){const dup=I.same.length+I.maybe.length;h+='<div class="ven-tidy"><div class="t"><b>Tidy up names:</b> '+[dup&&venPl(dup,'possible duplicate'),I.typo.length&&venPl(I.typo.length,'possible typo'),I.ph.length&&I.ph.length+' that may not be real '+(I.ph.length===1?'vendor':'vendors')].filter(Boolean).join(' · ')+'. Fixing them makes the totals per vendor right.</div><button type="button" class="ghost" data-act="ven-clean">Review and fix</button></div>';}
-  h+='<div class="ven-tools"><span class="in"><input type="search" id="ven-q" placeholder="Search vendor, trade, contact or tag" aria-label="Search vendors" value="'+venA(VUI.q)+'"></span><label class="ven-sortlbl">Sort by <select id="ven-sort" aria-label="Sort vendors">'+[['name','Name A to Z'],['owed','Most owed'],['paid','Most paid'],['inv','Most invoiced'],['last','Latest invoice']].map(o=>'<option value="'+o[0]+'"'+(VUI.sort===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label></div>';
+  h+='<div class="ven-tools"><span class="in"><input type="search" id="ven-q" placeholder="Search vendor, trade, contact or tag" aria-label="Search vendors" value="'+venA(VUI.q)+'"></span>'+venProjSel()+'<label class="ven-sortlbl">Sort by <select id="ven-sort" aria-label="Sort vendors">'+[['name','Name A to Z'],['owed','Most owed'],['paid','Most paid'],['inv','Most invoiced'],['last','Latest invoice']].map(o=>'<option value="'+o[0]+'"'+(VUI.sort===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label></div>';
   h+='<div class="bflt ven-chips">'+chip('ven-ftype','All','All',act.length,VUI.type==='All')+VEN_TYPES.map(t=>chip('ven-ftype',t,t,cnt(t),VUI.type===t)).join('')+'<span class="sep"></span>'+chip('ven-fowed','','Owed money',ow.length,VUI.owed,1)+chip('ven-frev','','Needs review',act.filter(v=>v.rev.length).length,VUI.review)+'</div>';
   if(narch)h+='<label class="chk ven-archk"><input type="checkbox" id="ven-arch"'+(VUI.arch?' checked':'')+'> Show archived ('+narch+')</label>';
   return h+'<div id="ven-rows">'+venRowsHtml(D)+'</div>';}
@@ -5200,7 +5213,8 @@ document.addEventListener('click',e=>{
     case 'ven-frev':VUI.review=!VUI.review;VUI.limit=venPhone()?10:25;venRender();break;
     case 'ven-sort':VUI.sort=v;venRender();break;
     case 'ven-more':VUI.limit=1e9;{const n=venRows(D).length;$('#ven-rows').innerHTML=venRowsHtml(D);const rows=document.querySelectorAll('#ven-rows .ven-row'),f=rows[Math.min(rows.length-1,(venPhone()?10:25))];if(f)f.focus({preventScroll:true});void n;}break;
-    case 'ven-clearf':Object.assign(VUI,{q:'',type:'All',owed:false,review:false});venRender(null,'#ven-q');break;
+    case 'ven-allproj':VUI.proj='';venRender(null,'#ven-proj');break;
+    case 'ven-clearf':Object.assign(VUI,{q:'',proj:'',type:'All',owed:false,review:false});venRender(null,'#ven-q');break;
     case 'ven-invf':VUI.invUnpaid=v==='1';VUI.invAll=false;venRender();break;
     case 'ven-invall':VUI.invAll=true;venRender();break;
     case 'ven-jump':{const t=document.getElementById(v);if(t){t.scrollIntoView({behavior:'smooth',block:'start'});const l=t.querySelector('button');if(l)l.focus({preventScroll:true});}}break;
@@ -5236,6 +5250,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t)return;
   else if(t.dataset.act==='ven-mcustom'&&venM){venM.custom=t.value;venMergeDlg();}});
 document.addEventListener('change',e=>{const t=e.target;if(!t)return;
   if(t.id==='ven-sort'){VUI.sort=t.value;venRender(null,'#ven-sort');return;}
+  if(t.id==='ven-proj'){VUI.proj=t.value;VUI.limit=venPhone()?10:25;venRender(null,'#ven-proj');return;}
   if(t.id==='ven-arch'){VUI.arch=t.checked;venRender(null,'#ven-arch');return;}
   if(!t.closest||!t.closest('#comodal')||!venM)return;
   if(t.dataset.act==='ven-mon'){venM.on[t.dataset.v]=t.checked;venMergeDlg();}
