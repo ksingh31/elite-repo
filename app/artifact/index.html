@@ -696,7 +696,7 @@ label:has(>input[type=checkbox]){cursor:default;pointer-events:auto}label:has(>i
 #v-tocheck .synced{color:var(--tc-okfg);font-weight:600}
 #v-tocheck .tc.staged{border:2px dashed #e8a33d;background:light-dark(#fffaf0,#1a160c)}
 #v-tocheck .tc.staged .ac{background:transparent;border-left-color:light-dark(#efc98f,#5a4317)}
-#v-tocheck .tc.busy{opacity:.7}
+#v-tocheck .tc.tcbusy{opacity:.7;cursor:progress}
 #v-tocheck .stdot{color:#e8a33d;font-size:18px;line-height:1;display:inline-block;padding:4px}
 #v-tocheck .stbox{margin-top:10px;border-radius:10px;background:var(--card);border:1px solid light-dark(#efc98f,#5a4317);padding:10px 12px;display:grid;gap:6px}
 #v-tocheck .st1{font-weight:800;font-size:16px;overflow-wrap:anywhere}
@@ -2661,7 +2661,12 @@ try{const d=JSON.parse(localStorage.getItem('ec-calc5')||'null');
   if(d&&d.base===store.savedAt&&d.data&&d.data.v===4){store=migrate(d.data);dirty=true;draftLoaded=true;draftAt=d.at||null;restoreMark=d.restore||null;}
   else if(d&&d.data){try{localStorage.setItem('ec-calc5-stale',JSON.stringify({at:d.at||null,data:d.data}));}catch(_){}localStorage.removeItem('ec-calc5');localStorage.removeItem('ec-calc5-undo');}}catch(e){}
 // remember the project / budget you were looking at on this device (not shared with the team)
-if(!draftLoaded)try{const c=JSON.parse(localStorage.getItem('ec-view')||'null');if(c){if(store.projects.some(x=>x.id===c.cur))store.cur=c.cur;if(store.budgets.some(x=>x.id===c.bud))store.curBudget=c.bud;}}catch(_){}
+try{let c=null;try{c=JSON.parse(localStorage.getItem('ec-view')||'null');}catch(_){}c=c||{};
+  try{const q=new URLSearchParams(location.search);if(q.get('p'))c.cur=q.get('p');if(q.get('b'))c.bud=q.get('b');}catch(_){}
+  if(c.cur&&store.projects.some(x=>x.id===c.cur))store.cur=c.cur;if(c.bud&&store.budgets.some(x=>x.id===c.bud))store.curBudget=c.bud;}catch(_){}
+function viewSave(){try{localStorage.setItem('ec-view',JSON.stringify({cur:store.cur,bud:store.curBudget}));}catch(_){}
+  try{const q=new URLSearchParams(location.search);if(q.get('p')===String(store.cur||'')&&q.get('b')===String(store.curBudget||''))return;
+    if(store.cur)q.set('p',store.cur);else q.delete('p');if(store.curBudget)q.set('b',store.curBudget);else q.delete('b');history.replaceState(history.state,'','?'+q.toString()+location.hash);}catch(_){}}
 const P=()=>store.projects.find(x=>x.id===store.cur)||store.projects[0];
 const root=path=>path.startsWith('co.')?[P().co,path.slice(3)]:[P(),path];
 const get=path=>{const [o,pp]=root(path);return pp.split('.').reduce((a,k)=>a==null?a:a[k],o);};
@@ -3156,7 +3161,7 @@ function setB(path,val){const b=curBud();if(!b)return;if(/:name$/.test(path)&&va
     else if(a==='label'){const nm=String(val).trim();if(!nm){status('A version needs a name.','warn');return;}if(b.versions.some(x=>x!==v&&x.label.toLowerCase()===nm.toLowerCase())){status('Another version is already called '+nm+'.','warn');return;}v.label=nm;}
     else v[a]=val;}
   else if(k==='item'){const it=v.items.find(i=>i.id===a);if(it){if(f==='amt'||f==='act'){if(bad(val)){status('Enter an amount that is 0 or more, numbers only.','warn');return;}it[f]=Math.round(num(val)*100)/100;}else it[f]=val;}}}
-function fillBar(){const b=curBud();const sel=$('#bsel');sel.innerHTML=store.budgets.length?store.budgets.map(x=>`<option value="${esc(x.id)}"${b&&x.id===b.id?' selected':''}>${esc(x.name)}</option>`).join(''):'<option value="">No budgets yet</option>';
+function fillBar(){try{viewSave();}catch(_){}const b=curBud();const sel=$('#bsel');sel.innerHTML=store.budgets.length?store.budgets.map(x=>`<option value="${esc(x.id)}"${b&&x.id===b.id?' selected':''}>${esc(x.name)}</option>`).join(''):'<option value="">No budgets yet</option>';
   ['b-rename','b-dup','b-del'].forEach(k=>{const e=document.querySelector('#budbar [data-act="'+k+'"]');if(e)e.disabled=!b;});}
 const pickMax=(mx,mn)=>mx!==null&&mx!==undefined&&mx!==''&&!isNaN(mx)?+mx:mn;
 const hiP=p=>({...p,preBuild:pickMax(p.preBuildMax,+p.preBuild||0),buildMonths:pickMax(p.buildMonthsMax,+p.buildMonths||0),close:pickMax(p.closeMax,+p.close||0)});
@@ -3994,10 +3999,19 @@ async function tcLoad(force){const b=curBud();
     rows.slice(1).forEach((rw,k)=>{const c=j=>txt2(rw[j]);const x={key:'r'+(4+k),r:4+k,tab:c(0),row:c(1),vendor:c(2),inv:c(3),date:c(4),total:money2(rw[5]),paid:money2(rw[6]),sheetCat:c(7),line:c(8),text:c(9),K:c(10),L:String(rw[11]==null?'':rw[11])};
       if(!x.vendor&&!x.tab)return;if(/^budget tab$/i.test(x.tab)||/^totals?$/i.test(x.vendor)||!x.vendor)return;
       x.type=tcType(x);x.status=/^resolved$/i.test(x.K)?'resolved':'open';const o=old.get(x.key);x.pending=o&&o.vendor===x.vendor&&o.status===x.status?o.pending:null;items.push(x);});
-    TC.items=items;TC.st='ok';}
+    TC.items=items;TC.st='ok';setTimeout(()=>{try{tcAutoDup();}catch(_){}},0);}
   catch(e){if(TC.bid!==bid)return;const t=errText(e);TC.items=[];TC.st='err';
     TC.err=/unable to parse|not found|no sheet/i.test(t)?'This budget’s backup sheet has no “To check” tab yet, so there is nothing to review.':bkErr(e).replace(/ Your sheet still has the previous backup\.?/,'');}
   tcPaint();}
+// A "Likely duplicate" row whose duplicate is already gone (only one copy of the invoice is left in the calculator, e.g. the
+// other row for the same invoice was answered, or the invoice sheet was fixed) has nothing left to decide: close it automatically.
+async function tcAutoDup(){if(TC.st!=='ok'||!tcVer())return;
+  const ks=TC.items.filter(x=>x.type==='dup'&&x.status==='open'&&!x.pending&&!tcS.saving.has(x.key)).filter(x=>{const f=tcFind(x);return f&&f.iv&&tcDupSet(x,f).length<2;});
+  if(!ks.length)return;
+  ks.forEach(x=>{x.pending={kind:'resolve',ops:[],res:'Closed automatically: only one copy of this invoice is left in the calculator',note:'',auto:true};});
+  const ok=await tcSave(ks.map(x=>x.key));
+  if(ok!==false&&ks.every(x=>x.status==='resolved'))status(ks.length+' duplicate row'+(ks.length>1?'s':'')+' closed automatically: only one copy of the invoice is left.','ok');
+  else ks.forEach(x=>{if(x.pending&&x.pending.auto)x.pending=null;}),tcPaint();}
 // ----- finding the row in the calculator -----
 function tcFind(x){const v=tcVer();if(!v)return null;const it=tcLineItem(v,x.line);
   if(x.type==='ownline')return it?{it}:null;
@@ -4146,7 +4160,7 @@ async function tcSave(keys){
       x.pending=null;tcS.saving.delete(k);done++;tcS.flash=k;delete tcS.edits[k];delete tcS.notes[k];}
   }catch(e){err=e;}
   keys.forEach(k=>tcS.saving.delete(k));
-  if(changed){persist();try{refresh();}catch(_){}}
+  if(changed){persist();try{refresh();}catch(_){}setTimeout(()=>{try{tcAutoDup();}catch(_){}},50);}
   tcPaint();
   if(err){status((done?'Saved '+done+', then stopped: ':'Not saved: ')+(e2=>e2&&e2.code==='blocked'?e2.message:bkErr(e2).replace(/ Your sheet still has the previous backup\.?/,''))(err)+' The rest stay unsaved; try again.','warn');return false;}
   status(`Saved ${done} resolution${done===1?'':'s'}. Backup sheet’s To check tab updated.${changed?' Budget changes are now unsaved changes: click Save for team to share them.':''}`);
@@ -4256,7 +4270,7 @@ function tcResCard(x){if(x.pending)return tcStaged(x);const ls=String(x.L||'').s
    <button class="ghost sm rb" data-act="tc-reopen" data-id="${x.key}">Reopen</button></div>`;}
 function tcStaged(x){const p=x.pending,re=p.kind==='reopen',busy=tcS.saving.has(x.key),rec=tcRec(x);
   const eff=re?(rec?tcEffect(rec.ops,-1):'No change to the budget (nothing to undo there)'):tcEffect(p.ops);const f=tcFind(x);const [,tot]=tcAmt(x,f);
-  return `<article class="tc staged${busy?' busy':''}" id="tc-${x.key}" data-id="${x.key}"><div class="ck"><span class="stdot" aria-hidden="true">●</span></div>
+  return `<article class="tc staged${busy?' tcbusy':''}" id="tc-${x.key}" data-id="${x.key}"><div class="ck"><span class="stdot" aria-hidden="true">●</span></div>
    <div class="bd"><div class="hd"><div class="who"><div><div class="pills"><span class="pill p-st">${re?'Reopen — not saved':'Resolved — not saved'}</span><span class="pill p-${x.type}">${TC_TYPES[x.type].pill}</span></div><div class="vend">${esc(x.vendor)}</div></div></div><div class="amt"><small>${esc(x.tab)} · ${esc(tcRL(x))}</small><span>${tcM(tot)}</span></div></div>
     <div class="stbox"><div class="st1">${re?`Reopen: take back “${esc(rec?rec.label:'the saved answer')}”`:esc(p.res)}</div><div class="st2"><b>When saved:</b> ${eff}</div>
      <div class="st3"><span aria-hidden="true">⇄</span><span>Marks the row <b>${re?'Open':'Resolved'}</b> in the backup sheet’s To check tab (with your note, name and date)${(re?rec:p.ops.length)?' and makes the budget change as an unsaved change. Save for team shares it.':'.'}${re?' The earlier answer stays in the history.':''}</span></div>
@@ -4495,6 +4509,7 @@ try{const SP=store.seedPatch||(()=>{try{return JSON.parse(PRISTINE).seedPatch;}c
         if(o.op==='line'){if(it(o.id)||v.items.some(x=>x.cat===o.cat&&x.name.toLowerCase()===o.name.toLowerCase())){skip++;return;}
           let k=-1;v.items.forEach((x,j)=>{if(x.cat===o.cat)k=j;});v.items.splice(k<0?v.items.length:k+1,0,{id:o.id,cat:o.cat,name:o.name,amt:+o.amt||0,act:0,note:'',pays:[],invs:[]});did++;return;}
         const i=it(o.item);if(!i){skip++;return;}i.invs=i.invs||[];i.pays=i.pays||[];
+        if(o.op==='amt'){if(!near(i.amt,o.was)){skip++;return;}i.amt=+o.amt||0;did++;return;}
         if(o.op==='set'||o.op==='del'){const iv=i.invs.find(x=>x.id===o.iv);if(!iv||!near(iv.amt,o.was)){skip++;return;}
           if(o.op==='set')Object.assign(iv,o.set);else{i.invs.splice(i.invs.indexOf(iv),1);i.pays=i.pays.filter(p=>p.inv!==o.iv);}}
         else if(o.op==='add'){if(i.invs.some(x=>x.id===o.inv.id)){skip++;return;}i.invs.push({...o.inv});(o.pays||[]).forEach(p=>i.pays.push({...p}));}

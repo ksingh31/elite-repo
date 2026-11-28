@@ -66,6 +66,27 @@ with sync_playwright() as p:
   chk('narrow tab: K:L written after widening',any(x['range'].startswith("'To check'!K") for x in w))
   chk('narrow tab: no "Not saved" error shown','exceeds grid' not in pg.inner_text('body'))
   errs+=pg.errs;pg.close()
+  # 5) answer only row 38 (delete the copy) and save: row 39 (same invoice) closes itself; the saving card is not an overlay
+  SLOW="{const _u=window.claude.use;window.claude.use=n=>_u(n).then(x=>n!=='mcp'?x:{callTool:async(s,t,i)=>{if(t==='update_values')await new Promise(r=>setTimeout(r,700));return x.callTool(s,t,i);}});}"
+  pg=new(b,SLOW)
+  pg.click('#tc-r4 [data-act=tc-do][data-k=deldup]');pg.wait_for_timeout(200)
+  pg.click('#tcpbar [data-act=tc-saveall]');pg.wait_for_timeout(350)
+  pos=J(pg,"(()=>{const e=document.querySelector('#tc-r4');const c=getComputedStyle(e),r=e.getBoundingClientRect();return [c.position,Math.round(r.height),innerHeight]})()")
+  chk('saving card stays in place (not a full-page overlay) '+str(pos),pos[0]!='fixed' and pos[1]<pos[2])
+  pg.wait_for_timeout(4000)
+  st=J(pg,"window.__tcdbg&&0");w=J(pg,'window.__tcW')
+  res=[x for x in w if x['values'][0][0]=='Resolved']
+  chk('row 39 closed automatically after row 38 was saved '+str([x['range'] for x in res]),any('K5' in x['range'] for x in res) and any('K4' in x['range'] for x in res))
+  chk('auto-close note says why',any('Closed automatically' in x['values'][0][1] for x in res))
+  g5=item(pg,'Garbage truck');chk('still exactly 1 copy '+str(g5),g5['n']==1)
+  errs+=pg.errs;pg.close()
+  # 6) on load: a duplicate row whose copy is already gone closes itself
+  pg=new(b,";addEventListener('DOMContentLoaded',()=>{});")
+  pg.evaluate("""(()=>{const b=__tcdbg.store().budgets.find(x=>x.id==='b-demo');const v=b.versions[b.versions.length-1];const i=v.items.find(i=>i.name==='Garbage truck');const c=i.invs.filter(x=>Math.abs(x.amt-452.67)<0.01&&x.no==='938');i.invs.splice(i.invs.indexOf(c[1]),1);})()""")
+  pg.locator('[data-act=tc-reload]').first.click();pg.wait_for_timeout(2500)
+  w=J(pg,'window.__tcW')
+  chk('on load: rows 38 and 39 closed themselves '+str([x['range'] for x in w]),sum(1 for x in w if x['values'][0][0]=='Resolved' and 'Closed automatically' in x['values'][0][1])==2)
+  errs+=pg.errs;pg.close()
   chk('no page errors '+str(errs[:3]),not errs)
   b.close()
 print(f'{len(ok)} passed, {len(bad)} failed');sys.exit(1 if bad else 0)
