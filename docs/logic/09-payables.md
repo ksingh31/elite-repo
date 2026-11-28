@@ -51,3 +51,16 @@ paid to (suggestions from known vendors), category, amount incl. GST, GST (defau
 method, reference, note. Not part of We owe. Shown on the vendor card (Vendors) and in the Company backup sheet.
 
 Tests: `tests/payables_test.py` in the build workspace (193 checks).
+
+## 9.7 Bulk payments checked against invoices (statement check)
+One cheque often pays several invoices, so the payment has no invoice number. For every vendor on a budget line that has
+such payments (`payStmtLine` / `payStatements`): total of its real invoices vs total paid (tied + bulk). Results: Matched,
+Paid more than invoiced (invoices missing), Still owed. Estimates and "Missing ..." placeholders on the line count as
+"expected, no invoice yet": they cover the overpaid amount and are never added to the invoices, so nothing is counted twice.
+Shown as a card on Payables, a "Needs a look" chip for mismatches, and a box in the line's Invoices & payments window.
+
+## 9.8 One-time data patches (`store.seedPatch`)
+An update copied from the team's invoice sheet is handed over as guarded ops (`set`, `del`, `add`, `pay`, `setpay`, `line`)
+and applied to the latest version as unsaved changes; an op whose target is missing or changed is skipped. Applied ids are
+kept in `store.patched`. A combined sheet row (many invoices in one row) becomes one invoice with `combined:true` and the
+known invoice numbers in its note.

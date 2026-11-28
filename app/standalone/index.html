@@ -1442,6 +1442,21 @@ table.pay-it{width:100%;border-collapse:separate;border-spacing:0;font-size:14px
   .pay-mf .ghost,.pay-mf .btn{flex:1 1 0}
   .pay-linkb{min-height:44px}
 }
+
+/* bulk payments vs invoices */
+.pay-pill.p-ok{background:var(--tc-okbg,#e3f4ec);color:var(--tc-okfg,#0b6b4f)}
+.pay-stmt{margin-top:16px;scroll-margin-top:120px}
+.pay-sl{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.pay-srow{display:grid;grid-template-columns:minmax(180px,1.3fr) auto auto minmax(220px,2fr) auto;gap:8px 18px;align-items:center;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:10px 14px}
+.pay-srow.s-over{border-left-color:var(--red)}.pay-srow.s-owed{border-left-color:#e0a100}.pay-srow.s-ok{border-left-color:var(--teal)}
+.pay-srow .w{min-width:0}.pay-srow .w b{display:block;overflow-wrap:anywhere}.pay-srow .s,.pay-srow .l{display:block;font-size:12.5px;color:var(--mute)}
+.pay-srow .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pay-srow .sx{min-width:0;display:flex;flex-direction:column;gap:4px;align-items:flex-start}.pay-srow .sx .st{font-size:13.5px}
+.pay-srow .ghost{min-height:44px}
+.pay-stbox{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 10px;font-size:14px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.pay-stbox.s-over{border-left-color:var(--red)}.pay-stbox.s-owed{border-left-color:#e0a100}.pay-stbox.s-ok{border-left-color:var(--teal)}
+.pay-stbox .nums{font-variant-numeric:tabular-nums}
+@media(max-width:900px){.pay-srow{grid-template-columns:1fr 1fr}.pay-srow .w,.pay-srow .sx,.pay-srow .ghost{grid-column:1/-1}.pay-srow .n{text-align:left}}
 /* ==== MODULE: vendors ==== */
 /* Vendors directory (agent "vendors"); uses the app's own variables so light + dark both work */
 #v-vendors .ven-owed,.ven-owed{color:var(--tc-up);font-weight:700}
@@ -3679,6 +3694,7 @@ function renderPay(){const {b,v,ed,it}=payCtx();if(!it){closePay();return;}
     return `<div class="icard${pFocusInv===iv.id?' hl':''}">${head}<div class="plist">${ps.length?ps.map(payLine).join(''):'<div class="pline none">No payments yet</div>'}</div></div>`;};
   const loose=sortD((it.pays||[]).filter(p=>!p.inv||!it.invs.some(x=>x.id===p.inv)));
   const looseCard=loose.length?`<div class="icard loose"><div class="ihead"><div class="iwho"><div class="iv">${hasInv?'Payments not tied to an invoice':'Payments'}</div><div class="imeta">Deposits or payments you haven’t matched to an invoice yet. Use Edit to pick the invoice.</div></div><div class="inums"><div><span>Paid</span><b>${m(loose.reduce((t,x)=>t+(+x.amt||0),0))}</b></div></div></div><div class="plist">${loose.map(payLine).join('')}</div></div>`:'';
+  const stmtBox=typeof payStmtLine==='function'?payStmtLine(b,it,null).map(r=>`<div class="pay-stbox s-${r.st}"><b>${esc(r.vendor)}: bulk payments checked against invoices</b><span class="nums">${r.n} invoice${r.n===1?'':'s'} ${m(r.inv)} · paid ${m(r.paid)}</span>${payStmtPill(r)}<span>${esc(payStmtText(r))}</span></div>`).join(''):'';
   const sel=pFocusInv&&it.invs.find(x=>x.id===pFocusInv),selRem=sel?r2((+sel.amt||0)-invPaid(it,sel)):r2(rem);
   const invForm=`<div class="addbox"><h3>New invoice</h3><div class="fields addrow"><label class="f"><span>Vendor</span><span class="in"><input id="in-vendor" list="vendlist" placeholder="e.g. Broz Landscaping"></span></label><div id="ven-inhint" class="ven-hint" role="status" aria-live="polite" hidden></div><label class="f"><span>Invoice no.</span><span class="in"><input id="in-no"></span></label><label class="f"><span>Date</span><span class="in"><input type="date" id="in-date" value="${today()}"></span></label><label class="f"><span>Type</span><span class="in"><select id="in-kind">${opt(KINDS,'Trade')}</select></span></label><label class="f"><span>Amount</span><span class="in m"><input id="in-amt" inputmode="decimal" placeholder="0"></span></label></div>
       <div class="ctrl" style="margin-top:10px"><button class="btn pri" style="color:#06231f" data-act="p-invadd">Add invoice</button><button class="ghost" data-act="p-formclose">Cancel</button></div></div>`;
@@ -3692,7 +3708,7 @@ function renderPay(){const {b,v,ed,it}=payCtx();if(!it){closePay();return;}
     ${!hasInv&&ed?`<div class="fields" style="max-width:300px;margin:10px 0 4px"><label class="f"><span>Invoiced amount (or add invoices below)</span><span class="in m"><input data-pact="1" inputmode="decimal" value="${esc(ac)}"></span></label></div>`:''}
     ${ed?`<div class="ctrl pbtns"><button class="btn${pForm==='inv'?' on':''}" data-act="p-showinv">+ Add invoice</button><button class="btn${pForm==='pay'?' on':''}" data-act="p-showpay">+ Add payment</button></div>${pForm==='inv'?invForm:pForm==='pay'?payForm:''}`:''}
     <h3 style="margin-top:16px">Invoices (${invs.length})</h3>
-    ${invs.length>5?`<div class="pfind"><span class="in"><input id="pq" type="search" placeholder="Search vendor or invoice no." aria-label="Search invoices" value="${esc(pQ)}"></span><label class="chk"><input type="checkbox" id="punpaid"${pUnpaid?' checked':''}> Unpaid only</label></div>`:''}${(()=>{const q=pQ.trim().toLowerCase(),L=invs.filter(iv=>(!pUnpaid||(+iv.amt||0)-invPaid(it,iv)>0.005)&&(!q||((iv.vendor||'')+' '+(iv.no||'')).toLowerCase().includes(q)));return (invs.length>5&&L.length!==invs.length?`<p class="note">Showing ${L.length} of ${invs.length} invoices.</p>`:'')+(L.map(card).join('')||(invs.length?'<p class="note">No invoices match.</p>':'<p class="note">No invoices yet.</p>'));})()}${looseCard}
+    ${invs.length>5?`<div class="pfind"><span class="in"><input id="pq" type="search" placeholder="Search vendor or invoice no." aria-label="Search invoices" value="${esc(pQ)}"></span><label class="chk"><input type="checkbox" id="punpaid"${pUnpaid?' checked':''}> Unpaid only</label></div>`:''}${(()=>{const q=pQ.trim().toLowerCase(),L=invs.filter(iv=>(!pUnpaid||(+iv.amt||0)-invPaid(it,iv)>0.005)&&(!q||((iv.vendor||'')+' '+(iv.no||'')).toLowerCase().includes(q)));return (invs.length>5&&L.length!==invs.length?`<p class="note">Showing ${L.length} of ${invs.length} invoices.</p>`:'')+(L.map(card).join('')||(invs.length?'<p class="note">No invoices match.</p>':'<p class="note">No invoices yet.</p>'));})()}${stmtBox}${looseCard}
     <datalist id="vendlist">${[...new Set(allVendors())].filter(x=>!(typeof venHidden==='function'&&venHidden(x))).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;}
 function allVendors(){const out=[];(store.budgets||[]).forEach(b=>b.versions.forEach(v=>v.items.forEach(i=>(i.invs||[]).forEach(x=>{if(x.vendor)out.push(x.vendor.trim());}))));return out.sort((a,b)=>a.localeCompare(b));}
 function pnRemaining(){const {it}=payCtx();if(!it)return 0;const id=$('#pn-inv')&&$('#pn-inv').value,iv=id&&it.invs.find(x=>x.id===id);return r2(iv?(+iv.amt||0)-invPaid(it,iv):(+it.act||0)-paid(it));}
@@ -4465,6 +4481,29 @@ try{const seed=store.seedBudgets||(()=>{try{return JSON.parse(PRISTINE).seedBudg
       store.budgets.push({id:s.id,name:s.name,versions:[{id:s.id+'-v1',label:'v1',date:s.date||today(),note:'',above:0,base:0,rate:s.rate||120,cats:[...s.cats],items:mk(s.id+'-b',null)}],
         designs:(s.designs||[]).map((d,k)=>({id:d.id,name:d.name,note:d.note||'',above:d.above||0,base:d.base||0,rate:s.rate||120,sell:d.sell,lot:d.lot,cats:[...s.cats],items:mk(d.id+'-i',k)}))});n++;});
     delete store.seedBudgets;if(n){store=migrate(store);persist();try{renderBudget();refresh();}catch(_){}}}}catch(_){}
+/* One-time data patch handed over in the store (store.seedPatch: [{id,budget,label,ops}]), e.g. an update copied from the team's
+   invoice sheet. Applied to the budget's latest version as an UNSAVED change (review in "See what changed", then Save or Discard).
+   Every op is guarded: if its target is missing or no longer has the expected amount it is skipped, never forced. */
+try{const SP=store.seedPatch||(()=>{try{return JSON.parse(PRISTINE).seedPatch;}catch(_){return null;}})();
+  if(Array.isArray(SP)){let did=0,skip=0,lab='';store.patched=Array.isArray(store.patched)?store.patched:[];
+    SP.forEach(P=>{if(!P||!P.id||store.patched.includes(P.id))return;const b=store.budgets.find(x=>x.id===P.budget),v=b&&b.versions[b.versions.length-1];if(!v)return;
+      const it=id=>v.items.find(x=>x.id===id),T=new Set(),near=(x,y)=>Math.abs((+x||0)-(+y||0))<0.005;
+      (P.ops||[]).forEach(o=>{
+        if(o.op==='line'){if(it(o.id)||v.items.some(x=>x.cat===o.cat&&x.name.toLowerCase()===o.name.toLowerCase())){skip++;return;}
+          let k=-1;v.items.forEach((x,j)=>{if(x.cat===o.cat)k=j;});v.items.splice(k<0?v.items.length:k+1,0,{id:o.id,cat:o.cat,name:o.name,amt:+o.amt||0,act:0,note:'',pays:[],invs:[]});did++;return;}
+        const i=it(o.item);if(!i){skip++;return;}i.invs=i.invs||[];i.pays=i.pays||[];
+        if(o.op==='set'||o.op==='del'){const iv=i.invs.find(x=>x.id===o.iv);if(!iv||!near(iv.amt,o.was)){skip++;return;}
+          if(o.op==='set')Object.assign(iv,o.set);else{i.invs.splice(i.invs.indexOf(iv),1);i.pays=i.pays.filter(p=>p.inv!==o.iv);}}
+        else if(o.op==='add'){if(i.invs.some(x=>x.id===o.inv.id)){skip++;return;}i.invs.push({...o.inv});(o.pays||[]).forEach(p=>i.pays.push({...p}));}
+        else if(o.op==='pay'){if(i.pays.some(p=>p.id===o.pay.id)||!i.invs.some(x=>x.id===o.pay.inv)){skip++;return;}i.pays.push({...o.pay});}
+        else if(o.op==='setpay'){const p=i.pays.find(x=>x.id===o.pay);if(!p||(o.set.inv&&!i.invs.some(x=>x.id===o.set.inv))){skip++;return;}Object.assign(p,o.set);}
+        else{skip++;return;}
+        T.add(i.id);did++;});
+      T.forEach(id=>{const i=it(id);if(i)i.act=Math.round(i.invs.reduce((t,x)=>t+(+x.amt||0),0)*100)/100;});
+      store.patched.push(P.id);lab=P.label||P.id;});
+    delete store.seedPatch;
+    if(lab){store=migrate(store);persist();try{renderBudget();refresh();}catch(_){}
+      setTimeout(()=>{try{status(lab+': '+did+' change'+(did===1?'':'s')+' applied as unsaved changes'+(skip?', '+skip+' skipped because the budget had already changed there':'')+'. Check “See what changed”, then Save for team.',skip?'warn':'ok');}catch(_){}},600);}}}catch(_){}
 /*MODULES*/
 /* ==================== MODULE: payables ==================== */
 /* ---------- Payables: who do we owe, across all projects ----------
@@ -4488,6 +4527,46 @@ function payPristine(){if(payP.s===PRISTINE)return payP;const amt=new Map();
   payP={s:PRISTINE,amt};return payP;}
 function payFind(bid,itId,ivId){const b=(store.budgets||[]).find(x=>x.id===bid),v=curVerOf(b),it=v&&v.items.find(i=>i.id===itId),iv=it&&ivId?(it.invs||[]).find(x=>x.id===ivId):null;return {b,v,it,iv};}
 function payAgeOk(r,age){if(!age)return true;const a=r.age;if(age==='nodate')return a==null;if(a==null)return false;return age==='30'?a<=30:age==='60'?a>30&&a<=60:a>60;}
+
+/* ---------- bulk payments checked against invoices (statement check) ----------
+   One cheque often pays many invoices of one vendor on one budget line, so the payment is not tied to an invoice number.
+   For each vendor + line that has such payments: total real invoices vs total payments. Estimates / "Missing ..." placeholders
+   on the line are "expected, no invoice yet", never counted as invoices, so nothing is counted twice. */
+function payStmtLine(b,it,names){const R=[];if(!it)return R;const invs=it.invs||[],pays=it.pays||[];
+  const loose=pays.filter(p=>!p.inv||!invs.some(x=>x.id===p.inv));if(!loose.length)return R;
+  const keyOf=n=>vKey(vCanon(n))||'',real=invs.filter(iv=>!payIsEst(iv,vCanon(iv.vendor)));
+  const onLine=[...new Set(real.map(iv=>vCanon(iv.vendor)).filter(Boolean))];
+  const G=new Map();
+  loose.forEach(p=>{let n=p.vendor?vCanon(p.vendor):'';
+    if(!n){const raw=(p.ref||'')+' '+(p.note||''),t=raw.toLowerCase();n=onLine.filter(x=>x.length>=3&&t.includes(x.toLowerCase())).sort((a,b)=>b.length-a.length)[0]||'';
+      if(!n&&names){n=names.filter(x=>t.includes(x.toLowerCase()))[0]||'';}}
+    if(!n)return;const k=keyOf(n);if(!G.has(k))G.set(k,{name:n,loose:[]});G.get(k).loose.push(p);});
+  G.forEach((g,k)=>{const mine=real.filter(iv=>keyOf(iv.vendor)===k);
+    const inv=pr2(mine.reduce((t,iv)=>t+(+iv.amt||0),0)),tied=pr2(mine.reduce((t,iv)=>t+invPaidOf(it,iv),0)),lump=pr2(g.loose.reduce((t,p)=>t+(+p.amt||0),0)),paid=pr2(tied+lump);
+    const ph=invs.filter(iv=>payIsEst(iv,vCanon(iv.vendor))&&invPaidOf(it,iv)<0.005&&(keyOf(iv.vendor)===k||/^missing\b/i.test(iv.vendor||'')));
+    const P=pr2(ph.reduce((t,iv)=>t+(+iv.amt||0),0)),diff=pr2(paid-inv);
+    const st=Math.abs(diff)<0.01?'ok':diff>0?'over':'owed',cover=st==='over'?Math.min(diff,P):0;
+    R.push({b,it,vendor:(mine[0]&&vCanon(mine.sort((x,y)=>0)[0].vendor))||g.name,n:mine.length,inv,paid,lump,nl:g.loose.length,diff,st,P,ph,cover:pr2(cover),unexpl:st==='over'?pr2(diff-cover):0,left:st==='over'?pr2(Math.max(0,P-diff)):P});});
+  return R;}
+function payStatements(bid){const out=[];const names=[...new Set(allInvs().map(r=>r.vendor).filter(n=>n&&n.length>=3))].sort((a,b)=>b.length-a.length);
+  (store.budgets||[]).forEach(b=>{if(bid&&b.id!==bid)return;const v=curVerOf(b);if(!v)return;v.items.forEach(it=>out.push(...payStmtLine(b,it,names)));});
+  return out.sort((a,b)=>(a.st==='ok')-(b.st==='ok')||Math.abs(b.diff)-Math.abs(a.diff));}
+function payStmtText(r){
+  if(r.st==='ok')return 'Invoices and payments match.';
+  if(r.st==='owed')return 'Payments are '+m(-r.diff)+' less than the invoices: still owed.';
+  let t='Paid '+m(r.diff)+' more than the invoices we have, so invoices are missing.';
+  if(r.P>0.005){t+=' The '+m(r.P)+' placeholder on this line'+(r.ph.length>1?'s':'')+' covers '+m(r.cover)+' of it';
+    t+=r.unexpl>0.005?'; '+m(r.unexpl)+' has no invoice and no placeholder.':r.left>0.005?'; '+m(r.left)+' of the placeholder is still expected (not paid yet).':'.';}
+  else t+=' Add the missing invoices, or ask the vendor for a statement.';
+  return t;}
+function payStmtPill(r){return r.st==='ok'?'<span class="pay-pill p-ok">Matched</span>':r.st==='owed'?'<span class="pay-pill p-due">Still owed '+m(-r.diff)+'</span>':'<span class="pay-pill p-red">Paid '+m(r.diff)+' more than invoiced</span>';}
+function payStmtCard(){const S=payStatements(payS.bud).filter(r=>!payS.q.trim()||r.vendor.toLowerCase().includes(payS.q.trim().toLowerCase()));if(!S.length)return '';
+  const bad=S.filter(r=>r.st==='over').length;
+  return `<div class="card pay-stmt" id="pay-stmt"><h2>Bulk payments checked against invoices</h2><p class="lead">When one cheque pays several invoices, the payment is not tied to an invoice number. So for each vendor on a budget line we compare the <b>total of its invoices</b> with the <b>total paid</b>. ${bad?`<b>${pPlural(bad,'vendor')} to check.</b>`:'Everything adds up or is simply still owed.'}</p>
+    <div class="pay-sl">${S.map(r=>`<div class="pay-srow s-${r.st}"><div class="w"><b>${esc(r.vendor)}</b><span class="s">${esc(payProj(r.b))} › ${esc(r.it.name)}</span></div>
+      <div class="n"><span class="l">${pPlural(r.n,'invoice')}</span><b>${m(r.inv)}</b></div><div class="n"><span class="l">Paid (${pPlural(r.nl,'bulk payment')})</span><b>${m(r.paid)}</b></div>
+      <div class="sx">${payStmtPill(r)}<span class="st">${esc(payStmtText(r))}</span></div>
+      <button type="button" class="ghost" data-act="pay-openb" data-b="${esc(r.b.id)}" data-i="${esc(r.it.id)}">Open in budget ↗</button></div>`).join('')}</div></div>`;}
 
 /* ---------- the numbers ---------- */
 function payModel(){
@@ -4568,7 +4647,7 @@ function renderPayables(el){el=el||$('#v-payables');if(!el)return;
   const lk=(k,dot,txt)=>`<button type="button" class="pay-lk" data-act="pay-look" data-v="${k}" aria-pressed="${payS.look===k}"><i style="background:${dot}" aria-hidden="true"></i>${txt}</button>`;
   const nLoose=M.vend.reduce((t,o)=>t+o.loose.length,0),nNod=M.vend.reduce((t,o)=>t+o.nodate,0),nEst=M.vend.reduce((t,o)=>t+o.est,0),nSp=new Set(M.vend.filter(o=>o.spell.length).map(o=>vKey(o.key))).size;
   const looks=[M.Y>0.005?lk('loose','#e0a100',`<span class="n">${m(M.Y)}</span> paid but not matched to an invoice`):'',nNod?lk('nodate','#7c5ce0',`<span class="n">${nNod}</span> with no date`):'',nEst?lk('est','#7c5ce0',`<span class="n">${nEst}</span> estimated`):'',
-    nSp?lk('spell','#d4520f',`<span class="n">${nSp}</span> vendor${nSp>1?'s':''} spelled two ways`):'',M.over.length?lk('over','#c0362c',`<span class="n">${M.over.length}</span> overpaid`):''].filter(Boolean);
+    nSp?lk('spell','#d4520f',`<span class="n">${nSp}</span> vendor${nSp>1?'s':''} spelled two ways`):'',M.over.length?lk('over','#c0362c',`<span class="n">${M.over.length}</span> overpaid`):'',(nSt=>nSt?`<button type="button" class="pay-lk" data-act="pay-stmt"><i style="background:#c0362c" aria-hidden="true"></i><span class="n">${nSt}</span> bulk payment${nSt>1?'s':''} that don’t match invoices</button>`:'')(payStatements(payS.bud).filter(r=>r.st==='over').length)].filter(Boolean);
   const lookBar=looks.length?`<div class="pay-look" role="group" aria-label="Needs a look"><span class="pay-gl">Needs a look</span>${looks.join('')}</div>`:'';
   const spellNote=payS.look==='spell'?`<div class="pay-flag f-red pay-spnote"><div class="tx">These look like the same vendor written in different ways. Merging them is done on the Vendors page; amounts do not change.</div><button type="button" class="ghost" data-act="pay-vendors" data-v="clean">Review on the Vendors page →</button></div>`:'';
   const bk=payS.back,bkV=bk&&bk.to==='vendors'&&payS.q?payS.q:'';
@@ -4579,7 +4658,7 @@ function renderPayables(el){el=el||$('#v-payables');if(!el)return;
   const list=payS.group==='project'?payByProject(M,rows):payByVendor(rows);
   const un=M.unattr.length?`<div class="card pay-unattr"><h2>Payments not matched to a vendor</h2><p class="lead">Recorded in a budget without an invoice and without a vendor name we could find in the reference or note. Open the line to tie them to an invoice.</p>
     <div class="pay-ul">${M.unattr.map(r=>`<div class="pay-urow"><span class="num"><b>${pm(r.amt)}</b></span><span>${esc(pDate(r.p.date)||'No date')} · ${esc(r.p.method||'')}${r.p.ref?' · '+esc(r.p.ref):''}<span class="s">${esc(payProj(r.b))} › ${esc(r.it.name)}</span></span><button type="button" class="ghost" data-act="pay-openb" data-b="${esc(r.b.id)}" data-i="${esc(r.it.id)}">Open in budget ↗</button></div>`).join('')}</div></div>`:'';
-  el.innerHTML=`<div class="pay-page">${banner}<div class="pay-head"><h2 id="pay-h" tabindex="-1">Who we owe</h2><p class="lead">Every supplier and trade invoice we still owe on, across all projects. Pay it here; the payment is written onto its budget line.</p></div>${tiles}${filters}${lookBar}${spellNote}${lbar}${list}${un}
+  el.innerHTML=`<div class="pay-page">${banner}<div class="pay-head"><h2 id="pay-h" tabindex="-1">Who we owe</h2><p class="lead">Every supplier and trade invoice we still owe on, across all projects. Pay it here; the payment is written onto its budget line.</p></div>${tiles}${filters}${lookBar}${spellNote}${lbar}${list}${un}${payStmtCard()}
     <p class="note pay-foot">Amounts include GST. “We owe” = invoice amount minus payments recorded in the budgets. Age is counted from the invoice date to today (${pDate(today())}). Paying here writes the payment onto the same budget line the invoice is on.</p>
     ${payCoCard()}</div>`;
   payBind(el);paySticky(el);
@@ -4804,6 +4883,7 @@ function payBind(el){if(el._payB)return;el._payB=1;
     if(a==='pay-all'){payS.back=null;payS.bud='';payS.q='';renderPayables();return;}
     if(a==='pay-vendors'){payToVendors(v,k);return;}
     if(a==='pay-openb'){openInBudget(t.dataset.b,t.dataset.i);return;}
+    if(a==='pay-stmt'){const c=document.getElementById('pay-stmt');if(c){c.scrollIntoView({block:'start',behavior:'smooth'});const h=c.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}}return;}
     const back='[data-act="'+a+'"]'+(k!=null?'[data-k="'+CSS.escape(k)+'"]':'')+(t.dataset.id!=null?'[data-id="'+CSS.escape(t.dataset.id)+'"]':'');
     if(a==='pay-rec'){payRecOpen(k);payOpener=back;return;}
     if(a==='pay-payinv'){payRecOpen(k,t.dataset.id);payOpener=back;return;}
