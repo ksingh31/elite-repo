@@ -40,7 +40,7 @@ with sync_playwright() as p:
         chk(f'{t} Money at a glance right after Needs you today', pg.evaluate("(()=>{const s=document.querySelector('#hm-t').closest('section');return s.nextElementSibling&&!!s.nextElementSibling.querySelector('#hm-m')})()"))
         # 3. card order and toggle
         order = pg.evaluate("""[...document.querySelectorAll('.hm-grid .hm-proj')].map(c=>[...c.children].map(x=>x.classList.contains('hm-ph')?'h':x.classList.contains('hm-next')?'n':x.classList.contains('hm-n3')?'3':x.classList.contains('hm-gp')?'g':x.classList.contains('hm-help')?'x':x.classList.contains('ctrl')?'c':'?').join(''))""")
-        chk(f'{t} card order name, Next, figures, profit {order}', order and all(o in ('hn3gc', 'hnxgc') for o in order))
+        chk(f'{t} card order name, Next, figures, profit {order}', order and all(o in ('hn3gc', 'hnxgc', 'hn3c') for o in order))
         nob = pg.evaluate("[...document.querySelectorAll('.hm-proj')].filter(c=>c.querySelector('.pay-pill').textContent==='No budget yet').map(c=>c.querySelector('.hm-help').textContent)")
         chk(f'{t} no-budget cards say No budget yet + plain line ({len(nob)})', len(nob) >= 1 and all(x.startswith('This project has a plan but no budget yet.') for x in nob) and 'No budget linked' not in pg.inner_text('#v-home'))
         if w == 1300 and sch == 'light':

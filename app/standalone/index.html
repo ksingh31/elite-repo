@@ -2485,6 +2485,13 @@ html.fxtc-pb #v-tocheck .tc{scroll-margin-top:var(--fxtc-sp,0px)}
 .wb-unset{color:var(--mute);font-weight:400}
 .dtab .wb-iname{display:inline-block;padding:10px 4px;min-height:24px}
 .dcard .vkv>span:has(>.wb-sell){align-items:center}
+/* ==== MODULE: wmoney ==== */
+/* wmoney */
+.wm-ref{display:block;font-size:12px;font-weight:500;color:var(--mute);white-space:normal;line-height:1.3;margin-top:1px}
+.ven-row .wm-neg{color:var(--red)}
+.ven-tiles .tile.wm-overt .v,.ven-tiles .tile.wm-overt .lbl{color:var(--red)}
+.hm-tiles .tile .upsub{display:block;font-size:12px;color:var(--mute);margin-top:2px;line-height:1.35}
+.ven-t .wm-neg{color:var(--red)}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -3240,7 +3247,7 @@ const get=path=>{const [o,pp]=root(path);return pp.split('.').reduce((a,k)=>a==n
 const set=(path,v)=>{const [o,pp]=root(path);const ks=pp.split('.');const last=ks.pop();ks.reduce((a,k)=>a[k],o)[last]=v;};
 const fmtN=v=>{const x=+v;return isNaN(x)?String(v):x.toLocaleString('en-CA',{maximumFractionDigits:2});};
 const show=(v,t)=>v==null||v===''?'':t==='p'?+(v*100).toFixed(4):(t==='m'||t==='o')?fmtN(v):v;
-const status=(t,kind)=>{const k=kind||(/blocked|failed|not available|cannot|can't|Keep at least|not a calculator|cancelled|Choose a/i.test(t)?'warn':'ok');
+const status=(t,kind)=>{if(typeof t==='string')t=t.replace(' for invoice no invoice no.',' for an invoice with no number');const k=kind||(/blocked|failed|not available|cannot|can't|Keep at least|not a calculator|cancelled|Choose a/i.test(t)?'warn':'ok');
   const box=$('#toasts');if(!box)return;const el=document.createElement('div');el.className='toast'+(k==='ok'?'':' '+k);el.setAttribute('role',k==='ok'?'status':'alert');
   const sp=document.createElement('span');sp.textContent=t;const x=document.createElement('button');x.type='button';x.setAttribute('aria-label','Dismiss');x.textContent='×';x.onclick=()=>el.remove();
   el.append(sp,x);box.append(el);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>el.remove(),k==='ok'?5000:8000);};
@@ -8050,6 +8057,121 @@ try{wbMarkStop();wbMarkDiff();}catch(_){}
 try{window.__wbud={split:(bid,iid)=>{const b=store.budgets.find(x=>x.id===bid),L=b.versions[b.versions.length-1],i=L.items.find(x=>x.id===iid);return wbSplit(b,i);},
   diff:bid=>{const x=wbDiff(store.budgets.find(y=>y.id===bid));return x?{bt:x.bt,ot:x.ot,diff:x.diff,ups:x.ups,other:x.other}:null;},
   block:(bid)=>{const b=store.budgets.find(y=>y.id===bid);const k=b&&wbBlock(b,b.built);return k?k.text:null;}};}catch(_){}
+/* ==================== MODULE: wmoney ==================== */
+// wmoney: one definition per money label on Home, Bills to pay, Trades and suppliers and the Bills and invoices strip.
+// Display only. No change to stored data, saving, Sheets or the project profit engine.
+//
+// Company figures (wmCo, current version of every budget):
+//   "We owe vendors"   = invoiced (line actuals) − every payment recorded on budget lines (tied to an invoice or not).
+//                        Same number as payModel().total (Bills to pay tile) and the strip.
+//   "Paid to vendors"  = every payment recorded on budget lines, net of refunds (tied + not tied to an invoice).
+//   "Unpaid invoices"  = invoiced − payments tied to an invoice (before payments without an invoice number are taken off).
+//                        We owe vendors = Unpaid invoices − paid without an invoice number.
+// Per vendor (Trades and suppliers rows and card, Bills to pay rows):
+//   Paid = payments tied to its invoices + payments without an invoice number found for it (same matching as Bills to pay).
+//   Owed = Invoiced − Paid. Below zero = overpaid ("they owe us"). Refunds (minus payments) are shown under Paid.
+const wmR2=x=>Math.round((+x||0)*100)/100;
+function wmCo(bid){let inv=0,all=0,tied=0;
+  (store.budgets||[]).forEach(b=>{if(bid&&b.id!==bid)return;const v=curVerOf(b);if(!v)return;
+    v.items.forEach(i=>{inv+=+i.act||0;(i.pays||[]).forEach(p=>{const a=+p.amt||0;all+=a;if(p.inv&&(i.invs||[]).some(x=>x.id===p.inv))tied+=a;});});});
+  return {inv:wmR2(inv),paid:wmR2(all),tied:wmR2(tied),loose:wmR2(all-tied),owe:wmR2(inv-all),unpaid:wmR2(inv-tied)};}
+function wmPayAll(){if(typeof payModel!=='function')return null;const k=payS.bud;try{payS.bud='';return payModel();}finally{payS.bud=k;}}
+function wmNoName(bid){const M=wmPayAll();return M?wmR2(M.unattr.filter(r=>!bid||r.b.id===bid).reduce((t,r)=>t+r.amt,0)):0;}
+const wmPm0=x=>typeof pm0==='function'?pm0(x):m0(x);
+
+/* ---------- Home ---------- */
+// Item 2: a project whose budget link is off (budget.use=false) or whose budget is gone shows no budget chip or figures;
+// the budget then shows under "Budgets not linked to a project", as the Job budget page says.
+if(typeof renderHome==='function'){const wmHome0=renderHome;
+  renderHome=function(el){const sw=[];
+    (store.projects||[]).forEach(p=>{if(p.budget&&p.budget.id){const r=resolveBudget(p);if(!r||r.missing){sw.push([p,p.budget]);p.budget=Object.assign({},p.budget,{id:null});}}});
+    let out;try{out=wmHome0.apply(this,arguments);}finally{sw.forEach(([p,b])=>{p.budget=b;});}
+    try{wmHomePatch(el||$('#v-home'));}catch(e){console.error(e);}return out;};}
+function wmHomePatch(el){if(!el)return;const co=wmCo(),T=el.querySelectorAll('.hm-tiles .tile');
+  if(T.length>=2){const t0=T[0],t1=T[1];
+    t0.classList.toggle('warn',co.owe>0.5);t0.querySelector('.v').textContent=wmPm0(co.owe);
+    t0.insertAdjacentHTML('beforeend','<small class="upsub">Invoices less every payment recorded'+(co.loose>0.005?', including '+m0(co.loose)+' paid without an invoice number':'')+'.</small>');
+    t1.querySelector('.lbl').textContent='Paid to vendors';t1.querySelector('.v').textContent=m0(co.paid);
+    t1.insertAdjacentHTML('beforeend','<small class="upsub">'+(co.loose>0.005?m0(co.tied)+' on invoices, plus '+m0(co.loose)+' without an invoice number.':'All on invoices.')+'</small>');}
+  // linked project: the first figure is the build cost Project setup uses (resolveBudget), not the raw budget total
+  (store.projects||[]).forEach(p=>{const r=p.budget&&p.budget.use?resolveBudget(p):null;if(!r||r.missing)return;
+    const b=el.querySelector('[data-act="hm-go"][data-hash="#inputs"][data-proj="'+CSS.escape(p.id)+'"]'),card=b&&b.closest('.hm-proj'),c=card&&card.querySelector('.hm-n3 > div');
+    if(!c)return;c.querySelector('.lbl').textContent='Build cost';c.querySelector('b').textContent=m0(r.total);});}
+if(typeof hmTodo==='function'){const wmTodo0=hmTodo;
+  hmTodo=function(){const T=wmTodo0.apply(this,arguments);try{const co=wmCo(),i=T.findIndex(x=>x.pill==='Pay'&&x.hash==='#payables');
+    if(i>=0){if(co.owe>0.5)T[i].t=m0(co.owe)+' owed to vendors';else T.splice(i,1);}}catch(_){}return T;};}
+
+/* ---------- Trades and suppliers ---------- */
+function wmVenNums(v){v.unm=venZ(v.unm||0);v.invOwed=venZ(v.invoiced-v.paidInv);v.paid=venZ(v.paidInv+v.unm);v.owed=venZ(v.invoiced-v.paid);
+  let ref=0;(v.invs||[]).forEach(x=>(x.it.pays||[]).forEach(p=>{const a=+p.amt||0;if(p.inv===x.iv.id&&a<0)ref-=a;}));
+  (v.loose||[]).forEach(x=>{const a=+x.p.amt||0;if(a<0)ref-=a;});v.refund=venZ(ref);v.unpaid=(v.invs||[]).filter(x=>x.owed>0.005).length;return v;}
+if(typeof venData==='function'){const wmVen0=venData;
+  venData=function(){const D=wmVen0.apply(this,arguments);try{const M=wmPayAll();if(M){const by=new Map();
+      M.loose.forEach(r=>{if(!r.key)return;if(!by.has(r.key))by.set(r.key,[]);by.get(r.key).push(Object.assign({},r,{byRef:!!r.guess}));});
+      D.V.forEach(v=>{const lo=by.get(v.name)||[];v.used=(v.used||0)-(v.loose||[]).length+lo.length;v.loose=lo;v.unm=lo.reduce((t,x)=>t+(+x.p.amt||0),0);wmVenNums(v);});}}
+    catch(e){console.error(e);}return D;};}
+if(typeof venScope==='function'){const wmScope0=venScope;
+  venScope=function(D){const S=wmScope0.apply(this,arguments);try{if(S!==D)S.V.forEach(wmVenNums);}catch(e){console.error(e);}return S;};}
+function wmVenTiles(D){const S=venScope(D),act=[...S.V.values()].filter(v=>!v.rec.archived);
+  const bid=VUI.proj&&(store.budgets||[]).some(b=>b.id===VUI.proj)?VUI.proj:'',co=wmCo(bid),nn=wmNoName(bid);
+  const inv=venZ(act.reduce((t,v)=>t+v.invoiced,0));
+  return '<div class="tiles ven-tiles"><div class="tile"><div class="lbl">Vendors</div><div class="v">'+act.length+'</div></div>'
+    +'<div class="tile"><div class="lbl">Invoiced by vendors, all time</div><div class="v">'+m0(inv)+'</div></div>'
+    +'<div class="tile"><div class="lbl">Paid to vendors</div><div class="v">'+m0(co.paid)+'</div><div class="sub">'+(co.loose>0.005?m0(co.tied)+' on invoices, plus '+m0(co.loose)+' paid without an invoice number'+(nn>0.005?' ('+m0(nn)+' of it with no vendor name)':'')+'.':'All on invoices.')+'</div></div>'
+    +'<div class="tile warn"><div class="lbl">Unpaid invoices</div><div class="v">'+m0(co.unpaid)+'</div><div class="sub">'+(co.loose>0.005?'Less the '+m0(co.loose)+' paid without an invoice number, we owe vendors '+wmPm0(co.owe)+'. ':'')+'<button type="button" class="lnk" data-act="ven-payables">See Bills to pay</button></div></div></div>';}
+if(typeof venListHtml==='function'){const wmVl0=venListHtml;
+  venListHtml=function(D){const h=wmVl0.apply(this,arguments);try{return h.replace(/<div class="tiles ven-tiles">[\s\S]*?See Bills to pay<\/button><\/div><\/div><\/div>/,()=>wmVenTiles(D));}catch(e){console.error(e);return h;}};}
+// list rows: refunds under Paid; overpaid shown as "they owe us" (same words as Bills to pay)
+const wmTpl=h=>{const t=document.createElement('template');t.innerHTML=h;return t;};
+if(typeof venRowsHtml==='function'){const wmRows0=venRowsHtml;
+  venRowsHtml=function(D){const h=wmRows0.apply(this,arguments);try{const S=venScope(D),t=wmTpl(h);let ch=false;
+      t.content.querySelectorAll('.ven-row[data-v]').forEach(r=>{const v=S.V.get(r.dataset.v);if(!v)return;const c=r.querySelectorAll(':scope > .c');if(c.length<5)return;
+        if(v.refund){c[3].insertAdjacentHTML('beforeend','<span class="wm-ref">after '+m0(v.refund)+' refunds</span>');ch=true;}
+        if(v.owed<-0.005){c[4].classList.remove('ven-mute');c[4].classList.add('wm-neg');c[4].insertAdjacentHTML('beforeend','<span class="wm-ref">they owe us</span>');ch=true;}});
+      return ch?t.innerHTML:h;}catch(e){console.error(e);return h;}};}
+// vendor card: Paid and Still owed / Overpaid tiles, the unmatched-payments notes and the By project table
+if(typeof venCardHtml==='function'){const wmCard0=venCardHtml;
+  venCardHtml=function(D){const h=wmCard0.apply(this,arguments);try{const v=D.V.get(VUI.card);if(!v)return h;const t=wmTpl(h),C=t.content;
+      const tl=C.querySelector('.ven-tiles'),T=tl?tl.querySelectorAll(':scope > .tile'):[];
+      if(T.length===3){T[2].remove();T[1].outerHTML=wmCardPaidOwed(v);}
+      C.querySelectorAll('.ven-warn .t').forEach(x=>{if(/was paid but is not matched/.test(x.textContent))x.innerHTML='<b>'+m0(v.unm)+' was paid but is not matched to an invoice.</b> It is already taken off what we owe them. Tie it to invoices so each invoice shows as paid.';});
+      const ln=C.querySelector('#ven-loose p.note');if(ln)ln.innerHTML=ln.innerHTML.replace('These are not subtracted from what is owed.','These are already taken off what is owed.');
+      const bp=[...C.querySelectorAll('.card')].find(c=>{const x=c.querySelector('h3');return x&&x.textContent==='By project';}),B=[...v.buds.values()];
+      if(bp)bp.querySelectorAll('tbody tr').forEach((tr,k)=>{const o=B[k];if(!o)return;const lp=venZ(v.loose.filter(x=>x.b.id===o.b.id).reduce((s,x)=>s+(+x.p.amt||0),0));if(!lp)return;
+        const pd=tr.querySelector('td[data-l="Paid"]'),ow=tr.querySelector('td[data-l="Owed"]'),w=venZ(o.a-o.p-lp);
+        if(pd)pd.textContent=m0(o.p+lp);if(ow){ow.textContent=w?m0(w):'—';ow.classList.toggle('ven-owed',w>0);ow.classList.toggle('wm-neg',w<0);}});
+      return t.innerHTML;}catch(e){console.error(e);return h;}};}
+
+function wmCardPaidOwed(v){const sub=[];
+  if(v.unm)sub.push(m0(v.paidInv)+' on invoices + '+m0(v.unm)+' without an invoice number.');
+  if(v.refund)sub.push(m0(v.paid+v.refund)+' paid, less '+m0(v.refund)+' refunded on credit notes.');
+  const pt='<div class="tile"><div class="lbl">Paid</div><div class="v">'+m0(v.paid)+'</div>'+(sub.length?'<div class="sub">'+sub.join(' ')+'</div>':'')+'</div>';
+  if(v.owed<-0.005)return pt+'<div class="tile wm-overt"><div class="lbl">Overpaid</div><div class="v">'+m0(-v.owed)+'</div><div class="sub">We paid more than their invoices: they owe us this, or an invoice is missing. <button type="button" class="lnk" data-act="ven-payables">See in Bills to pay →</button></div></div>';
+  return pt+'<div class="tile'+(v.owed>0?' warn':'')+'"><div class="lbl">Still owed</div><div class="v">'+m0(v.owed)+'</div>'
+    +(v.owed>0?'<div class="sub">'+(v.unm?'Unpaid invoices '+m0(v.invOwed)+' less '+m0(v.unm)+' paid without an invoice number. ':'')+'<button type="button" class="lnk" data-act="ven-payables">See in Bills to pay →</button></div>':'<div class="sub">Nothing owed</div>')+'</div>';}
+
+/* ---------- Bills to pay: say plainly why "Listed below" is not "We owe vendors" ---------- */
+if(typeof renderPayables==='function'){const wmPay0=renderPayables;
+  renderPayables=function(el){const out=wmPay0.apply(this,arguments);try{const root=el||$('#v-payables'),d=root&&root.querySelector('.pay-ldiff');if(d){const M=payModel(),rows=payView(M);
+      const shown=wmR2(rows.reduce((t,r)=>t+Math.max(0,r.owed),0)),ov=wmR2(-M.over.reduce((t,o)=>t+o.owed,0)),un=wmR2(M.unattr.reduce((t,r)=>t+r.amt,0)),parts=[];
+      if(ov>0.005)parts.push(m0(ov)+' overpaid to '+(M.over.length===1?esc(M.over[0].key):M.over.length+' vendors'));
+      if(un>0.005)parts.push(m0(un)+' paid with no vendor name');
+      if(parts.length)d.innerHTML='Listed below adds up only the vendors we still owe. We owe vendors ('+wmPm0(M.total)+') also takes off '+parts.join(' and ')+': '+m0(shown)+' − '+[ov>0.005?m0(ov):'',un>0.005?m0(un):''].filter(Boolean).join(' − ')+' = '+wmPm0(M.total)+'.';}}
+    catch(e){console.error(e);}return out;};}
+
+/* ---------- Strip: same label as Home and Bills to pay ---------- */
+function wmStripLbl(){const l=$('#bnav-owe .bnav-l');if(l&&l.textContent!=='We owe vendors')l.textContent='We owe vendors';
+  const a=$('#bnav-owe');if(a){const t=a.getAttribute('aria-label')||'';if(t.indexOf('We owe trades')===0)a.setAttribute('aria-label',t.replace('We owe trades','We owe vendors'));}}
+if(typeof bnSync==='function'){const wmBn0=bnSync;bnSync=function(){const r=wmBn0.apply(this,arguments);try{wmStripLbl();}catch(_){}return r;};}
+try{wmStripLbl();}catch(_){}
+
+/* ---------- Invoices and payments window: "+ Add payment" picks the oldest unpaid invoice ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="p-showpay"]');if(!b)return;
+  try{if(pForm!=='pay'||pFocusInv)return;const {it}=payCtx();if(!it)return;
+    const L=(it.invs||[]).filter(iv=>(+iv.amt||0)-invPaid(it,iv)>0.004).sort((a,c)=>(a.date||'9999').localeCompare(c.date||'9999'));
+    if(!L.length)return;pFocusInv=L[0].id;renderPay();const f=$('#pn-inv');if(f)f.focus();}catch(_){}});
+
+try{window.__wm={co:b=>wmCo(b),noName:b=>wmNoName(b),payModel:()=>wmPayAll(),venData:()=>venData(),store:()=>store,resolveBudget:p=>resolveBudget(p),renderHome:()=>renderHome()};}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}
