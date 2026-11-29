@@ -57,6 +57,14 @@ send after. Removing a payment asks first and is logged.
 Next-number preview per year, prefix lock, company details, how-to-pay defaults, the four templates with fill-in
 words and reset.
 
+## 11.10a Company logo
+Billing settings > Company details > **Upload logo…** (PNG / JPG / WebP from the device). The picture is redrawn on
+white at most 480 × 240 px and kept once as a small JPEG in `billing.logos[key]`; `settings.company.logo` = key (+
+`logoW`, `logoH`). `issuedWith.company` copies only the key, so an issued invoice keeps its logo and the picture is
+not duplicated; a replaced logo is dropped unless an issued invoice still uses it. Printed top left on the HTML
+preview and embedded in the PDF as a `/DCTDecode` image. The invoice also has a navy band at the top and shaded
+alternate rows.
+
 ## 11.11 Budget hook
 In a budget line's upgrade panel (latest version only): Buyer + Approved → "Bill this upgrade" (new draft: blank
 customer, job = upgrade name, linked project, the line with `src`). Already billed → "In draft invoice …" /

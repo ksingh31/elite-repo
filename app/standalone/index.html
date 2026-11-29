@@ -1666,6 +1666,10 @@ details.ven-d>.bd{padding:0 16px 14px}
   #v-vendors .tile .sub .lnk{min-height:44px;display:inline-flex;align-items:center;padding:0 6px;margin:-4px -6px}
   .iv .lnk.ven-vlink{min-height:44px;display:inline-flex;align-items:center;padding:0 6px;margin:-10px -6px}
 }
+
+.ven-phl{list-style:none;margin:0 0 6px;padding:0;font-size:14px}.ven-phl li{display:flex;min-width:0;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed var(--line)}.ven-phl li span{color:var(--mute);overflow-wrap:anywhere;min-width:0}.ven-phl li b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ven-phsee{align-self:flex-start;white-space:normal;max-width:100%;min-height:44px;margin-bottom:6px;text-align:left}
+.ven-grp .ven-phl li{flex-wrap:nowrap;align-items:baseline}.ven-grp .ven-phl li span{white-space:normal;color:var(--mute)}
 /* ==== MODULE: billing ==== */
 /* Billing (customer invoices). Uses the app's variables; extra status colours below work in light and dark. */
 :root{--bil-okbg:light-dark(#e3f4ee,#123a31);--bil-okfg:light-dark(#0d6b52,#7fe0c4);--bil-duebg:light-dark(#fdecdc,#3d2610);--bil-duefg:light-dark(#a24a07,#ffb877);--bil-kbg:light-dark(#e8edf3,#22334a);--bil-kfg:light-dark(#3b4b60,#c2cfdc);--bil-redbg:light-dark(#fde7e4,#3d1613);--bil-bluebg:light-dark(#e3edfb,#152c4d);--bil-bluefg:light-dark(#1d4f9c,#9cc3ff);--bil-purbg:light-dark(#efe8fb,#2b2147);--bil-purfg:light-dark(#5b3aa6,#c9b5ff)}
@@ -1919,6 +1923,19 @@ body:has(#v-billing.on .bil-actbar):not(:has(#comodal:not([hidden]) .bil-m)) .to
  .bil-pdfbar .ghost{flex:1 1 auto}
  .bil-uphook{justify-content:flex-start}
 }
+
+.bil-band{position:absolute;left:0;top:0;right:0;height:9px;background:#14263d}
+.bil-co .bil-logo{display:block;max-width:230px;max-height:64px;margin:0 0 12px;object-fit:contain}
+.bil-co b{font-size:16.5px}
+.bil-paper tbody tr:nth-child(even) td{background:#f6f9fb}
+.bil-logorow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0 4px}
+.bil-logoprev{width:200px;max-width:100%;height:84px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}
+.bil-logoprev.none{display:flex;align-items:center;justify-content:center;color:#5a6774;font-size:13px;border-style:dashed}
+.bil-logoacts{display:flex;flex-wrap:wrap;gap:8px}
+.bil-filebtn{position:relative;display:inline-flex;align-items:center;min-height:44px;cursor:pointer}
+.bil-filebtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.bil-filebtn:focus-within{outline:2px solid var(--teal);outline-offset:2px}
+.bil-note.bil-err{color:var(--bad,#b42318);font-weight:600}
 /* ==== MODULE: backup ==== */
 #bkmodal a.bkfolder{display:none}
 #bkmodal .bk-where h3{margin:0 0 8px;font-size:16px}
@@ -5294,8 +5311,9 @@ function venCleanHtml(D){const I=D.issues,V=D.V;
   h+=sec('same','Same name, written differently',I.same.length,'Only capitals, spaces or “Ltd.” differ. Safe to merge.',(I.same.length>1?'<div class="ven-warn pur" style="margin:0"><div class="t">Each group keeps the spelling used on the most invoices. You can still do them one by one.</div><button type="button" class="ghost ven-go" data-act="ven-mergeall">Merge all '+I.same.length+' groups</button></div>':'')+'<div class="ven-grps">'+I.same.map(grp).join('')+'</div>');
   h+=sec('maybe','Might be the same company',I.maybe.length,'Similar names. Check before merging.','<div class="ven-grps">'+I.maybe.map(grp).join('')+'</div>');
   h+=sec('typo','Looks misspelled',I.typo.length,'We never change a name without asking.','<div class="ven-grps">'+I.typo.map(t=>{const v=V.get(t.name);return '<div class="ven-grp"><p class="ven-arrow"><s>'+esc(t.name)+'</s> → <b>'+esc(t.to)+'</b>?<br><span class="ven-mute" style="font-size:13px">'+venPl(v.invs.length,'invoice')+' · '+m0(v.invoiced)+(V.get(t.to)?' · “'+esc(t.to)+'” has '+venPl(V.get(t.to).invs.length,'invoice'):'')+'</span></p><div class="ven-ctrl"><button type="button" class="ghost ven-go" data-act="ven-rename" data-v="'+venA(t.name)+'" data-to="'+venA(t.to)+'">Fix spelling…</button><button type="button" class="ghost" data-act="ven-okspell" data-v="'+venA(t.name)+'">The name is correct</button></div></div>';}).join('')+'</div>');
-  h+=sec('ph','Not a real vendor?',I.ph.length,'Notes typed where the vendor name goes.','<div class="ven-grps">'+I.ph.map(n=>'<div class="ven-grp"><ul>'+li(n)+'</ul><div class="ven-ctrl">'+(n?'<button type="button" class="ghost ven-go" data-act="ven-markph" data-v="'+venA(n)+'">Mark as placeholder</button><button type="button" class="ghost" data-act="ven-rename" data-v="'+venA(n)+'">Put the real vendor name…</button><button type="button" class="ghost" data-act="ven-realv" data-v="'+venA(n)+'">It is a real vendor</button>':'<button type="button" class="ghost ven-go" data-act="ven-open" data-v="">See these invoices</button><button type="button" class="ghost" data-act="ven-markph" data-v="">Leave as is (placeholder)</button>')+'</div></div>').join('')+'</div>'
-    +'<p class="note">A placeholder stays in the budget totals but is not offered as a vendor when adding invoices.</p>');
+  const phInv=n=>{const v=V.get(n),L=v.invs.slice().sort((a,b)=>(+b.iv.amt||0)-(+a.iv.amt||0)),S=L.slice(0,4);return '<ol class="ven-phl">'+S.map(x=>'<li><span>'+esc((x.it&&x.it.name)||'Budget line')+(x.iv.date?' · '+esc(x.iv.date):'')+(x.b&&x.b.name?' · '+esc(x.b.name):'')+'</span><b>'+m0(+x.iv.amt||0)+'</b></li>').join('')+'</ol>'+(n?'<button type="button" class="linkbtn ven-phsee" data-act="ven-open" data-v="'+venA(n)+'">'+(L.length>S.length?'See all '+L.length+' invoices and their payments':L.length===1?'See this invoice and its payments':'See these invoices and their payments')+'</button>':'');};
+  h+=sec('ph','Not a real vendor?',I.ph.length,'Invoices where a note was typed instead of a company name.','<p class="note" style="margin-top:0">These invoices have a note like “Missing Invoice” in the vendor box. Nothing is wrong with the money: they still count in the budget. Pick what is true for each one.</p><div class="ven-grps">'+I.ph.map(n=>'<div class="ven-grp"><ul>'+li(n)+'</ul>'+phInv(n)+'<div class="ven-ctrl">'+(n?'<button type="button" class="ghost ven-go" data-act="ven-rename" data-v="'+venA(n)+'">Type the real vendor name…</button><button type="button" class="ghost" data-act="ven-markph" data-v="'+venA(n)+'">Mark as placeholder</button><button type="button" class="ghost" data-act="ven-realv" data-v="'+venA(n)+'">It is a real vendor</button>':'<button type="button" class="ghost ven-go" data-act="ven-open" data-v="">See these invoices</button><button type="button" class="ghost" data-act="ven-markph" data-v="">Leave as is (placeholder)</button>')+'</div></div>').join('')+'</div>'
+    +'<p class="note"><b>Type the name</b> moves these invoices to the real vendor. <b>Mark as placeholder</b> keeps the note until the real invoice arrives: it stays in the budget totals but is not offered as a vendor when adding invoices. <b>It is a real vendor</b> stops this question.</p>');
   const marked=[...V.values()].filter(v=>v.rec.placeholder);
   if(marked.length)h+='<div class="card"><div class="ven-sec"><h3>Placeholders waiting for a real invoice</h3></div><table class="ven-t"><tbody>'+marked.map(v=>'<tr><td><button type="button" class="lnk" data-act="ven-open" data-v="'+venA(v.name)+'">'+esc(venNm(v.name))+'</button><small>'+esc(v.does)+'</small></td><td class="r">'+m0(v.invoiced)+'</td></tr>').join('')+'</tbody></table></div>';
   return h;}
@@ -5752,19 +5770,45 @@ function bilDetail(iv){const T=bilTot(iv),s=bilSt(iv),c=bilCustOf(iv)||{},pj=bil
     <div class="card bil-histcard"><h3 class="bil-h3">History</h3><p class="bil-note" style="margin-top:0">Everything that happened to this invoice, newest first.</p><ul class="bil-tl">${hist}</ul></div></div>`;}
 
 /* ---------- invoice document: model, HTML preview, PDF ---------- */
+/* company logo: the picture is kept once in billing.logos[key] (small JPEG on white); company.logo = key, so an
+   issued invoice (issuedWith.company) keeps pointing at the logo it was issued with without copying the picture. */
+function bilLogoOf(co){const k=co&&co.logo,L=bilB().logos||{};return k&&L[k]?{src:L[k],w:+co.logoW||1,h:+co.logoH||1}:null;}
+function bilLogoBox(){const co=bilSe().company,lg=bilLogoOf(co);
+  return `<b class="bil-subh">Company logo</b><div class="bil-logorow">${lg?`<img class="bil-logoprev" src="${lg.src}" alt="Your company logo">`:`<div class="bil-logoprev none" aria-hidden="true">No logo yet</div>`}
+    <div class="bil-logoacts"><label class="ghost bil-filebtn"><input type="file" id="bil-logo-in" accept="image/png,image/jpeg,image/webp">${lg?'Change logo…':'Upload logo…'}</label>${lg?`<button type="button" class="ghost" data-act="bil-logodel">Remove logo</button>`:''}</div></div>
+    <p class="bil-note" id="bil-logonote" role="status">${lg?'Printed at the top left of new invoices and their PDF. Invoices already issued keep the logo they were issued with.':'PNG or JPG from this device. It is printed at the top left of the invoice and its PDF.'}</p>`;}
+function bilLogoDraw(focus){const n=$('#bil-logobox');if(!n)return;n.innerHTML=bilLogoBox();if(focus){const f=$('#bil-logo-in');if(f)f.focus();}}
+function bilLogoUsed(k){return bilB().invoices.some(iv=>iv.issuedWith&&iv.issuedWith.company&&iv.issuedWith.company.logo===k);}
+function bilLogoSet(url,w,h){const B=bilB(),co=bilSe().company,old=co.logo;if(!B.logos||typeof B.logos!=='object')B.logos={};
+  if(url){const k='lg'+uid();B.logos[k]=url;co.logo=k;co.logoW=w;co.logoH=h;}else{delete co.logo;delete co.logoW;delete co.logoH;}
+  if(old&&old!==co.logo&&!bilLogoUsed(old))delete B.logos[old];
+  bilSave(true);bilLogoDraw(true);status(url?'Logo added. Click Save for team to share it.':'Logo removed.');}
+function bilLogoPick(file){if(!file)return;const bad=t=>{const n=$('#bil-logonote');if(n){n.textContent=t;n.classList.add('bil-err');}status(t,'warn');};
+  if(!/^image\/(png|jpeg|webp)$/.test(file.type))return bad('That file is not a PNG or JPG picture. Choose a PNG or JPG.');
+  if(file.size>12e6)return bad('That picture is too big (over 12 MB). Choose a smaller one.');
+  const rd=new FileReader();rd.onerror=()=>bad('Could not read that file. Try another picture.');
+  rd.onload=()=>{const im=new Image();im.onerror=()=>bad('Could not open that picture. Try a PNG or JPG.');
+    im.onload=()=>{const W0=im.naturalWidth,H0=im.naturalHeight;if(!W0||!H0)return bad('Could not open that picture. Try a PNG or JPG.');
+      const k=Math.min(1,480/W0,240/H0),w=Math.max(1,Math.round(W0*k)),h=Math.max(1,Math.round(H0*k)),cv=document.createElement('canvas');cv.width=w;cv.height=h;
+      const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,w,h);cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,w,h);
+      let q=0.92,u=cv.toDataURL('image/jpeg',q);while(u.length>60000&&q>0.45){q-=0.12;u=cv.toDataURL('image/jpeg',q);}
+      if(u.indexOf('data:image/jpeg')!==0)return bad('This browser could not prepare the picture. Try a JPG.');
+      bilLogoSet(u,w,h);};
+    im.src=rd.result;};
+  rd.readAsDataURL(file);}
 function bilModel(iv,o){o=o||{};const T=bilTot(iv),co=bilCoOf(iv)||{},c=bilCustOf(iv)||{},h=bilHowOf(iv);
   const paid=o.paidThen!=null?+o.paidThen:T.paid,amtDue=r2(T.total-paid);let stamp=null,stampSub='';
   if(!o.hist&&iv.void){stamp='void';stampSub=bilD(iv.void.date);}
   else if(!iv.no)stamp='draft';
   else if(amtDue<=0.005&&T.total>0){stamp='paid';const lp=o.hist?null:iv.payments.slice().sort((a,b)=>String(a.date)<String(b.date)?-1:1).pop();stampSub=(lp?bilD(lp.date)+' · ':'')+'thank you';}
-  return {no:iv.no||'',date:iv.date,dueD:bilDue(iv),terms:bilTerms(iv.terms),co,c,job:iv.job||'',proj:bilProj(iv),
+  return {no:iv.no||'',date:iv.date,dueD:bilDue(iv),terms:bilTerms(iv.terms),co,c,logo:bilLogoOf(co),job:iv.job||'',proj:bilProj(iv),
     lines:iv.lines.filter(l=>String(l.d||'').trim()||+l.p).map(l=>({d:l.d||'',q:+l.q||0,p:+l.p||0,a:bilLineAmt(l)})),
     sub:T.sub,gst:iv.gst?T.gst:null,rate:T.rate,total:T.total,paid,amtDue,stamp,stampSub,et:h.et,ch:h.ch,notes:iv.notes||'',
     voidTxt:(!o.hist&&iv.void)?'VOID '+bilD(iv.void.date)+(iv.void.reason?': '+iv.void.reason:''):''};}
 function bilPaper(md){const br=s=>esc(s||'').replace(/\n/g,'<br>'),co=md.co,c=md.c;
   const st=md.stamp?`<div class="bil-stamp ${md.stamp}">${{paid:'PAID',void:'VOID',draft:'DRAFT'}[md.stamp]}${md.stampSub?`<small>${esc(md.stampSub)}</small>`:''}</div>`:'';
   const how=[md.et?`<b>E-transfer</b> to ${esc(md.et)}`:'',md.ch?`<b>Cheque</b> payable to ${esc(md.ch)}`:'',md.no?`Please put <b>${esc(md.no)}</b> in the message or memo.`:''].filter(Boolean).join('<br>')||'Ask us for payment details.';
-  return `<div class="bil-paper">${st}<div class="bil-ph"><div class="bil-co"><b>${esc(co.name||'Company name')}</b>${br(co.addr)}${co.phone||co.email?'<br>'+esc([co.phone,co.email].filter(Boolean).join(' · ')):''}</div>
+  return `<div class="bil-paper"><div class="bil-band" aria-hidden="true"></div>${st}<div class="bil-ph"><div class="bil-co">${md.logo?`<img class="bil-logo" src="${md.logo.src}" alt="">`:''}<b>${esc(co.name||'Company name')}</b>${br(co.addr)}${co.phone||co.email?'<br>'+esc([co.phone,co.email].filter(Boolean).join(' · ')):''}</div>
     <div class="bil-ttl"><div class="bil-w">INVOICE</div><div class="bil-meta"><span>Invoice no.</span><b>${esc(md.no||'Draft (no number yet)')}</b><span>Invoice date</span><b>${bilD(md.date)}</b><span>Due date</span><b>${md.terms==='Due on receipt'?'On receipt':bilD(md.dueD)}</b><span>Terms</span><b>${md.terms}</b></div>${md.voidTxt?`<div class="bil-voidline">${esc(md.voidTxt)}</div>`:''}</div></div>
     <div class="bil-rule"></div><div class="bil-two"><div><div class="bil-cap">Bill to</div><b>${esc(c.name||'')}</b>${c.addr?'<br>'+br(c.addr):''}${c.email||c.phone?'<br>'+esc([c.email,c.phone].filter(Boolean).join(' · ')):''}</div><div><div class="bil-cap">Job</div><b>${esc(md.job)}</b>${md.proj?'<br>'+esc(md.proj):''}</div></div>
     <table><thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr></thead><tbody>${md.lines.map(l=>`<tr><td>${br(l.d)}</td><td class="r">${esc(fmtN(l.q))}</td><td class="r">${m(l.p)}</td><td class="r">${m(l.a)}</td></tr>`).join('')||'<tr><td colspan="4">No lines yet</td></tr>'}</tbody></table>
@@ -5786,8 +5830,11 @@ function bilPdf(md){const W=612,H=792,M=45,R=W-M,CW=R-M,FOOT=H-46,BOT=FOOT-16;
   const qx=R-190,ux=R-95,ax=R-8,dW=R-250-M-8;
   const head=()=>{rect(M,y,CW,20,NAVY);T('Description',M+8,y+13.5,8.6,1,WH);T('Qty',qx,y+13.5,8.6,1,WH,'r');T('Unit price',ux,y+13.5,8.6,1,WH,'r');T('Amount',ax,y+13.5,8.6,1,WH,'r');y+=20;};
   const cont=()=>{page();T(md.co.name||'',M,50,9,1,INK);T('Invoice '+(md.no||'(draft)')+' continued',R,50,9,1,NAVY,'r');rect(M,58,CW,1.5,NAVY);y=76;};
-  page();
-  let ly=50;T(md.co.name||'Company name',M,ly+6,11.5,1,INK);ly+=22;
+  page();rect(0,0,W,7,NAVY);
+  let ly=50,img=null;
+  if(md.logo){try{const b=atob(md.logo.src.split(',')[1]||''),k=Math.min(170/md.logo.w,48/md.logo.h),lw=md.logo.w*k,lh=md.logo.h*k;
+    if(b.charCodeAt(0)===255&&b.charCodeAt(1)===216){img={b,w:md.logo.w,h:md.logo.h};ops.push(`q ${f(lw)} 0 0 ${f(lh)} ${f(M)} ${f(H-38-lh)} cm /Im1 Do Q`);ly=38+lh+14;}}catch(_){img=null;}}
+  T(md.co.name||'Company name',M,ly+6,12.5,1,INK);ly+=22;
   wrap(md.co.addr,0,9,250).forEach(s=>{T(s,M,ly,9,0,SUB);ly+=12.5;});
   const ce=[md.co.phone,md.co.email].filter(Boolean).join(' · ');if(ce){wrap(ce,0,9,260).forEach(s=>{T(s,M,ly,9,0,SUB);ly+=12.5;});}
   T('INVOICE',R,66,26,1,NAVY,'r');let ry=88;
@@ -5802,7 +5849,8 @@ function bilPdf(md){const W=612,H=792,M=45,R=W-M,CW=R-M,FOOT=H-46,BOT=FOOT-16;
   const cl=[md.c.email,md.c.phone].filter(Boolean).join(' · ');if(cl)wrap(cl,0,9.4,CW/2-20).forEach(s=>{T(s,M,by,9.4,0,INK);by+=13.5;});
   T('JOB',half,jy,7.9,1,TEAL);jy+=14;wrap(md.job,1,9.6,R-half).forEach(s=>{T(s,half,jy,9.6,1,INK);jy+=13.5;});if(md.proj){T(md.proj,half,jy,9.4,0,SUB);jy+=13.5;}
   y=Math.max(by,jy)+6;head();
-  md.lines.forEach(l=>{const L=wrap(l.d,0,9.4,dW),h=Math.max(1,L.length)*12+13;if(y+h>BOT){cont();head();}
+  md.lines.forEach((l,li)=>{const L=wrap(l.d,0,9.4,dW),h=Math.max(1,L.length)*12+13;if(y+h>BOT){cont();head();}
+    if(li%2)rect(M,y,CW,h,PB);
     L.forEach((s,j)=>T(s,M+8,y+15+j*12,9.4,0,INK));T(fmtN(l.q),qx,y+15,9.4,0,INK,'r');T(m(l.p),ux,y+15,9.4,0,INK,'r');T(m(l.a),ax,y+15,9.4,0,INK,'r');line(M,y+h,R,y+h,LN,0.75);y+=h;});
   if(!md.lines.length){T('No lines yet',M+8,y+15,9.4,0,MUTE);y+=25;}
   y+=14;
@@ -5829,7 +5877,8 @@ function bilPdf(md){const W=612,H=792,M=45,R=W-M,CW=R-M,FOOT=H-46,BOT=FOOT-16;
     const lw=T(left,M,FOOT+13,8.2,0,MUTE),rw=pdfW(winA(right),0,8.2);T(right,R,FOOT+13,8.2,0,MUTE,'r');const cw=pdfW('Thank you for your business.',0,8.2);if(M+lw+12<W/2-cw/2&&W/2+cw/2+12<R-rw)T('Thank you for your business.',W/2,FOOT+13,8.2,0,MUTE,'c');});
   const objs=[null,'<< /Type /Catalog /Pages 2 0 R >>',`<< /Type /Pages /Kids [${pages.map((_,i)=>(5+2*i)+' 0 R').join(' ')}] /Count ${pages.length} >>`,
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
-  pages.forEach((o,i)=>{const s=o.join('\n');objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /ExtGState << /GA << /ca 0.3 /CA 0.3 >> /GB << /ca 0.38 /CA 0.38 >> /GC << /ca 0.22 /CA 0.22 >> >> >> /Contents ${6+2*i} 0 R >>`,`<< /Length ${s.length} >>\nstream\n${s}\nendstream`);});
+  pages.forEach((o,i)=>{const s=o.join('\n');objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${img?` /XObject << /Im1 ${5+2*pages.length} 0 R >>`:''} /ExtGState << /GA << /ca 0.3 /CA 0.3 >> /GB << /ca 0.38 /CA 0.38 >> /GC << /ca 0.22 /CA 0.22 >> >> >> /Contents ${6+2*i} 0 R >>`,`<< /Length ${s.length} >>\nstream\n${s}\nendstream`);});
+  if(img)objs.push(`<< /Type /XObject /Subtype /Image /Width ${img.w} /Height ${img.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.b.length} >>\nstream\n${img.b}\nendstream`);
   objs.push(`<< /Title (${pe(winA('Invoice '+(md.no||'draft')+(md.job?' - '+md.job:'')))}) /Producer (EliteCraft planner) >>`);
   let out='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';const off=[];for(let i=1;i<objs.length;i++){off.push(out.length);out+=`${i} 0 obj\n${objs[i]}\nendobj\n`;}
   const xr=out.length;out+=`xref\n0 ${objs.length}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length} /Root 1 0 R /Info ${objs.length-1} 0 R >>\nstartxref\n${xr}\n%%EOF\n`;
@@ -5855,6 +5904,7 @@ function bilSettings(miss){miss=miss||[];bv.setDone=false;const se=bilSe(),co=se
       ${yrs.length?`<p class="bil-note">${yrs.map(k=>`${k}: ${+se.counters[k]} issued, next ${k===y?nx.no:bilFmtNo(se.prefix,k,+se.counters[k]+1)}`).join(' · ')}</p>`:''}</details>
     <details class="bil-set" data-k="co"${open.co||miss.length?' open':''}><summary>Company details printed on the invoice</summary><p class="bil-note">Issued invoices keep the details they were issued with, so changing these never changes an old invoice.</p>
       <div class="fields bil-fields">${bilFld('Company name','co.name',co.name||'',{miss:miss.includes('name'),cls:'bil-wide'})}${bilFld('Address','co.addr',co.addr||'',{ta:1,rows:2,miss:miss.includes('addr'),cls:'bil-wide'})}${bilFld('Phone','co.phone',co.phone||'',{type:'tel'})}${bilFld('Email','co.email',co.email||'',{type:'email'})}${bilFld('GST number','co.gstNo',co.gstNo||'',{miss:miss.includes('gstNo'),ph:'e.g. 12345 6789 RT0001'})}</div>
+      <div id="bil-logobox">${bilLogoBox()}</div>
       <b class="bil-subh">How to pay (defaults for new invoices)</b><div class="fields bil-fields">${bilFld('E-transfer to','co.etransfer',co.etransfer||'',{type:'email'})}${bilFld('Cheque payable to','co.chequeTo',co.chequeTo||'')}</div></details>
     <details class="bil-set" data-k="tpl"${open.tpl?' open':''}><summary>Email wording (templates)</summary><p class="bil-note">Fill-in words are replaced when you send:</p><div class="bil-vars">${BIL_WORDS.map(([w,d])=>`<code title="${d}">${w}</code>`).join('')}</div>${['invoice','resend','reminder','receipt'].map(tpl).join('')}</details>`,
     `<button type="button" class="ghost bil-pri" data-act="bil-setdone">Done</button>`,{id:'bil-settings',onClose:()=>{const done=bv.setDone;bv.setDone=false;if(curView!=='billing')return;renderBilling();
@@ -5988,6 +6038,7 @@ function bilBillUp(bid,lid,upid){const f=bilUpFind({budgetId:bid,lineId:lid,upgr
 function bilScope(t){return t&&t.closest&&t.closest('#v-billing,#comodal,#v-budget');}
 function bilAct(a,b){const id=b.dataset.id;
   switch(a){
+  case 'logodel':bilLogoSet('');return;
   case 'x':coRequestClose();return;
   case 'new':bilNew();return;
   case 'flt':bv.flt=bv.flt===b.dataset.f&&b.classList.contains('bil-tile')?'all':b.dataset.f;renderBilling();return;
@@ -6046,6 +6097,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!bilScope(t))return;
   if(bs&&t.closest('#bil-send')&&/^bil-s-/.test(t.id)){bs.typed=true;return;}
   const k=t.dataset&&t.dataset.bilf;if(k&&t.tagName!=='SELECT'&&t.type!=='checkbox'&&t.type!=='date')bilSetF(k,t,false);});
 document.addEventListener('change',e=>{const t=e.target;if(!bilScope(t))return;
+  if(t.id==='bil-logo-in'){bilLogoPick(t.files&&t.files[0]);return;}
   if(t.dataset&&t.dataset.bilpk&&bpk){if(t.checked)bpk.tick.add(t.dataset.bilpk);else bpk.tick.delete(t.dataset.bilpk);return;}
   if(t.id==='bil-p-amt'){const v=numIn(t.value);if(v)t.value=bil2(v);bilPayAfter();return;}
   const k=t.dataset&&t.dataset.bilf;if(k)bilSetF(k,t,true);});
@@ -6059,6 +6111,7 @@ function billDiff(A,B,add,J){const S='Billing',a=(A&&A.billing)||{},b=(B&&B.bill
   if((sa.prefix||'EC')!==(sb.prefix||'EC'))add(S,'Invoice number prefix: '+(sa.prefix||'EC')+' → '+(sb.prefix||'EC'),'');
   const ca=sa.company||{},cb=sb.company||{},CN={name:'name',addr:'address',phone:'phone',email:'email',gstNo:'GST number',etransfer:'e-transfer address',chequeTo:'cheque payable to'};
   const ch=Object.keys(CN).filter(k=>String(ca[k]||'')!==String(cb[k]||''));if(ch.length)add(S,'Company details for invoices changed: '+ch.map(k=>CN[k]).join(', '),'');
+  if(String(ca.logo||'')!==String(cb.logo||''))add(S,cb.logo?(ca.logo?'Company logo changed':'Company logo added'):'Company logo removed','');
   const ta=sa.templates||{},tb=sb.templates||{},TN={invoice:'new invoice',resend:'resend',reminder:'reminder',receipt:'receipt'},tc=Object.keys(TN).filter(k=>J(ta[k]||null)!==J(tb[k]||null));
   if(tc.length)add(S,'Email wording changed: '+tc.map(k=>TN[k]).join(', '),'');
   const CA=new Map((a.customers||[]).map(c=>[c.id,c])),CB=new Map((b.customers||[]).map(c=>[c.id,c]));
@@ -6075,7 +6128,7 @@ function billDiff(A,B,add,J){const S='Billing',a=(A&&A.billing)||{},b=(B&&B.bill
     ((x&&x.payments)||[]).forEach(p=>{if(!pb.has(p.id))add(S,'Payment '+m(+p.amt||0)+' removed from '+(y.no||''),'del');});
     (y.hist||[]).slice(((x&&x.hist)||[]).length).forEach(h=>{if(SENT[h.t])add(S,(y.no||'')+' marked as '+SENT[h.t]+' '+(h.to||'(no address)'),'');});});
   (a.invoices||[]).forEach(x=>{if(!(b.invoices||[]).some(y=>y.id===x.id))add(S,'Deleted draft invoice: '+nm(a,x),'del');});}
-try{window.__bil={bv:()=>bv,toast:(t,k)=>status(t,k),first:bilFirst,file:id=>bilFile(bilIv(id)),uns:()=>[...bilUns.keys()],model:id=>bilModel(bilIv(id)),pdf:(id,h)=>{const iv=bilIv(id);return bilPdf(bilModel(iv,h!=null?{paidThen:iv.hist[h].paidThen||0,hist:true}:{}));},st:id=>bilSt(bilIv(id)),tot:id=>bilTot(bilIv(id)),next:()=>bilNext().no,fill:bilFill};}catch(_){}
+try{window.__bil={B:()=>bilB(),settings:bilSettings,go:bilGo,blank:bilBlank,iv:id=>bilIv(id),bv:()=>bv,toast:(t,k)=>status(t,k),first:bilFirst,file:id=>bilFile(bilIv(id)),uns:()=>[...bilUns.keys()],model:id=>bilModel(bilIv(id)),pdf:(id,h)=>{const iv=bilIv(id);return bilPdf(bilModel(iv,h!=null?{paidThen:iv.hist[h].paidThen||0,hist:true}:{}));},st:id=>bilSt(bilIv(id)),tot:id=>bilTot(bilIv(id)),next:()=>bilNext().no,fill:bilFill};}catch(_){}
 /* ==================== MODULE: backup ==================== */
 /* ---- Backups: structured Drive folders + company backup sheet (agent "backup") ----
    Drive layout under BACKUP_FOLDER:  "Budget sheets" (new per-budget sheets), "Company" ("Company – backup" sheet),

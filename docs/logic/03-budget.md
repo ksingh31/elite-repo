@@ -140,3 +140,6 @@ additive and optional; a budget without `designs` looks and works as before.
 * After an edit re-render, focus moves to the next control instead of being lost.
 * `guard()` treats the app as clean when the store equals the last team save (e.g. a value typed back).
 * Duplicate budget copies budget lines and upgrades only (no invoices, payments, actuals or Finished ticks).
+
+
+**Wording:** designs are called **Build options** everywhere in the UI (data keys stay `designs` / `design`; the backup sheet tab stays `Designs`). In Inputs, a project linked to a budget with build options and none built shows a **Pick a build option** block (one button per option with its total, plus None); it sets `project.budget.design` through the same path as the Version select. The Budget dropdown shows “N build options from $X” instead of $0 for such a budget.

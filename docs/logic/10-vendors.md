@@ -52,3 +52,6 @@ spelling used on most invoices. Diff lines: Merged / Renamed (with counts), Edit
 
 Not done: an archived vendor is not brought back automatically when a new invoice uses it.
 Tests: `tests/vendors_test.py` in the build workspace (259 checks).
+
+
+**Not a real vendor? cards** list the invoices behind each note (line · date · budget, amount; top 4) with a link to the vendor card for all of them, and order the choices: Type the real vendor name… / Mark as placeholder / It is a real vendor.
