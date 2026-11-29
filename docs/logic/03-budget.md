@@ -143,3 +143,18 @@ additive and optional; a budget without `designs` looks and works as before.
 
 
 **Wording:** designs are called **Build options** everywhere in the UI (data keys stay `designs` / `design`; the backup sheet tab stays `Designs`). In Inputs, a project linked to a budget with build options and none built shows a **Pick a build option** block (one button per option with its total, plus None); it sets `project.budget.design` through the same path as the Version select. The Budget dropdown shows “N build options from $X” instead of $0 for such a budget.
+
+### Build options: current wording and flow (Nov 2026)
+
+On screen "design" reads **build option** (rename at build time; code names keep `design`/`d*`).
+
+* Each option card: **Edit** (hidden on all cards once one is being built), **Build this option**, or on others
+  **Switch to this option**. The built card shows "You are building X…" with **Go to budget lines** and **Stop building**.
+* **Stop building** (`fxUnbuild`, asks first): removes the version made from the option (or zeroes v1 if it replaced the
+  empty one) and clears `built`. Blocked with a dialog when invoices, payments, finished ticks or budget-added upgrades
+  exist on the lines. Upgrades that came from the option itself do not block (they stay on the option).
+* After building, the Items filter resets so all lines show.
+* **Upgrades on option lines** (fixup module): the option editor has Upgrades and Line total columns using the same
+  upgrade chip and panel as the budget. Option totals, compare and Home count upgrades set to Yes (`lineTot`).
+  Building copies them (new ids); switching keeps the option's upgrades and adds ones carried from the budget, without
+  doubles (same name and amount). "See what changed" lists upgrade changes on option lines.

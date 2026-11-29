@@ -1,6 +1,8 @@
-# 11. Billing (customer invoices)
+# 11. Client invoices (customer invoices)
 
-Tab **Billing** (`#billing`), after To check; page title "Customer invoices". For small jobs and after-sale
+Shown in the menu as **Client invoices** (Payables and billing section; code and hash still say billing).
+
+Tab **Client invoices** (`#billing`), after Trades and suppliers. For small jobs and after-sale
 upgrades. Data in `store.billing` (see data-model). Never writes to budgets.
 
 ## 11.1 List

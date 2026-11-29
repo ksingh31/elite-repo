@@ -1,6 +1,8 @@
-# 9. Payables (who we owe) and company payments
+# 9. Bills to pay (who we owe) and company payments
 
-Tab **Payables** (`#payables`), after Budget. Reads every budget's **current version**; writes only payment rows,
+Shown in the menu as **Bills to pay** (Payables and billing section; code and hash still say payables). Older text below may say "Payables"; it means this page. The vendor page is now called **Trades and suppliers**.
+
+Tab **Bills to pay** (`#payables`), after Invoice review. Reads every budget's **current version**; writes only payment rows,
 invoice dates, and `store.coPays`. Everything goes through `persist()`, so the yellow bar, "See what changed",
 Discard and Undo work as everywhere else.
 
