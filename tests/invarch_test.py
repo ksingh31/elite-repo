@@ -39,7 +39,7 @@ with sync_playwright() as p:
     pg.goto('file://' + SEED + '#billing'); pg.wait_for_timeout(1200)
     BF = pg.evaluate("document.documentElement.outerHTML.match(/BACKUP_FOLDER='([^']+)'/)[1]")
     line = pg.locator('#v-billing .ia-line')
-    check(line.count() == 1 and 'after each Save for team' in line.inner_text(), 'list header line before any backup: %r' % (line.inner_text() if line.count() else None))
+    check(line.count() == 1 and 'after each change' in line.inner_text(), 'list header line before any backup (invsave wording): %r' % (line.inner_text() if line.count() else None))
     # a look-alike sheet in the backup folder root and a budget sheet: must never be used
     pg.evaluate("window.__drive.push({id:'STRAY',title:'Client invoices backup',parent:'%s',mime:'application/vnd.google-apps.spreadsheet'})" % BF)
     # formula injection: a client name starting with =
@@ -129,7 +129,8 @@ with sync_playwright() as p:
     pg.locator('[data-act="bil-sndgo"]').click(); pg.wait_for_timeout(500); wait_idle(pg)
     c4 = [c for c in pg.evaluate('window.__calls')[n3:] if c[1] == 'create_file']
     check(len(c4) == 1 and c4[0][2]['title'] == gone and c4[0][2]['base64Content'].startswith('JVBERi'), 'sent invoice PDF uploaded (%d)' % len(c4))
-    check(not [c for c in pg.evaluate('window.__calls')[n3:] if c[0] == 'Google Sheets'], 'send alone writes no sheet (log goes with the next Save for team)')
+    # invsave: a recorded send is saved for the team at once, so the backups after that save run too (expectation changed on purpose)
+    check(not pg.evaluate('window.__co.isDirty()'), 'send is saved for the team right away (invsave), the sheet backup follows that save %s' % pg.evaluate('[JSON.stringify(window.__is.state()),window.__is.bdiff(),window.__pub]'))
     # settings dialog line
     pg.evaluate("window.__bil.go('list')"); pg.wait_for_timeout(200)
     pg.locator('#v-billing [data-act="bil-settings"]').first.click(); pg.wait_for_timeout(300)

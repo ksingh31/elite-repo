@@ -49,7 +49,8 @@ with sync_playwright() as p:
             h = pg.evaluate("window.__co.store().billing.invoices.find(i=>i.job&&i.job.includes('Basement wet bar')).hist.slice(-1)[0]")
             check(h['how'] == 'gmail' and h['gmThread'] == 'th1' and h['t'] in ('sent', 'resent', 'reminder'), 'history: %s %s' % (h.get('t'), h.get('how')))
             check(not pg.locator('#comodal').is_visible(), 'dialog closes after send')
-            check(pg.evaluate('window.__co.isDirty()'), 'history waits for Save for team like other changes')
+            pg.wait_for_timeout(600)  # invsave: a recorded send is saved for the team right away (expectation changed on purpose)
+            check(not pg.evaluate('window.__co.isDirty()') and pg.evaluate('window.__pub') >= 1, 'history saved for the team right after the send (invsave)')
             # next send on same invoice threads under the first email
             pg.locator('[data-act="bil-send"]').first.click(); pg.wait_for_timeout(300); go.click(); pg.wait_for_timeout(600)
             c = gm(pg)[-1]; check(c[2].get('replyThreadId') == 'th1', 'follow-up goes in the same Gmail thread')
