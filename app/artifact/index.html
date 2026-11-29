@@ -3550,6 +3550,12 @@ select.enq-in{padding:0 8px}
 .es-note{flex-basis:100%;color:var(--mute)}
 .es-note.bad{color:var(--red)}
 .es-imp{overflow-wrap:anywhere}
+/* ==== MODULE: tfix ==== */
+/* tfix: "What they told us" card on a website-form enquiry */
+.tf-card h3{margin-bottom:4px}
+.tf-meta{margin:0 0 12px;color:var(--mute);font-size:13.5px;line-height:1.4;overflow-wrap:anywhere}
+.tf-qa dt{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.tf-qa dd{margin-top:2px}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -11478,6 +11484,81 @@ try{if(window.__enq){window.__enq.draw=()=>enqDraw();window.__enq.convert=id=>en
 try{window.__es={state:()=>({st:ESS.st,err:ESS.err,bk:ESS.bk,bkErr:ESS.bkErr,changed:esChanged(),timer:!!ESS.tm,run:!!ESS.runP,bkRun:ESS.bkRun,line:esLine(),ids:esOk,note:ESS.bkNote,imp:ESS.imp,impMsg:ESS.impMsg}),
   saveNow:()=>esSaveNow(),busy:()=>!!(ESS.tm||ESS.runP||ESS.bkRun||ESS.bkNext||ES.busy.sync),rows:()=>esRows({enquiries:store.enquiries||[],projects:store.projects},'TEST'),
   pend:()=>esPend(),reset:()=>{esOk=null;ESS.lastHash='';},pull:o=>esPull(o),norm:r=>enqNorm(r),sheets:(t,i)=>esSheets(t,i),persist:()=>persist()};}catch(_){}
+/* ==================== MODULE: tfix ==================== */
+/* tfix: repair Typeform enquiries that an older sync read badly, and show the form answers cleanly.
+   1. Repair (once per enquiry, on open and after each sync): a website-form enquiry whose saved answers hold the raw
+      "all_responses" text, whose name is its email, or whose project type and budget are both empty, is read again from
+      the record kept with it (raw.json, with enqsave's esNormTF), or from the old all_responses text when that record is
+      cut short. raw.answers gets the real question titles; empty fields (and a name that is just the email or
+      "Website enquiry") are filled in. Anything a person typed is left alone. e.tfixed=1 marks it done (additive).
+      The change is saved for the team by enqsave like any other enquiry change.
+   2. Detail page: a "What they told us" card (each question and answer, in form order) replaces the raw Form answers card.
+      List: the timeline goes under the project type. */
+const TF_SKIP=/^(all_responses|var_[a-z0-9_]*|time_to_complete|form_id|submitted_at|landed_at|response_id|token|id|calculated.*|metadata.*|hidden\..*|_zap.*|zap_.*)$/i;
+const tfEm=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v||'').trim());
+const tfClean=t=>String(t==null?'':t).replace(/^\s*#{1,6}\s*/,'').replace(/\s+/g,' ').trim();
+const tfAns=e=>e&&e.raw&&Array.isArray(e.raw.answers)?e.raw.answers:[];
+// does this enquiry still look like the old reading?
+function tfBroken(e){if(!e||e.source!=='typeform'||e.tfixed)return false;const A=tfAns(e);
+  if(A.some(a=>a&&a.key==='all_responses'))return true;
+  if(e.name&&(tfEm(e.name)||(e.email&&e.name===e.email)))return true;
+  return !e.projectType&&!e.budget&&(A.length>0||!!(e.raw&&e.raw.json));}
+// the Typeform record to read again: the one kept with the enquiry, or one rebuilt from the old answers
+function tfRec(e){let rec=null;
+  try{const j=e.raw&&e.raw.json;if(j){const x=JSON.parse(j);rec=esIsTF(x)?x:(enqRecs(x)||[]).find(esIsTF)||null;}}catch(_){rec=null;}
+  if(rec)return rec;
+  const A=tfAns(e),o={};A.forEach(a=>{if(a&&(a.key==='all_responses'||/^field_/.test(a.key))&&a.value!=null)o[a.key]=String(a.value);});
+  if(!Object.keys(o).length)return null;if(e.responseId)o.id=e.responseId;if(e.createdAt)o.submitted_at=e.createdAt;return o;}
+const tfWrong=(e,k)=>{const v=String(e[k]==null?'':e[k]).trim();if(!v||/^#{2,3}\s/m.test(v))return true;
+  return k==='name'&&(v==='Website enquiry'||(!!e.email&&v===String(e.email).trim())||tfEm(v));};
+function tfFix(e){const rec=tfRec(e);if(!rec)return false;let N;try{N=esNormTF(rec);}catch(er){console.error(er);return false;}
+  if(!N||!N.answers||!N.answers.length)return false;
+  e.raw=Object.assign({},e.raw||{},{answers:N.answers});
+  const f=esMapAns(N.answers,enqSet());
+  ['email','name','phone','address','projectType','budget','timeline','message','lotStatus','heardAbout'].forEach(k=>{if(f[k]&&tfWrong(e,k))e[k]=f[k];});
+  if(N.createdAt&&e.createdAt!==N.createdAt)e.createdAt=N.createdAt;
+  if(!e.responseId&&N.responseId)e.responseId=N.responseId;
+  e.tfixed=1;return true;}
+// the question list in Sales settings: real titles, no raw blob
+function tfFields(){const W=enqSetW(),F=Array.isArray(W.fields)?W.fields:[];if(!F.length)return false;const t=new Map();
+  enqList().forEach(e=>tfAns(e).forEach(a=>{if(a&&a.title&&a.title!==a.key&&!t.has(a.key))t.set(a.key,a.title);}));
+  let ch=false;const out=[];F.forEach(q=>{if(!q||q.key==='all_responses'){ch=true;return;}
+    if((!q.title||q.title===q.key)&&t.has(q.key)){out.push(Object.assign({},q,{title:t.get(q.key)}));ch=true;}else out.push(q);});
+  t.forEach((title,key)=>{if(/^field_/.test(key)&&!out.some(q=>q.key===key)){out.push({key,title});ch=true;}});
+  if(ch)W.fields=out.slice(0,120);return ch;}
+let tfBusy=false;
+function tfRun(){if(tfBusy)return 0;tfBusy=true;let n=0;
+  try{enqList().forEach(e=>{try{if(tfBroken(e)&&tfFix(e))n++;}catch(er){console.error(er);}});
+    if(n){tfFields();persist();if(enqIsSales())enqDraw();}}
+  catch(er){console.error(er);}finally{tfBusy=false;}return n;}
+{const tfP0=esPull;esPull=async function(){const r=await tfP0.apply(this,arguments);try{tfRun();}catch(er){console.error(er);}return r;};}
+
+/* ---------- detail: "What they told us" ---------- */
+function tfQA(e){const seen=new Set(),out=[];
+  tfAns(e).forEach(a=>{if(!a||a.type==='hidden'||TF_SKIP.test(String(a.key||'')))return;const v=String(a.value==null?'':a.value).trim();if(!v||/^#{2,3}\s/m.test(v))return;
+    let q=tfClean(a.title);if(!q||q===a.key||/^field_/.test(q))q='Other answer';const k=esNm(q)+'|'+esNm(v);if(seen.has(k))return;seen.add(k);out.push({q,v});});
+  return out;}
+function tfCard(e){const L=tfQA(e);if(!L.length)return '';
+  const meta=[e.createdAt?'Sent '+enqFmt(e.createdAt,true):'',e.heardAbout?'Heard about us: '+e.heardAbout:''].filter(Boolean);
+  return '<section class="card tf-card" aria-labelledby="tf-h"><h3 id="tf-h">What they told us</h3>'
+    +(meta.length?'<p class="tf-meta">'+meta.map(enqH).join(' · ')+'</p>':'')
+    +'<dl class="enq-qa tf-qa">'+L.map(x=>'<div><dt>'+enqH(x.q)+'</dt><dd>'+enqH(x.v)+'</dd></div>').join('')+'</dl></section>';}
+{const tfD0=enqDetailHtml;enqDetailHtml=function(e){let h=tfD0.apply(this,arguments);
+  try{if(!e||e.source!=='typeform')return h;const c=tfCard(e);if(!c)return h;
+    h=h.replace(/<section class="card" aria-labelledby="enq-ah">[\s\S]*?<\/section>/,'');
+    const m='<div class="enq-dcol">',i=h.lastIndexOf(m);if(i>=0)h=h.slice(0,i+m.length)+c+h.slice(i+m.length);
+    h=h.replace('Answers are under Form answers.','Answers are under What they told us.');}catch(er){console.error(er);}
+  return h;};}
+/* ---------- list: when they hope to start, under the project type ---------- */
+{const tfR0=enqRowsHtml;enqRowsHtml=function(rows){let h=tfR0.apply(this,arguments);
+  try{(rows||[]).forEach(e=>{if(!e||!e.timeline)return;const a='<div class="enq-tr'+(e.needsReply&&enqOpen(e)?' hot':'')+'" role="row" data-id="'+enqH(e.id)+'">',i=h.indexOf(a);if(i<0)return;
+      const p='<span role="cell" class="enq-c" data-l="Project">',j=h.indexOf(p,i);if(j<0)return;const k=h.indexOf('</span>',j+p.length);if(k<0)return;
+      h=h.slice(0,j)+'<span role="cell" class="enq-c enq-c2" data-l="Project">'+h.slice(j+p.length,k)+'<small>Start: '+enqH(e.timeline)+'</small>'+h.slice(k);});}
+  catch(er){console.error(er);}return h;};}
+
+/* ---------- on open ---------- */
+try{tfRun();}catch(er){console.error(er);}
+try{window.__tf={run:()=>tfRun(),broken:()=>enqList().filter(tfBroken).map(e=>e.id),qa:id=>{const e=enqGet(id);return e?tfQA(e):[];}};}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}
