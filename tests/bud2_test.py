@@ -72,7 +72,7 @@ with sync_playwright() as p:
     ck(exp(pg, 'sq') == 'true' and exp(pg, 'used') == 'false' and exp(pg, 'ver') == 'false', 'fold states survive re-renders (Show invoices ticked off and on)')
     ck(pg.is_checked('#bact'), 'Show invoices and payments still works from its new place')
     ck(pg.evaluate('window.__co.isDirty()') == d0, 'opening and closing folds is not an unsaved change')
-    pg.reload(); pg.wait_for_timeout(800)
+    pg.reload(); pg.wait_for_timeout(1600)
     ck(exp(pg, 'sq') == 'true' and exp(pg, 'ver') == 'false', 'fold states remembered after reload')
     # editing inside an open fold keeps it open after the re-render
     f = pg.locator('#v-budget [data-b="ver:above"]'); f.fill('3200'); f.press('Tab'); pg.wait_for_timeout(300)

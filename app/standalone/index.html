@@ -7793,16 +7793,19 @@ try{window.__ia={busy:()=>iaRun,ids:()=>iaOk,drive:iaDrive,rows:()=>iaRows(store
 /* bud2: Job budget. The setup cards ("Used by", "Versions", "Square footage") fold to one-line headers that show
    their summary, so the budget lines ("Items") come up the page. Display only: same controls, ids and data-act values.
    - Each fold is a real button (aria-expanded, aria-controls, keyboard via the button itself, >= 44 px).
-   - Open / closed is remembered per card on this device (localStorage 'bud2-folds'); all start closed.
+   - Open / closed is remembered per card on this device (localStorage 'bud2-folds', mirrored in sessionStorage); all start closed.
    - The fold is re-applied after every renderBudget (wrapped below), so it survives re-renders.
    - Opens on its own when it has something to show: a new version was made, or an older (locked) version is viewed.
    - "Compare with" and the two "Show ..." ticks move from Versions to the top of Items (they only change the table).
    - "Build options" card with no build options, on a budget that already has amounts: one quiet line at the bottom. */
 const BUD2_K='bud2-folds';
-let bud2St=(()=>{try{const o=JSON.parse(localStorage.getItem(BUD2_K)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(_){return {};}})();
+/* Also kept in this tab's sessionStorage and read from there first: a reload very soon after a click can lose the newest
+   localStorage write in Chromium (seen in headless tests), while sessionStorage of the same tab survives the reload. */
+function bud2Read(S){try{const o=JSON.parse(S.getItem(BUD2_K)||'null');return o&&typeof o==='object'&&!Array.isArray(o)?o:null;}catch(_){return null;}}
+let bud2St=(()=>{let o=null;try{o=bud2Read(sessionStorage);}catch(_){}if(!o)try{o=bud2Read(localStorage);}catch(_){}return o||{};})();
 let bud2Prev=null;
 function bud2Open(k){return bud2St[k]===true;}
-function bud2Put(k,open){bud2St[k]=!!open;try{localStorage.setItem(BUD2_K,JSON.stringify(bud2St));}catch(_){}}
+function bud2Put(k,open){bud2St[k]=!!open;const j=JSON.stringify(bud2St);try{localStorage.setItem(BUD2_K,j);}catch(_){}try{sessionStorage.setItem(BUD2_K,j);}catch(_){}}
 const BUD2_CHEV='<svg class="bud2-chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 /* Build cost cell of "Used by": say plainly when it is $0 only because no build option is picked yet */
