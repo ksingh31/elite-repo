@@ -1670,6 +1670,8 @@ details.ven-d>.bd{padding:0 16px 14px}
 .ven-phl{list-style:none;margin:0 0 6px;padding:0;font-size:14px}.ven-phl li{display:flex;min-width:0;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed var(--line)}.ven-phl li span{color:var(--mute);overflow-wrap:anywhere;min-width:0}.ven-phl li b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .ven-phsee{align-self:flex-start;white-space:normal;max-width:100%;min-height:44px;margin-bottom:6px;text-align:left}
 .ven-grp .ven-phl li{flex-wrap:nowrap;align-items:baseline}.ven-grp .ven-phl li span{white-space:normal;color:var(--mute)}
+.ven-grp .ven-phl li{flex-wrap:wrap}.ven-phb{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}.ven-phb .ghost{min-height:44px;flex:0 1 auto}
+.ven-grp .ven-phl li.ed{flex-direction:column;align-items:stretch;gap:8px;padding:8px 0 10px}.ven-grp .ven-phl li.ed .f span{white-space:normal}
 /* ==== MODULE: billing ==== */
 /* Billing (customer invoices). Uses the app's variables; extra status colours below work in light and dark. */
 :root{--bil-okbg:light-dark(#e3f4ee,#123a31);--bil-okfg:light-dark(#0d6b52,#7fe0c4);--bil-duebg:light-dark(#fdecdc,#3d2610);--bil-duefg:light-dark(#a24a07,#ffb877);--bil-kbg:light-dark(#e8edf3,#22334a);--bil-kfg:light-dark(#3b4b60,#c2cfdc);--bil-redbg:light-dark(#fde7e4,#3d1613);--bil-bluebg:light-dark(#e3edfb,#152c4d);--bil-bluefg:light-dark(#1d4f9c,#9cc3ff);--bil-purbg:light-dark(#efe8fb,#2b2147);--bil-purfg:light-dark(#5b3aa6,#c9b5ff)}
@@ -1971,6 +1973,37 @@ body:has(#v-billing.on .bil-actbar):not(:has(#comodal:not([hidden]) .bil-m)) .to
 #hm-err{color:var(--red);min-height:1.2em}
 .hm .pay-pill.p-age{background:var(--tealbg)}
 .tabs{flex-wrap:wrap;overflow:visible;row-gap:0}
+/* ==== MODULE: find ==== */
+.fd{position:fixed;left:122px;bottom:calc(16px + var(--tcbh,0px));z-index:19}
+body:has(#v-billing.on .bil-actbar) .fd,body:has(#v-billing.on .bil-actbar) .nh{bottom:calc(var(--bil-abh,72px) + 16px)}
+.fd-fab{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px 0 14px;border-radius:999px;border:1px solid #0b5f5b;background:#0d7a75;color:#fff;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 6px 18px rgba(10,20,32,.28)}
+.fd-fab:focus-visible,.fd-x:focus-visible,.fd-hit:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.fd-panel{width:min(400px,calc(100vw - 32px));max-height:min(62vh,560px);display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(10,20,32,.32);overflow:hidden}
+.fd-h{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 0 14px}
+.fd-x{width:44px;height:44px;border:0;background:none;color:inherit;font-size:24px;line-height:1;cursor:pointer;border-radius:8px}
+.fd-form{display:flex;gap:8px;padding:2px 12px 10px}
+.fd-in{flex:1;min-width:0}.fd-in input{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg,transparent);color:inherit;font:inherit;font-size:16px}
+.fd-in input:focus{outline:2px solid var(--teal);outline-offset:1px}
+.fd-askbtn{flex:none}.fd-askbtn[disabled]{opacity:.55;cursor:default}
+.fd-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fd-out{overflow:auto;padding:0 12px 12px;overscroll-behavior:contain}
+.fd-hint{margin:4px 2px;font-size:14px;color:var(--mute)}
+.fd-sum{font-size:13.5px;color:var(--mute);margin:0 2px 8px}.fd-sum b{color:var(--ink)}
+.fd-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.fd-chip{border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:12.5px;color:var(--ink);overflow-wrap:anywhere}
+.fd-res{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fd-hit{width:100%;min-height:52px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;cursor:pointer;font:inherit}
+.fd-hit:hover{border-color:var(--teal)}
+.fd-ty{grid-row:1;font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 6px;background:var(--tealbg);color:var(--ink);white-space:nowrap;align-self:start;margin-top:2px}
+.fd-main{min-width:0;display:flex;flex-direction:column}.fd-main b{overflow-wrap:anywhere;font-size:14.5px}.fd-main small{color:var(--mute);font-size:12.5px;overflow-wrap:anywhere}
+.fd-amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14.5px}
+.fd-morebtn{margin-top:8px;width:100%}
+@media(max-width:560px){.fd{left:122px;bottom:calc(10px + var(--tcbh,0px))}.fd.open{left:10px;right:10px}.nh{bottom:calc(10px + var(--tcbh,0px))}body:has(.fd.open) .nh{display:none}.fd-panel{width:auto;max-height:58vh}
+  .fd-hit{grid-template-columns:minmax(0,1fr) auto}.fd-ty{grid-column:1/-1;justify-self:start}}
+@media print{.fd{display:none}}
+.nh{position:fixed;left:16px;bottom:calc(16px + var(--tcbh,0px));z-index:19;display:flex;gap:6px}
+.nh button{width:46px;height:48px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 6px 18px rgba(10,20,32,.2)}
+.nh button[disabled]{opacity:.4;cursor:default;box-shadow:none}.nh button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media print{.nh{display:none}}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -5311,7 +5344,10 @@ function venCleanHtml(D){const I=D.issues,V=D.V;
   h+=sec('same','Same name, written differently',I.same.length,'Only capitals, spaces or “Ltd.” differ. Safe to merge.',(I.same.length>1?'<div class="ven-warn pur" style="margin:0"><div class="t">Each group keeps the spelling used on the most invoices. You can still do them one by one.</div><button type="button" class="ghost ven-go" data-act="ven-mergeall">Merge all '+I.same.length+' groups</button></div>':'')+'<div class="ven-grps">'+I.same.map(grp).join('')+'</div>');
   h+=sec('maybe','Might be the same company',I.maybe.length,'Similar names. Check before merging.','<div class="ven-grps">'+I.maybe.map(grp).join('')+'</div>');
   h+=sec('typo','Looks misspelled',I.typo.length,'We never change a name without asking.','<div class="ven-grps">'+I.typo.map(t=>{const v=V.get(t.name);return '<div class="ven-grp"><p class="ven-arrow"><s>'+esc(t.name)+'</s> → <b>'+esc(t.to)+'</b>?<br><span class="ven-mute" style="font-size:13px">'+venPl(v.invs.length,'invoice')+' · '+m0(v.invoiced)+(V.get(t.to)?' · “'+esc(t.to)+'” has '+venPl(V.get(t.to).invs.length,'invoice'):'')+'</span></p><div class="ven-ctrl"><button type="button" class="ghost ven-go" data-act="ven-rename" data-v="'+venA(t.name)+'" data-to="'+venA(t.to)+'">Fix spelling…</button><button type="button" class="ghost" data-act="ven-okspell" data-v="'+venA(t.name)+'">The name is correct</button></div></div>';}).join('')+'</div>');
-  const phInv=n=>{const v=V.get(n),L=v.invs.slice().sort((a,b)=>(+b.iv.amt||0)-(+a.iv.amt||0)),S=L.slice(0,4);return '<ol class="ven-phl">'+S.map(x=>'<li><span>'+esc((x.it&&x.it.name)||'Budget line')+(x.iv.date?' · '+esc(x.iv.date):'')+(x.b&&x.b.name?' · '+esc(x.b.name):'')+'</span><b>'+m0(+x.iv.amt||0)+'</b></li>').join('')+'</ol>'+(n?'<button type="button" class="linkbtn ven-phsee" data-act="ven-open" data-v="'+venA(n)+'">'+(L.length>S.length?'See all '+L.length+' invoices and their payments':L.length===1?'See this invoice and its payments':'See these invoices and their payments')+'</button>':'');};
+  const phInv=n=>{const v=V.get(n),L=v.invs.slice().sort((a,b)=>(+b.iv.amt||0)-(+a.iv.amt||0)),S=L.slice(0,4);const names=[...V.values()].filter(q=>q.name&&!q.rec.archived&&!q.rec.placeholder&&!VEN_PH.test(q.name)).map(q=>q.name).sort((a,b)=>a.localeCompare(b));
+    return '<ol class="ven-phl">'+S.map(x=>{const what=esc((x.it&&x.it.name)||'Budget line')+(x.iv.date?' · '+esc(x.iv.date):'')+(x.b&&x.b.name?' · '+esc(x.b.name):'');
+      if(VUI.phEdit===x.iv.id)return '<li class="ed"><label class="f"><span>Vendor for '+what+' ('+m0(+x.iv.amt||0)+')</span><span class="in"><input id="ven-phin" list="ven-phdl" autocomplete="off" placeholder="Company name as on their invoice"></span></label><datalist id="ven-phdl">'+names.map(q=>'<option value="'+venA(q)+'">').join('')+'</datalist><div class="ven-ctrl"><button type="button" class="ghost ven-go" data-act="ven-phsave" data-id="'+venA(x.iv.id)+'">Save vendor</button><button type="button" class="ghost" data-act="ven-phcancel">Cancel</button></div></li>';
+      return '<li><span>'+what+'</span><b>'+m0(+x.iv.amt||0)+'</b><div class="ven-phb"><button type="button" class="ghost" data-act="ven-phset" data-id="'+venA(x.iv.id)+'">Set vendor…</button><button type="button" class="ghost" data-act="ven-inbud" data-b="'+venA(x.b.id)+'" data-i="'+venA(x.it.id)+'">Open in budget</button></div></li>';}).join('')+'</ol>'+(n?'<button type="button" class="linkbtn ven-phsee" data-act="ven-open" data-v="'+venA(n)+'">'+(L.length>S.length?'See all '+L.length+' invoices and their payments':L.length===1?'See this invoice and its payments':'See these invoices and their payments')+'</button>':'');};
   h+=sec('ph','Not a real vendor?',I.ph.length,'Invoices where a note was typed instead of a company name.','<p class="note" style="margin-top:0">These invoices have a note like “Missing Invoice” in the vendor box. Nothing is wrong with the money: they still count in the budget. Pick what is true for each one.</p><div class="ven-grps">'+I.ph.map(n=>'<div class="ven-grp"><ul>'+li(n)+'</ul>'+phInv(n)+'<div class="ven-ctrl">'+(n?'<button type="button" class="ghost ven-go" data-act="ven-rename" data-v="'+venA(n)+'">Type the real vendor name…</button><button type="button" class="ghost" data-act="ven-markph" data-v="'+venA(n)+'">Mark as placeholder</button><button type="button" class="ghost" data-act="ven-realv" data-v="'+venA(n)+'">It is a real vendor</button>':'<button type="button" class="ghost ven-go" data-act="ven-open" data-v="">See these invoices</button><button type="button" class="ghost" data-act="ven-markph" data-v="">Leave as is (placeholder)</button>')+'</div></div>').join('')+'</div>'
     +'<p class="note"><b>Type the name</b> moves these invoices to the real vendor. <b>Mark as placeholder</b> keeps the note until the real invoice arrives: it stays in the budget totals but is not offered as a vendor when adding invoices. <b>It is a real vendor</b> stops this question.</p>');
   const marked=[...V.values()].filter(v=>v.rec.placeholder);
@@ -5416,6 +5452,11 @@ document.addEventListener('click',e=>{
     case 'ven-invall':VUI.invAll=true;venRender();break;
     case 'ven-jump':{const t=document.getElementById(v);if(t){t.scrollIntoView({behavior:'smooth',block:'start'});const l=t.querySelector('button');if(l)l.focus({preventScroll:true});}}break;
     case 'ven-inbud':openInBudget(b.dataset.b,b.dataset.i);break;
+    case 'ven-phset':VUI.phEdit=b.dataset.id;venRender(null,'#ven-phin');break;
+    case 'ven-phcancel':{const id=VUI.phEdit;VUI.phEdit=null;venRender(null,'[data-act="ven-phset"][data-id="'+CSS.escape(id||'')+'"]');}break;
+    case 'ven-phsave':{const inp=document.getElementById('ven-phin'),nm=vClean(inp?inp.value:''),x=allInvs().find(q=>q.iv.id===b.dataset.id);
+      if(!nm){status('Type the vendor name first.','warn');if(inp)inp.focus();break;}if(!x)break;
+      VUI.phEdit=null;venChange('Vendor set to “'+nm+'” for '+m0(+x.iv.amt||0)+' on '+x.it.name+'.',()=>{x.iv.vendor=vCanon(nm)||nm;});}break;
     case 'ven-merge':venMergeStart(JSON.parse(v));break;
     case 'ven-mergewith':VUI.menu=false;venMergeStart([v],true);break;
     case 'ven-mergeall':{const gs=D.issues.same,n=gs.reduce((t,g)=>t+venImpact(g.names.slice(1)).n,0);
@@ -5514,6 +5555,7 @@ function vendDiff(A,B,add,J){venAbs=[];try{
   (B.vendorNotSame||[]).forEach(p=>{if(!aS.has(key(p)))add('Vendors','Marked “'+p[0]+'” and “'+p[1]+'” as different vendors','');});
 }catch(e){console.error(e);}}
 try{window.__ven={ui:()=>VUI,data:()=>venData(),issues:()=>venData().issues,hidden:venHidden,openPay:id=>openPay(id),payArgs:()=>venPayArgs(),hasPayOpenFor:()=>typeof payOpenFor==='function'};}catch(_){}
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='ven-phin'){if(e.key==='Enter'){e.preventDefault();const b=document.querySelector('[data-act="ven-phsave"]');if(b)b.click();}else if(e.key==='Escape'){e.stopPropagation();const b=document.querySelector('[data-act="ven-phcancel"]');if(b)b.click();}}});
 /* ==================== MODULE: billing ==================== */
 /* ================= BILLING: customer invoices (agent "billing") =================
    store.billing = {settings:{prefix,counters{year:lastNo},company{},templates{}}, customers[], invoices[]}
@@ -6283,6 +6325,142 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&hmD&&e.target&&e.tar
 function hmGrossBar(){try{const p=P();if(!p)return;const g=hmGross(p);['live','mlive'].forEach(id=>{const host=$('#'+id);if(!host)return;let el=host.querySelector('.hm-gbar');if(!el){el=document.createElement('div');el.className='hm-gbar';host.prepend(el);}
   el.innerHTML='<span class="lbl">Gross profit</span><b class="'+(g.gross<0?'neg':'')+'">'+m0(g.gross)+'</b><small>Sell '+m0(g.sell)+' − lot '+m0(g.lot)+' − build '+m0(g.build)+(g.fromBudget?' (from its budget)':'')+'. Before financing, fees, tax and overhead.</small>';});}catch(_){}}
 {const _rf=refresh;refresh=function(){_rf.apply(this,arguments);hmGrossBar();if(curView==='home'){try{renderHome();}catch(_){}}};try{hmGrossBar();}catch(_){}}
+/* ==================== MODULE: find ==================== */
+/* Find box: a small collapsible panel (bottom left) that finds invoices, payments, budget lines, vendors, projects,
+   budgets and customer invoices, and jumps straight to them. Matching is done on this device from the open data.
+   "Ask" sends only the question plus the project / budget / vendor NAMES to the quickest Claude model, which answers
+   with a tiny JSON filter; no amounts or rows are sent, and the answer is never shown as markup. Device-only UI state. */
+const FD={open:false,q:'',f:null,say:'',busy:false,ai:undefined,ctl:null,more:false};
+const FD_TYPES={invoice:'Invoice',payment:'Payment',line:'Budget line',vendor:'Vendor',project:'Project',budget:'Budget',custinv:'Customer invoice'};
+const FD_STOP=new Set('show me find the for in of from all to what is are where on a an and with by at my our list any which did we do does how much many that this it was were have has get give please there their them than over under above below between after before since'.split(' '));
+const fdN=s=>String(s==null?'':s).toLowerCase();
+function fdProjOf(bid){return (store.projects||[]).filter(p=>p.budget&&p.budget.use&&p.budget.id===bid).map(p=>p.name);}
+function fdIndex(){const X=[],pj={};(store.budgets||[]).forEach(b=>{pj[b.id]=fdProjOf(b.id);});
+  const base=(b,it)=>({bud:b.name,budId:b.id,proj:(pj[b.id]||[]).join(', '),line:it?it.name:'',lineId:it?it.id:''});
+  allLines().forEach(({b,it})=>{const B=base(b,it);
+    X.push({...B,t:'line',title:it.name,sub:b.name,amt:lineTot(it),date:'',vendor:'',st:it.done?'paid':'',hay:fdN([it.name,it.cat,it.note,b.name,B.proj].join(' '))});
+    (it.invs||[]).forEach(iv=>{const pd=invPaidOf(it,iv),a=+iv.amt||0,v=vCanon(iv.vendor);
+      X.push({...B,t:'invoice',id:iv.id,title:(v||'No vendor')+(iv.no?' #'+iv.no:''),sub:it.name+' · '+b.name,amt:a,date:iv.date||'',vendor:v,no:iv.no||'',paid:pd,
+        st:a-pd<=0.005?'paid':pd>0.005?'partly':'unpaid',hay:fdN([v,iv.vendor,iv.no,iv.note,it.name,b.name,B.proj,iv.date].join(' '))});});
+    (it.pays||[]).forEach(p=>{const iv=(it.invs||[]).find(x=>x.id===p.inv),v=vCanon(p.vendor||(iv&&iv.vendor)||'');
+      X.push({...B,t:'payment',id:p.id,title:(v||it.name)+(p.method?' · '+p.method:''),sub:(iv&&iv.no?'for #'+iv.no+' · ':'')+it.name+' · '+b.name,amt:+p.amt||0,date:p.date||'',vendor:v,no:(iv&&iv.no)||'',st:'paid',
+        hay:fdN([v,p.method,p.ref,p.note,p.from,iv&&iv.no,it.name,b.name,B.proj,p.date].join(' '))});});});
+  const VN=new Map();X.forEach(x=>{if(x.t==='invoice'&&x.vendor){const o=VN.get(x.vendor)||{n:0,a:0,pd:0};o.n++;o.a+=x.amt;o.pd+=x.paid;VN.set(x.vendor,o);}});
+  VN.forEach((o,n)=>X.push({t:'vendor',title:n,sub:o.n+' invoice'+(o.n===1?'':'s')+(o.a-o.pd>0.005?' · '+m0(o.a-o.pd)+' unpaid':' · all paid'),amt:o.a,date:'',vendor:n,st:o.a-o.pd<=0.005?'paid':'unpaid',bud:'',proj:'',hay:fdN(n)}));
+  (store.projects||[]).forEach(p=>X.push({t:'project',id:p.id,title:p.name,sub:'Project',amt:null,date:'',vendor:'',st:'',bud:'',proj:p.name,hay:fdN(p.name)}));
+  (store.budgets||[]).forEach(b=>X.push({t:'budget',id:b.id,title:b.name,sub:'Budget'+((pj[b.id]||[]).length?' · '+pj[b.id].join(', '):''),amt:null,date:'',vendor:'',st:'',bud:b.name,budId:b.id,proj:(pj[b.id]||[]).join(', '),hay:fdN(b.name+' '+(pj[b.id]||[]).join(' '))}));
+  const BL=store.billing||{};(BL.invoices||[]).forEach(iv=>{let T={total:0,owing:0,paid:0};try{T=bilTot(iv);}catch(_){}
+    const c=(iv.issuedWith&&iv.issuedWith.customer)||(BL.customers||[]).find(x=>x.id===iv.cust)||{},pr=(store.projects||[]).find(x=>x.id===iv.proj);
+    X.push({t:'custinv',id:iv.id,title:(iv.no||'Draft')+' · '+(c.name||'No customer'),sub:(iv.job||'Customer invoice')+(iv.void?' · void':''),amt:T.total,date:iv.date||'',vendor:'',no:iv.no||'',
+      st:iv.void?'':T.owing<=0.005&&T.total>0?'paid':T.paid>0.005?'partly':'unpaid',bud:'',proj:pr?pr.name:'',hay:fdN([iv.no,c.name,iv.job,pr&&pr.name,iv.date].join(' '))});});
+  return X;}
+/* the typed words become a filter on this device (no model needed for the common cases) */
+function fdParse(q){const f={words:[]};fdN(q).replace(/[“”"]/g,' ').split(/\s+/).filter(Boolean).forEach(w=>{const x=w.replace(/^[^\w$#.-]+|[^\w]+$/g,'');if(!x)return;
+    if(/^(invoice|invoices|bill|bills)$/.test(x)){if(!f.type)f.type='invoice';return;}
+    if(/^(payment|payments|cheque|cheques|e-transfer|etransfer)$/.test(x)){if(/^(payment|payments)$/.test(x)){f.type='payment';return;}}
+    if(/^(vendor|vendors|supplier|suppliers|trade|trades)$/.test(x)){f.type='vendor';return;}
+    if(/^(unpaid|owing|owed|outstanding|due|open)$/.test(x)){f.status='unpaid';return;}
+    if(/^(paid|settled)$/.test(x)){f.status='paid';return;}
+    if(/^(partly|partial|partially)$/.test(x)){f.status='partly';return;}
+    if(FD_STOP.has(x))return;
+    const n=x.replace(/^[$#]/,'').replace(/,/g,'');if(/^\d+(\.\d+)?$/.test(n)&&/[$,.]/.test(x)){f.amt=+n;return;}
+    f.words.push(x.replace(/^[$#]/,''));});
+  return f;}
+function fdHas(a,b){a=fdN(a);b=fdN(b);return !!b&&(a.includes(b)||(typeof vKey==='function'&&vKey(a)&&vKey(a)===vKey(b)));}
+function fdRun(f){f=f||{};const W=(f.words||[]).map(fdN).filter(Boolean),ty=f.type&&FD_TYPES[f.type]?f.type:'';
+  let L=fdIndex().filter(x=>{
+    if(ty&&x.t!==ty)return false;
+    if(!ty&&f.status&&!(x.t==='invoice'||x.t==='custinv'))return false;
+    if(f.status&&x.t!=='payment'&&x.st!==f.status&&!(f.status==='unpaid'&&x.st==='partly'))return false;
+    if(f.vendor&&!fdHas(x.vendor,f.vendor)&&!fdHas(x.title,f.vendor))return false;
+    if(f.project&&!fdHas(x.proj,f.project)&&!fdHas(x.bud,f.project))return false;
+    if(f.budget&&!fdHas(x.bud,f.budget))return false;
+    if(f.amt!=null&&!(x.amt!=null&&Math.abs(x.amt-f.amt)<1))return false;
+    if(f.min!=null&&!(x.amt!=null&&x.amt>=+f.min))return false;
+    if(f.max!=null&&!(x.amt!=null&&x.amt<=+f.max))return false;
+    if(f.from&&!(x.date&&x.date>=f.from))return false;
+    if(f.to&&!(x.date&&x.date<=f.to))return false;
+    return W.every(w=>x.hay.includes(w)||(x.amt!=null&&/^\d{3,}$/.test(w)&&String(Math.round(x.amt)).startsWith(w)));});
+  const rank={project:0,budget:1,vendor:2,custinv:3,invoice:4,payment:5,line:6},q1=W.join(' ');
+  L.sort((a,b)=>{const ea=q1&&fdN(a.title).startsWith(q1)?0:1,eb=q1&&fdN(b.title).startsWith(q1)?0:1;if(ea!==eb)return ea-eb;
+    if(rank[a.t]!==rank[b.t]&&!ty)return rank[a.t]-rank[b.t];return String(b.date||'').localeCompare(String(a.date||''))||(b.amt||0)-(a.amt||0);});
+  return L;}
+function fdEmpty(f){return !f||!((f.words||[]).length||f.type||f.status||f.vendor||f.project||f.budget||f.amt!=null||f.min!=null||f.max!=null||f.from||f.to);}
+function fdChips(f){const c=[];if(f.type&&FD_TYPES[f.type])c.push(FD_TYPES[f.type]+'s');if(f.status)c.push({paid:'Paid',unpaid:'Not fully paid',partly:'Partly paid'}[f.status]||'');
+  if(f.vendor)c.push('Vendor: '+f.vendor);if(f.project)c.push('Project: '+f.project);if(f.budget)c.push('Budget: '+f.budget);
+  if(f.amt!=null)c.push(m0(f.amt));if(f.min!=null)c.push('From '+m0(+f.min));if(f.max!=null)c.push('Up to '+m0(+f.max));if(f.from)c.push('Since '+f.from);if(f.to)c.push('Until '+f.to);
+  (f.words||[]).forEach(w=>c.push('“'+w+'”'));return c.filter(Boolean);}
+function fdList(){const f=FD.f||fdParse(FD.q);if(fdEmpty(f))return `<p class="fd-hint">Type what you are looking for, for example <b>unpaid lumber invoices</b>, <b>$5,670</b>, an invoice number or a vendor. Press Enter to ask in your own words.</p>`;
+  const L=fdRun(f),cap=FD.more?200:12,S=L.slice(0,cap),money=L.filter(x=>x.t==='invoice'||x.t==='payment'||x.t==='custinv'),sameT=money.length===L.length&&L.length>1&&new Set(L.map(x=>x.t)).size===1;
+  const chips=fdChips(f).map(c=>`<span class="fd-chip">${esc(c)}</span>`).join('');
+  let h=`<div class="fd-sum" role="status">${FD.say?`<b>${esc(FD.say)}</b> `:''}${L.length?L.length+' match'+(L.length===1?'':'es')+(sameT?' · '+m0(L.reduce((t,x)=>t+(x.amt||0),0))+' in total':''):'No matches'}${chips?`<span class="fd-chips">${chips}</span>`:''}</div>`;
+  if(!L.length)return h+`<p class="fd-hint">Nothing matches. Try fewer words, or only the vendor name or the amount.</p>`;
+  h+='<ul class="fd-res">'+S.map((x,i)=>`<li><button type="button" class="fd-hit" data-fd="${i}"><span class="fd-ty t-${x.t}">${FD_TYPES[x.t]}</span><span class="fd-main"><b>${esc(x.title)}</b><small>${esc(x.sub||'')}${x.date?' · '+esc(x.date):''}${x.st&&(x.t==='invoice'||x.t==='custinv')?' · '+({paid:'paid',unpaid:'not paid',partly:'partly paid'}[x.st]):''}</small></span>${x.amt!=null?`<span class="fd-amt">${m0(x.amt)}</span>`:''}</button></li>`).join('')+'</ul>';
+  if(L.length>S.length)h+=`<button type="button" class="ghost fd-morebtn" data-fdact="more">Show all ${L.length}</button>`;
+  FD.hits=S;return h;}
+function fdDraw(keep){let el=$('#fdbox');if(!el){el=document.createElement('div');el.id='fdbox';document.body.appendChild(el);}
+  if(!FD.open){el.className='fd';el.innerHTML=`<button type="button" class="fd-fab" data-fdact="open" aria-expanded="false" aria-controls="fd-panel"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Find</span></button>`;return;}
+  if(keep&&$('#fd-out')){$('#fd-out').innerHTML=fdList();const a=$('#fd-ask');if(a){a.disabled=FD.busy||!FD.q.trim();a.textContent=FD.busy?'Asking…':'Ask';}return;}
+  el.className='fd open';
+  el.innerHTML=`<section class="fd-panel" id="fd-panel" role="dialog" aria-label="Find in this app"><header class="fd-h"><b>Find</b><button type="button" class="fd-x" data-fdact="close" aria-label="Close Find">×</button></header>
+    <form class="fd-form" autocomplete="off"><label class="fd-in"><span class="fd-vh">What are you looking for?</span><input id="fd-q" type="text" enterkeyhint="search" placeholder="Invoice, vendor, amount, project…" value="${esc(FD.q)}"></label>${FD.ai===null?'':`<button type="submit" class="ghost fd-askbtn" id="fd-ask"${FD.q.trim()?'':' disabled'}>Ask</button>`}</form>
+    <div class="fd-out" id="fd-out">${fdList()}</div></section>`;}
+function fdOpen(){FD.open=true;fdDraw();const i=$('#fd-q');if(i){i.focus();i.select();}
+  if(FD.ai===undefined&&window.claude&&claude.use){FD.ai=false;claude.use('sample').then(x=>{FD.ai=x||null;if(!x&&FD.open){const a=$('#fd-ask');if(a)a.remove();}}).catch(()=>{FD.ai=null;});}else if(FD.ai===undefined){FD.ai=null;const a=$('#fd-ask');if(a)a.remove();}}
+function fdClose(){FD.open=false;if(FD.ctl){try{FD.ctl.abort();}catch(_){}}FD.busy=false;fdDraw();const b=document.querySelector('#fdbox .fd-fab');if(b)b.focus();}
+function fdClean(o){const f={words:[]};if(!o||typeof o!=='object')return f;const S=(v,n)=>typeof v==='string'&&v.trim()?v.trim().slice(0,n||80):'';
+  if(FD_TYPES[o.type])f.type=o.type;if(['paid','unpaid','partly'].includes(o.status))f.status=o.status;
+  ['vendor','project','budget'].forEach(k=>{const v=S(o[k]);if(v)f[k]=v;});
+  ['min','max','amt'].forEach(k=>{if(o[k]!=null&&isFinite(+o[k]))f[k]=+o[k];});
+  ['from','to'].forEach(k=>{const v=S(o[k],10);if(/^\d{4}-\d{2}-\d{2}$/.test(v))f[k]=v;});
+  if(Array.isArray(o.words))f.words=o.words.map(w=>fdN(S(String(w),40))).filter(w=>w&&!FD_STOP.has(w)).slice(0,6);
+  f.say=S(o.say,90);return f;}
+async function fdAsk(){const q=FD.q.trim();if(!q||FD.busy)return;if(!FD.ai){FD.f=null;FD.say='';fdDraw(true);return;}
+  FD.busy=true;FD.say='';fdDraw(true);const ctl=new AbortController();FD.ctl=ctl;
+  const vn=[...new Set(allInvs().map(x=>x.vendor).filter(Boolean))].slice(0,150);
+  const prompt='Turn the question into a search filter for a home builder\'s budget app. Reply with one JSON object only, no other text.\n'
+    +'Keys, all optional, leave out what is not asked: type (invoice|payment|line|vendor|project|budget|custinv; custinv = invoices we send to customers), status (paid|unpaid|partly), vendor, project, budget (copy a name from the lists), min, max, amt (numbers, dollars), from, to (YYYY-MM-DD), words (lowercase key words still needed, e.g. an invoice number or a cost item like "lumber"; never repeat a name used in another key), say (at most 8 words describing the search).\n'
+    +'Today: '+today()+'\nProjects: '+(store.projects||[]).map(p=>p.name).join(' | ')+'\nBudgets: '+(store.budgets||[]).map(b=>b.name).join(' | ')+'\nVendors: '+vn.join(' | ')+'\nQuestion: '+q.slice(0,300);
+  try{const r=await FD.ai.json(prompt,{modelTier:'quick',signal:ctl.signal});if(FD.ctl!==ctl)return;const f=fdClean(r);FD.say=f.say||'';delete f.say;FD.f=fdEmpty(f)?null:f;
+    if(FD.f&&!fdRun(FD.f).length){const lf=fdParse(q);if(fdRun(lf).length){FD.f=lf;FD.say='';}}}
+  catch(e){if(FD.ctl!==ctl)return;FD.f=null;FD.say='';if(e&&e.code==='not_granted'){FD.ai=null;const a=$('#fd-ask');if(a)a.remove();}else if(e&&e.name!=='AbortError')status(e&&e.code==='rate_limited'?'Too many questions for now. The matches below are from the words you typed.':'Could not ask right now. The matches below are from the words you typed.','warn');}
+  FD.busy=false;FD.ctl=null;FD.more=false;fdDraw(true);}
+function fdGo(x){if(!x)return;const phone=innerWidth<=768,after=fn=>setTimeout(()=>{try{fn();}catch(e){console.error(e);}},60);
+  const go=()=>{switch(x.t){
+    case 'project':hmGo('#inputs',null,x.id);break;
+    case 'budget':hmGo('#budget',x.id);break;
+    case 'vendor':hmGo('#vendors');after(()=>venGo('card',x.vendor));break;
+    case 'custinv':hmGo('#billing');after(()=>bilOpen(x.id));break;
+    default:hmGo('#budget',x.budId);after(()=>{if(curView!=='budget')return;openPay(x.lineId);if(x.t!=='line'&&(x.no||x.vendor)){pQ=x.no||x.vendor;renderPay();}});}};
+  if(phone)fdClose();go();}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#fdbox [data-fdact],#fdbox .fd-hit');if(!t)return;
+  if(t.classList.contains('fd-hit')){fdGo((FD.hits||[])[+t.dataset.fd]);return;}
+  const a=t.dataset.fdact;if(a==='open')fdOpen();else if(a==='close')fdClose();else if(a==='more'){FD.more=true;fdDraw(true);}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='fd-q'){FD.q=e.target.value;FD.f=null;FD.say='';FD.more=false;fdDraw(true);}});
+document.addEventListener('submit',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('fd-form')){e.preventDefault();fdAsk();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FD.open&&e.target.closest&&e.target.closest('#fdbox')){e.stopPropagation();fdClose();return;}
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.key==='k'||e.key==='K')){e.preventDefault();if(FD.open){const i=$('#fd-q');if(i)i.focus();}else fdOpen();}});
+try{fdDraw();}catch(_){}
+try{window.__fd={state:()=>FD,parse:fdParse,run:fdRun,clean:fdClean,index:fdIndex,setAi:x=>{FD.ai=x;},open:fdOpen};}catch(_){}
+/* ---- Back / Forward inside the app (next to Find). The page keeps its own list of places visited: tab (URL #hash) +
+   project + budget. It works the same wherever the page is shown, including inside Claude where the browser's own
+   Back button belongs to the outer page. Device-only, not saved. */
+const NH={st:[],pos:-1,moving:0};
+const nhKey=()=>({hash:location.hash||'#home',cur:store.cur||'',bud:store.curBudget||''});
+const nhSame=(a,b)=>a&&b&&a.hash===b.hash&&a.cur===b.cur&&a.bud===b.bud;
+function nhBtns(){const b=$('#nh-back'),f=$('#nh-fwd');if(b)b.disabled=NH.pos<=0;if(f)f.disabled=NH.pos>=NH.st.length-1;}
+function nhSync(){if(NH.moving)return;const k=nhKey();if(nhSame(k,NH.st[NH.pos]))return;NH.st=NH.st.slice(0,NH.pos+1);NH.st.push(k);if(NH.st.length>60)NH.st.shift();NH.pos=NH.st.length-1;nhBtns();}
+function nhMove(d){const to=NH.pos+d,e=NH.st[to];if(!e)return;const from=NH.pos;NH.moving++;NH.pos=to;
+  try{if(document.querySelector('.modal:not([hidden])')){NH.pos=from;NH.moving--;status('Close the open window first.','warn');return;}hmGo(e.hash,e.bud,e.cur);}catch(_){}
+  setTimeout(()=>{NH.moving--;if(!nhSame(nhKey(),NH.st[NH.pos])){/* an unsaved-changes question stopped the move */NH.pos=from;if(!nhSame(nhKey(),NH.st[from]))nhSync();}nhBtns();},350);}
+function nhDraw(){let el=$('#nhbox');if(!el){el=document.createElement('div');el.id='nhbox';el.className='nh';el.setAttribute('role','group');el.setAttribute('aria-label','Back and forward');document.body.appendChild(el);
+    el.innerHTML='<button type="button" id="nh-back" aria-label="Back to the previous page" title="Back"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="nh-fwd" aria-label="Forward" title="Forward"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';}
+  nhBtns();}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#nh-back,#nh-fwd');if(t){nhMove(t.id==='nh-back'?-1:1);return;}setTimeout(nhSync,80);},true);
+document.addEventListener('change',()=>setTimeout(nhSync,80),true);
+addEventListener('hashchange',()=>setTimeout(nhSync,30));
+try{nhDraw();setTimeout(nhSync,0);}catch(_){}
+try{window.__nh={state:()=>NH};}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}
