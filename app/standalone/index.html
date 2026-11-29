@@ -2352,6 +2352,56 @@ html.fxtc-pb #v-tocheck .tc{scroll-margin-top:var(--fxtc-sp,0px)}
  .fxu-dtab tr.fxu-uprow>td{display:block;padding:0 10px 10px!important;border-radius:0 0 8px 8px}
  .fxu-dtab tr.fxu-uprow .upbox{border-left:0;padding:10px 0 0}
 }
+/* ==== MODULE: gmail ==== */
+.gm-err{margin-top:12px;border-color:var(--red);color:var(--red)}
+[data-act="bil-sndgo"][aria-busy="true"]{opacity:.7;cursor:progress}
+/* ==== MODULE: fastsave ==== */
+.fschip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;background:rgba(255,255,255,.1);color:#fff}
+.fschip.run::before{content:'';width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:fsspin .8s linear infinite}
+.fschip.ok::before{content:'✓'}
+.fschip.bad{background:#7a1c1c}
+@keyframes fsspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.fschip.run::before{animation:none}}
+@media(max-width:640px){.fschip{font-size:12px;padding:0 8px}}
+/* ==== MODULE: bilreq ==== */
+.bil-reqtag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;background:var(--alt);color:var(--mute);vertical-align:middle}
+.brq-bad .bil-reqtag,.bil-miss .bil-reqtag{background:var(--bil-redbg,#fde7e4);color:var(--red)}
+.brq-msg{margin:6px 0 10px;color:var(--red);font-size:14px;font-weight:600}
+.brq-msg::before{content:'! ';font-weight:800}
+.card.brq-bad{border-color:var(--red);box-shadow:0 0 0 2px var(--bil-redbg,#fde7e4)}
+.brq-sum{border-color:var(--red);background:var(--bil-redbg,#fde7e4);margin:10px 0}
+.brq-sum ul{margin:6px 0 0;padding-left:20px}
+.brq-sum li{margin:2px 0}
+.brq-sum .linkbtn{min-height:32px;text-align:left;color:var(--red);font-weight:600}
+/* ==== MODULE: bnav ==== */
+/* Bills and invoices: shared header strip (see mods/bnav.js) */
+.bnav{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px 0;margin:0 0 18px;color:var(--ink)}
+.bnav[hidden]{display:none}
+.bnav-top{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px}
+.bnav-h{margin:0;font-size:19px;line-height:1.25;color:var(--ink);flex:1 1 auto}
+.bnav-nums{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.bnav-num{display:flex;flex-direction:column;justify-content:flex-start;min-height:44px;min-width:0;padding:6px 14px;border-radius:10px;background:var(--alt);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.bnav-num:hover{border-color:var(--teal)}
+.bnav-num:focus-visible,.bnav-tabs a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.bnav-l{font-size:12.5px;color:var(--mute);font-weight:600}
+.bnav-v{font-size:21px;font-weight:800;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bnav-s{font-size:12px;color:var(--mute)}
+.bnav-tabs{display:flex;gap:4px;margin-top:10px;border-top:1px solid var(--line)}
+.bnav-tabs a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;margin-bottom:-1px;color:var(--mute);font-weight:700;font-size:14.5px;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+.bnav-tabs a:hover{color:var(--ink)}
+.bnav-tabs a[aria-current=page]{color:var(--teal);border-bottom-color:var(--teal)}
+.bnav-ts{display:none}
+@media (max-width:640px){
+  .bnav{padding:10px 12px 0;margin-bottom:14px;border-radius:12px}
+  .bnav-h{font-size:16px;flex-basis:100%}
+  .bnav-nums{flex:1 1 100%;flex-wrap:nowrap;gap:8px}
+  .bnav-num{flex:1 1 0;padding:6px 10px}
+  .bnav-v{font-size:18px}
+  .bnav-s{display:none}
+  .bnav-tabs{margin-top:8px;gap:0}
+  .bnav-tabs a{flex:1 1 0;padding:0 6px}
+  .bnav-tl{display:none}.bnav-ts{display:inline}
+}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -3904,8 +3954,9 @@ let saving=false;
 function setBusy(on,t,sub){saving=!!on;const b=$('#busy');if(!b)return;b.hidden=!on;if(on){$('#busyt').textContent=t||'Saving for the team…';$('#busys').textContent=sub||'Please wait. Don’t close or refresh this page.';}
   document.querySelectorAll('[data-act="save"],[data-act="ch-save"],[data-act="m-save"],[data-act="bk-now"],[data-act="sync-go"],[data-act="nb-discard"],[data-act="m-discard"]').forEach(x=>x.disabled=!!on);}
 async function saveTeam(){if(saving)return;if(!artifact){status('Team save is not available in this view. Changes stay on this device.');return;}
-  setBusy(true,'Saving for the team…','Backing up to Google Sheets first, then saving. Don’t close or refresh this page.');try{
-    if(mcp){try{await writeBackup('Save for team',store);}catch(e){status('Saved, but the Google Sheets backup didn\u2019t work: '+bkErr(e),'warn');}}
+  setBusy(true,'Saving for the team…','This takes a few seconds. Don’t close or refresh this page.');let fsSnap=mcp?structuredClone(store):null;try{
+    if(fsSnap&&(store.budgets||[]).some(b=>b.versions&&b.versions.length&&!b.sheetId)){fsSnap=null;setBusy(true,'Saving for the team…','Making the Google Sheets backup for a new budget first. Don’t close or refresh this page.');try{await writeBackup('Save for team',store);}catch(e){status('Saved, but the Google Sheets backup didn’t work: '+bkErr(e),'warn');}}
+    if(false){try{await writeBackup('Save for team',store);}catch(e){status('Saved, but the Google Sheets backup didn\u2019t work: '+bkErr(e),'warn');}}
     const savedAt=new Date().toISOString(),json=JSON.stringify({...store,savedAt}).replace(/</g,'\\u003c');
     const html=TEMPLATE.replace(/(<script id="store" type="application\/json">)[\s\S]*?(<\/script>)/,(_,x,y)=>x+json+y);
     try{await artifact.publish(html);
@@ -3913,7 +3964,7 @@ async function saveTeam(){if(saving)return;if(!artifact){status('Team save is no
       store.savedAt=savedAt;PRISTINE=json;_dc={k:null,v:null};draftLoaded=false;
       dirty=false;restoreMark=null;try{localStorage.removeItem('ec-calc5');localStorage.removeItem('ec-calc5-undo');localStorage.removeItem('ec-calc5-stale');}catch(_){}markDirty();status('Saved for the team. Everyone now sees these numbers.');return true;}
     catch(err){const c=err&&(err.code||err.message)||'';status(/not_granted|not_writer/.test(c)?'You can view this calculator but not save it. Ask the owner for edit access.':/conflict/.test(c)?'Someone saved at the same time. The page reloads to their version.':'Save failed. Your changes are still on this device.');}
-  }finally{setBusy(false);}return false;}
+  }finally{setBusy(false);if(fsSnap)fsBackup(fsSnap);}return false;}
 function budgetAct(a,b){const bud=curBud();
   if(a.startsWith('b-ds-')){if(bud)dAct(a.slice(5),b,bud);return;}
   if(/^b-up/.test(a)){upAct(a,b);return;}
@@ -7189,6 +7240,149 @@ if(typeof fxUnbuild==='function'){const fxuUnb0=fxUnbuild;
 
 // test hook
 try{window.__fxu={store:()=>store,vTotal,lineTot,diffStores,pristine:()=>JSON.parse(PRISTINE),buildSheets,hmTodo:()=>hmTodo(),render:()=>renderBudget()};}catch(_){}
+/* ==================== MODULE: gmail ==================== */
+// gmail: send client invoices straight from the connected Gmail account (Gmail connector, send_message).
+// One click on "Send now" sends exactly what is shown (To, CC, Subject, Message, PDF attached).
+// History entry is the same shape as before plus how:'gmail', gmId, gmThread (additive only).
+const GM_SRV='Gmail';
+let gmOk=null; // null = not checked, true = connector answered, false = not available here
+function gmAvail(){return !!(mcp&&typeof mcp.callTool==='function')&&gmOk!==false;}
+function gmB64(u){let s='';const C=0x8000;for(let i=0;i<u.length;i+=C)s+=String.fromCharCode.apply(null,u.subarray(i,i+C));return btoa(s);}
+function gmList(v){return String(v||'').split(/[,;\s]+/).map(x=>x.trim()).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));}
+function gmThreadOf(iv){const h=(iv.hist||[]).filter(x=>x.gmThread);return h.length?h[h.length-1].gmThread:'';}
+
+// default to Gmail when the connector is there
+const gmSend0=bilSend;
+bilSend=function(id,mode){gmSend0(id,mode);if(bs&&gmAvail()){bs.how='gmail';bilSendDraw();}};
+
+// add the Gmail choice on step 1 and relabel the main button
+const gmDraw0=bilSendDraw;
+bilSendDraw=function(){gmDraw0();if(!bs||bs.step!==1)return;const box=$('#bil-send');if(!box)return;
+  const first=box.querySelector('.bil-opt');
+  if(first&&gmAvail()){const b=document.createElement('button');b.type='button';b.className='bil-opt gm-opt';b.dataset.act='bil-sndopt';b.dataset.v='gmail';b.setAttribute('aria-pressed',bs.how==='gmail'?'true':'false');
+    b.innerHTML='<span class="bil-rd"></span><span><b>Send now from Gmail</b><small>Sends this email from your connected Gmail with the invoice PDF attached. Nothing else to do.</small></span>';
+    first.parentNode.insertBefore(b,first);
+    if(bs.how==='gmail')box.querySelectorAll('.bil-opt:not(.gm-opt)').forEach(x=>x.setAttribute('aria-pressed','false'));}
+  if(bs.how==='gmail'&&!gmAvail())bs.how='email';
+  const go=box.querySelector('[data-act="bil-sndgo"]');
+  if(go&&bs.how==='gmail'){go.textContent=bs.gmBusy?'Sending…':'Send now';go.disabled=!!bs.gmBusy;go.setAttribute('aria-busy',bs.gmBusy?'true':'false');}
+  if(bs.gmErr){const p=document.createElement('div');p.className='bil-banner gm-err';p.setAttribute('role','alert');p.textContent=bs.gmErr;const mb=box.querySelector('.bil-mb');if(mb){mb.appendChild(p);try{p.scrollIntoView({block:'nearest'});}catch(_){}}}};
+
+const gmGo0=bilSendGo;
+bilSendGo=async function(){if(!bs||bs.how!=='gmail')return gmGo0();
+  if(bs.gmBusy)return;bilSendRead();const iv=bilIv(bs.id);if(!iv)return;
+  const to=gmList(bs.to),cc=gmList(bs.cc);
+  if(!to.length){status('Type the client’s email address in To.','warn');const e=$('#bil-s-to');if(e)e.focus();return;}
+  if(!bs.subject.trim()){status('The subject is empty.','warn');return;}
+  let pdf;try{pdf=bilPdf(bilModel(iv));}catch(e){status('Could not make the PDF: '+(e&&e.message||e),'warn');return;}
+  const input={to,subject:bs.subject,body:bs.body,attachments:[{content:gmB64(pdf),filename:bilFile(iv),mimeType:'application/pdf'}]};
+  if(cc.length)input.cc=cc;
+  const th=gmThreadOf(iv);if(th&&bs.mode!=='invoice')input.replyThreadId=th;
+  bs.gmBusy=true;bs.gmErr='';bilSendDraw();
+  let r;
+  try{r=await mcp.callTool(GM_SRV,'send_message',input);gmOk=true;}
+  catch(e){const c=String(e&&(e.code||e.message)||e);if(!bs)return;bs.gmBusy=false;
+    if(/server_not_connected|not_granted|denied|unauthor|forbidden|consent/i.test(c)){gmOk=false;bs.how='email';bs.gmErr='Gmail is not connected for you here, so nothing was sent. Connect Gmail in your Claude settings, or pick “Send from my email” below.';}
+    else bs.gmErr='Gmail did not send it ('+c.slice(0,140)+'). Nothing was marked as sent. Try again, or pick “Send from my email” below.';
+    bilSendDraw();return;}
+  const p=(r&&(r.payload||r.result||r))||{};
+  const T=bilTot(iv);let t={invoice:'sent',resend:'resent',reminder:'reminder',receipt:'receipt'}[bs.mode];if(t==='sent'&&bilSends(iv).length)t='resent';
+  iv.hist.push({t,at:new Date().toISOString(),to:to.join(', '),cc:cc.join(', '),subject:bs.subject,body:bs.body,paidThen:T.paid,no:iv.no,how:'gmail',gmId:String(p.id||''),gmThread:String(p.threadId||'')});
+  const no=iv.no;bs=null;persist();coClose();renderBilling();
+  status(t==='receipt'?'Receipt sent from Gmail.':no+' sent from Gmail to '+to.join(', ')+'.','ok');};
+
+// test hook
+try{window.__gm={b64:gmB64,list:gmList,avail:gmAvail,set:v=>{gmOk=v;}};}catch(_){}
+/* ==================== MODULE: fastsave ==================== */
+// Background Google Sheets backup after Save for team. One at a time; a newer save waits and then backs up its own copy.
+let fsRun=false,fsNext=null;
+function fsChip(st,msg){let c=$('#fschip');const bar=document.querySelector('.hbar');if(!c&&bar){c=document.createElement('span');c.id='fschip';c.className='fschip';c.setAttribute('role','status');c.setAttribute('aria-live','polite');const nb=bar.querySelector('#hfind')||bar.lastElementChild;bar.insertBefore(c,nb?nb.nextSibling:null);}
+  if(!c)return;clearTimeout(fsChip.t);c.className='fschip '+(st||'');c.textContent=msg||'';c.hidden=!msg;c.title=msg||'';
+  if(st==='ok')fsChip.t=setTimeout(()=>{c.hidden=true;},6000);}
+async function fsBackup(snap){if(fsRun){fsNext=snap;return;}fsRun=true;fsChip('run','Backing up to Sheets…');
+  try{await writeBackup('Save for team',snap);
+    // a backup that made a new sheet: remember its id (same as the old in-line backup did)
+    let got=0;(snap.budgets||[]).forEach(sb=>{const b=(store.budgets||[]).find(x=>x.id===sb.id);if(b&&sb.sheetId&&b.sheetId!==sb.sheetId){b.sheetId=sb.sheetId;got++;}});
+    if(got){persist();status('Backed up. A new Google sheet was made: click Save for team so the calculator remembers it.','warn');}
+    fsChip('ok','Backed up to Sheets');}
+  catch(e){fsChip('bad','Sheets backup didn’t work');status('Saved for the team, but the Google Sheets backup didn’t work: '+bkErr(e),'warn');}
+  finally{fsRun=false;if(fsNext){const n=fsNext;fsNext=null;fsBackup(n);}}}
+// leaving while a backup runs: browser asks first
+window.addEventListener('beforeunload',e=>{if(fsRun){e.preventDefault();e.returnValue='';}});
+try{window.__fs={busy:()=>fsRun};}catch(_){}
+/* ==================== MODULE: bilreq ==================== */
+// Client invoice editor: show which fields are required, and when "Finish and number it" is blocked,
+// mark every missing field in red with a short message, list them at the top, and jump to the first one.
+let brq=null; // {id} while the invoice has been checked and still has problems
+function brqProblems(iv){const out=[],T=bilTot(iv),c=bilB().customers.find(x=>x.id===iv.cust);
+  if(!c)out.push({k:'cust',sel:'#bil-cust',msg:'Choose a client.'});
+  if(!String(iv.job||'').trim())out.push({k:'job',sel:'#bil-job',msg:'Give the job a title. It is printed on the invoice.'});
+  if(!(T.total>0))out.push({k:'lines',sel:'[data-act="bil-ladd"]',msg:'Add at least one line with a price.'});
+  return out;}
+function brqCard(k){if(k==='lines'){const a=$('#v-billing [data-act="bil-ladd"]');return a&&a.closest('.card');}const e=$(k==='cust'?'#bil-cust':'#bil-job');return e&&e.closest('.bil-f');}
+function brqTags(){[['#bil-cust','.bil-f'],['#bil-job','.bil-f']].forEach(([s])=>{const e=$(s);const f=e&&e.closest('.bil-f');const sp=f&&f.querySelector(':scope>span:first-child');
+    if(sp&&!sp.querySelector('.bil-reqtag'))sp.insertAdjacentHTML('beforeend',' <span class="bil-reqtag">Required</span>');});
+  const a=$('#v-billing [data-act="bil-ladd"]');const h=a&&a.closest('.card')&&a.closest('.card').querySelector('.bil-h3');
+  if(h&&!h.querySelector('.bil-reqtag'))h.insertAdjacentHTML('beforeend',' <span class="bil-reqtag">At least one priced line</span>');}
+function brqPaint(jump){const V=$('#v-billing');if(!V)return;
+  V.querySelectorAll('.brq-bad').forEach(x=>{x.classList.remove('brq-bad','bil-miss');});V.querySelectorAll('.brq-msg,.brq-sum').forEach(x=>x.remove());
+  V.querySelectorAll('[aria-invalid="true"]').forEach(x=>x.removeAttribute('aria-invalid'));
+  if(typeof bv==='undefined'||bv.view!=='edit'){return;}brqTags();
+  if(!brq||brq.id!==bv.id)return;const iv=bilIv(bv.id);if(!iv||iv.no){brq=null;return;}
+  const P=brqProblems(iv);if(!P.length){brq=null;return;}
+  P.forEach(p=>{const box=brqCard(p.k);if(!box)return;box.classList.add('brq-bad');if(p.k!=='lines')box.classList.add('bil-miss');
+    const inp=$(p.sel);if(inp&&p.k!=='lines'){inp.setAttribute('aria-invalid','true');inp.setAttribute('aria-describedby','brq-'+p.k);}
+    const msg=document.createElement('p');msg.className='brq-msg';msg.id='brq-'+p.k;msg.textContent=p.msg;
+    if(p.k==='lines'){const add=box.querySelector('.bil-addrow');(add||box).insertAdjacentElement(add?'beforebegin':'beforeend',msg);}else box.insertAdjacentElement('afterend',msg);});
+  const head=V.querySelector('.bil-edhead');
+  if(head){const s=document.createElement('div');s.className='bil-banner brq-sum';s.setAttribute('role','alert');
+    s.innerHTML='<b>Before you can finish this invoice:</b><ul>'+P.map(p=>'<li><button type="button" class="linkbtn" data-brq="'+p.k+'">'+esc(p.msg)+'</button></li>').join('')+'</ul>';
+    head.insertAdjacentElement('afterend',s);}
+  if(jump){const f=$(P[0].sel);if(f){try{f.scrollIntoView({block:'center'});}catch(_){}try{f.focus({preventScroll:true});}catch(_){}}}}
+const brqAsk0=bilIssueAsk;
+bilIssueAsk=function(){const iv=bilIv(bv.id);if(iv&&!iv.no){const P=brqProblems(iv);
+    if(P.length){brq={id:iv.id};brqPaint(true);status(P.length===1?P[0].msg:'Fill in the '+P.length+' things marked in red first.','warn');return;}}
+  brq=null;brqPaint();return brqAsk0();};
+const brqRender0=renderBilling;
+renderBilling=function(el){const r=brqRender0(el);try{brqPaint();}catch(_){}return r;};
+// live: clear a mark as soon as it is fixed
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(!brq)return;const V=$('#v-billing');if(V&&V.contains(e.target))setTimeout(()=>brqPaint(),0);},true));
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-brq]');if(b){const k=b.dataset.brq,f=$(k==='cust'?'#bil-cust':k==='job'?'#bil-job':'#v-billing [data-act="bil-ladd"]');if(f){try{f.scrollIntoView({block:'center'});}catch(_){}f.focus({preventScroll:true});}return;}
+  if(brq&&e.target.closest&&e.target.closest('#v-billing [data-act="bil-ladd"],#v-billing [data-act="bil-pick"]'))setTimeout(()=>brqPaint(),0);},true);
+try{window.__brq={problems:id=>brqProblems(bilIv(id))};}catch(_){}
+/* ==================== MODULE: bnav ==================== */
+/* Bills and invoices: one shared header strip over the three pages Bills to pay (#payables), Trades and suppliers (#vendors)
+   and Client invoices (#billing). Title, two headline numbers and sub-tabs. Display only: no data is changed here. */
+const BN_PAGES=[['payables','Bills to pay','Bills'],['vendors','Trades and suppliers','Trades'],['billing','Client invoices','Invoices']];
+function bnOwe(){if(typeof payModel!=='function')return null;const keep=payS.bud;try{payS.bud='';return payModel().total;}finally{payS.bud=keep;}}
+function bnOwed(){if(typeof bilB!=='function'||!bilB()||typeof bilSt!=='function')return null;let out=0,n=0;
+  (bilB().invoices||[]).forEach(iv=>{const s=bilSt(iv);if(s==='draft'||s==='void')return;const T=bilTot(iv);if(T.owing>0.005){out+=T.owing;n++;}});return {out,n};}
+function bnMain(v){const el=$('#v-'+v);if(!el)return false;
+  if(v==='payables')return !!el.querySelector('#pay-h');
+  if(v==='vendors')return !!el.querySelector('#ven-h');
+  if(v==='billing')return !!el.querySelector('.bil.bil-v-list');return false;}
+function bnBuild(){let s=$('#bnav');if(s)return s;const at=$('#v-payables');if(!at||!at.parentNode)return null;
+  s=document.createElement('section');s.id='bnav';s.className='bnav';s.hidden=true;s.setAttribute('aria-labelledby','bnav-h');
+  s.innerHTML='<div class="bnav-top"><h2 id="bnav-h" class="bnav-h">Bills and invoices</h2><div class="bnav-nums">'
+    +'<a class="bnav-num" id="bnav-owe" href="#payables"><span class="bnav-l">We owe trades</span><span class="bnav-v num" id="bnav-owe-v"></span><span class="bnav-s" id="bnav-owe-s">All projects</span></a>'
+    +'<a class="bnav-num" id="bnav-cli" href="#billing"><span class="bnav-l">Clients owe us</span><span class="bnav-v num" id="bnav-cli-v"></span><span class="bnav-s" id="bnav-cli-s"></span></a></div></div>'
+    +'<nav class="bnav-tabs" aria-label="Bills and invoices pages">'+BN_PAGES.map(p=>'<a href="#'+p[0]+'" data-bn="'+p[0]+'"><span class="bnav-tl">'+p[1]+'</span><span class="bnav-ts" aria-hidden="true">'+p[2]+'</span></a>').join('')+'</nav>';
+  at.parentNode.insertBefore(s,at);return s;}
+let bnT=0;
+function bnSync(){bnT=0;const s=bnBuild();if(!s)return;const v=typeof curView==='string'?curView:(location.hash||'').slice(1);
+  const show=BN_PAGES.some(p=>p[0]===v)&&bnMain(v);
+  s.hidden=!show;document.body.classList.toggle('bnav-on',show);if(!show)return;
+  s.querySelectorAll('.bnav-tabs a').forEach(a=>{const on=a.dataset.bn===v;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    const t=a.querySelector('.bnav-tl');a.setAttribute('aria-label',t?t.textContent:'');});
+  const o=bnOwe(),c=bnOwed();
+  const ov=$('#bnav-owe-v'),cv=$('#bnav-cli-v'),cs=$('#bnav-cli-s'),oa=$('#bnav-owe'),ca=$('#bnav-cli');
+  ov.textContent=o==null?'–':pm0(o);
+  oa.setAttribute('aria-label','We owe trades: '+ov.textContent+', all projects. Open Bills to pay');
+  cv.textContent=c==null?'–':m(c.out);cs.textContent=c==null?'':c.n?c.n+' invoice'+(c.n===1?'':'s')+' not paid':'Nothing owed';
+  ca.setAttribute('aria-label','Clients owe us: '+cv.textContent+'. Open Client invoices');}
+function bnLater(){if(bnT)return;bnT=setTimeout(()=>{try{bnSync();}catch(e){console.error(e);}},0);}
+try{bnBuild();BN_PAGES.forEach(p=>{const el=$('#v-'+p[0]);if(el)new MutationObserver(bnLater).observe(el,{childList:true,attributes:true,attributeFilter:['class']});});
+  addEventListener('hashchange',bnLater);bnLater();}catch(e){console.error(e);}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}
