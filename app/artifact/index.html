@@ -2903,6 +2903,56 @@ button.add{min-height:44px!important}
 #v-budget #gt-t tr>td.c-cmp::before,#v-budget #gt-t tr>td.c-chg::before{display:inline;margin-right:6px}
 #v-budget #gt-t tr>td.c-chg{white-space:normal!important}
 #v-budget #gt-t tr>td.c-chg::before{color:var(--mute)}
+/* ==== MODULE: pick ==== */
+/* pick: one look for every dropdown (<select>) and the app's own open list (see mods/pick.js) */
+
+/* chevron, in the muted text colour of each mode */
+:root{--pk-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235a6774' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E")}
+:root[data-theme=dark]{--pk-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2393a3b4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E")}
+
+/* 1. closed state, every single-choice select: no browser arrow, the app's chevron, room for it on the right */
+select:not([multiple]){appearance:none;-webkit-appearance:none;-moz-appearance:none;background-image:var(--pk-chev)!important;background-repeat:no-repeat!important;background-size:16px 16px!important;background-position:right 12px center!important;padding-right:40px!important;cursor:pointer;text-overflow:ellipsis;white-space:nowrap}
+select[multiple],select[size]:not([size="1"]){background-image:none!important;padding-right:revert!important}
+select:disabled{cursor:not-allowed;opacity:.6}
+/* a select on its own (not inside a field box): looks like the app's fields. Zero specificity, so every existing
+   per-page size / border rule still wins and keeps its size */
+:where(select:not([multiple]):not(:is(.in,.cmpsel)>select)){border:1px solid var(--line);border-radius:8px;background-color:var(--field);color:var(--ink);padding-left:10px;min-height:44px;box-sizing:border-box}
+/* inside a field box (.in): the box draws the border and focus ring; the chevron sits 12px from the box edge */
+:is(.in,.cmpsel)>select:not([multiple]){background-position:right 2px center!important;padding-right:30px!important}
+/* dense rows (tables, upgrade grid, status pill): keep their size, smaller chevron room */
+:is(td,.ug) select:not([multiple]),#v-budget select.st:not([multiple]){background-position:right 8px center!important;background-size:14px 14px!important;padding-right:28px!important}
+:is(td,.ug) :is(.in,.cmpsel)>select:not([multiple]){background-position:right 0 center!important;padding-right:20px!important}
+/* keyboard focus: one teal ring (fields in a box already ring the box) */
+select:not([multiple]):focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+:is(.in,.cmpsel)>select:focus-visible{outline:0}
+@media print{select{background-image:none!important;padding-right:4px!important}}
+
+/* 2. "Working on project" / "Working on budget": same height, border and corners as the band buttons */
+.top.h2 .ctxbar select,.top.h2 .ctxbar input{min-height:44px!important;height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background-color:var(--card);color:var(--ink);font-size:17px;font-weight:700;padding-left:14px;margin-top:0;margin-bottom:0;box-shadow:none}
+.top.h2 .ctxbar select{min-width:min(220px,100%)}
+.top.h2 .ctxbar select:hover{border-color:var(--teal)}
+.top.h2 .ctxbar select:focus-visible,.top.h2 .ctxbar input:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-color:var(--line)}
+.top.h2 .ctxbar input:focus{outline:2px solid var(--teal);outline-offset:2px}
+@media(max-width:560px){.top.h2 #projbar>select,.top.h2 #projbar>input,.top.h2 #budbar>select,.top.h2 #budbar>input{min-height:44px!important;height:44px}}
+
+/* 3. the open list */
+.pk-list{position:fixed;z-index:60;box-sizing:border-box;margin:0;padding:4px;list-style:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(10,22,38,.18),0 2px 6px rgba(10,22,38,.10);overflow-y:auto;overscroll-behavior:contain;font-size:16px;-webkit-tap-highlight-color:transparent}
+:root[data-theme=dark] .pk-list{box-shadow:0 12px 32px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4)}
+.pk-list[hidden]{display:none}
+.pk-o{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px 6px 12px;border-radius:8px;cursor:pointer;line-height:1.25;user-select:none;-webkit-user-select:none}
+.pk-o .pk-t{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.pk-o .pk-s{display:block;font-size:13px;color:var(--mute);font-weight:400;margin-top:1px}
+.pk-o .pk-ck{flex:none;width:18px;height:18px;color:var(--teal);visibility:hidden}
+.pk-o[aria-selected=true]{font-weight:700}
+.pk-o[aria-selected=true] .pk-ck{visibility:visible}
+.pk-o:hover{background:var(--alt)}
+.pk-o.on{background:var(--tealbg);box-shadow:inset 3px 0 0 var(--teal)}
+.pk-o[aria-disabled=true]{color:var(--mute);cursor:default;background:none;box-shadow:none}
+.pk-g{padding:10px 12px 4px;font-size:12.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.pk-list.pk-big .pk-o{font-size:16.5px}
+@media print{.pk-list{display:none!important}}
+/* narrow phones: the Project setup budget picker ("Longmoor Budget · 3 build options") keeps its whole name beside the chevron */
+@media(max-width:420px){#v-inputs .bcpanel .in>select[data-bl]{padding-right:20px!important;background-position:right 0 center!important;background-size:14px 14px!important;font-size:15px}}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -8877,6 +8927,103 @@ document.addEventListener('focusout',e=>{const i=e.target;if(!i||!i.classList||!
   setTimeout(()=>{if(document.activeElement===document.body&&document.contains(i)){const b=i.parentElement&&i.parentElement.querySelector('.gt-nb');if(b)b.focus({preventScroll:true});}},0);});
 try{if(document.querySelector('#v-budget table.btable'))gtApply();}catch(_){}
 try{window.__gt={apply:()=>gtApply(),size:()=>gtSize(),cur:()=>{const b=curBud();if(!b)return null;const vs=b.versions;return vs.find(x=>x.id===bview)||vs[vs.length-1];},lineTot:i=>lineTot(i),vTotal:v=>vTotal(v)};}catch(_){}
+/* ==================== MODULE: pick ==================== */
+/* pick: every dropdown (<select>) opens the app's own list instead of the browser's grey menu.
+   Display only. The real <select> stays where it is, keeps focus and keeps its value; picking an entry sets that
+   select's value and sends the same 'input' and 'change' events a normal pick sends, so every existing handler
+   (switch project / budget, unsaved-work checks, filters, forms) runs exactly as before.
+   ARIA (select-only combobox pattern): the select gets aria-haspopup=listbox, aria-expanded, aria-controls and,
+   while open, aria-activedescendant; the list is role=listbox with role=option / aria-selected entries.
+   Left native (not enhanced): multiple selects, selects with a visible size > 1, disabled selects,
+   anything inside [data-pk-native]. Printing never shows the list. */
+const PK={s:null,box:null,act:-1,rows:[],q:'',qt:0,raf:0,n:0};
+function pkOK(s){return !!(s&&s.tagName==='SELECT'&&!s.multiple&&!(s.size>1)&&!s.disabled&&s.isConnected&&!s.closest('[data-pk-native]'));}
+function pkMark(s){if(!pkOK(s))return;if(s.getAttribute('aria-haspopup')!=='listbox')s.setAttribute('aria-haspopup','listbox');
+  if(!s.hasAttribute('aria-expanded'))s.setAttribute('aria-expanded','false');}
+function pkMarkAll(){document.querySelectorAll('select').forEach(pkMark);}
+function pkBox(){let b=PK.box;if(b&&b.isConnected)return b;
+  b=document.createElement('div');b.id='pk-list';b.className='pk-list';b.setAttribute('role','listbox');b.hidden=true;b.tabIndex=-1;
+  /* clicks inside the list stay inside: outside-click handlers of the page never see them, focus stays on the select */
+  ['pointerdown','mousedown','touchstart'].forEach(t=>b.addEventListener(t,e=>{e.stopPropagation();if(t!=='touchstart')e.preventDefault();}));
+  b.addEventListener('click',e=>{e.stopPropagation();const o=e.target.closest&&e.target.closest('.pk-o');if(!o||o.getAttribute('aria-disabled')==='true')return;pkPick(+o.dataset.i);});
+  b.addEventListener('mousemove',e=>{const o=e.target.closest&&e.target.closest('.pk-o');if(o&&o.getAttribute('aria-disabled')!=='true'){const k=PK.rows.findIndex(r=>r.el===o);if(k>=0&&k!==PK.act)pkAct(k,false);}});
+  document.body.appendChild(b);PK.box=b;return b;}
+/* optional second line: only for the two "Working on" pickers, from data already on the page */
+function pkSub(s,o){try{
+  if(s.id==='bsel'&&o.value){const b=(store.budgets||[]).find(x=>x.id===o.value);if(!b)return '';const n=(b.versions||[]).length,d=(b.designs||[]).length;
+    return d>1?d+' build options':n>1?n+' versions':'';}
+  }catch(_){}return '';}
+const PK_CK='<svg class="pk-ck" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function pkFill(s){const b=pkBox();b.textContent='';PK.rows=[];const base='pk-o-'+(++PK.n)+'-';
+  const add=(o,i)=>{if(o.hidden)return;const d=document.createElement('div');d.className='pk-o';d.id=base+i;d.setAttribute('role','option');d.dataset.i=i;
+    const sel=i===s.selectedIndex;d.setAttribute('aria-selected',sel?'true':'false');if(o.disabled)d.setAttribute('aria-disabled','true');
+    d.innerHTML=PK_CK;const t=document.createElement('span');t.className='pk-t';t.textContent=o.textContent.trim()||' ';d.appendChild(t);
+    const sub=pkSub(s,o);if(sub){const x=document.createElement('span');x.className='pk-s';x.textContent=sub;t.appendChild(x);}
+    b.appendChild(d);PK.rows.push({el:d,i,dis:o.disabled,txt:o.textContent.trim().toLowerCase()});};
+  let i=0;[...s.children].forEach(c=>{if(c.tagName==='OPTGROUP'){const g=document.createElement('div');g.className='pk-g';g.setAttribute('role','presentation');g.textContent=c.label||'';b.appendChild(g);
+      [...c.children].forEach(o=>{if(o.tagName==='OPTION')add(o,i++);});}else if(c.tagName==='OPTION')add(c,i++);});
+  const lab=(s.labels&&s.labels[0]&&s.labels[0].textContent.trim())||s.getAttribute('aria-label')||'';
+  if(lab)b.setAttribute('aria-label',lab);else b.removeAttribute('aria-label');
+  b.classList.toggle('pk-big',!!s.closest('.ctxbar'));}
+function pkAnchor(s){const p=s.parentElement;return p&&p.matches&&p.matches('.in')&&p.querySelectorAll('select,input,textarea').length===1?p:s;}
+function pkPlace(){PK.raf=0;const s=PK.s,b=PK.box;if(!s||!b||b.hidden)return;
+  if(!s.isConnected||!s.offsetParent){pkClose(false);return;}
+  const a=pkAnchor(s).getBoundingClientRect(),W=document.documentElement.clientWidth,H=innerHeight,G=8,phone=W<=560;
+  if(a.bottom<0||a.top>H){pkClose(false);return;}
+  let w=phone?W-2*G:Math.min(Math.max(a.width,200),W-2*G),l=phone?G:Math.min(Math.max(a.left,G),W-G-w);
+  b.style.width=w+'px';b.style.left=l+'px';b.style.maxHeight='none';b.style.top='0px';
+  const need=Math.min(b.scrollHeight,phone?Math.round(H*.6):360),below=H-a.bottom-G-4,above=a.top-G-4;
+  const up=below<Math.min(need,220)&&above>below,room=Math.max(120,up?above:below),h=Math.min(need,room);
+  b.style.maxHeight=h+'px';b.style.top=(up?Math.max(G,a.top-4-h):a.bottom+4)+'px';}
+function pkSoon(){if(PK.s&&!PK.raf)PK.raf=requestAnimationFrame(pkPlace);}
+function pkAct(k,scroll){const r=PK.rows;if(!r.length)return;k=Math.max(0,Math.min(r.length-1,k));
+  if(PK.act>=0&&r[PK.act])r[PK.act].el.classList.remove('on');PK.act=k;const el=r[k].el;el.classList.add('on');
+  if(PK.s)PK.s.setAttribute('aria-activedescendant',el.id);
+  if(scroll!==false){const b=PK.box,t=el.offsetTop,bt=t+el.offsetHeight;if(t<b.scrollTop)b.scrollTop=t-4;else if(bt>b.scrollTop+b.clientHeight)b.scrollTop=bt-b.clientHeight+4;}}
+function pkStep(k,d){const r=PK.rows;let j=k;for(let n=0;n<r.length;n++){j+=d;if(j<0||j>=r.length)return k;if(!r[j].dis)return j;}return k;}
+function pkOpen(s){if(!pkOK(s))return;if(PK.s&&PK.s!==s)pkClose(false);pkMark(s);
+  if(document.activeElement!==s){try{s.focus({preventScroll:true});}catch(_){s.focus();}}
+  pkFill(s);const b=PK.box;b.hidden=false;PK.s=s;s.setAttribute('aria-expanded','true');s.setAttribute('aria-controls','pk-list');
+  let k=PK.rows.findIndex(r=>r.i===s.selectedIndex);if(k<0)k=pkStep(-1,1);pkPlace();if(k>=0){pkAct(k,false);const el=PK.rows[k].el;b.scrollTop=Math.max(0,el.offsetTop-(b.clientHeight-el.offsetHeight)/2);}}
+function pkClose(focus){const s=PK.s,b=PK.box;PK.s=null;PK.act=-1;PK.q='';if(b){b.hidden=true;b.textContent='';}PK.rows=[];
+  if(s){s.setAttribute('aria-expanded','false');s.removeAttribute('aria-activedescendant');s.removeAttribute('aria-controls');
+    if(focus&&s.isConnected){try{s.focus({preventScroll:true});}catch(_){}}}}
+function pkPick(i){const s=PK.s;if(!s)return;pkClose(true);if(i===s.selectedIndex||i<0||!s.options[i]||s.options[i].disabled)return;
+  s.selectedIndex=i;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));}
+function pkType(ch){clearTimeout(PK.qt);PK.q+=ch.toLowerCase();PK.qt=setTimeout(()=>{PK.q='';},700);
+  const r=PK.rows,q=PK.q,same=q.length>1&&q.split('').every(c=>c===q[0]),start=PK.act;
+  const look=(t,from)=>{for(let n=0;n<r.length;n++){const j=(from+n)%r.length;if(!r[j].dis&&r[j].txt.startsWith(t))return j;}return -1;};
+  let j=same?look(q[0],start+1):look(q,start>=0&&q.length>1?start:start+1);if(j<0&&same)j=look(q,0);if(j>=0)pkAct(j);}
+/* mouse: open our list instead of the browser menu (preventDefault on mousedown stops the native menu) */
+document.addEventListener('mousedown',e=>{if(e.button!==0)return;const s=e.target&&e.target.closest?e.target.closest('select'):null;
+  if(s&&pkOK(s)){e.preventDefault();if(PK.s===s)pkClose(true);else pkOpen(s);return;}
+  if(PK.s&&!(PK.box&&PK.box.contains(e.target)))pkClose(false);},true);
+document.addEventListener('touchstart',e=>{if(PK.s&&!(PK.box&&PK.box.contains(e.target))&&!(e.target.closest&&e.target.closest('select')===PK.s))pkClose(false);},{capture:true,passive:true});
+/* keyboard */
+window.addEventListener('keydown',e=>{const t=e.target;
+  if(PK.s&&t===PK.s){const k=e.key,stop=()=>{e.preventDefault();e.stopImmediatePropagation();};
+    if(k==='Escape'){stop();pkClose(true);return;}
+    if(k==='Tab'){pkClose(false);return;}
+    if(k==='ArrowDown'&&e.altKey||k==='ArrowUp'&&e.altKey){stop();if(PK.act>=0&&k==='ArrowUp')pkPick(PK.rows[PK.act].i);else pkClose(true);return;}
+    if(k==='ArrowDown'){stop();pkAct(pkStep(PK.act,1));return;}
+    if(k==='ArrowUp'){stop();pkAct(pkStep(PK.act,-1));return;}
+    if(k==='Home'){stop();pkAct(pkStep(-1,1));return;}
+    if(k==='End'){stop();pkAct(pkStep(PK.rows.length,-1));return;}
+    if(k==='PageDown'){stop();pkAct(Math.min(PK.rows.length-1,PK.act+8));return;}
+    if(k==='PageUp'){stop();pkAct(Math.max(0,PK.act-8));return;}
+    if(k==='Enter'||(k===' '&&!PK.q)){stop();if(PK.act>=0&&!PK.rows[PK.act].dis)pkPick(PK.rows[PK.act].i);else pkClose(true);return;}
+    if(k.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){stop();pkType(k);return;}
+    return;}
+  if(t&&t.tagName==='SELECT'&&pkOK(t)&&!e.ctrlKey&&!e.metaKey){const k=e.key;
+    if(k==='Enter'||k===' '||k==='F4'||((k==='ArrowDown'||k==='ArrowUp')&&(e.altKey||/Mac/.test(navigator.platform||'')))){e.preventDefault();e.stopImmediatePropagation();pkOpen(t);}}},true);
+/* keep the list beside its field; close it when the field goes away or the window changes size */
+addEventListener('scroll',e=>{if(PK.s&&!(PK.box&&(e.target===PK.box)))pkSoon();},true);
+addEventListener('resize',()=>{if(PK.s)pkSoon();});
+document.addEventListener('focusin',e=>{if(PK.s&&e.target!==PK.s&&!(PK.box&&PK.box.contains(e.target)))pkClose(false);});
+/* re-renders: new selects get the ARIA marks; an open list closes if its select was replaced or hidden */
+try{let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;pkMarkAll();if(PK.s&&(!PK.s.isConnected||!pkOK(PK.s)||!PK.s.offsetParent))pkClose(false);});})
+  .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','disabled']});pkMarkAll();}catch(_){}
+try{window.__pk={open:pkOpen,close:()=>pkClose(true),state:()=>({open:!!PK.s,id:PK.s&&PK.s.id,act:PK.act,n:PK.rows.length})};}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}
