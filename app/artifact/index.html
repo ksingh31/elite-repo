@@ -2053,10 +2053,53 @@ body:has(#v-billing.on .bil-actbar) .fd,body:has(#v-billing.on .bil-actbar) .nh{
 .top.h2 .cochip{background:var(--alt);border-color:var(--line);color:var(--ink)}
 body.h2 .fd:not(.open){display:none}
 body.h2 .fd.open{left:auto;right:max(2.5vw,16px);top:62px;bottom:auto;z-index:26}
-@media(max-width:980px){.hfind{width:44px;padding:0;justify-content:center}.hfind span,.hfind kbd{display:none}.hbrand{flex-basis:110px}.hbar>#savestate{padding:0 9px;font-size:12px;gap:6px}}
+@media screen and (max-width:980px){.hfind{width:44px;padding:0;justify-content:center}.hfind span,.hfind kbd{display:none}.hbrand{flex-basis:110px}.hbar>#savestate{padding:0 9px;font-size:12px;gap:6px}}
 @media(max-width:560px){.hbar{padding:8px 12px;gap:8px}.hbrand{flex:1 1 120px}.hbrand h1{font-size:15.5px}.hbrand .brand{display:none}.hbar>#hfind,.hbar>#hmorebtn{order:1}.hbar>#savestate,.hbar>[data-act="bk-open"],.hbar>[data-act="save"]{order:2}.hbar>#savestate{flex:0 1 auto;padding:0 9px;font-size:12px;gap:6px}.hbar>.btn{padding:0 10px;font-size:14px;white-space:nowrap}.hbar>[data-act="save"]{flex:1 1 auto;justify-content:center}.mainnav{padding:0 12px}.mainnav a{flex:1 1 0;justify-content:center;padding:0 6px;font-size:15px}
   .top.h2 .tabs,.top.h2 .ctxbar{padding-left:12px;padding-right:12px}.hmenu{right:12px;top:auto;margin-top:0}
   body.h2 .fd.open{left:10px;right:10px;top:60px}}
+
+/* section tab names: full name normally, short name on narrow phones */
+.mainnav .mn-s{display:none}
+@media(max-width:640px){.mainnav .mn-l{display:none}.mainnav .mn-s{display:inline}}
+.hwork{display:none}
+/* what you are working on: a clear band with the picker as the main control */
+.top.h2 .ctxbar{background:var(--tealbg);border-left:4px solid var(--teal);padding:10px max(2.5vw,16px) 10px calc(max(2.5vw,16px) - 4px);gap:6px 8px;border-top:1px solid var(--line)}
+.top.h2 .ctxlbl{color:var(--ink);font-size:13.5px;font-weight:700;margin-right:6px}
+.top.h2 .ctxbar select,.top.h2 .ctxbar input{min-height:48px;font-size:18px;font-weight:700;border:2px solid var(--teal);border-radius:10px;background-color:var(--card);color:var(--ink);max-width:min(380px,100%);margin-right:6px}
+.top.h2 .ctxbar select:focus-visible,.top.h2 .ctxbar input:focus-visible,.top.h2 .ctxbar .btn:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.top.h2 .ctxbar .btn{background:transparent;border:0;box-shadow:none;color:var(--mute);font-size:13.5px;font-weight:600;min-height:44px;padding:0 9px;border-radius:8px}
+.top.h2 .ctxbar .btn:hover{background:var(--card);color:var(--ink);text-decoration:underline}
+.top.h2 .ctxbar .btn.danger{color:var(--red)}
+.top.h2 .cochip{background:var(--card);border:2px solid var(--teal);color:var(--ink);font-size:17px;min-height:44px;border-radius:10px}
+.top.h2 .cosub{color:var(--ink)}
+@media(max-width:560px){.top.h2 .ctxbar{padding-left:8px}.top.h2 #projbar>.ctxlbl{grid-column:1/-1}.top.h2 #projbar>select,.top.h2 #projbar>input{grid-column:1/-1;min-height:48px;margin-right:0}.top.h2 #projbar>.btn,.top.h2 #budbar .btn{min-height:44px;padding:2px 4px;font-size:13px}.top.h2 #budbar select,.top.h2 #budbar input{margin-right:0}}
+/* wide screens: left side menu (the .tabs links, all pages listed), content to its right */
+@media screen and (min-width:1100px){
+ body.h2{padding-left:232px}
+ .top.h2 .mainnav{display:none}
+ .top.h2 .tabs,.top.h2 .tabs[hidden]{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;position:fixed;left:0;top:0;bottom:0;width:232px;box-sizing:border-box;margin:0;padding:16px 10px 24px;gap:2px;background:#14263d;overflow-x:hidden;overflow-y:auto;z-index:7;border-right:1px solid #2c4666}
+ .top.h2 .tabs a,.top.h2 .tabs a[hidden]{display:flex;align-items:center;flex:none;height:auto;min-height:44px;padding:4px 12px;border-radius:10px;color:#e3ebf3;font-size:15px;font-weight:600;line-height:1.25;white-space:normal}
+ .top.h2 .tabs a:hover{background:#21395a;color:#fff}
+ .top.h2 .tabs a[aria-current=page],.top.h2 .tabs a[aria-current=page]:hover{background:#fff;color:#14263d;font-weight:700}
+ .top.h2 .tabs a:focus-visible{outline:3px solid #2bb3a8;outline-offset:-3px}
+ .top.h2 .tabs .navgrp{display:block;flex:none;align-self:auto;border:0;margin:14px 0 2px;padding:0 12px;color:#a9bccf;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1.4}
+ .top.h2 .tabs .tc-cnt{margin-left:auto}
+ .top.h2 .tabs>.hbrand{display:block;flex:none;margin:0 0 10px;padding:2px 12px 14px;border-bottom:1px solid #2c4666;color:#fff}
+ .top.h2 .tabs>.hbrand h1{font-size:17px;line-height:1.25;color:#fff}
+ .top.h2 .tabs>.hbrand .brand{display:block;margin-top:3px}
+ .hwork:not([hidden]){display:block;margin-top:12px}
+ .hwork div{margin-top:8px;background:#1d3350;border-left:3px solid #2bb3a8;border-radius:6px;padding:6px 10px}
+ .hwork span{display:block;font-size:11.5px;font-weight:600;color:#b9c9d8;line-height:1.3}
+ .hwork b{display:block;font-size:14.5px;line-height:1.3;color:#fff;overflow-wrap:anywhere}
+ .hbar .hfind{flex:1 1 220px;width:auto;max-width:420px;margin-right:auto}
+ body.h2 .tcbulk{left:calc(50% + 116px);width:min(1100px,calc(100% - 256px))}
+}
+/* the content column is narrower beside the side menu: let the month-range fields shrink into their column */
+@media screen and (min-width:1100px){body.h2 #form .frng{grid-template-columns:minmax(0,1fr)}}
+@media screen and (min-width:1100px) and (max-width:1259px){body.h2 #form .pfields{grid-template-columns:repeat(2,minmax(0,1fr))}body.h2 #form .calc{flex-wrap:wrap}body.h2 #form .calc b{white-space:normal;margin-left:auto}
+ body.h2 .pay-srow{grid-template-columns:1fr 1fr}body.h2 .pay-srow .w,body.h2 .pay-srow .sx,body.h2 .pay-srow .ghost{grid-column:1/-1}body.h2 .pay-srow .n{text-align:left}}
+/* budget table name column follows the page width, not the window width, beside the side menu */
+@media screen and (min-width:1532px) and (max-width:1831px){body.h2 #v-budget .btable.act{--bnw:min(300px,max(240px,100vw - 1292px))}}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -6517,24 +6560,65 @@ try{window.__nh={state:()=>NH};}catch(_){}
 /* ==================== MODULE: hdr ==================== */
 /* Simpler header (one-time rearrangement of the existing header nodes; every id, data-act and listener stays).
    Top bar: Back/Forward, name, Find, save state, Backups, Save for team, More (Export, Import, Light/Dark).
-   Four section tabs (Home, Project, Costs, Money); the pages of the open section are the existing .tabs links.
+   Wide screens (1100px and up): the existing .tabs links become a left side menu with every page listed under its section.
+   Narrower: four section tabs (Home, Project, Job costing, Payables and billing); the pages of the open section are the .tabs links.
+   Only the words people see are renamed here; hashes, ids and code keys stay as they were.
    If anything here fails, the old header keeps working as before. */
 const HD_G={home:['home'],project:['inputs','builder','investors','breport'],costs:['budget','tocheck'],money:['payables','vendors','billing']};
-const HD_N={home:'Home',project:'Project',costs:'Costs',money:'Money'};
+const HD_N={home:'Home',project:'Project',costs:'Job costing',money:'Payables and billing'};
+const HD_S={home:'Home',project:'Project',costs:'Costing',money:'Payables'};
+const HD_P={home:'Home',inputs:'Pro forma',builder:'Profit split',investors:'Investor statement',breport:'Builder statement',budget:'Job budget',tocheck:'Invoice review',payables:'Bills to pay',vendors:'Trades and suppliers',billing:'Client invoices'};
+const HD_T={home:'opening Home',inputs:'opening the Pro forma',builder:'opening Profit split',investors:'opening the Investor statement',breport:'opening the Builder statement',budget:'opening the Job budget',tocheck:'opening Invoice review',payables:'opening Bills to pay',vendors:'opening Trades and suppliers',billing:'opening Client invoices'};
+const HD_MQ=window.matchMedia?window.matchMedia('(min-width:1100px)'):null;
+const hdSide=()=>!!(HD_MQ&&HD_MQ.matches);
+function hdNames(tabs){
+  tabs.querySelectorAll('a').forEach(a=>{const n=HD_P[(a.getAttribute('href')||'').slice(1)];if(!n)return;
+    const tn=[...a.childNodes].find(x=>x.nodeType===3&&x.nodeValue.trim());if(tn)tn.nodeValue=n;else a.insertBefore(document.createTextNode(n),a.firstChild);});
+  const G=[HD_N.project,HD_N.costs,HD_N.money];tabs.querySelectorAll('.navgrp').forEach((s,i)=>{if(G[i])s.textContent=G[i];});
+  try{Object.keys(HD_T).forEach(k=>{TABNAME[k]=HD_T[k];});}catch(_){}
+  const L={'#projbar':'Working on project','#budbar':'Working on budget','#cobar':'Showing'};
+  Object.keys(L).forEach(s=>{const e=document.querySelector(s+' .ctxlbl');if(e)e.textContent=L[s];});}
+/* Beside the side menu the page is 232px narrower than the window. The page layouts are tuned by window width, so once at
+   start-up every width rule is given a second range: the same rule, 232px later, for when the side menu is showing.
+   Result: at window width W with the menu, each page lays out exactly as it does at W-232 without it. Layout only. */
+function hdShift(){const SH=232,BP=1100,px=n=>(Math.round(n*100)/100)+'px';
+  const one=t=>{if(/^\s*screen/.test(t)||t.indexOf(',')>=0||!/width/.test(t))return null;
+    const mn=/\(\s*min-width\s*:\s*([\d.]+)px\s*\)/.exec(t),mx=/\(\s*max-width\s*:\s*([\d.]+)px\s*\)/.exec(t);
+    if(t.replace(/\(\s*m(in|ax)-width\s*:\s*[\d.]+px\s*\)/g,'').replace(/\band\b/g,'').trim())return null;
+    const lo=mn?+mn[1]:0,hi=mx?+mx[1]:Infinity,out=[];
+    if(lo<BP)out.push([lo>0?'(min-width:'+px(lo)+')':'','(max-width:'+px(Math.min(hi,BP-.02))+')'].filter(Boolean).join(' and '));
+    if(hi+SH>=BP)out.push(['(min-width:'+px(Math.max(lo+SH,BP))+')',hi<Infinity?'(max-width:'+px(hi+SH)+')':''].filter(Boolean).join(' and '));
+    if(hi<BP&&hi+SH<BP)return null;return out.length?out.join(', '):null;};
+  const walk=rules=>{for(const r of rules){try{if(r.media&&r.cssRules&&r.media.mediaText){const n=one(r.media.mediaText);if(n)r.media.mediaText=n;}if(r.cssRules&&!(r.media&&/^\s*screen/.test(r.media.mediaText)))walk(r.cssRules);}catch(_){}}};
+  for(const sh of document.styleSheets){try{walk(sh.cssRules);}catch(_){}}}
+/* side menu: the name block sits at the top of the menu on wide screens and in the top bar otherwise */
+function hdPlace(){const top=document.querySelector('.top.h2');if(!top)return;const hb=top.querySelector('.hbrand'),tabs=top.querySelector('.tabs'),bar=top.querySelector('.hbar');if(!hb||!tabs||!bar)return;
+  if(hdSide()){if(hb.parentNode!==tabs)tabs.insertBefore(hb,tabs.firstChild);}
+  else if(hb.parentNode!==bar){const nh=bar.querySelector('#nhbox');bar.insertBefore(hb,nh?nh.nextSibling:bar.firstChild);}}
+/* "Working on" line in the side menu: information only, read from the pickers that are showing */
+function hdWork(){const w=$('#hd-work');if(!w)return;const L=[];
+  const pick=(bar,sel,lab)=>{const b=$(bar),s=$(sel);if(!b||b.hidden||!s||s.selectedIndex<0)return;const o=s.options[s.selectedIndex],t=o?String(o.text||'').trim():'';if(t)L.push([lab,t]);};
+  pick('#projbar','#proj','Working on project');pick('#budbar','#bsel','Working on budget');
+  const cb=$('#cobar'),cc=cb&&!cb.hidden&&cb.querySelector('.cochip');if(cc&&cc.textContent.trim())L.push(['Showing',cc.textContent.trim()]);
+  const key=JSON.stringify(L);if(w.dataset.k===key)return;w.dataset.k=key;w.textContent='';
+  L.forEach(x=>{const d=document.createElement('div'),s=document.createElement('span'),b=document.createElement('b');s.textContent=x[0];b.textContent=x[1];d.appendChild(s);d.appendChild(b);w.appendChild(d);});w.hidden=!L.length;}
 const hdGrpOf=v=>Object.keys(HD_G).find(g=>HD_G[g].includes(v))||'home';
 function hdMenu(open,focus){const m=$('#hmenu'),b=$('#hmorebtn');if(!m||!b)return;m.hidden=!open;b.setAttribute('aria-expanded',open?'true':'false');
   if(open&&focus){const f=m.querySelector('button,[tabindex]');if(f)f.focus();}if(!open&&focus)b.focus();}
 function hdSync(){const top=document.querySelector('.top.h2');if(!top)return;const cur=document.querySelector('.tabs a[aria-current=page]'),v=cur?cur.getAttribute('href').slice(1):'home',g=hdGrpOf(v);
   document.querySelectorAll('.mainnav a').forEach(a=>{const on=a.dataset.g===g;if(on){a.setAttribute('aria-current','true');a.setAttribute('href','#'+v);}else a.removeAttribute('aria-current');});
-  let n=0;document.querySelectorAll('.tabs a').forEach(a=>{const show=hdGrpOf(a.getAttribute('href').slice(1))===g;a.hidden=!show;if(show)n++;});
-  const t=document.querySelector('.tabs');if(t)t.hidden=n<2;
-  const c=$('#tccnt'),d=$('#hd-tccnt');if(c&&d){d.textContent=c.textContent;d.className=c.className;d.hidden=c.hidden||c.classList.contains('zero');}}
+  const side=hdSide();let n=0;document.querySelectorAll('.tabs a').forEach(a=>{const show=side||hdGrpOf(a.getAttribute('href').slice(1))===g;a.hidden=!show;if(show)n++;});
+  const t=document.querySelector('.tabs');if(t){t.hidden=n<2;t.setAttribute('aria-label',side?'Pages':'Pages in this section');}
+  try{hdWork();}catch(_){}
+  const c=$('#tccnt'),d=$('#hd-tccnt');if(c&&d){d.textContent=c.textContent;d.className=c.className;d.hidden=c.hidden||c.classList.contains('zero');}
+  const ca=document.querySelector('.mainnav a[data-g=costs]'),cn=d&&!d.hidden?String(d.textContent||'').trim():'';if(ca)ca.setAttribute('aria-label',HD_N.costs+(cn?', '+cn+' to review':''));}
 function hdBuild(){const top=document.querySelector('header.top');if(!top||top.classList.contains('h2'))return;
   const h1=top.querySelector('.toprow h1'),brand=top.querySelector('.brandrow .brand'),thsw=top.querySelector('.thsw'),ss=$('#savestate'),ex=top.querySelector('[data-act="export"]'),im=$('#implbl'),bk=top.querySelector('[data-act="bk-open"]'),sv=top.querySelector('[data-act="save"]'),tabs=top.querySelector('.tabs');
   if(!h1||!brand||!thsw||!ss||!ex||!im||!bk||!sv||!tabs)return;
   const bar=document.createElement('div');bar.className='hbar';
   const nh=$('#nhbox');if(nh)bar.appendChild(nh);
-  const hb=document.createElement('div');hb.className='hbrand';hb.appendChild(h1);hb.appendChild(brand);bar.appendChild(hb);
+  const hb=document.createElement('div');hb.className='hbrand';hb.appendChild(h1);hb.appendChild(brand);
+  const wk=document.createElement('div');wk.id='hd-work';wk.className='hwork';wk.hidden=true;hb.appendChild(wk);bar.appendChild(hb);
   const fb=document.createElement('button');fb.type='button';fb.id='hfind';fb.className='hfind';fb.setAttribute('aria-label','Find an invoice, vendor, amount or project');
   fb.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Find invoice, vendor, amount…</span><kbd>Ctrl K</kbd>';
   bar.appendChild(fb);bar.appendChild(ss);bar.appendChild(bk);bar.appendChild(sv);
@@ -6546,20 +6630,24 @@ function hdBuild(){const top=document.querySelector('header.top');if(!top||top.c
   sub(ex,'Download everything as a file');menu.appendChild(ex);sub(im,'Load a file exported earlier');menu.appendChild(im);
   const tl=document.createElement('div');tl.className='hmenu-l';tl.textContent='Colours';menu.appendChild(tl);menu.appendChild(thsw);
   const mn=document.createElement('nav');mn.className='mainnav';mn.setAttribute('aria-label','Sections');
-  mn.innerHTML=Object.keys(HD_G).map(g=>'<a href="#'+HD_G[g][0]+'" data-g="'+g+'">'+HD_N[g]+(g==='costs'?'<span class="tc-cnt" id="hd-tccnt" hidden></span>':'')+'</a>').join('');
-  tabs.setAttribute('aria-label','Pages in this section');
+  mn.innerHTML=Object.keys(HD_G).map(g=>'<a href="#'+HD_G[g][0]+'" data-g="'+g+'" aria-label="'+HD_N[g]+'"><span class="mn-l">'+HD_N[g]+'</span><span class="mn-s" aria-hidden="true">'+HD_S[g]+'</span>'+(g==='costs'?'<span class="tc-cnt" id="hd-tccnt" hidden></span>':'')+'</a>').join('');
+  hdNames(tabs);
   top.insertBefore(bar,top.firstChild);top.insertBefore(menu,bar.nextSibling);top.insertBefore(mn,tabs);
   ['#projbar','#budbar','#cobar'].forEach(s=>{const e=$(s);if(e)top.appendChild(e);});
   top.classList.add('h2');document.body.classList.add('h2');
   new MutationObserver(hdSync).observe(tabs,{subtree:true,attributes:true,attributeFilter:['aria-current']});
   const c=$('#tccnt');if(c)new MutationObserver(hdSync).observe(c,{attributes:true,childList:true,characterData:true,subtree:true});
-  hdSync();}
+  ['#projbar','#budbar','#cobar'].forEach(s=>{const e=$(s);if(e)new MutationObserver(()=>{try{hdWork();}catch(_){}}).observe(e,{attributes:true,attributeFilter:['hidden'],childList:true,characterData:true,subtree:true});});
+  const flip=()=>{try{hdPlace();hdSync();}catch(e){console.error(e);}};
+  if(HD_MQ){if(HD_MQ.addEventListener)HD_MQ.addEventListener('change',flip);else if(HD_MQ.addListener)HD_MQ.addListener(flip);}
+  try{hdShift();}catch(e){console.error(e);}
+  hdPlace();hdSync();}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
   if(t.closest('#hfind')){hdMenu(false);try{fdOpen();}catch(_){}return;}
   if(t.closest('#hmorebtn')){hdMenu($('#hmenu').hidden,false);return;}
   const m=$('#hmenu');if(m&&!m.hidden){if(!t.closest('#hmenu'))hdMenu(false);else if(t.closest('[data-act="export"]'))hdMenu(false);}});
 document.addEventListener('keydown',e=>{const m=$('#hmenu');if(e.key==='Escape'&&m&&!m.hidden){e.stopPropagation();hdMenu(false,true);}});
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='imp')hdMenu(false);});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='imp')hdMenu(false);if(e.target&&(e.target.id==='proj'||e.target.id==='bsel'))setTimeout(()=>{try{hdWork();}catch(_){}},0);});
 try{hdBuild();}catch(e){console.error(e);}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}

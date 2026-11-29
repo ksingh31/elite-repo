@@ -24,7 +24,7 @@ with sync_playwright() as p:
     chk(f'{w}: We owe tile recomputed {owed}',pg.inner_text('.hm-tiles .tile .v')==owed)
     pg.close()
   pg=b.new_page(viewport={'width':1300,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)));pg.add_init_script(INIT);pg.goto(URL);pg.wait_for_timeout(900)
-  chk('tabs grouped: Project, Costs, Money',pg.eval_on_selector_all('.tabs .navgrp','e=>e.map(x=>x.textContent)')==['Project','Costs','Money'])
+  chk('tabs grouped: Project, Job costing, Payables and billing',pg.eval_on_selector_all('.tabs .navgrp','e=>e.map(x=>x.textContent)')==['Project','Job costing','Payables and billing'])
   # quick add invoice
   pg.click('[data-act=hm-addinv]');pg.wait_for_timeout(300)
   pg.click('[data-act=hm-addsave]:not([data-more])');chk('quick add: asks for the line first','line' in pg.inner_text('#hm-err'))

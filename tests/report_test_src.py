@@ -104,7 +104,7 @@ with sync_playwright() as p:
   pg.evaluate("document.querySelector('.tabs a[href=\\\"#inputs\\\"]').click()");pg.wait_for_timeout(200)
   f=pg.locator('input[data-p="sell"]').first;f.fill('2700000');f.dispatch_event('input');pg.wait_for_timeout(200)
   pg.evaluate("document.querySelector('.tabs a[href=\\\"#breport\\\"]').click()");pg.wait_for_timeout(250)
-  chk('guard modal on Builder report tab when dirty',not pg.evaluate("document.querySelector('#modal').hidden") and 'Builder report' in pg.inner_text('#mtext'),pg.inner_text('#mtext'))
+  chk('guard modal on Builder report tab when dirty',not pg.evaluate("document.querySelector('#modal').hidden") and any(n in pg.inner_text('#mtext') for n in ('Builder statement','Builder report')),pg.inner_text('#mtext'))
   chk('stays on inputs',pg.evaluate("document.querySelector('#v-inputs').classList.contains('on')"))
   pg.click('[data-act="m-cancel"]')
   pg.evaluate("location.hash='breport'");pg.wait_for_timeout(250)
