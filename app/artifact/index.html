@@ -3556,6 +3556,9 @@ select.enq-in{padding:0 8px}
 .tf-meta{margin:0 0 12px;color:var(--mute);font-size:13.5px;line-height:1.4;overflow-wrap:anywhere}
 .tf-qa dt{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
 .tf-qa dd{margin-top:2px}
+/* ==== MODULE: morning ==== */
+.mn-line{margin:0 0 10px;padding:8px 12px;border-radius:10px;font-size:14px;line-height:1.45;color:var(--ink);background:var(--tealbg);overflow-wrap:anywhere}
+.mn-line.bad{background:var(--ir-dispbg,var(--alt));border-left:4px solid var(--red)}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -11559,6 +11562,98 @@ function tfCard(e){const L=tfQA(e);if(!L.length)return '';
 /* ---------- on open ---------- */
 try{tfRun();}catch(er){console.error(er);}
 try{window.__tf={run:()=>tfRun(),broken:()=>enqList().filter(tfBroken).map(e=>e.id),qa:id=>{const e=enqGet(id);return e?tfQA(e):[];}};}catch(_){}
+/* ==================== MODULE: morning ==================== */
+/* morning: one daily "morning run" while the page is open. The first time anyone opens the app (any view, Office or Sales)
+   on or after the daily time (the client-invoice check's time and time zone, default 8:00 America/Edmonton), and every
+   10 minutes while the page stays open, it runs once a day, in order:
+     1. enqSync    new Typeform enquiries (the full import when the list is empty, as enqSync decides)
+     2. enqCheck   Gmail replies to enquiries (off when Sales settings "Check for replies" is off)
+     3. irepRun    Gmail replies to client invoices (off when the Daily inbox check is off)
+   Each part saves itself as usual (enqsave / invsave autosave). It never sends email (read-only Gmail and Typeform calls).
+   Team-shared marker (additive): store.salesSettings.morning = {lastRun:'YYYY-MM-DD' (in the set time zone), by, at,
+   state:'running'|'done', doneAt, newEnq, enqReplies, invReplies, errs:[]}. It is saved with the enquiries, so a device
+   that opens the app later that day sees it and does nothing.
+   irep's own once-a-day auto check and the Sales view's enqAuto defer to this run. */
+const MN_STALE=30*60*1000;
+let mnBusy=false,mnTries=0;
+const mnHas=()=>typeof mcp!=='undefined'&&!!mcp&&typeof mcp.callTool==='function';
+function mnDev(){try{let d=localStorage.getItem('ec-mn-dev');if(!d){d='dev-'+Math.random().toString(36).slice(2,8);localStorage.setItem('ec-mn-dev',d);}return d;}catch(_){return 'dev';}}
+function mnMark(){const s=store.salesSettings,m=s&&typeof s==='object'&&s.morning;return m&&typeof m==='object'?m:null;}
+function mnMinIn(tz,d){try{const f=new Intl.DateTimeFormat('en-CA',{timeZone:tz,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d),g=t=>+((f.find(x=>x.type===t)||{}).value||0);return g('hour')*60+g('minute');}catch(_){return d.getHours()*60+d.getMinutes();}}
+// the time happened today, after the set time (so a part that already ran this morning is not run twice)
+function mnAfterSet(iso){if(!iso)return false;const d=new Date(iso);if(isNaN(d))return false;const c=irCfg();
+  return irDayIn(c.tz,d)===irDayIn(c.tz)&&mnMinIn(c.tz,d)>=irMin(c.time);}
+function mnClock(iso){const d=new Date(iso);if(isNaN(d))return '';try{return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:irCfg().tz});}catch(_){return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});}}
+
+/* ---------- what is due ---------- */
+function mnWantSync(){const S=enqSet();return !!S.formId&&!mnAfterSet(S.lastSync);}
+function mnWantCheck(){const S=enqSet();if(S.checkOn===false||mnAfterSet(S.lastCheck))return false;
+  return enqList().some(e=>enqOpen(e)&&(enqThread(e)||e.email)&&(e.emails||[]).length);}
+function mnWantInv(){const c=irCfg();if(!c.on||!store.billing||!irConn())return false;if(!bilB().invoices.some(iv=>irEligible(iv)&&irThread(iv)))return false;
+  const last=irRuns().filter(r=>r.how!=='manual'||r.ok).slice(-1)[0];return !(last&&mnAfterSet(last.at));}
+function mnDoneToday(){const m=mnMark(),c=irCfg();if(!m||m.lastRun!==irDayIn(c.tz))return false;
+  // a run that started but never finished (page closed) is tried again after 30 minutes
+  return !(m.state==='running'&&!(Date.now()-Date.parse(m.at||0)<MN_STALE));}
+function mnDue(){try{if(mnBusy||!mnHas())return false;if(typeof restoreMark!=='undefined'&&restoreMark)return false;const c=irCfg();
+    if(irNowIn(c.tz)<irMin(c.time)||mnDoneToday())return false;
+    return mnWantSync()||mnWantCheck()||mnWantInv();}catch(e){console.error(e);return false;}}
+
+/* ---------- the run ---------- */
+const mnWait=async(f,ms)=>{const t0=Date.now();while(f()&&Date.now()-t0<ms)await new Promise(r=>setTimeout(r,250));};
+async function mnRun(){if(!mnDue())return null;mnBusy=true;const c=irCfg(),at=new Date().toISOString();
+  const W=enqSetW(),prev=W.morning,M={lastRun:irDayIn(c.tz),by:mnDev(),at,state:'running'};W.morning=M;persist();mnPaint();
+  const R={newEnq:0,enqReplies:0,invReplies:0,errs:[],ran:[]};
+  try{
+    await mnWait(()=>ES.busy.sync,60000);
+    if(mnWantSync()){R.ran.push('sync');try{const n=await enqSync({auto:true});
+        if(typeof n==='number')R.newEnq=n;else R.errs.push(ES.msg.sync||'Typeform did not answer.');}
+      catch(e){console.error(e);R.errs.push('Typeform sync stopped ('+String(e&&(e.code||e.message)||e).slice(0,80)+').');}}
+    await mnWait(()=>ES.busy.check,60000);
+    if(mnWantCheck()){R.ran.push('check');try{const n=await enqCheck({auto:true});
+        if(typeof n==='number'){R.enqReplies=n;const k=/(\d+) could not be read/.exec(ES.msg.check||'');if(k)R.errs.push('Enquiries: replies for '+k[1]+' enquir'+(k[1]==='1'?'y':'ies')+' could not be read.');}
+        else R.errs.push(ES.msg.check||'Gmail did not answer for enquiries.');}
+      catch(e){console.error(e);R.errs.push('The enquiry reply check stopped ('+String(e&&(e.code||e.message)||e).slice(0,80)+').');}}
+    await mnWait(()=>irBusy,60000);
+    if(mnWantInv()){R.ran.push('inv');try{const r=await irepRun({how:'auto',quiet:true,mn:true});
+        if(r&&r.ok){R.invReplies=r.newMsgs||0;if(r.err)R.errs.push('Client invoices: '+r.err);}
+        else R.errs.push(r?(r.noConn?'Gmail is not connected here, so client invoice replies were not read.':'Client invoices: '+(r.err||'the check failed.')):'The client invoice check was busy.');}
+      catch(e){console.error(e);R.errs.push('The client invoice check stopped ('+String(e&&(e.code||e.message)||e).slice(0,80)+').');}}
+  }finally{mnBusy=false;
+    // everything was already done by hand or by the Sales view in the meantime: no run today after all
+    if(!R.ran.length){const W3=enqSetW();if(prev===undefined)delete W3.morning;else W3.morning=prev;persist();mnPaint();return null;}
+    const W2=enqSetW(),M2=Object.assign({},W2.morning&&typeof W2.morning==='object'?W2.morning:M,{lastRun:M.lastRun,by:M.by,at,state:'done',doneAt:new Date().toISOString(),
+      newEnq:R.newEnq,enqReplies:R.enqReplies,invReplies:R.invReplies,errs:R.errs.map(x=>String(x).slice(0,200)).slice(0,3)});
+    W2.morning=M2;persist();}
+  const t=mnText(enqSetW().morning,true);status(t,R.errs.length?'warn':'ok');mnPaint();return R;}
+async function mnTick(){if(mnBusy)return;
+  if(!mnHas()){if(mnTries++<20)setTimeout(mnTick,1000);return;}
+  try{if(mnDue())await mnRun();}catch(e){console.error(e);}}
+setTimeout(mnTick,2500);setInterval(mnTick,10*60*1000);
+
+/* ---------- the result line (toast + Home) ---------- */
+function mnText(m,short){if(!m)return '';const p=[],n=+m.newEnq||0,r=(+m.enqReplies||0)+(+m.invReplies||0);
+  if(m.state==='running')return 'Morning check running now (started '+mnClock(m.at)+')…';
+  p.push(n+' new enquir'+(n===1?'y':'ies'));p.push(r+' repl'+(r===1?'y':'ies'));
+  const e=Array.isArray(m.errs)?m.errs:[];
+  const head=(e.length?'Morning check '+mnClock(m.doneAt||m.at)+': ':'Morning check done '+mnClock(m.doneAt||m.at)+' · ')+p.join(' · ');
+  if(e.length&&short)return head+'. Not everything was read (details on Home, Daily inbox check). Nothing was lost.';
+  return e.length?head+'. Not everything was read: '+e.join(' ')+' Nothing was lost. Use Check now or Sync now to try again.':head;}
+function mnLineHtml(){const m=mnMark();if(!m||m.lastRun!==irDayIn(irCfg().tz))return '';const bad=Array.isArray(m.errs)&&m.errs.length;
+  return `<p class="mn-line${bad?' bad':''}" id="mn-line" role="status">${esc(mnText(m))}</p>`;}
+function mnPaint(){try{const h=document.querySelector('#ir-home');if(!h)return;const old=h.querySelector('#mn-line'),html=mnLineHtml();
+    if(old)old.remove();if(!html)return;const at=h.querySelector('.ir-lead')||h.querySelector('h2');at.insertAdjacentHTML('afterend',html);}catch(e){console.error(e);}}
+if(typeof renderHome==='function'){const mnHome0=renderHome;renderHome=function(){const r=mnHome0.apply(this,arguments);mnPaint();return r;};}
+
+/* ---------- the older automatic runs defer to this one ---------- */
+// irep: its once-a-day auto check (irAuto) runs the morning run instead; Check now and window.irepRun with other "how" are unchanged
+{const mnIr0=irepRun;irepRun=function(o){if(o&&o.how==='auto'&&!o.mn){mnTick();return Promise.resolve(null);}return mnIr0.apply(this,arguments);};}
+// Sales view: while the morning run is due or running, it does the sync and the check (enqAuto would do them twice)
+{const mnEa0=enqAuto;enqAuto=function(){if(mnBusy)return;if(enqIsSales()&&mnDue()){mnTick();return;}return mnEa0.apply(this,arguments);};}
+// the unsaved-changes list: the marker is not a settings change
+if(typeof modDiff==='function'){const mnDf0=modDiff;modDiff=function(A,B,add){const strip=S=>{if(!S||!S.salesSettings||!S.salesSettings.morning)return S;const s=Object.assign({},S.salesSettings);delete s.morning;return Object.assign({},S,{salesSettings:s});};
+  const r=mnDf0.call(this,strip(A),strip(B),...[].slice.call(arguments,2));
+  try{const a=A&&A.salesSettings&&A.salesSettings.morning,b=B&&B.salesSettings&&B.salesSettings.morning;if(JSON.stringify(a||null)!==JSON.stringify(b||null))add('Enquiries','Morning check ran');}catch(_){}return r;};}
+try{window.__mn={due:()=>mnDue(),run:()=>mnRun(),tick:()=>mnTick(),mark:()=>mnMark()&&JSON.parse(JSON.stringify(mnMark())),busy:()=>mnBusy,text:()=>mnText(mnMark())};}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}
