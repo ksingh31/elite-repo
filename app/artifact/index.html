@@ -2606,6 +2606,303 @@ button.add{min-height:44px!important}
   .top.h2 #projbar>.btn,.top.h2 #budbar>.btn{min-width:0;padding:0 4px;font-size:0;white-space:nowrap}
   .top.h2 #projbar>.btn::after,.top.h2 #budbar>.btn::after{content:attr(data-short);font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
 }
+/* ==== MODULE: gtab ==== */
+/* gtab: Job budget items, grouped row (approved mockup "grouped"). Item | Plan | Invoices | Done | Payments | Status | Actions.
+   The table keeps its markup; #gt-t (2 ids with #v-budget) outranks the older table/card rules. Card layout below 760 px
+   of table width (class gt-card, set from the measured width; gt-mid = 520-759 px). */
+:root{
+  --gt-plan:light-dark(#edf1f5,#182739);--gt-planline:light-dark(#d5dee6,#2a3d56);
+  --gt-inv:light-dark(#1f5fb8,#8dbbff);--gt-invbg:light-dark(#f4f8fe,#0f2036);--gt-invline:light-dark(#6f9ee0,#4a7fcc);
+  --gt-pay:light-dark(#0d6b52,#6fe0bd);--gt-paybg:light-dark(#f3faf6,#0d2822);--gt-payline:light-dark(#5fb394,#2f8a6c);
+  --gt-okbg:light-dark(#e3f4ee,#0f3a2f);--gt-owed:light-dark(#a24a07,#ffc27a);--gt-up:light-dark(#b45309,#ffb35c);
+  --gt-overbg:light-dark(#fdecea,#3a1714);--gt-over:light-dark(#b42318,#ff8f85);--gt-cat:light-dark(#e9eef3,#1a2a3f);--gt-cath:light-dark(#dfe6ed,#21344c);
+  --gt-upbox:light-dark(#f7fbfb,#0f1a29);--gt-teal:light-dark(#0a6763,#41c4b9)}
+
+/* ---------- reset of the older table / card rules ---------- */
+#v-budget .scroll.gt-wrap{overflow:visible!important}
+#v-budget #gt-t{display:block!important;min-width:0!important;width:100%!important;max-width:100%;border:1px solid var(--line)!important;border-radius:12px;overflow:clip;background:var(--card)!important;font-variant-numeric:tabular-nums;
+  --gt-cols:[item] minmax(0,1fr) [p1] 104px [p2] 110px [p2e act] 104px [end]}
+#v-budget #gt-t.act{--gt-cols:[item] minmax(0,1fr) [p1] 104px [p2] 110px [p2e inv] 120px [done] 44px [pay] 124px [st] 128px [act] 104px [end]}
+#v-budget #gt-t.gt-ro{--gt-cols:[item] minmax(0,1fr) [p1] 104px [p2] 110px [p2e end]}
+#v-budget #gt-t.gt-ro.act{--gt-cols:[item] minmax(0,1fr) [p1] 104px [p2] 110px [p2e inv] 120px [done] 44px [pay] 124px [st] 128px [end]}
+#v-budget #gt-t>thead,#v-budget #gt-t>tbody{display:block!important}
+#v-budget #gt-t tr{display:grid!important;grid-template-columns:var(--gt-cols);column-gap:8px;row-gap:0;align-items:start;padding:10px!important;margin:0!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important;position:relative!important;box-shadow:none!important;min-height:0!important;height:auto!important}
+#v-budget #gt-t td,#v-budget #gt-t th{display:block!important;padding:0!important;border:0!important;min-width:0!important;max-width:none!important;width:auto!important;height:auto!important;min-height:0!important;background:none!important;position:static!important;box-shadow:none!important;text-align:left;white-space:normal!important;order:0!important;vertical-align:top;font-size:inherit;line-height:1.3;color:var(--ink);overflow:visible}
+#v-budget #gt-t td::before,#v-budget #gt-t td::after,#v-budget #gt-t th::before{content:none}
+#v-budget #gt-t tr::before{content:none}
+#v-budget #gt-t .num{text-align:right}
+.gt-sr{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;padding:0!important;margin:0!important;border:0!important}
+
+/* ---------- group heads ---------- */
+#v-budget #gt-t>thead tr{border-top:0!important;border-bottom:2px solid var(--line)!important;padding:10px 10px 8px!important;align-items:end}
+#v-budget #gt-t th{font-size:11.5px;font-weight:600;color:var(--mute);letter-spacing:0;align-self:end}
+#v-budget #gt-t th[data-gc=c-name]{grid-column:item;grid-row:1/3;font-size:13px;font-weight:800;color:var(--ink)}
+#v-budget #gt-t th.gt-hplan{grid-column:p1/p2e;grid-row:1;font-size:13px;font-weight:800;color:var(--ink);border-top:4px solid var(--gt-planline)!important;padding-top:5px!important}
+#v-budget #gt-t th[data-gc=c-amt]{grid-column:p1;grid-row:2}
+#v-budget #gt-t:not(.ups) th[data-gc=c-amt]{grid-column:p1/p2e}
+#v-budget #gt-t th[data-gc=c-lt]{grid-column:p2;grid-row:2;text-align:right}
+#v-budget #gt-t th[data-gc=c-ups],#v-budget #gt-t th[data-gc=c-note],#v-budget #gt-t th[data-gc=c-x],#v-budget #gt-t th[data-gc=c-cmp],#v-budget #gt-t th[data-gc=c-chg]{display:none!important}
+#v-budget #gt-t th[data-gc=c-act],#v-budget #gt-t th[data-gc=c-paid],#v-budget #gt-t th[data-gc=c-ou]{grid-row:1/3;text-align:right}
+#v-budget #gt-t th[data-gc=c-act]{grid-column:inv}
+#v-budget #gt-t th[data-gc=c-paid]{grid-column:pay}
+#v-budget #gt-t th[data-gc=c-ou]{grid-column:st}
+#v-budget #gt-t th[data-gc=c-act]::before,#v-budget #gt-t th[data-gc=c-paid]::before,#v-budget #gt-t th[data-gc=c-ou]::before{display:block;text-align:left;font-size:13px;font-weight:800;padding-top:5px;margin-bottom:0}
+#v-budget #gt-t th[data-gc=c-act]::before{content:"Invoices";color:var(--gt-inv);border-top:4px solid var(--gt-invline)}
+#v-budget #gt-t th[data-gc=c-paid]::before{content:"Payments";color:var(--gt-pay);border-top:4px solid var(--gt-payline)}
+#v-budget #gt-t th[data-gc=c-ou]::before{content:"Status";color:var(--ink);text-align:right;border-top:4px solid transparent}
+#v-budget #gt-t th.doneh{grid-column:done;grid-row:1/3;display:flex!important;flex-direction:column;align-items:center;text-align:center;font-size:13px;font-weight:800;color:var(--ink);white-space:nowrap!important}
+#v-budget #gt-t th.doneh .info{min-width:44px;min-height:44px;margin:-12px 0 -10px;padding:0}
+
+/* ---------- line rows ---------- */
+#v-budget #gt-t tr.bitem{grid-template-rows:auto auto auto auto 1fr}
+#v-budget #gt-t tr.bitem.chg{box-shadow:inset 4px 0 #e0a100!important}
+#v-budget #gt-t tr.bitem::before{content:"";display:block;grid-column:p1/p2e;grid-row:1/5;align-self:stretch;background:var(--gt-plan);border:1px solid var(--gt-planline);border-radius:10px}
+#v-budget #gt-t tr.bitem>td.c-name{grid-column:item;grid-row:1/6}
+#v-budget #gt-t tr.bitem>td.c-note{grid-column:item;grid-row:2/5;position:relative!important}
+#v-budget #gt-t tr.bitem>td.c-amt{grid-column:p1;grid-row:1;padding:7px 0 3px 8px!important}
+#v-budget #gt-t:not(.ups) tr.bitem>td.c-amt{grid-column:p1/p2e;grid-row:1/3;padding:7px 8px!important;text-align:right}
+#v-budget #gt-t tr.bitem>td.c-ups{grid-column:p1;grid-row:2;padding:3px 0 7px 8px!important}
+#v-budget #gt-t tr.bitem>td.c-lt{grid-column:p2;grid-row:1/3;padding:18px 8px 7px 0!important;text-align:right}
+#v-budget #gt-t tr>td.c-cmp{grid-column:p1/p2e;grid-row:3;padding:0 8px 2px!important;display:flex!important;justify-content:space-between;gap:6px;white-space:nowrap!important;font-size:12.5px;font-weight:600;color:var(--mute)}
+#v-budget #gt-t tr>td.c-chg{grid-column:p1/p2e;grid-row:4;padding:0 8px 7px!important;display:flex!important;flex-wrap:wrap;justify-content:space-between;column-gap:6px;text-align:right;font-size:12.5px;font-weight:700}
+#v-budget #gt-t tr>td.c-cmp::before{content:attr(data-l);display:block;font-size:11.5px;font-weight:600}
+#v-budget #gt-t tr>td.c-chg::before{content:"Change";display:block;font-size:11.5px;font-weight:600;color:var(--mute)}
+#v-budget #gt-t tr>td.c-chg .upcap{display:block;flex-basis:100%;text-align:right;font-size:11.5px;color:var(--gt-up);font-weight:700}
+#v-budget #gt-t tr>td.c-act{grid-column:inv;grid-row:1/6}
+#v-budget #gt-t tr>td.c-done{grid-column:done;grid-row:1/6;display:flex!important;justify-content:center;pointer-events:none}
+#v-budget #gt-t tr>td.c-paid{grid-column:pay;grid-row:1/6}
+#v-budget #gt-t tr>td.c-ou{grid-column:st;grid-row:1/6}
+#v-budget #gt-t tr>td.c-x{grid-column:act;grid-row:1/6;align-self:stretch;border-left:1px solid var(--line)!important;padding-left:8px!important;display:flex!important;justify-content:flex-end}
+#v-budget #gt-t tr:not(.bitem)>td.c-x{border-left:0!important}
+
+/* (1) item: bold wrapping name, the native select sits over it */
+#v-budget #gt-t span.in.gt-nmw{position:relative!important;display:block!important;min-height:44px!important;margin:0 0 0 -8px;padding:0!important;border:1px solid transparent!important;border-radius:8px;background:transparent!important;box-shadow:none!important;width:calc(100% + 8px)}
+#v-budget #gt-t .gt-nm{display:flex;align-items:flex-start;gap:6px;padding:11px 8px 8px;font-weight:800;font-size:15px;line-height:1.25;color:var(--ink);overflow-wrap:anywhere}
+#v-budget #gt-t .gt-nm .gt-dd{flex:none;margin-top:1px;color:var(--mute)}
+#v-budget #gt-t .gt-nmro{padding:12px 0 8px}
+#v-budget #gt-t span.in.gt-nmw>select{position:absolute!important;inset:0;width:100%!important;height:100%!important;min-height:44px!important;opacity:0;cursor:pointer;margin:0;padding:0 8px;font-size:16px}
+#v-budget #gt-t span.in.gt-nmw:hover{border-color:var(--line)!important;background:var(--field)!important}
+#v-budget #gt-t span.in.gt-nmw:has(>select:focus-visible){outline:3px solid var(--teal);outline-offset:1px}
+#v-budget #gt-t td.c-name .tcchipw,#v-budget #gt-t td.c-name .tag{margin:2px 6px 0 0}
+#v-budget #gt-t td.c-name .ntype{display:flex;flex-wrap:wrap;gap:6px}
+/* note: "+ note" or the note text; the input opens on click (it is still the data-b note input) */
+#v-budget #gt-t .gt-nb{display:flex;align-items:center;min-height:44px;margin:0 0 0 -8px;padding:4px 8px;border:0;border-radius:8px;background:transparent;color:var(--teal);font:inherit;font-size:13px;font-weight:600;line-height:1.3;cursor:pointer;text-align:left;overflow-wrap:anywhere}
+#v-budget #gt-t .gt-nb.has{color:var(--mute);font-weight:500;font-style:italic}
+#v-budget #gt-t .gt-nb:hover{background:var(--alt)}
+#v-budget #gt-t input.gt-ni{position:absolute!important;left:0;top:0;width:1px!important;height:1px!important;min-height:0!important;opacity:0;padding:0!important;border:0!important;pointer-events:none}
+#v-budget #gt-t .gt-notew:has(>input.gt-ni:focus) .gt-nb{display:none}
+#v-budget #gt-t .gt-notew:has(>input.gt-ni:focus) input.gt-ni{position:static!important;width:100%!important;height:44px!important;min-height:44px!important;opacity:1;pointer-events:auto;border:1px solid var(--line)!important;border-radius:8px;padding:0 8px!important;font-size:15px;background:var(--field);color:var(--ink)}
+#v-budget #gt-t tr.bitem>td.c-note.gt-empty,#v-budget #gt-t tr.bitem>td.c-note.gt-moved{display:none!important}
+#v-budget #gt-t .gt-notew{position:relative}
+#v-budget #gt-t .gt-notero{font-size:13px;font-style:italic;color:var(--mute);padding-bottom:6px;overflow-wrap:anywhere}
+
+/* (2) plan panel */
+#v-budget #gt-t tr.bitem td.c-amt input{width:96px!important;min-height:44px!important;height:44px;border:1px solid var(--line)!important;border-radius:8px;background:var(--field)!important;text-align:right;padding:0 10px!important;font-weight:600;font-size:15px}
+#v-budget #gt-t:not(.ups) tr.bitem td.c-amt input{margin-left:auto;display:block}
+#v-budget #gt-t tr.bitem td.c-amt{font-weight:600}
+#v-budget #gt-t tr.bitem td.c-amt .upfig{display:block;font-size:15.5px;font-weight:800;padding-top:11px}
+#v-budget #gt-t td .upcap{display:block;font-size:12px;font-weight:700;color:var(--gt-up);margin-top:3px;line-height:1.25;white-space:normal}
+#v-budget #gt-t tr.bitem td.c-lt b{display:block;font-size:15.5px;font-weight:800;line-height:1.2;white-space:nowrap}
+#v-budget #gt-t .uchip{display:flex!important;align-items:center;justify-content:center;gap:4px;width:96px;min-width:0;min-height:44px!important;margin:0;padding:0 6px!important;border:1.5px dashed var(--teal)!important;border-radius:8px;background:transparent!important;color:var(--teal)!important;font:inherit;font-weight:700!important;font-size:13px!important;line-height:1.2;cursor:pointer;white-space:nowrap;box-shadow:none!important}
+#v-budget #gt-t .uchip.has{border-style:solid!important;background:var(--tealbg)!important}
+#v-budget #gt-t .uchip>span{display:inline!important;position:static!important;padding:0!important;margin:0!important;background:none!important;color:inherit!important;font:inherit!important;min-width:0!important;width:auto!important;height:auto!important;border:0!important}
+#v-budget #gt-t .uchip .t small,#v-budget #gt-t .uchip .v{display:none!important}
+#v-budget #gt-t .uchip .chev{display:inline-block!important;transition:transform .15s}
+#v-budget #gt-t .uchip[aria-expanded="true"] .chev{transform:rotate(90deg)}
+#v-budget #gt-t .gt-upin{display:block;margin-top:6px}
+
+/* (3)/(5) invoices and payments boxes: open the existing invoices and payments window */
+#v-budget #gt-t .gt-box{position:relative;display:flex!important;flex-direction:column;align-items:flex-end;justify-content:flex-start;width:100%;min-width:0;min-height:64px!important;margin:0;border-radius:10px;padding:7px 10px 7px 10px!important;text-align:right;line-height:1.25;font:inherit;font-size:15.5px!important;font-weight:800!important;cursor:pointer;white-space:nowrap;box-shadow:none!important}
+#v-budget #gt-t .gt-box small{display:flex!important;flex-direction:column;align-items:flex-end;font-size:12.5px!important;color:var(--mute)!important;font-weight:600!important;margin-top:2px;padding-left:18px;white-space:nowrap!important;line-height:1.3}
+#v-budget #gt-t .gt-box .psep{display:none!important}
+#v-budget #gt-t .gt-box .paidok{display:block!important;color:var(--gt-pay)!important;font-weight:800}
+#v-budget #gt-t .gt-box .owed{display:block!important;color:var(--gt-owed)!important;font-weight:800}
+#v-budget #gt-t .gt-inv{border:1.5px solid var(--gt-invline)!important;background:var(--gt-invbg)!important;color:var(--gt-inv)!important}
+#v-budget #gt-t .gt-pay{border:1.5px solid var(--gt-payline)!important;background:var(--gt-paybg)!important;color:var(--gt-pay)!important}
+#v-budget #gt-t .gt-box.gt-emp{border-style:dashed!important}
+#v-budget #gt-t .gt-box.gt-emp{color:var(--mute)!important}
+#v-budget #gt-t .gt-box::after{left:10px!important;top:30px!important;bottom:auto!important}
+#v-budget #gt-t.gt-card .gt-box::after{top:49px!important}
+#v-budget #gt-t .gt-box:hover{border-width:2px!important;padding:6.5px 9.5px!important}
+#v-budget #gt-t .gt-box:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+
+/* (4) finished: only the box is clickable */
+#v-budget #gt-t td.c-done .donebox{pointer-events:auto;width:44px!important;height:44px!important;min-height:44px!important;margin:10px 0 0!important;background-position:center;flex:none}
+#v-budget #gt-t td.c-done .donehint{display:none!important}
+#v-budget #gt-t td.c-done .donetag{margin-top:20px;font-size:11px;padding:2px 6px;white-space:normal;text-align:center}
+#v-budget #gt-t td.c-done>.lbl{margin-top:20px;color:var(--mute)}
+
+/* (6) status chip (the cell keeps its text for screen readers; the chip is drawn from data attributes) */
+#v-budget #gt-t td.c-ou{display:flex!important;flex-direction:column;align-items:flex-end;border-radius:8px;padding:7px 8px!important;text-align:right;line-height:1.25}
+#v-budget #gt-t td.c-ou.gt-over{background:var(--gt-overbg)!important;color:var(--gt-over)}
+#v-budget #gt-t td.c-ou.gt-under{background:var(--gt-okbg)!important;color:var(--gt-pay)}
+#v-budget #gt-t td.c-ou.gt-over::before,#v-budget #gt-t td.c-ou.gt-under::before{content:attr(data-gt-a) / "";display:block;font-size:13px;font-weight:800;white-space:normal;overflow-wrap:normal}
+#v-budget #gt-t td.c-ou.gt-over::after,#v-budget #gt-t td.c-ou.gt-under::after{content:attr(data-gt-b) / "";display:block;font-size:12px;font-weight:700;margin-top:1px}
+#v-budget #gt-t td.c-ou.gt-none{color:var(--mute);padding-top:20px!important}
+
+/* (7) actions */
+#v-budget #gt-t td.c-x .lacts{display:flex;gap:8px;align-items:flex-start}
+#v-budget #gt-t td.c-x .x{display:grid!important;place-items:center;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:0!important;padding:0!important;border:1px solid var(--line)!important;border-radius:8px;background:var(--card)!important;color:var(--ink)!important;cursor:pointer;font-size:18px;line-height:1;opacity:1!important;visibility:visible!important}
+#v-budget #gt-t td.c-x .x svg{width:18px;height:18px}
+#v-budget #gt-t td.c-x .x:hover{border-color:var(--teal)!important}
+#v-budget #gt-t td.c-x .x.gt-rm:hover{border-color:var(--gt-over)!important;color:var(--gt-over)!important}
+#v-budget #gt-t .gt-bt{display:none}
+
+/* ---------- category rows: page fold header + totals in their columns ---------- */
+#v-budget #gt-t tr.cat{background:var(--gt-cat)!important;padding:4px 10px 10px!important;grid-template-rows:auto auto auto auto;font-weight:700}
+#v-budget #gt-t tr.cat:has(.gt-tg:hover){background:var(--gt-cath)!important}
+#v-budget #gt-t tr.cat>td.c-name{grid-column:item/end;grid-row:1}
+#v-budget #gt-t .gt-tg{display:flex!important;align-items:center;gap:10px;width:100%;min-height:44px!important;margin:0 0 0 -4px;padding:6px 8px 6px 4px!important;border:0!important;border-radius:8px;background:transparent!important;color:var(--ink)!important;font:inherit;text-align:left;cursor:pointer;position:static!important}
+#v-budget #gt-t .gt-tg::after{content:"";position:absolute;inset:0;border-radius:inherit}
+#v-budget #gt-t .gt-tg:focus-visible{outline:none}
+#v-budget #gt-t tr.cat:has(.gt-tg:focus-visible){outline:3px solid var(--teal);outline-offset:-3px}
+#v-budget #gt-t .gt-chev{flex:none;color:var(--gt-teal);transition:transform .15s}
+#v-budget #gt-t .gt-tg[aria-expanded="true"] .gt-chev{transform:rotate(90deg)}
+@media(prefers-reduced-motion:reduce){#v-budget #gt-t .gt-chev,#v-budget #gt-t .uchip .chev{transition:none}}
+#v-budget #gt-t .gt-tt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;min-width:0}
+#v-budget #gt-t .gt-t{font-size:18px;font-weight:700;color:var(--gt-teal);line-height:1.25}
+#v-budget #gt-t .gt-s{font-size:14.5px;font-weight:500;color:var(--mute);overflow-wrap:anywhere;line-height:1.3}
+#v-budget #gt-t tr.cat>td.c-lt,#v-budget #gt-t tr.tot>td.c-lt{grid-column:p1/p2e;grid-row:2;text-align:right;font-size:15px;font-weight:800;padding:0 10px!important;white-space:nowrap!important}
+#v-budget #gt-t tr.cat>td.c-amt,#v-budget #gt-t tr.tot>td.c-amt{grid-column:p1/p2e;grid-row:3;text-align:right;font-size:12px;font-weight:600;color:var(--mute);padding:0 10px!important}
+#v-budget #gt-t tr.cat>td.c-amt::before,#v-budget #gt-t tr.tot>td.c-amt::before{content:"Budget ";display:inline;font:inherit;color:inherit;margin:0}
+#v-budget #gt-t:not(.ups) tr.cat>td.c-amt,#v-budget #gt-t:not(.ups) tr.tot>td.c-amt{grid-row:2;font-size:15px;font-weight:800;color:var(--ink)}
+#v-budget #gt-t:not(.ups) tr.cat>td.c-amt::before,#v-budget #gt-t:not(.ups) tr.tot>td.c-amt::before{content:none}
+#v-budget #gt-t tr.cat>td.c-ups,#v-budget #gt-t tr.tot>td.c-ups{grid-column:p1/p2e;grid-row:4;text-align:right;font-size:12px;font-weight:700;color:var(--gt-up);padding:0 10px!important}
+#v-budget #gt-t tr.cat>td.c-ups:not(:has(.down)),#v-budget #gt-t tr.tot>td.c-ups:not(:has(.down)){display:none!important}
+#v-budget #gt-t tr.cat>td.c-ups .down,#v-budget #gt-t tr.tot>td.c-ups .down{color:var(--gt-up)!important}
+#v-budget #gt-t tr.cat>td.c-ups .upcap,#v-budget #gt-t tr.tot>td.c-ups .upcap{display:inline;margin-left:4px}
+#v-budget #gt-t tr.cat>td.c-cmp,#v-budget #gt-t tr.tot>td.c-cmp{grid-row:5;padding:0 10px!important}
+#v-budget #gt-t tr.cat>td.c-chg,#v-budget #gt-t tr.tot>td.c-chg{grid-row:6;padding:0 10px!important}
+#v-budget #gt-t tr.cat>td.c-act,#v-budget #gt-t tr.tot>td.c-act{grid-row:2/7;text-align:right;color:var(--gt-inv);font-size:15px;font-weight:800;padding-right:11px!important;white-space:nowrap!important}
+#v-budget #gt-t tr.cat>td.c-paid,#v-budget #gt-t tr.tot>td.c-paid{grid-row:2/7;text-align:right;color:var(--gt-pay);font-size:15px;font-weight:800;padding-right:11px!important;white-space:nowrap!important}
+#v-budget #gt-t tr.cat>td.c-paid small,#v-budget #gt-t tr.tot>td.c-paid small{display:block!important;font-size:12px;font-weight:700}
+#v-budget #gt-t tr.cat>td.c-paid .owed,#v-budget #gt-t tr.tot>td.c-paid .owed{color:var(--gt-owed)!important}
+#v-budget #gt-t tr.cat>td.c-paid .paidok,#v-budget #gt-t tr.tot>td.c-paid .paidok{color:var(--gt-pay)!important}
+#v-budget #gt-t tr.cat>td.c-done,#v-budget #gt-t tr.tot>td.c-done{grid-row:2/7;font-size:13px;color:var(--mute);font-weight:600;white-space:nowrap!important;padding-top:1px!important}
+#v-budget #gt-t .gt-dl{display:none}
+#v-budget #gt-t tr.cat>td.c-ou,#v-budget #gt-t tr.tot>td.c-ou{grid-row:2/7;padding:5px 7px!important}
+#v-budget #gt-t tr.cat>td.c-ou.gt-none,#v-budget #gt-t tr.tot>td.c-ou.gt-none{padding-top:0!important}
+#v-budget #gt-t tr.cat>td.c-note,#v-budget #gt-t tr.cat>td.c-x,#v-budget #gt-t tr.tot>td.c-note,#v-budget #gt-t tr.tot>td.c-x{display:none!important}
+#v-budget #gt-t tr.cat>td>*{pointer-events:none}
+#v-budget #gt-t tr.cat>td>.gt-tg{pointer-events:auto}
+
+/* totals row */
+#v-budget #gt-t tr.tot{border-top:2px solid var(--ink)!important;background:var(--alt)!important;padding:12px 10px!important;font-weight:800}
+#v-budget #gt-t tr.tot::before{content:"";display:block;grid-column:p1/p2e;grid-row:2/7;align-self:stretch;background:var(--gt-plan);border:1px solid var(--gt-planline);border-radius:10px;margin:-6px 0}
+#v-budget #gt-t tr.tot>td.c-name{grid-column:item;grid-row:2/7;padding-left:8px!important}
+#v-budget #gt-t .gt-tn{display:block;font-size:16px;font-weight:800}
+#v-budget #gt-t tr.tot .gt-s{display:block;font-size:12.5px;font-weight:600}
+
+/* add item, upgrades panel */
+#v-budget #gt-t tr.baddrow{display:block!important;padding:6px 10px 10px!important}
+#v-budget #gt-t tr.baddrow>td{display:block!important}
+#v-budget #gt-t tr.baddrow .add{display:block;width:100%;min-height:44px;margin:0!important;border:1.5px dashed var(--line);border-radius:8px;background:transparent;color:var(--teal);font-weight:700;padding:0 14px;text-align:left;cursor:pointer}
+#v-budget #gt-t tr.baddrow .add:hover{border-color:var(--teal)}
+#v-budget #gt-t tr.uprow{display:block!important;border-top:0!important;padding:0 10px 12px 34px!important}
+#v-budget #gt-t tr.uprow>td{display:block!important}
+#v-budget #gt-t tr.uprow .upbox{width:auto;min-width:0;border-left:4px solid var(--gt-up)!important;background:var(--gt-upbox);border-radius:0 10px 10px 0;padding:10px 12px!important;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+
+/* ===================== cards (narrow tables: tablet and phone) ===================== */
+#v-budget #gt-t.gt-card{border:0!important;background:transparent!important;overflow:visible;border-radius:0}
+#v-budget #gt-t.gt-card>thead{display:none!important}
+#v-budget #gt-t.gt-card tr{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:none!important;column-gap:10px;padding:12px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--card)!important;margin:0 0 10px!important}
+#v-budget #gt-t.gt-card tr.bitem.chg{box-shadow:inset 4px 0 #e0a100!important}
+#v-budget #gt-t.gt-card td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;font-weight:700;color:var(--mute);text-align:left;margin-bottom:2px;white-space:nowrap}
+#v-budget #gt-t.gt-card tr.bitem>td.c-name{grid-column:1/-1;grid-row:1;margin-bottom:6px}
+#v-budget #gt-t.gt-card tr.bitem>td.c-note{grid-column:1/-1;grid-row:2;margin-bottom:6px}
+#v-budget #gt-t.gt-card tr.bitem::before{grid-column:1/-1;grid-row:3/7}
+#v-budget #gt-t.gt-card tr.bitem>td.c-amt{grid-column:1/3;grid-row:3;padding:8px 0 0 10px!important}
+#v-budget #gt-t.gt-card tr.bitem>td.c-lt{grid-column:3/5;grid-row:3;padding:8px 10px 0 0!important;text-align:right}
+#v-budget #gt-t.gt-card tr.bitem>td.c-lt::before{text-align:right}
+#v-budget #gt-t.gt-card tr.bitem>td.c-ups{grid-column:1/-1;grid-row:4;padding:8px 10px 10px!important}
+#v-budget #gt-t.gt-card tr.bitem .uchip{width:100%}
+#v-budget #gt-t.gt-card tr.bitem td.c-amt input{width:128px!important;font-size:16px}
+#v-budget #gt-t.gt-card:not(.ups) tr.bitem>td.c-amt{grid-column:1/-1;grid-row:3/5;padding:8px 10px 10px!important;text-align:left}
+#v-budget #gt-t.gt-card:not(.ups) tr.bitem td.c-amt input{margin-left:0}
+#v-budget #gt-t.gt-card tr.bitem>td.c-cmp{grid-column:1/-1;grid-row:5;padding:0 10px 2px!important}
+#v-budget #gt-t.gt-card tr.bitem>td.c-chg{grid-column:1/-1;grid-row:6;padding:0 10px 10px!important}
+#v-budget #gt-t.gt-card tr.bitem .gt-upin{margin-top:8px}
+#v-budget #gt-t.gt-card tr.bitem .gt-upin .uchip{width:100%}
+#v-budget #gt-t.gt-card tr>td.c-act,#v-budget #gt-t.gt-card tr>td.c-paid,#v-budget #gt-t.gt-card tr>td.c-done,#v-budget #gt-t.gt-card tr>td.c-ou{grid-row:auto;margin-top:10px}
+#v-budget #gt-t.gt-card tr.bitem>td.c-act{grid-column:1/3;grid-row:7}
+#v-budget #gt-t.gt-card tr.bitem>td.c-paid{grid-column:3/5;grid-row:7}
+#v-budget #gt-t.gt-card tr.bitem>td.c-act::before,#v-budget #gt-t.gt-card tr.bitem>td.c-paid::before{content:none}
+#v-budget #gt-t.gt-card .gt-box{min-height:84px!important}
+#v-budget #gt-t.gt-card .gt-inv::before,#v-budget #gt-t.gt-card .gt-pay::before{display:block;align-self:flex-start;font-size:11.5px;font-weight:700;color:var(--mute);margin-bottom:4px}
+#v-budget #gt-t.gt-card .gt-inv::before{content:"Invoiced"}
+#v-budget #gt-t.gt-card .gt-pay::before{content:"Paid"}
+#v-budget #gt-t.gt-card tr.bitem>td.c-done{grid-column:1/3;grid-row:8;justify-content:flex-start;align-items:center;gap:6px;background:var(--alt)!important;border-radius:10px;padding:0 0 0 2px!important;min-height:52px!important;align-self:stretch}
+#v-budget #gt-t.gt-card tr.bitem>td.c-done::before{content:none}
+#v-budget #gt-t.gt-card tr.bitem>td.c-done::after{content:"Finished";display:inline;font-size:14px;font-weight:700;color:var(--ink)}
+#v-budget #gt-t.gt-card tr.bitem>td.c-done .donebox{margin:0!important}
+#v-budget #gt-t.gt-card tr.bitem>td.c-done:has(.donetag)::after,#v-budget #gt-t.gt-card tr.bitem>td.c-done:has(>.lbl)::after{content:none}
+#v-budget #gt-t.gt-card tr.bitem>td.c-done .donetag,#v-budget #gt-t.gt-card tr.bitem>td.c-done>.lbl{margin:0 0 0 10px}
+#v-budget #gt-t.gt-card tr.bitem>td.c-ou{grid-column:3/5;grid-row:8;justify-content:center;min-height:52px!important;align-self:stretch}
+#v-budget #gt-t.gt-card tr.bitem>td.c-ou.gt-none{padding-top:7px!important;align-items:flex-end}
+#v-budget #gt-t.gt-card tr.bitem>td.c-x{grid-column:1/-1;grid-row:9;border-left:0!important;border-top:1px solid var(--line)!important;margin:10px -12px -2px;padding:10px 12px 0!important;justify-content:stretch}
+#v-budget #gt-t.gt-card td.c-x .lacts{width:100%;justify-content:space-between}
+#v-budget #gt-t.gt-card td.c-x .x{width:auto!important;padding:0 14px!important;display:flex!important;gap:8px;align-items:center;font-size:14px;font-weight:700}
+#v-budget #gt-t.gt-card .gt-bt{display:inline}
+/* tablet: plan panel on the left, invoices and payments next to it */
+#v-budget #gt-t.gt-mid tr.bitem::before{grid-column:1/3;grid-row:3/7}
+#v-budget #gt-t.gt-mid tr.bitem>td.c-amt{grid-column:1/2}
+#v-budget #gt-t.gt-mid tr.bitem>td.c-lt{grid-column:2/3}
+#v-budget #gt-t.gt-mid tr.bitem>td.c-ups{grid-column:1/3}
+#v-budget #gt-t.gt-mid:not(.ups) tr.bitem>td.c-amt{grid-column:1/3}
+#v-budget #gt-t.gt-mid tr.bitem>td.c-cmp{grid-column:1/3}
+#v-budget #gt-t.gt-mid tr.bitem>td.c-chg{grid-column:1/3}
+#v-budget #gt-t.gt-mid tr.bitem>td.c-act{grid-column:3/4;grid-row:3/7;margin-top:0}
+#v-budget #gt-t.gt-mid tr.bitem>td.c-paid{grid-column:4/5;grid-row:3/7;margin-top:0}
+#v-budget #gt-t.gt-mid tr.bitem>td.c-done{grid-row:7}
+#v-budget #gt-t.gt-mid tr.bitem>td.c-ou{grid-row:7}
+#v-budget #gt-t.gt-mid tr.bitem>td.c-x{grid-row:8}
+#v-budget #gt-t.gt-mid tr.bitem td.c-amt input{width:100%!important;max-width:150px}
+/* category and total cards */
+#v-budget #gt-t.gt-card tr.cat{margin:14px 0 10px!important;background:var(--gt-cat)!important;padding:6px 12px 12px!important}
+#v-budget #gt-t.gt-card tr.cat.gt-shut{margin-bottom:6px!important}
+#v-budget #gt-t.gt-card tr.cat>td.c-name,#v-budget #gt-t.gt-card tr.tot>td.c-name{grid-column:1/-1;grid-row:1}
+#v-budget #gt-t.gt-card tr.cat .gt-t{font-size:17px}
+#v-budget #gt-t.gt-card tr.cat .gt-s{font-size:14px;flex:1 1 100%}
+#v-budget #gt-t.gt-card tr.cat>td:not(.c-name),#v-budget #gt-t.gt-card tr.tot>td:not(.c-name){margin-top:8px;text-align:left!important;padding:6px 10px!important;border-radius:8px;background:var(--card)!important;font-size:15px}
+#v-budget #gt-t.gt-card tr.cat>td.c-lt,#v-budget #gt-t.gt-card tr.tot>td.c-lt{grid-column:1/3;grid-row:2;border:1px solid var(--gt-planline)!important;background:var(--gt-plan)!important}
+#v-budget #gt-t.gt-card tr.cat>td.c-amt,#v-budget #gt-t.gt-card tr.tot>td.c-amt{display:none!important}
+#v-budget #gt-t.gt-card:not(.ups) tr.cat>td.c-amt,#v-budget #gt-t.gt-card:not(.ups) tr.tot>td.c-amt{display:block!important;grid-column:1/3;grid-row:2;border:1px solid var(--gt-planline)!important;background:var(--gt-plan)!important}
+#v-budget #gt-t.gt-card tr.cat>td.c-ups,#v-budget #gt-t.gt-card tr.tot>td.c-ups{display:none!important}
+#v-budget #gt-t.gt-card tr.cat>td.c-act,#v-budget #gt-t.gt-card tr.tot>td.c-act{grid-column:3/5;grid-row:2;border:1.5px solid var(--gt-invline)!important}
+#v-budget #gt-t.gt-card tr.cat>td.c-paid,#v-budget #gt-t.gt-card tr.tot>td.c-paid{grid-column:1/3;grid-row:3;border:1.5px solid var(--gt-payline)!important}
+#v-budget #gt-t.gt-card tr.cat>td.c-ou,#v-budget #gt-t.gt-card tr.tot>td.c-ou{grid-column:3/5;grid-row:3;align-items:flex-end;justify-content:center}
+#v-budget #gt-t.gt-card tr.cat>td.c-ou.gt-none,#v-budget #gt-t.gt-card tr.tot>td.c-ou.gt-none{background:var(--card)!important}
+#v-budget #gt-t.gt-card tr.cat>td.c-done,#v-budget #gt-t.gt-card tr.tot>td.c-done{display:none!important}
+#v-budget #gt-t.gt-card tr.cat>td.c-cmp,#v-budget #gt-t.gt-card tr.tot>td.c-cmp{grid-column:1/3;grid-row:4}
+#v-budget #gt-t.gt-card tr.cat>td.c-chg,#v-budget #gt-t.gt-card tr.tot>td.c-chg{grid-column:3/5;grid-row:4;text-align:right!important}
+#v-budget #gt-t.gt-card tr.cat>td.c-ou::before,#v-budget #gt-t.gt-card tr.tot>td.c-ou::before{margin:0}
+#v-budget #gt-t.gt-card tr.cat>td.c-ou.gt-none::before,#v-budget #gt-t.gt-card tr.tot>td.c-ou.gt-none::before{content:attr(data-l);display:block;font-size:11.5px;font-weight:700;color:var(--mute)}
+#v-budget #gt-t.gt-card tr.tot{border-top:2px solid var(--ink)!important;margin-top:14px!important;background:var(--alt)!important}
+#v-budget #gt-t.gt-card tr.tot::before{content:none}
+#v-budget #gt-t.gt-card tr.tot>td.c-name{padding-left:0!important}
+#v-budget #gt-t.gt-card tr.baddrow{border:0!important;background:transparent!important;padding:0 0 4px!important}
+#v-budget #gt-t.gt-card tr.baddrow .add{background:var(--card)}
+#v-budget #gt-t.gt-card tr.uprow{border:0!important;background:transparent!important;padding:0 0 10px 14px!important;margin-top:-10px!important}
+#v-budget #gt-t.gt-card tr.uprow .upbox{border-radius:0 0 10px 10px}
+#v-budget #gt-t.gt-mid tr.cat>td.c-lt,#v-budget #gt-t.gt-mid tr.tot>td.c-lt,#v-budget #gt-t.gt-mid:not(.ups) tr.cat>td.c-amt,#v-budget #gt-t.gt-mid:not(.ups) tr.tot>td.c-amt{grid-column:1/2}
+#v-budget #gt-t.gt-mid tr.cat>td.c-act,#v-budget #gt-t.gt-mid tr.tot>td.c-act{grid-column:2/3}
+#v-budget #gt-t.gt-mid tr.cat>td.c-paid,#v-budget #gt-t.gt-mid tr.tot>td.c-paid{grid-column:3/4;grid-row:2}
+#v-budget #gt-t.gt-mid tr.cat>td.c-ou,#v-budget #gt-t.gt-mid tr.tot>td.c-ou{grid-column:4/5;grid-row:2}
+@media print{#v-budget #gt-t .gt-chev{display:none}}
+#v-budget #gt-t.gt-card td.c-ou.gt-over::before,#v-budget #gt-t.gt-card td.c-ou.gt-under::before{content:attr(data-gt-a) / "";font-size:13px;font-weight:800;color:inherit;text-align:right;margin:0;white-space:normal}
+#v-budget #gt-t.gt-card tr.bitem>td.c-done .donebox{order:0!important}
+#v-budget #gt-t.gt-card tr.bitem>td.c-done::after{order:1}
+#v-budget #gt-t td.c-ou{flex-direction:column!important;justify-content:flex-start!important;gap:0!important}
+#v-budget #gt-t.gt-card td.c-ou{justify-content:center!important}
+#v-budget #gt-t.gt-card tr.cat>td.c-ou.gt-over,#v-budget #gt-t.gt-card tr.tot>td.c-ou.gt-over{background:var(--gt-overbg)!important}
+#v-budget #gt-t.gt-card tr.cat>td.c-ou.gt-under,#v-budget #gt-t.gt-card tr.tot>td.c-ou.gt-under{background:var(--gt-okbg)!important}
+#v-budget #gt-t.gt-card tr.bitem .gt-notew .gt-nb{margin-top:-4px}
+#v-budget #gt-t tr.bitem td.c-amt input{margin:0!important}
+#v-budget #gt-t:not(.ups):not(.gt-card) tr.bitem td.c-amt input{margin-left:auto!important}
+#v-budget #gt-t.gt-card tr.bitem>td.c-amt{text-align:left}
+#v-budget #gt-t tr>td.c-cmp::before,#v-budget #gt-t tr>td.c-chg::before{display:inline;margin-right:6px}
+#v-budget #gt-t tr>td.c-chg{white-space:normal!important}
+#v-budget #gt-t tr>td.c-chg::before{color:var(--mute)}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -8492,6 +8789,94 @@ function wuiBandBtn(b){const full=(b.textContent||'').trim();if(!full)return;con
   if(b.dataset.short!==short)b.dataset.short=short;if(b.getAttribute('aria-label')!==full)b.setAttribute('aria-label',full);}
 function wuiBand(){document.querySelectorAll('#projbar>.btn,#budbar>.btn').forEach(wuiBandBtn);}
 try{wuiBand();const mo=new MutationObserver(wuiBand);document.querySelectorAll('#projbar,#budbar').forEach(x=>mo.observe(x,{childList:true,subtree:true,characterData:true}));}catch(_){}
+/* ==================== MODULE: gtab ==================== */
+/* gtab: Job budget items table, grouped row layout (approved mockup "grouped").
+   The existing table from renderBudget() is kept (every data-b / data-done / data-act / data-id, tr.bitem, tr.cat,
+   tr.tot, td.c-* stays, so all handlers, saving, filters, compare and the To check flag work unchanged).
+   After each render it is only decorated: ids/classes for the CSS grid, a wrapping name label over the item select,
+   a "+ note" button for the note input, a status chip (drawn from data attributes, the cell text is unchanged),
+   category headers in the page fold style, done counts. No numbers are calculated differently: every figure shown
+   is either the cell's own text or the same sums renderBudget uses (amt, act, paid(), lineTot(), upYes()). */
+const GT_CHEV='<svg class="gt-chev" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const GT_DD='<svg class="gt-dd" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let gtRO=null;
+function gtSize(){const t=document.getElementById('gt-t');if(!t)return;const w=(t.parentElement||t).clientWidth||0;if(!w)return;
+  t.classList.toggle('gt-card',w<760);t.classList.toggle('gt-mid',w>=520&&w<760);}
+function gtOU(td){const s=(td.textContent||'').trim(),x=s.match(/^\$([\d,]+\.\d\d) (over|under)(?: \((\d+\.\d)%\))?$/);
+  if(!x){td.classList.add('gt-none');return;}
+  const o=x[2]==='over';td.dataset.gtA=(o?'Over $':'Under $')+x[1];td.dataset.gtB=x[3]?x[3]+'% '+x[2]:'';
+  td.classList.add(o?'gt-over':'gt-under');
+  const sp=document.createElement('span');sp.className='gt-sr';while(td.firstChild)sp.appendChild(td.firstChild);td.appendChild(sp);}
+function gtApply(){const t=document.querySelector('#v-budget table.btable');if(!t||t.dataset.gt)return;t.dataset.gt='1';
+  t.id='gt-t';t.classList.add('gt');const wrap=t.parentElement;if(wrap)wrap.classList.add('gt-wrap');
+  const b=curBud();if(!b)return;const vs=b.versions,latest=vs[vs.length-1],v=vs.find(x=>x.id===bview)||latest,ed=v===latest;
+  t.classList.toggle('gt-ro',!ed);
+  const IT=new Map(v.items.map(i=>[i.id,i]));
+  // column heads: tag each th with the class of the matching total-row cell
+  const tot=t.querySelector('tr.tot'),tds=tot?[...tot.children]:[];
+  t.querySelectorAll('thead th').forEach((th,k)=>{const c=tds[k]&&[...tds[k].classList].find(x=>/^c-/.test(x)&&x!=='c-ltups');if(c)th.dataset.gc=c;
+    if(th.classList.contains('doneh')){const tx=th.childNodes[0];if(tx&&tx.nodeType===3){const s=document.createElement('span');s.className='gt-sr';tx.replaceWith(s);s.appendChild(tx);}
+      th.insertAdjacentHTML('afterbegin','<span class="gt-hl" aria-hidden="true">Done</span>');}});
+  const hr=t.querySelector('thead tr');if(hr&&!hr.querySelector('.gt-hplan'))hr.insertAdjacentHTML('afterbegin','<th class="gt-hplan" aria-hidden="true">Plan</th>');
+  // line rows
+  t.querySelectorAll('tr.bitem').forEach(tr=>{const i=IT.get(tr.dataset.iid);if(!i)return;
+    const nc=tr.querySelector('td.c-name');
+    if(nc){const sel=nc.querySelector('span.in>select[data-b$=":name"]');
+      if(sel){const w=sel.parentElement;w.classList.add('gt-nmw');const s=document.createElement('span');s.className='gt-nm';s.setAttribute('aria-hidden','true');
+        s.innerHTML='<span>'+esc(i.name||'Choose an item')+'</span>'+GT_DD;w.insertBefore(s,sel);}
+      else if(nc.firstChild&&nc.firstChild.nodeType===3){const s=document.createElement('span');s.className='gt-nm gt-nmro';nc.insertBefore(s,nc.firstChild);s.appendChild(s.nextSibling);}}
+    const no=tr.querySelector('td.c-note');
+    if(no){no.removeAttribute('style');const ni=no.querySelector('input[data-b$=":note"]');
+      if(ni){const has=!!(i.note||'').trim();ni.tabIndex=-1;ni.classList.add('gt-ni');ni.placeholder='Note';ni.setAttribute('aria-label','Note for '+(i.name||'this line'));
+        no.insertAdjacentHTML('afterbegin',`<button type="button" class="gt-nb${has?' has':''}" data-act="gt-note" aria-label="${has?'Edit note for ':'Add a note to '}${esc(i.name||'this line')}${has?': '+esc(i.note):''}">${has?esc(i.note):'+ note'}</button>`);
+        no.classList.toggle('gt-hasn',has);}
+      else no.classList.toggle('gt-empty',!(no.textContent||'').trim());
+      // the note shows under the name (same column), so the plan panel never stretches with it
+      if(nc&&(ni||(no.textContent||'').trim())){const w=document.createElement('div');w.className='gt-notew'+(ni?'':' gt-notero');while(no.firstChild)w.appendChild(no.firstChild);nc.appendChild(w);no.classList.add('gt-moved');}}
+    // compare + upgrades: the upgrade button sits in the plan panel under the budget input
+    const lu=tr.querySelector('td.c-ltups>span.c-ups');if(lu){const am=tr.querySelector('td.c-amt');if(am){lu.classList.add('gt-upin');am.appendChild(lu);}}
+    const lt=tr.querySelector('td.c-lt'),u=upYes(i);
+    if(lt){const cap=lt.querySelector('small.upcap');if(cap&&u)cap.textContent='incl. +'+m0(u)+' upgrades';}
+    const ac=tr.querySelector('td.c-act .actbtn');if(ac){ac.classList.add('gt-box','gt-inv');if(ac.dataset.act==='b-payinv')ac.classList.add('gt-emp');}
+    const pb=tr.querySelector('td.c-paid .paybtn');if(pb){pb.classList.add('gt-box','gt-pay');if(!(i.pays||[]).length)pb.classList.add('gt-emp');}
+    const ou=tr.querySelector('td.c-ou');if(ou)gtOU(ou);
+    tr.querySelectorAll('td.c-x .x').forEach(x=>{if(x.querySelector('.gt-bt'))return;const mv=x.dataset.act==='b-moveline';
+      if(!mv){x.textContent='';x.insertAdjacentHTML('beforeend','<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>');}
+      x.insertAdjacentHTML('beforeend','<span class="gt-bt">'+(mv?'Move':'Remove')+'</span>');x.classList.add(mv?'gt-mv':'gt-rm');});
+  });
+  // category headers: page fold style (teal chevron, teal title, muted summary); totals stay in their columns
+  const cats=[...t.querySelectorAll('tr.cat')],T=v.items.reduce((s,i)=>s+lineTot(i),0);
+  cats.forEach(tr=>{const bt=tr.querySelector('.catbtn');if(!bt)return;const c=bt.dataset.cat,its=v.items.filter(i=>i.cat===c);
+    const A=its.reduce((s,i)=>s+(+i.act||0),0),P=its.reduce((s,i)=>s+paid(i),0),L=its.reduce((s,i)=>s+lineTot(i),0),dn=its.filter(i=>i.done).length;
+    const parts=[its.length+' item'+(its.length===1?'':'s')];if(T)parts.push((L/T*100).toFixed(1)+'% of budget');
+    if(bshowAct&&A>0.005){parts.push(m0(A)+' invoiced');if(A-P>0.5)parts.push(m0(A-P)+' owed');}
+    const open=bt.getAttribute('aria-expanded')==='true';tr.classList.toggle('gt-shut',!open);
+    bt.classList.add('gt-tg');bt.innerHTML=GT_CHEV+`<span class="gt-tt"><span class="gt-t">${esc(c)}</span><span class="gt-s">${esc(parts.join(' · '))}</span></span>`;
+    bt.setAttribute('aria-label',(open?'Close ':'Open ')+c+': '+parts.join(', '));
+    const d=tr.querySelector('td.c-done');if(d&&bshowAct)d.innerHTML=`<span class="gt-dn">${dn}/${its.length}</span><span class="gt-dl"> finished</span>`;
+    const ou=tr.querySelector('td.c-ou');if(ou)gtOU(ou);
+    tr.querySelectorAll('td.c-amt').forEach(x=>x.classList.add('gt-catamt'));});
+  if(tot){const nc=tot.querySelector('td.c-name');if(nc&&!nc.querySelector('.gt-s')){const n=v.items.length,k=new Set(v.items.map(i=>i.cat)).size;
+      nc.innerHTML='<span class="gt-tn">'+nc.innerHTML+'</span><span class="gt-s">'+n+' line'+(n===1?'':'s')+' · '+k+' categor'+(k===1?'y':'ies')+'</span>';}
+    const d=tot.querySelector('td.c-done');if(d&&bshowAct)d.innerHTML=`<span class="gt-dn">${v.items.filter(i=>i.done).length}/${v.items.length}</span><span class="gt-dl"> finished</span>`;
+    const ou=tot.querySelector('td.c-ou');if(ou)gtOU(ou);}
+  t.querySelectorAll('tr.uprow').forEach(r=>r.classList.add('gt-up'));
+  gtSize();
+  if(wrap&&typeof ResizeObserver==='function'){if(!gtRO)gtRO=new ResizeObserver(()=>gtSize());gtRO.disconnect();gtRO.observe(wrap);}}
+{const _rb=renderBudget;renderBudget=function(){const r=_rb.apply(this,arguments);try{gtApply();}catch(e){console.error(e);}return r;};}
+// "+ note" / note text: open the note input (the input itself saves through data-b as before)
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v-budget [data-act="gt-note"]');if(!b)return;
+  const tr=b.closest('tr.bitem'),id=tr&&tr.dataset.iid;if(!id)return;
+  // other page click handlers may redraw the table first, so find the live input afterwards
+  setTimeout(()=>{const i=document.querySelector('#gt-t tr.bitem[data-iid="'+CSS.escape(id)+'"] input.gt-ni');if(i){i.focus();try{const n=i.value.length;i.setSelectionRange(n,n);}catch(_){}}},0);},true);
+document.addEventListener('keydown',e=>{const i=e.target;if(!i||!i.classList||!i.classList.contains('gt-ni'))return;
+  if(e.key==='Enter'){e.preventDefault();i.blur();}
+  else if(e.key==='Escape'){i.value=i.defaultValue;e.stopPropagation();i.blur();}});
+document.addEventListener('focusout',e=>{const i=e.target;if(!i||!i.classList||!i.classList.contains('gt-ni'))return;
+  // after the input closes, keep keyboard focus on its button when nothing else took it
+  setTimeout(()=>{if(document.activeElement===document.body&&document.contains(i)){const b=i.parentElement&&i.parentElement.querySelector('.gt-nb');if(b)b.focus({preventScroll:true});}},0);});
+try{if(document.querySelector('#v-budget table.btable'))gtApply();}catch(_){}
+try{window.__gt={apply:()=>gtApply(),size:()=>gtSize(),cur:()=>{const b=curBud();if(!b)return null;const vs=b.versions;return vs.find(x=>x.id===bview)||vs[vs.length-1];},lineTot:i=>lineTot(i),vTotal:v=>vTotal(v)};}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}

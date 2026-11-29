@@ -118,7 +118,8 @@ with sync_playwright() as p:
         tiles = pg.inner_text('#v-budget .tiles'); ck(money0(T1) in tiles or money2(T1) in tiles, f'{tag} Budget total tile shows {money0(T1)}')
         brow = pg.locator('#v-budget .btable tr.bitem').filter(has=pg.locator('select option[selected]:text-is("Interior design")')).first
         bchip = brow.locator('[data-act=b-ups]')
-        ck(bchip.count() == 1 and '+$4,500' in bchip.inner_text(), f'{tag} budget line shows the upgrade chip')
+        # gtab: the chip reads "N upgrade(s)"; the +$ amount shows under the line total ("incl. +$4,500 upgrades")
+        ck(bchip.count() == 1 and 'upgrade' in bchip.inner_text() and '+$4,500' in brow.locator('td.c-lt').inner_text(), f'{tag} budget line shows the upgrade chip')
         bchip.click(); pg.wait_for_timeout(300)
         ck(pg.locator('#v-budget .btable tr.uprow input[data-up$=":name"]').first.input_value() == UPNAME, f'{tag} budget upgrade panel shows the upgrade')
         pg.evaluate("document.querySelector('#v-budget .btable tr.uprow').scrollIntoView({block:'center'})"); pg.wait_for_timeout(100)
