@@ -20,11 +20,11 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(); ctx = b.new_context(viewport={'width': 1300, 'height': 900})
         pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        pg.goto(URL); pg.wait_for_selector('input[data-p="sell"]'); pg.wait_for_timeout(500)
+        pg.goto(URL + '#inputs'); pg.wait_for_selector('input[data-p="sell"]'); pg.wait_for_timeout(500)
         ok('loads the store from the API (project list filled)', pg.locator('#proj option').count() == len(json.load(open(store))['projects']))
         ok('starts clean', pg.inner_text('#savestate') == 'All changes saved', pg.inner_text('#savestate'))
         # a second tab opened now will be stale after the first saves
-        pg2 = ctx.new_page(); pg2.goto(URL); pg2.wait_for_selector('input[data-p="sell"]'); pg2.wait_for_timeout(400)
+        pg2 = ctx.new_page(); pg2.goto(URL + '#inputs'); pg2.wait_for_selector('input[data-p="sell"]'); pg2.wait_for_timeout(400)
         i = pg.locator('input[data-p="sell"]'); i.fill('2,777,000'); i.press('Tab'); pg.wait_for_timeout(200)
         ok('edit marks unsaved', pg.inner_text('#savestate') == 'Unsaved changes')
         pg.click('header [data-act="save"]'); pg.wait_for_function("document.getElementById('savestate').textContent==='All changes saved'", timeout=15000)
