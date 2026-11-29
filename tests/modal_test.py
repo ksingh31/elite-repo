@@ -11,7 +11,7 @@ with sync_playwright() as p:
   hid=lambda i:pg.evaluate(f"document.getElementById('{i}').hidden")
   out=lambda:pg.mouse.click(8,8)
   pg.click('[data-act="bk-open"]');pg.wait_for_timeout(200);out();pg.wait_for_timeout(150);ok('backups closes on outside click',hid('bkmodal'))
-  pg.click('.tabs a[href="#budget"]');pg.wait_for_timeout(200)
+  pg.evaluate("document.querySelector('.tabs a[href=\\\"#budget\\\"]').click()");pg.wait_for_timeout(200)
   pg.click('[data-act="t-open"]');pg.wait_for_timeout(200);out();pg.wait_for_timeout(150);ok('types closes on outside click (nothing typed)',hid('tmodal'))
   pg.click('[data-act="t-open"]');pg.wait_for_timeout(200);pg.fill('#tadd-0','Geotech');out();pg.wait_for_timeout(150)
   ok('types asks before discarding typed text',not hid('dmodal') and not hid('tmodal'))

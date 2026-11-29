@@ -28,3 +28,19 @@ budget, recorded after clicks, select changes and hash changes. Back / Forward c
 If the unsaved-changes question stops the move, the position is restored. Not available while a window is open.
 The tab is also in the URL hash and project/budget in `?p=&b=`, so the browser's own buttons work when the page is
 opened directly; inside Claude's viewer the browser buttons belong to the outer page, hence the in-app buttons.
+
+## 13.3 Header (module `hdr`)
+At start-up the existing header nodes are rearranged once (ids, `data-act`s and listeners unchanged; if it fails the
+old header stays):
+
+- **Top bar**: Back / Forward, app name, Find (opens the Find panel under the bar; icon only under 980 px), save state
+  pill, Backups, Save for team, More (⋯).
+- **More menu**: Export, Import, Light / Dark. Closes on Esc (focus back to ⋯), outside click, or after Export / Import.
+- **Sections**: Home, Project, Costs, Money. A section link goes to the page last opened in that section (first page
+  by default). The pages of the open section are the original `.tabs` links; links of other sections get `hidden`,
+  and the row is hidden when the section has one page (Home). The To check count is mirrored as a badge on Costs.
+- Project / budget / "Whole company" bars sit below, on the light row.
+
+Tests: `tests/header_test.py` (every header control at 1300 / 768 / 390 / 375, light and dark). Suites that used to
+click a tab link of another section now call the link's `click()` directly, since those links are hidden until their
+section is open.

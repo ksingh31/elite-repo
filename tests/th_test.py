@@ -14,13 +14,15 @@ with sync_playwright() as p:
   th=lambda:pg.evaluate("[document.documentElement.dataset.theme,getComputedStyle(document.documentElement).colorScheme,getComputedStyle(document.body).backgroundColor]")
   t=th();chk('OS dark: default light',t[0]=='light' and t[1]=='light' and t[2]=='rgb(242, 245, 247)',t)
   chk('light pressed',pg.get_attribute('[data-theme-set=light]','aria-pressed')=='true')
+  pg.click('#hmorebtn');pg.wait_for_timeout(100)
   for s in ['light','dark']:
     bb=pg.locator(f'[data-theme-set={s}]').bounding_box();chk(f'{s} button tap >=44x40 on phone',bb['width']>=44 and bb['height']>=40,bb)
-  pg.click('[data-theme-set=dark]');pg.wait_for_timeout(100);t=th();chk('toggle -> dark',t[0]=='dark' and t[1]=='dark' and t[2]=='rgb(11, 19, 30)',t)
+  pg.keyboard.press('Escape')
+  pg.evaluate("document.querySelector('[data-theme-set=dark]').click()");pg.wait_for_timeout(100);t=th();chk('toggle -> dark',t[0]=='dark' and t[1]=='dark' and t[2]=='rgb(11, 19, 30)',t)
   chk('stored on device only',pg.evaluate("localStorage.getItem('ec-theme')")=='dark' and 'ec-theme' not in pg.evaluate("JSON.stringify(store)") and 'theme' not in pg.evaluate("localStorage.getItem('ec-calc5')||''"))
   pg.reload();pg.wait_for_timeout(700);t=th();chk('reload stays dark',t[0]=='dark' and t[1]=='dark',t)
   chk('dark pressed after reload',pg.get_attribute('[data-theme-set=dark]','aria-pressed')=='true')
-  pg.click('[data-theme-set=light]');pg.wait_for_timeout(100);t=th();chk('toggle back -> light',t[0]=='light' and t[2]=='rgb(242, 245, 247)',t)
+  pg.evaluate("document.querySelector('[data-theme-set=light]').click()");pg.wait_for_timeout(100);t=th();chk('toggle back -> light',t[0]=='light' and t[2]=='rgb(242, 245, 247)',t)
   pg.reload();pg.wait_for_timeout(500);chk('reload stays light',th()[0]=='light')
   # first paint: theme set before body exists
   c.close()
@@ -36,7 +38,7 @@ with sync_playwright() as p:
   c=b.new_context();pg=c.new_page();pg.add_init_script(TCI);pg.goto(URL+'#breport');pg.wait_for_timeout(800)
   import re
   def pdf():return re.sub(r'CreationDate \(D:\d+\)','',bytes(pg.evaluate("Array.from(__dbg.pdf.builder())")).decode('latin1'))
-  same=pdf();pg.click('[data-theme-set=dark]');pg.wait_for_timeout(100);same2=pdf();pg.click('[data-theme-set=light]')
+  same=pdf();pg.evaluate("document.querySelector('[data-theme-set=dark]').click()");pg.wait_for_timeout(100);same2=pdf();pg.evaluate("document.querySelector('[data-theme-set=light]').click()")
   chk('PDF bytes identical light vs dark (excluding date)',same==same2)
   c.close()
   # 2. screenshots + overflow
@@ -63,7 +65,7 @@ with sync_playwright() as p:
       pg.evaluate("location.hash='#budget'");pg.wait_for_timeout(300)
       pg.click('[data-act="b-newver"]');pg.wait_for_timeout(200);pg.fill('#vm-note','x');pg.mouse.click(4,4);pg.wait_for_timeout(200);snap('unsaved',False)
       pg.click('[data-act="d-discard"]');pg.wait_for_timeout(200)
-      pg.click('[data-act=export]');pg.wait_for_timeout(150);snap('toast',False)
+      pg.evaluate("document.querySelector('[data-act=export]').click()");pg.wait_for_timeout(150);snap('toast',False)
       chk(f'{w} {mode}: no console/page errors',not errs,errs[:3])
       c.close()
   print(len(ok),'/',len(ok)+len(bad));print('failed checks',bad)

@@ -133,15 +133,15 @@ with sync_playwright() as p:
   pg.click('#v-tocheck .selall .cbtxt');pg.wait_for_timeout(100)
   chk('checkbox label text not clickable',not pg.is_checked('#tcselall'))
   # --- leave popup
-  act(pg,5,'keepboth');pg.click('.tabs a[href="#budget"]');pg.wait_for_timeout(150)
+  act(pg,5,'keepboth');pg.evaluate("document.querySelector('.tabs a[href=\\\"#budget\\\"]').click()");pg.wait_for_timeout(150)
   chk('leave popup shown',pg.is_visible('#tcleave') and 'Save your resolutions?' in pg.inner_text('#tcleave'))
   chk('leave popup buttons',[x.strip() for x in pg.locator('#tcleave button').all_inner_texts()]==['Save all and continue','Discard and continue','Go back'])
   pg.click('#tcleave [data-act=tc-lvback]');pg.wait_for_timeout(100)
   chk('go back keeps staged + view',not pg.is_visible('#tcleave') and staged(pg,5) and 'tocheck' in pg.url)
-  pg.click('.tabs a[href="#inputs"]');pg.click('#tcleave [data-act=tc-lvdiscard]');pg.wait_for_timeout(200)
+  pg.evaluate("document.querySelector('.tabs a[href=\\\"#inputs\\\"]').click()");pg.click('#tcleave [data-act=tc-lvdiscard]');pg.wait_for_timeout(200)
   chk('discard and continue: staged gone, app unsaved popup next (dirty)',J(pg,"__tcdbg.TC().items.find(i=>i.key==='r5').pending")==None and pg.is_visible('#modal'))
   pg.click('#modal [data-act=m-cancel]');pg.wait_for_timeout(100)
-  act(pg,5,'keepboth');pg.click('.tabs a[href="#inputs"]');pg.click('#tcleave [data-act=tc-lvsave]');pg.wait_for_timeout(700)
+  act(pg,5,'keepboth');pg.evaluate("document.querySelector('.tabs a[href=\\\"#inputs\\\"]').click()");pg.click('#tcleave [data-act=tc-lvsave]');pg.wait_for_timeout(700)
   chk('save all and continue: row written',W(pg)[-1]['range']=="'To check'!K5:L5" and pg.is_visible('#modal'))
   pg.click('#modal [data-act=m-cancel]');pg.wait_for_timeout(100)
   # back-button/hash route with staged
@@ -163,7 +163,7 @@ with sync_playwright() as p:
     chk('guard refuses '+nm,r=='blocked')
   chk('refused writes never reached Sheets',len(W(pg))==len(w))
   # --- budget page banner + chips
-  pg.click('.tabs a[href="#budget"]');pg.wait_for_timeout(200)
+  pg.evaluate("document.querySelector('.tabs a[href=\\\"#budget\\\"]').click()");pg.wait_for_timeout(200)
   if pg.is_visible('#modal'):pg.click('#modal [data-act=m-cancel]')
   # navigate by hash with navOK? use JS
   pg.evaluate("document.querySelector('#modal').hidden=true");

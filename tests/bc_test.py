@@ -26,7 +26,7 @@ with sync_playwright() as p:
   c=pg.locator('input[data-p="budget.cont"]');c.fill('0');c.press('Tab');pg.wait_for_timeout(300)
   # finished line on budget page lowers projected (Staging budget 8,700 vs invoiced 4,292.66)
   pg.click('[data-act="save"]');pg.wait_for_timeout(1500)
-  pg.click('.tabs a[href="#budget"]');pg.wait_for_timeout(600)
+  pg.evaluate("document.querySelector('.tabs a[href=\\\"#budget\\\"]').click()");pg.wait_for_timeout(600)
   ok('projected tile on budget page','Projected final cost' in pg.inner_text('#v-budget'))
   row=pg.locator('#v-budget tr',has_text='Staging').first
   row.locator('input[data-done]').check();pg.wait_for_timeout(400)

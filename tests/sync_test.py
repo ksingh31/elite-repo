@@ -25,7 +25,7 @@ with sync_playwright() as p:
   ok('few false differences',len(pg.locator('[data-sync]').all())<=6,len(pg.locator('[data-sync]').all()))
   pg.click('[data-act="sync-apply"]');pg.wait_for_timeout(300)
   ok('applied message','Applied' in pg.inner_text('#syncres'))
-  pg.click('[data-act="bk-close"]');pg.click('.tabs a[href="#budget"]');pg.wait_for_timeout(300)
+  pg.click('[data-act="bk-close"]');pg.evaluate("document.querySelector('.tabs a[href=\\\"#budget\\\"]').click()");pg.wait_for_timeout(300)
   land=pg.locator('button.actbtn[aria-label="Invoices for Landscaping"]').inner_text()
   ok('new invoice added','$33,857.03' in land and '42 invoices' in land,land)
   print('vis',pg.locator('button.actbtn[aria-label="Invoices for Drywall/ mudtape"]').is_visible(), pg.evaluate("[...document.querySelectorAll('.modal')].filter(m=>!m.hidden).map(m=>m.id)"), pg.evaluate('document.querySelector(\'button.actbtn[aria-label="Invoices for Drywall/ mudtape"]\').getBoundingClientRect().height'))

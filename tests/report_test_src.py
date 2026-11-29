@@ -42,16 +42,16 @@ with sync_playwright() as p:
   pg.add_init_script(INIT);pg.goto(URL);pg.wait_for_timeout(700)
   chk('Builder report tab in nav after Investor report',pg.evaluate("[...document.querySelectorAll('.tabs a')].map(a=>a.getAttribute('href')).join(',')")=='#home,#inputs,#builder,#investors,#breport,#budget,#tocheck,#payables,#vendors,#billing')
   for key,proj in [('ap','birch'),('priv','p1795641367331'),('cash','maple'),('lot','p1795639960151'),('cp','maple')]:
-    pg.click('.tabs a[href="#inputs"]');pg.wait_for_timeout(150)
+    pg.evaluate("document.querySelector('.tabs a[href=\\\"#inputs\\\"]').click()");pg.wait_for_timeout(150)
     pg.select_option('#proj',proj);pg.wait_for_timeout(250)
     if pg.evaluate("__dbg.P().use")!=key:
       pg.click(f'#usebox input[value="{key}"]');pg.wait_for_timeout(200)
-      pg.click('.tabs a[href="#breport"]');pg.wait_for_timeout(250)
+      pg.evaluate("document.querySelector('.tabs a[href=\\\"#breport\\\"]').click()");pg.wait_for_timeout(250)
       chk(f'[{key}] unsaved financing change: guard asks first',not pg.evaluate("document.querySelector('#modal').hidden"))
       pg.click('[data-act="m-cancel"]');pg.wait_for_timeout(100)
       pg.evaluate("document.querySelector('#v-breport').classList.add('on');document.querySelector('#v-inputs').classList.remove('on')")  # view the (already rendered) report for checks
     else:
-      pg.click('.tabs a[href="#breport"]');pg.wait_for_timeout(250)
+      pg.evaluate("document.querySelector('.tabs a[href=\\\"#breport\\\"]').click()");pg.wait_for_timeout(250)
     chk(f'[{key}] view shown',pg.evaluate("document.querySelector('#v-breport').classList.contains('on')"))
     C=pg.evaluate("(()=>{const c=__dbg.calc(__dbg.effP(__dbg.P()),__dbg.P().co);return {sel:c.sel,coNet:c.coNet,coCash:c.coCash,coRoi:c.coRoi,coAnn:c.coAnn,profit0:c.profit0,invEarn:c.invEarn,name:__dbg.P().name,D:c.D}})()")
     s=C['sel'];chk(f'[{key}] selected option is {key}',s['key']==key)
@@ -88,22 +88,22 @@ with sync_playwright() as p:
   # investor pdf
   bb=bytes(pg.evaluate("Array.from(__dbg.pdf.investor())"));open(f'{OUT}/investor.pdf','wb').write(bb);validate_pdf(bb,'investor pdf')
   # download via button
-  pg.click('.tabs a[href="#breport"]');pg.wait_for_timeout(200)
+  pg.evaluate("document.querySelector('.tabs a[href=\\\"#breport\\\"]').click()");pg.wait_for_timeout(200)
   chk('pdf button enabled with downloads',pg.evaluate("!document.querySelector('#v-breport [data-act=pdf]').disabled"))
   pg.click('#v-breport [data-act="pdf"]');pg.wait_for_timeout(400)
   sv=pg.evaluate("window.__saved||[]")
   chk('download saved with filename',len(sv)==1 and sv[0]['filename'].endswith(' - Builder report.pdf'),[x['filename'] for x in sv])
   chk('saved bytes are a PDF',len(sv)==1 and base64.b64decode(sv[0]['b64'])[:5]==b'%PDF-')
   chk('success toast',('PDF saved' in pg.inner_text('#toasts')))
-  pg.click('.tabs a[href="#investors"]');pg.wait_for_timeout(200)
+  pg.evaluate("document.querySelector('.tabs a[href=\\\"#investors\\\"]').click()");pg.wait_for_timeout(200)
   pg.evaluate("window.__decline=1");pg.click('#v-investors [data-act="pdf"]');pg.wait_for_timeout(400)
   sv=pg.evaluate("window.__saved");chk('investor download filename',sv[-1]['filename'].endswith(' - Investor report.pdf'))
   chk('declined: quiet message',('cancelled' in pg.inner_text('#toasts')))
   pg.screenshot(path=f'{OUT}/investor_1300.png',full_page=True)
   # guard
-  pg.click('.tabs a[href="#inputs"]');pg.wait_for_timeout(200)
+  pg.evaluate("document.querySelector('.tabs a[href=\\\"#inputs\\\"]').click()");pg.wait_for_timeout(200)
   f=pg.locator('input[data-p="sell"]').first;f.fill('2700000');f.dispatch_event('input');pg.wait_for_timeout(200)
-  pg.click('.tabs a[href="#breport"]');pg.wait_for_timeout(250)
+  pg.evaluate("document.querySelector('.tabs a[href=\\\"#breport\\\"]').click()");pg.wait_for_timeout(250)
   chk('guard modal on Builder report tab when dirty',not pg.evaluate("document.querySelector('#modal').hidden") and 'Builder report' in pg.inner_text('#mtext'),pg.inner_text('#mtext'))
   chk('stays on inputs',pg.evaluate("document.querySelector('#v-inputs').classList.contains('on')"))
   pg.click('[data-act="m-cancel"]')

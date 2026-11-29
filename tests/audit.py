@@ -42,9 +42,9 @@ with sync_playwright() as p:
   pg.goto(APP_URL);pg.wait_for_timeout(700)
   for tab in ['inputs','builder','investor','budget']:
     l=pg.locator(f'.tabs a[href="#{tab}"]')
-    if l.count(): l.first.click();pg.wait_for_timeout(300);audit(pg,'tab_'+tab)
+    if l.count(): l.first.evaluate('e=>e.click()');pg.wait_for_timeout(300);audit(pg,'tab_'+tab)
   pg.click('[data-act="bk-open"]');pg.wait_for_timeout(300);audit(pg,'m_backups');pg.keyboard.press('Escape');pg.wait_for_timeout(100)
-  pg.click('.tabs a[href="#budget"]');pg.wait_for_timeout(200)
+  pg.evaluate("document.querySelector('.tabs a[href=\\\"#budget\\\"]').click()");pg.wait_for_timeout(200)
   pg.click('[data-act="t-open"]');pg.wait_for_timeout(300);audit(pg,'m_types');pg.keyboard.press('Escape');pg.wait_for_timeout(100)
   pg.locator('button.actbtn').nth(5).click();pg.wait_for_timeout(300);audit(pg,'m_pay')
   pg.click('[data-act="p-showinv"]');pg.wait_for_timeout(100);audit(pg,'m_pay_addinv')

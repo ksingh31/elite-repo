@@ -8,7 +8,7 @@ with sync_playwright() as p:
   pg.add_init_script(INIT+";window.__pubDelay=1500;");pg.goto(APP_URL+'#inputs');pg.wait_for_timeout(700)
   i=pg.locator('input[data-p="sell"]');i.fill('2700000');i.press('Tab');pg.wait_for_timeout(300)
   for tab in ['builder','investors','budget']:
-    pg.click(f'.tabs a[href="#{tab}"]');pg.wait_for_timeout(250)
+    pg.evaluate("document.querySelector('.tabs a[href=\\\"#%s\\\"]').click()"%tab);pg.wait_for_timeout(250)
     ok(f'unsaved: switching to {tab} asks first',pg.locator('#modal').is_visible())
     pg.click('#modal [data-act="m-cancel"]');pg.wait_for_timeout(150)
   ok('still on Inputs after cancel',pg.evaluate("location.hash")in('','#inputs'))

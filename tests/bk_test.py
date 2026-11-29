@@ -42,7 +42,7 @@ def main():
     pg.goto(APP_URL);pg.wait_for_timeout(700)
     
     # budget page link
-    pg.click('.tabs a[href="#budget"]');pg.wait_for_timeout(300)
+    pg.evaluate("document.querySelector('.tabs a[href=\\\"#budget\\\"]').click()");pg.wait_for_timeout(300)
     href=pg.get_attribute('#bsheet','href') or ''
     chk('budget page has Open Google Sheet link to sample sheet',K in href and not pg.evaluate("document.querySelector('#bsheet').hidden"))
     pg.click('[data-act="bk-open"]');pg.wait_for_timeout(300)
@@ -107,7 +107,7 @@ def main():
     chk('discard clears bar and state',not pg.locator('#nbar').is_visible() and pg.inner_text('#savestate')=='All changes saved')
     chk('no leave warning when clean',not pg.evaluate("(()=>{const e=new Event('beforeunload',{cancelable:true});dispatchEvent(e);return e.defaultPrevented;})()"))
     # edited budget line is highlighted
-    pg.click('.tabs a[href="#budget"]');pg.wait_for_timeout(300)
+    pg.evaluate("document.querySelector('.tabs a[href=\\\"#budget\\\"]').click()");pg.wait_for_timeout(300)
     inp=pg.locator('#v-budget input[data-k$=":amt"], #v-budget input[data-p^="item:"]').first
     if inp.count()==0: inp=pg.locator('#v-budget td.num input').first
     inp.fill('123');inp.press('Tab');pg.wait_for_timeout(400)
