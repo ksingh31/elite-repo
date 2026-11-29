@@ -8936,7 +8936,7 @@ try{window.__gt={apply:()=>gtApply(),size:()=>gtSize(),cur:()=>{const b=curBud()
    while open, aria-activedescendant; the list is role=listbox with role=option / aria-selected entries.
    Left native (not enhanced): multiple selects, selects with a visible size > 1, disabled selects,
    anything inside [data-pk-native]. Printing never shows the list. */
-const PK={s:null,box:null,act:-1,rows:[],q:'',qt:0,raf:0,n:0};
+const PK={s:null,box:null,act:-1,rows:[],q:'',qt:0,raf:0,n:0,tch:false,tt:0,t0:null};
 function pkOK(s){return !!(s&&s.tagName==='SELECT'&&!s.multiple&&!(s.size>1)&&!s.disabled&&s.isConnected&&!s.closest('[data-pk-native]'));}
 function pkMark(s){if(!pkOK(s))return;if(s.getAttribute('aria-haspopup')!=='listbox')s.setAttribute('aria-haspopup','listbox');
   if(!s.hasAttribute('aria-expanded'))s.setAttribute('aria-expanded','false');}
@@ -8981,11 +8981,14 @@ function pkAct(k,scroll){const r=PK.rows;if(!r.length)return;k=Math.max(0,Math.m
   if(PK.s)PK.s.setAttribute('aria-activedescendant',el.id);
   if(scroll!==false){const b=PK.box,t=el.offsetTop,bt=t+el.offsetHeight;if(t<b.scrollTop)b.scrollTop=t-4;else if(bt>b.scrollTop+b.clientHeight)b.scrollTop=bt-b.clientHeight+4;}}
 function pkStep(k,d){const r=PK.rows;let j=k;for(let n=0;n<r.length;n++){j+=d;if(j<0||j>=r.length)return k;if(!r[j].dis)return j;}return k;}
-function pkOpen(s){if(!pkOK(s))return;if(PK.s&&PK.s!==s)pkClose(false);pkMark(s);
-  if(document.activeElement!==s){try{s.focus({preventScroll:true});}catch(_){s.focus();}}
+/* touch: the select is never focused (iOS Safari opens its own picker whenever a select gets focus during a tap).
+   A field that had the keyboard up lets go of it, so the list is not hidden behind the keyboard. */
+function pkOpen(s,touch){if(!pkOK(s))return;if(PK.s&&PK.s!==s)pkClose(false);pkMark(s);PK.tch=!!touch;
+  if(touch){const a=document.activeElement;if(a&&a!==s&&a!==document.body&&a.blur&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))a.blur();}
+  else if(document.activeElement!==s){try{s.focus({preventScroll:true});}catch(_){s.focus();}}
   pkFill(s);const b=PK.box;b.hidden=false;PK.s=s;s.setAttribute('aria-expanded','true');s.setAttribute('aria-controls','pk-list');
   let k=PK.rows.findIndex(r=>r.i===s.selectedIndex);if(k<0)k=pkStep(-1,1);pkPlace();if(k>=0){pkAct(k,false);const el=PK.rows[k].el;b.scrollTop=Math.max(0,el.offsetTop-(b.clientHeight-el.offsetHeight)/2);}}
-function pkClose(focus){const s=PK.s,b=PK.box;PK.s=null;PK.act=-1;PK.q='';if(b){b.hidden=true;b.textContent='';}PK.rows=[];
+function pkClose(focus){const s=PK.s,b=PK.box;if(PK.tch){focus=false;PK.tch=false;}PK.s=null;PK.act=-1;PK.q='';if(b){b.hidden=true;b.textContent='';}PK.rows=[];
   if(s){s.setAttribute('aria-expanded','false');s.removeAttribute('aria-activedescendant');s.removeAttribute('aria-controls');
     if(focus&&s.isConnected){try{s.focus({preventScroll:true});}catch(_){}}}}
 function pkPick(i){const s=PK.s;if(!s)return;pkClose(true);if(i===s.selectedIndex||i<0||!s.options[i]||s.options[i].disabled)return;
@@ -8995,9 +8998,28 @@ function pkType(ch){clearTimeout(PK.qt);PK.q+=ch.toLowerCase();PK.qt=setTimeout(
   const look=(t,from)=>{for(let n=0;n<r.length;n++){const j=(from+n)%r.length;if(!r[j].dis&&r[j].txt.startsWith(t))return j;}return -1;};
   let j=same?look(q[0],start+1):look(q,start>=0&&q.length>1?start:start+1);if(j<0&&same)j=look(q,0);if(j>=0)pkAct(j);}
 /* mouse: open our list instead of the browser menu (preventDefault on mousedown stops the native menu) */
-document.addEventListener('mousedown',e=>{if(e.button!==0)return;const s=e.target&&e.target.closest?e.target.closest('select'):null;
+document.addEventListener('mousedown',e=>{if(e.button!==0)return;if(Date.now()-PK.tt<800){const s=e.target&&e.target.closest?e.target.closest('select'):null;if(s&&pkOK(s))e.preventDefault();return;}const s=e.target&&e.target.closest?e.target.closest('select'):null;
   if(s&&pkOK(s)){e.preventDefault();if(PK.s===s)pkClose(true);else pkOpen(s);return;}
   if(PK.s&&!(PK.box&&PK.box.contains(e.target)))pkClose(false);},true);
+/* touch (iOS Safari, Android Chrome): the phone opens its own picker when a tap ends on a select (it focuses the
+   select and sends the click). preventDefault on mousedown cannot stop that: on touch the mouse events come after the
+   picker is already on its way. So a tap is caught at touchend: cancelling touchend stops the focus, the mouse events and
+   the click, so the phone never shows its picker, and our list opens instead. touchstart / touchmove stay passive, so
+   a swipe that starts on a select still scrolls the page, and a swipe (finger moved, or the page scrolled) opens nothing.
+   A tap on the select's own <label> does the same. */
+function pkTouchSel(t){if(!t||!t.closest)return null;let s=t.closest('select');
+  if(!s){const l=t.closest('label');s=l&&l.control&&l.control.tagName==='SELECT'?l.control:null;}return s&&pkOK(s)?s:null;}
+document.addEventListener('touchstart',e=>{const s=e.touches.length===1?pkTouchSel(e.target):null;
+  PK.t0=s?{s,x:e.touches[0].clientX,y:e.touches[0].clientY,sx:scrollX,sy:scrollY}:null;},{capture:true,passive:true});
+document.addEventListener('touchmove',e=>{const t=PK.t0;if(!t)return;const p=e.touches[0];
+  if(e.touches.length>1||!p||Math.abs(p.clientX-t.x)>10||Math.abs(p.clientY-t.y)>10)PK.t0=null;},{capture:true,passive:true});
+document.addEventListener('touchcancel',()=>{PK.t0=null;},{capture:true,passive:true});
+document.addEventListener('touchend',e=>{const t=PK.t0;PK.t0=null;if(!t||e.touches.length||!e.cancelable)return;
+  const p=e.changedTouches[0],s=pkTouchSel(e.target);
+  if(s!==t.s||!p||Math.abs(p.clientX-t.x)>10||Math.abs(p.clientY-t.y)>10||Math.abs(scrollX-t.sx)>2||Math.abs(scrollY-t.sy)>2)return;
+  e.preventDefault();PK.tt=Date.now();if(PK.s===s)pkClose(false);else pkOpen(s,true);},{capture:true,passive:false});
+/* safety net: if a phone still hands focus to the select right after our tap, take it back so its picker cannot stay up */
+document.addEventListener('focusin',e=>{const s=e.target;if(s&&s.tagName==='SELECT'&&Date.now()-PK.tt<800&&pkOK(s)&&s.blur)s.blur();},true);
 document.addEventListener('touchstart',e=>{if(PK.s&&!(PK.box&&PK.box.contains(e.target))&&!(e.target.closest&&e.target.closest('select')===PK.s))pkClose(false);},{capture:true,passive:true});
 /* keyboard */
 window.addEventListener('keydown',e=>{const t=e.target;

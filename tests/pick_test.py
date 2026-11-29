@@ -193,6 +193,78 @@ with sync_playwright() as p:
     ok(r and all(x[0] >= 40 and x[1] == 'none' for x in r), 'budget line selects restyled, size kept ' + str(r))
     pg.close()
 
+    # ---------- 8. touch (iPhone / Android): only the app list opens, never the phone's own picker ----------
+    # The phone opens its picker when a tap ends on a select (focus + click). The tap must be cancelled at touchend:
+    # the select never gets focus, no mousedown/click reaches it, and a swipe that starts on a select still scrolls.
+    SPY = """s=>{window.__tk={foc:0,md:0,ck:0,te:[]};const e=document.querySelector(s);
+      e.addEventListener('focus',()=>__tk.foc++);e.addEventListener('mousedown',()=>__tk.md++);e.addEventListener('click',()=>__tk.ck++);
+      e.addEventListener('touchend',ev=>setTimeout(()=>__tk.te.push(ev.defaultPrevented),0));}"""
+    def swipe(pg, sel, dy):
+        r = pg.evaluate("s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.left+r.width/3,r.top+r.height/2]}", sel)
+        cdp = pg.context.new_cdp_session(pg)
+        x, y = r
+        cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
+        for k in range(1, 11):
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x, 'y': y - dy * k / 10}]})
+        cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+        pg.wait_for_timeout(300)
+    devs = [('iPhone 13', p.devices['iPhone 13']), ('Pixel 5', p.devices['Pixel 5'])]
+    for dn, dev in devs:
+        for dark in (False, True):
+            T = dn + (' dark ' if dark else ' ')
+            ctx = b.new_context(**dev, color_scheme='dark' if dark else 'light')
+            pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('dialog', lambda d: d.dismiss())
+            pg.add_init_script(INIT); pg.goto(URL + '#inputs'); pg.wait_for_timeout(900)
+            pg.evaluate(SPY, '#proj')
+            pg.tap('#proj'); pg.wait_for_timeout(250)
+            Li = pg.evaluate(LIST); tk = pg.evaluate("__tk")
+            ok(Li is not None and pg.evaluate(EXP, '#proj') == 'true', T + 'tap opens the app list')
+            ok(pg.evaluate("document.activeElement&&document.activeElement.id") != 'proj' and tk['foc'] == 0, T + 'tap never focuses the real select (no phone picker) ' + str(tk))
+            ok(tk['te'] == [True] and tk['md'] == 0 and tk['ck'] == 0, T + 'tap default cancelled: no mousedown/click reach the select ' + str(tk))
+            ok(pg.evaluate("document.querySelectorAll('#pk-list:not([hidden])').length") == 1, T + 'exactly one list open')
+            if dark: ok(Li is not None and Li['bg'] == pg.evaluate("getComputedStyle(document.querySelector('.top.h2 .ctxbar .btn')).backgroundColor"), T + 'list uses the card colour')
+            ok(Li is not None and Li['l'] >= 0 and Li['r'] <= Li['cw'] + 0.5 and Li['minh'] >= 44 and pg.evaluate(HS) <= 0, T + 'list inside the window, 44px options, no side scroll')
+            pg.tap('#proj'); pg.wait_for_timeout(200)
+            ok(pg.evaluate(LIST) is None and pg.evaluate("__tk.foc") == 0, T + 'second tap on the select closes the list, still no focus')
+            # pick by tap: change fires, value updates, focus is not handed back to the select (that would open the picker)
+            pg.evaluate("window.__pkev=[];const s=document.querySelector('#proj');['input','change'].forEach(t=>s.addEventListener(t,()=>__pkev.push(t)))")
+            pg.tap('#proj'); pg.wait_for_timeout(200)
+            to = pg.evaluate("[...document.querySelectorAll('#pk-list [role=option][aria-selected=false]')].map(o=>o.textContent.trim())[0]")
+            pg.locator('#pk-list [role=option][aria-selected=false]').first.tap(); pg.wait_for_timeout(600)
+            ok(pg.evaluate("__pkev") == ['input', 'change'], T + 'tap pick sends input then change ' + str(pg.evaluate("__pkev")))
+            ok(pg.evaluate("document.querySelector('#proj').selectedOptions[0].text").strip() == to, T + 'tap pick switches the project to ' + str(to))
+            ok(pg.evaluate("document.activeElement&&document.activeElement.tagName") != 'SELECT' and pg.evaluate(LIST) is None, T + 'after the pick the list is closed and no select has focus')
+            # tap outside closes
+            pg.tap('#proj'); pg.wait_for_timeout(200)
+            r = pg.evaluate("(()=>{const r=document.querySelector('#pk-list').getBoundingClientRect();return [Math.round(r.left+r.width/2),Math.min(innerHeight-60,Math.round(r.bottom+40))]})()")
+            pg.touchscreen.tap(r[0], r[1]); pg.wait_for_timeout(200)
+            ok(pg.evaluate(LIST) is None, T + 'tap outside closes the list')
+            # a swipe that starts on a select scrolls the page and opens nothing
+            sel = '#ven-sort'
+            pg.evaluate("location.hash='#vendors'"); pg.wait_for_timeout(600)
+            pg.evaluate("s=>{const e=document.querySelector(s);e.scrollIntoView({block:'center'});}", sel); pg.wait_for_timeout(200)
+            pg.evaluate(SPY, sel)
+            y0 = pg.evaluate("scrollY")
+            swipe(pg, sel, 160)
+            y1 = pg.evaluate("scrollY")
+            ok(y1 > y0 + 20, T + 'swipe starting on a select scrolls the page (%s -> %s)' % (y0, y1))
+            ok(pg.evaluate(LIST) is None and pg.evaluate("__tk.foc") == 0, T + 'swipe opens neither list nor picker')
+            pg.evaluate("s=>{document.querySelector(s).scrollIntoView({block:'center'})}", sel); pg.wait_for_timeout(200)
+            s0 = pg.evaluate("s=>document.querySelector(s).value", sel)
+            pg.tap(sel); pg.wait_for_timeout(200)
+            ok(pg.evaluate(LIST) is not None and pg.evaluate("__tk.foc") == 0, T + 'then a tap on the same select opens the list')
+            pg.locator('#pk-list [role=option][aria-selected=false]').first.tap(); pg.wait_for_timeout(400)
+            ok(pg.evaluate("s=>document.querySelector(s).value", sel) != s0, T + 'vendors sort changes by tap')
+            ctx.close()
+
+    # desktop after touch-capable code: mouse still focuses the select, keyboard still works from there
+    pg = page(b, 1300)
+    pg.click('#proj'); pg.wait_for_timeout(150)
+    ok(pg.evaluate(LIST) is not None and pg.evaluate("document.activeElement.id") == 'proj', 'desktop mouse: list opens and the select keeps focus (keyboard works)')
+    pg.keyboard.press('ArrowDown'); pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+    ok(pg.evaluate(LIST) is None and pg.evaluate("document.activeElement.id") == 'proj', 'desktop mouse then keyboard: Esc closes, focus stays')
+    pg.close()
+
     ok(not errs, 'no page errors ' + str(errs[:3]))
     b.close()
 print('%d passed, %d failed' % (P, F))
