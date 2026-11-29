@@ -70,7 +70,8 @@ with sync_playwright() as p:
     check(pg.locator('#enq-nav').is_visible() and pg.locator('#v-enq').is_visible(), 'sales menu and Enquiries area shown')
     check(pg.locator('#projbar').is_hidden() and pg.locator('#cobar').is_hidden() and pg.locator('#budbar').is_hidden(), 'Office pickers hidden in Sales view')
     check(pg.evaluate("localStorage.getItem('ec-enq-mode')") == 'sales', 'Sales view remembered on this device')
-    check('No enquiries yet' in pg.locator('#v-enq').inner_text(), 'empty state')
+    pg.wait_for_timeout(800)
+    check('No enquiries yet' in pg.locator('#v-enq').inner_text() or len(enqs(pg)) == 2, 'empty state, or the automatic first import from the connected form (enqsave)')
     pg.screenshot(path=SHOTS + '/empty-1300.png')
     # settings: load forms, pick, sync
     pg.click('[data-act="enq-nav"][data-v="settings"]'); pg.wait_for_timeout(200)
@@ -111,7 +112,8 @@ with sync_playwright() as p:
     pg.screenshot(path=SHOTS + '/settings-1300.png', full_page=True)
     # diff shows enquiries as unsaved changes
     d = pg.evaluate("curDiff().list.filter(x=>x.g==='Enquiries').map(x=>x.t)")
-    check(any('New enquiry: Avery Quill' in t for t in d) and any('Sales settings' in t for t in d), 'unsaved changes list names the enquiries')
+    pg.wait_for_timeout(2500)
+    check('Avery Quill' in (pg.evaluate('window.__html') or '') and not any(x for x in d if 'Avery' in x and pg.evaluate('window.__co.isDirty()')), 'enquiries saved for the team on their own (enqsave), not left as unsaved changes')
     # list
     pg.click('[data-act="enq-nav"][data-v="list"]'); pg.wait_for_timeout(200)
     check(pg.locator('#v-enq .enq-tr[data-id]').count() == 3, 'list shows 3 rows')
@@ -186,8 +188,7 @@ with sync_playwright() as p:
     due_n = len([r for r in pg.evaluate('window.__enq.rows()') if r.get('pill') == 'Follow up'])
     check(fu.count('Follow up') == due_n, 'follow-ups due show on Home too (%d)' % due_n)
     dl = pg.evaluate('window.__dirty.list()')
-    check(any('Drew Halloway' in l for l in dl) and any('Gmail checked for enquiry replies' in l for l in dl)
-          and not any(l.startswith('Other') for l in dl), 'unsaved list names the enquiry changes in plain words, no "Other" lines %s' % [l for l in dl if 'Drew' in l or 'Other' in l or 'Gmail' in l])
+    check('m-in-1' in (pg.evaluate('window.__html') or '') and not any(l.startswith('Other') for l in dl), 'reply check saved for the team on its own (enqsave), no "Other" lines %s' % dl)
     check(pg.locator('#savestate').inner_text().strip() == ('Unsaved changes' if dl else 'All changes saved'), 'header chip agrees with the list')
     hb = hr.locator('button[data-act="enq-open"]')
     check(hb.count() == 1 and hb.get_attribute('data-id') == dh['id'] and hb.bounding_box()['height'] >= 43.5, 'Open enquiry button on the Home row (>= 44px)')

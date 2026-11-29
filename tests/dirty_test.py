@@ -148,8 +148,8 @@ with sync_playwright() as p:
     def m_other(d): d['someNewThing'] = {'x': 1}
     q = with_draft(m_other, 'other'); listed(q, 'unknown saved part', 'changed'); q.close()
     def m_enq(d): d['enquiries'] = [{'id': 'eq1', 'name': 'Test Person', 'status': 'new', 'emails': [], 'notes': [], 'replies': []}]
-    q = with_draft(m_enq, 'enq'); listed(q, 'enquiry kept on this device', 'New enquiry: Test Person')
-    dl = q.evaluate('window.__dirty.list()')
+    q = with_draft(m_enq, 'enq'); billing_saved(q, 'enquiry kept on this device (enqsave)', lambda t: any(e.get('id') == 'eq1' for e in t.get('enquiries') or []))
+    dl = q.evaluate("(()=>{const B=JSON.parse(JSON.stringify(window.__co.store())),A=JSON.parse(JSON.stringify(B));A.enquiries=[];return diffStores(A,B).list.map(x=>x.g+' · '+x.t)})()")
     check(dl == ['Enquiries · New enquiry: Test Person'], 'enquiry: one plain line, no "Other" line %s' % dl); q.close()
     pg.close()
 

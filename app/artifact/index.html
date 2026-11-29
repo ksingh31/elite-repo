@@ -3529,6 +3529,27 @@ select.enq-in{padding:0 8px}
  .enq-mf .enq-btn,.enq-mf .enq-pri{flex:1}
 }
 @media print{.enq-vsw,.enq-nav{display:none!important}}
+/* ==== MODULE: enqsave ==== */
+/* enqsave: "Saving… / Saved · backed up / Couldn't save – Retry" line in the Sales view, Import + backup cards in Sales settings */
+.es-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-width:0}
+.es-row.es-end{justify-content:flex-end;margin-bottom:2px}
+.es-st{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;color:var(--mute);min-width:0;flex-wrap:wrap}
+.es-st .es-t{overflow-wrap:anywhere}
+.es-st.bad .es-t{color:var(--red);font-weight:600}
+.es-dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--teal)}
+.es-dot.run{background:transparent;border:2px solid var(--teal);border-right-color:transparent;animation:es-spin .9s linear infinite}
+.es-dot.bad,.es-dot.warn{background:var(--red)}
+@keyframes es-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.es-dot.run{animation:none;border-right-color:var(--teal)}}
+.es-st .es-retry{min-height:44px;min-width:44px;padding:0 14px;font-size:14px}
+.es-st .es-retry:focus-visible,.es-link:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.es-card .enq-btn{white-space:normal;text-align:left;height:auto;min-height:44px}
+.es-bkline{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;overflow-wrap:anywhere;margin:8px 0}
+.es-link{color:var(--teal);font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+.es-when{color:var(--mute)}
+.es-note{flex-basis:100%;color:var(--mute)}
+.es-note.bad{color:var(--red)}
+.es-imp{overflow-wrap:anywhere}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -11003,6 +11024,460 @@ function dfSync(){if(!dirty||restoreMark)return;let n=1;try{n=curDiff().list.len
     const d=bt.querySelector('[data-act="ch-discard"]');if(d&&restoreMark)d.textContent='Undo restore';}}catch(e){console.error(e);}
   return r;};}
 try{window.__dirty={list:()=>curDiff().list.map(x=>x.g+' · '+x.t),dirty:()=>dirty,same:()=>dfSame(migrate(JSON.parse(PRISTINE)),store)};}catch(_){}
+/* ==================== MODULE: enqsave ==================== */
+/* enqsave: enquiries (Sales view) save for the team on their own and back up to a Google Sheet the app makes itself.
+   1. Enquiry-only save, same path as invsave: the last team copy (PRISTINE) with only store.enquiries, store.salesSettings and
+      store.emailTemplates.sales replaced. Other unsaved changes stay unsaved on this device. Runs after every enquiry change:
+      at once after an email is sent, ~0.35 s after other changes, 2 s after the last key while typing. One publish at a time
+      across the app (shares a lock with the invsave publish; Save for team / item types wait for it).
+   2. Discard keeps the enquiries. A sent email is also kept in a local pending record until a save holds it, so it is put
+      back even if the device copy is lost (failed save + reload, Discard of a restore point, ...).
+   3. After each save: the "Enquiries backup" sheet (in a "Sales" folder inside the calculator backup folder, made by this
+      module) is rewritten: Enquiries, Emails sent, Replies, Status history, Read me. Queued and coalesced, resumes after a
+      reload, Retry on failure. Only the sheet this module made (or found in its own folder with its own Read me) is written.
+   4. Typeform: full import with paging (newest first, until = oldest - 1 s), dedupe by response id, all answers kept,
+      Typeform "field_*" + "all_responses" result shape read with question titles. Automatic when the list is empty.
+   5. Status history (additive): store.enquiries[].statusHistory [{at,from,to,by,why,noteId}].
+   Data written (additive only): enquiries[].statusHistory, salesSettings.backup {folder,sheet}, salesSettings.importedAt/importN. */
+const ES_RE='ec-es-reopen',ES_LSK='ec-es',ES_PK='ec-es-pend',ES_TYPE=2000,ES_SOON=350,ES_WIN=120000;
+const ES_FOLDER='Sales',ES_SHEET='Enquiries backup',ES_DIR='application/vnd.google-apps.folder',ES_SS='application/vnd.google-apps.spreadsheet';
+const ES_TABS=['Enquiries','Emails sent','Replies','Status history','Read me'],ES_MAXC=45000,ES_OLD=30;
+/* Typeform questions are matched to enquiry fields by their wording (no form or field ids are built in).
+   Two extra fields (additive on each enquiry): lotStatus and heardAbout. */
+const ES_EXTRA=[['lotStatus','Lot status'],['heardAbout','How they heard about us']];
+const esAllF=()=>ENQ_FIELDS.concat(ES_EXTRA);
+// order matters: a question used by one field is not used again (e.g. "Where is the lot?" is the address when there is no area question)
+const ES_RULES=[['email',/e-?mail/i],['phone',/phone|mobile|\bcell\b|\btel\b/i],['name',/^name$|full.?name|your name|\bname\b/i],['budget',/budget|spend|price|cost/i],
+  ['timeline',/\bwhen\b|timeline|time.?frame|\bstart|timing/i],['address',/communit|\bareas?\b|neighbou?rhood|address|street|location|suburb|city|\bwhere\b/i],
+  ['lotStatus',/\blot\b|\bland\b/i],['heardAbout',/hear about|heard|find us|found us|referr|how did you/i],
+  ['message',/message|tell us|detail|comment|anything|notes|question|describe/i],['projectType',/custom home|renovat|project|build|\btype\b|kind|service|looking for|interested/i]];
+// questions [{key,title,type,value?}] -> {field: question key}, by wording (and by the answer when there is one)
+function esGuessMap(qs,fixed){const out={},used=new Set(Object.values(fixed||{}));const txt=q=>String(q.title||'')+' '+String(q.key||'').replace(/^field_/,'');
+  const free=q=>!used.has(q.key)&&q.type!=='hidden';const take=(f,q)=>{if(q&&!out[f]&&!(fixed&&fixed[f])){out[f]=q.key;used.add(q.key);}};
+  const fn=qs.find(q=>free(q)&&/first.?name/i.test(txt(q))),ln=qs.find(q=>free(q)&&/last.?name|surname/i.test(txt(q)));
+  if(fn&&!(fixed&&fixed.name)){out.name=fn.key;used.add(fn.key);if(ln){out.nameLast=ln.key;used.add(ln.key);}}
+  ES_RULES.forEach(([f,re])=>{if(out[f]||(fixed&&fixed[f]))return;let q=null;
+    if(f==='email')q=qs.find(x=>free(x)&&x.type==='email')||qs.find(x=>free(x)&&re.test(txt(x)))||qs.find(x=>free(x)&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(x.value||'')));
+    else if(f==='phone')q=qs.find(x=>free(x)&&x.type==='phone_number')||qs.find(x=>free(x)&&re.test(txt(x)));
+    else if(f==='message')q=qs.find(x=>free(x)&&x.type==='long_text')||qs.find(x=>free(x)&&re.test(txt(x)));
+    else q=qs.find(x=>free(x)&&re.test(txt(x)));take(f,q);});
+  return out;}
+// the field map actually used: what the user picked, the rest by wording
+function esEffMap(S,qs){const fixed={},fm=S.fieldMap||{},S2=k=>String(k||'').toLowerCase();
+  esAllF().forEach(([f])=>{const v=fm[f];if(!v)return;const q=qs.find(x=>x.key===v)||qs.find(x=>S2(x.title)===S2(v))||qs.find(x=>S2(x.key)===S2(v));if(q)fixed[f]=q.key;});
+  return Object.assign(esGuessMap(qs,fixed),fixed);}
+function esMapAns(ans,S){const m=esEffMap(S,ans),out={},val=k=>{const a=ans.find(x=>x.key===k);return a?a.value:'';};
+  esAllF().forEach(([f])=>{if(m[f])out[f]=val(m[f]);});if(m.nameLast&&out.name)out.name=[out.name,val(m.nameLast)].filter(Boolean).join(' ');return out;}
+// no form picked yet: when Typeform has exactly one form, it is picked (and saved)
+function esPickOne(){const S=enqSet();if(S.formId)return false;const L=S.forms||[];if(L.length!==1)return false;
+  const W=enqSetW();W.formId=L[0].id;W.formName=L[0].name;W.fields=[];persist();ES.msg.forms='Your form “'+L[0].name+'” was picked. It is the only form in your Typeform account.';return true;}
+{const esLF0=enqLoadForms;enqLoadForms=async function(){const r=await esLF0.apply(this,arguments);try{if(esPickOne())enqDraw();}catch(e){console.error(e);}return r;};}
+{const esAu0=enqAuto;enqAuto=function(){if(!ES.auto&&enqIsSales()&&enqHasMcp()&&!ESS.formTried&&!enqSet().formId){ESS.formTried=true;
+    (async()=>{try{await enqLoadForms();}catch(_){}esAu0();})();return;}return esAu0.apply(this,arguments);};}
+try{ENQ_KW.statusHistory='status history';ENQ_KW.lotStatus='lot status';ENQ_KW.heardAbout='how they heard about us';}catch(e){console.error(e);}
+const ESS={formTried:false,st:'idle',err:'',tm:null,runP:null,again:false,pendAt:null,typeAt:0,mute:0,savedK:null,savedV:'',retryN:0,retryTm:null,
+  bk:'',bkErr:'',bkRun:false,bkNext:null,bkNote:'',lastHash:'',imp:false,impMsg:''};
+let esOk=null,esLockP=Promise.resolve();
+const esSleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- what is saved ---------- */
+const esPart=s=>({enquiries:s?s.enquiries:undefined,salesSettings:s?s.salesSettings:undefined,sales:s&&s.emailTemplates?s.emailTemplates.sales:undefined});
+const esJ=s=>JSON.stringify(esPart(s));
+function esSavedJ(){if(ESS.savedK!==PRISTINE){ESS.savedK=PRISTINE;try{ESS.savedV=esJ(migrate(JSON.parse(PRISTINE)));}catch(_){ESS.savedV='';}}return ESS.savedV;}
+const esChanged=()=>esJ(store)!==esSavedJ();
+const esCan=()=>!!artifact&&!restoreMark;
+const esIdle=()=>new Promise(res=>{const t0=Date.now();(function w(){if(!saving||Date.now()-t0>180000)return res();setTimeout(w,150);})();});
+const esQuiet=fn=>{ESS.mute++;try{return fn();}finally{ESS.mute--;}};
+function esLs(){try{const o=JSON.parse(localStorage.getItem(ES_LSK)||'{}');return o&&typeof o==='object'?o:{};}catch(_){return {};}}
+function esLsSet(o){try{localStorage.setItem(ES_LSK,JSON.stringify(Object.assign(esLs(),o)));}catch(_){}}
+// one publish at a time in this window (the client-invoice save takes the same lock)
+function esLock(fn){const p=esLockP.then(()=>fn());esLockP=p.then(()=>{},()=>{});return p;}
+try{if(typeof isPublish==='function'){const esIP0=isPublish;isPublish=function(){const a=arguments,t=this;return esLock(()=>esIP0.apply(t,a));};}}catch(e){console.error(e);}
+
+/* ---------- schedule ---------- */
+function esSoon(ms){if(!esCan()||!esChanged())return;clearTimeout(ESS.tm);
+  const base=ms==null?(ESS.imp?3000:ES_SOON):ms,wait=Math.max(base,ESS.typeAt+ES_TYPE-Date.now());
+  ESS.tm=setTimeout(()=>{ESS.tm=null;if(Date.now()-ESS.typeAt<ES_TYPE-50){esSoon();return;}esRun();},Math.max(0,wait));
+  if(ESS.st!=='saving')ESS.st='wait';esPaint();}
+function esRun(){clearTimeout(ESS.tm);ESS.tm=null;if(ESS.runP){ESS.again=true;return ESS.runP;}
+  let done;const p=new Promise(r=>{done=r;});ESS.runP=p;
+  (async()=>{let ok=true;try{do{ESS.again=false;if(!esChanged())break;ok=await esLock(()=>esPublish());}while(ESS.again&&ok);}catch(e){ok=false;console.error(e);}
+    finally{ESS.runP=null;}
+    if(ok&&esChanged())esSoon();else if(ok&&(ESS.st==='wait'||ESS.st==='saving'))ESS.st='saved';
+    if(!ok&&ESS.st==='fail')esRetryLater();esPaint();done(ok);})();
+  return p;}
+async function esSaveNow(){clearTimeout(ESS.tm);ESS.tm=null;if(!esCan())return false;
+  if(ESS.runP){ESS.again=true;try{await ESS.runP;}catch(_){}}if(!esChanged())return true;return esRun();}
+// a failed save tries again on its own (network back, a moment later); view-only and conflicts do not
+function esRetryLater(){if(/view this calculator|same time/.test(ESS.err))return;clearTimeout(ESS.retryTm);const n=Math.min(ESS.retryN++,5);
+  ESS.retryTm=setTimeout(()=>{if(ESS.st==='fail'&&esChanged())esRun();},[5e3,15e3,3e4,6e4,12e4,3e5][n]);}
+addEventListener('online',()=>{if(ESS.st==='fail'&&esChanged())esRun();});
+
+/* ---------- the enquiry-only publish ---------- */
+function esDraftAt(base){try{localStorage.setItem('ec-calc5',JSON.stringify({base,data:{...store,savedAt:base},at:draftAt||new Date().toISOString(),restore:restoreMark}));}catch(_){}}
+async function esPublish(){if(!esCan())return false;
+  if(saving){ESS.st='saving';esPaint();await esIdle();}
+  if(!esChanged())return true;
+  let base;try{base=migrate(JSON.parse(PRISTINE));}catch(_){ESS.st='fail';ESS.err='The last team copy could not be read.';esPaint();return false;}
+  const P=esPart(store);
+  if(P.enquiries!==undefined)base.enquiries=structuredClone(P.enquiries);
+  if(P.salesSettings!==undefined)base.salesSettings=structuredClone(P.salesSettings);
+  if(P.sales!==undefined)base.emailTemplates=Object.assign({},base.emailTemplates&&typeof base.emailTemplates==='object'?base.emailTemplates:{},{sales:structuredClone(P.sales)});
+  const savedAt=new Date().toISOString(),json=JSON.stringify({...base,savedAt}).replace(/</g,'\\u003c');
+  const same=JSON.stringify({...store,savedAt:0})===JSON.stringify({...base,savedAt:0});
+  ESS.st='saving';ESS.err='';esPaint();
+  // if the host reloads the page from the new HTML, the device copy must already point at the new save
+  ESS.pendAt=savedAt;try{if(same)localStorage.removeItem('ec-calc5');else esDraftAt(savedAt);}catch(_){}
+  const bk0=esLs().bkPend||null;esLsSet({bkPend:savedAt});esNote(savedAt);
+  try{await artifact.publish(TEMPLATE.replace(/(<script id="store" type="application\/json">)[\s\S]*?(<\/script>)/,(_,x,y)=>x+json+y));}
+  catch(err){ESS.pendAt=null;esLsSet({bkPend:bk0});esForget();const c=String(err&&(err.code||err.message)||'');
+    esQuiet(()=>persist());// the device copy goes back on the old save: the change stays an unsaved change
+    ESS.st='fail';ESS.err=/not_granted|not_writer/.test(c)?'You can view this calculator but not save it. Ask the owner for edit access.':/conflict/.test(c)?'Someone saved at the same time. The page reloads to their version.':'Couldn\u2019t save the enquiries for the team. They are kept on this device and saved again in a moment.';
+    esPaint();status(ESS.err,'warn');return false;}
+  ESS.pendAt=null;PRISTINE=json;_dc={k:null,v:null};store.savedAt=savedAt;
+  const now=JSON.stringify({...store,savedAt:0})===JSON.stringify({...base,savedAt:0});
+  if(now){dirty=false;try{localStorage.removeItem('ec-calc5');localStorage.removeItem('ec-calc5-stale');}catch(_){}markDirty();}else esQuiet(()=>persist());
+  ESS.st='saved';ESS.retryN=0;clearTimeout(ESS.retryTm);
+  try{esPendClear(base);esNote(savedAt);}catch(_){}
+  esBackup(base);esPaint();return true;}
+
+/* ---------- every enquiry change is saved ---------- */
+function esAfterPersist(){if(ESS.mute)return;if(ESS.pendAt)esDraftAt(ESS.pendAt);if(esChanged())esSoon();}
+{const esP0=persist;persist=function(){const r=esP0.apply(this,arguments);try{esAfterPersist();}catch(e){console.error(e);}return r;};}
+{const esPC0=persistClean;persistClean=function(){const r=esPC0.apply(this,arguments);try{esAfterPersist();}catch(e){console.error(e);}return r;};}
+// typing in an enquiry, the settings or a template: wait until 2 s after the last key
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#v-enq'))return;
+  if(t.matches('input:not([type=checkbox]):not([type=date]):not([type=search]),textarea')&&t.matches('[data-enq],[data-set],[data-tpl],[data-map],#enq-note')){ESS.typeAt=Date.now();if(ESS.tm)esSoon();}},true);
+// Save for team / item types: wait for an enquiry save that is on its way
+{const esST0=saveTeam;saveTeam=async function(){if(ESS.runP){try{await ESS.runP;}catch(_){}}clearTimeout(ESS.tm);ESS.tm=null;
+  const r=await esST0.apply(this,arguments);
+  if(r===true){ESS.st='saved';try{const b=migrate(JSON.parse(PRISTINE));if((b.enquiries||[]).length)esBackup(b);}catch(_){}esPaint();}return r;};}
+try{if(typeof saveTypes==='function'){const esTy0=saveTypes;saveTypes=async function(){if(ESS.runP){try{await ESS.runP;}catch(_){}}return esTy0.apply(this,arguments);};}}catch(e){console.error(e);}
+window.addEventListener('beforeunload',e=>{if(ESS.runP||ESS.tm){e.preventDefault();e.returnValue='';}});
+
+/* ---------- a sent email is never lost ---------- */
+function esPend(){try{const o=JSON.parse(localStorage.getItem(ES_PK)||'{}');return o&&typeof o==='object'?o:{};}catch(_){return {};}}
+function esPendPut(o){try{if(Object.keys(o).length)localStorage.setItem(ES_PK,JSON.stringify(o));else localStorage.removeItem(ES_PK);}catch(_){}}
+function esPendAdd(e){const o=esPend();o[e.id]=JSON.parse(JSON.stringify(e));esPendPut(o);}
+// dropped once a team save holds every email of the record
+function esPendClear(base){const o=esPend();let ch=false;
+  Object.keys(o).forEach(id=>{const b=(base.enquiries||[]).find(x=>x.id===id),have=new Set(((b&&b.emails)||[]).map(m=>m.id));
+    if(b&&(o[id].emails||[]).every(m=>have.has(m.id))){delete o[id];ch=true;}});if(ch)esPendPut(o);}
+function esPendRestore(){const o=esPend(),ids=Object.keys(o);if(!ids.length)return 0;let n=0;
+  ids.forEach(id=>{const snap=o[id];if(!snap||typeof snap!=='object')return;const e=enqGet(id);
+    if(!e){enqArr().push(JSON.parse(JSON.stringify(snap)));n+=(snap.emails||[]).length||1;return;}
+    enqFix(e);const have=new Set(e.emails.map(m=>m.id));let k=0;
+    (snap.emails||[]).forEach(m=>{if(m&&!have.has(m.id)){e.emails.push(m);k++;}});
+    if(k){e.emails.sort((a,b)=>String(a.at||'').localeCompare(String(b.at||'')));if(e.draft&&e.draft.at&&e.emails.some(m=>m.at>e.draft.at))delete e.draft;n+=k;}});
+  if(n){persist();status(n+' sent email'+(n===1?' was':'s were')+' not saved for the team yet. '+(n===1?'It was':'They were')+' put back on the enquiry and '+(esCan()?'saved now.':'kept on this device.'),'ok');}
+  return n;}
+{const esGo0=enqComposeGo;enqComposeGo=async function(){const id=enqC&&enqC.id,e0=id&&enqGet(id),n=e0?(e0.emails||[]).length:0;const r=await esGo0.apply(this,arguments);
+  try{const e=id&&enqGet(id);if(e&&(e.emails||[]).length>n){esPendAdd(e);esSaveNow();}}catch(er){console.error(er);}return r;};}
+
+/* ---------- Discard keeps the enquiries ---------- */
+{const esD0=discard;discard=function(){const keep=esCan()?structuredClone(esPart(store)):null;const r=esD0.apply(this,arguments);
+  try{let kept=false;
+    if(keep&&JSON.stringify(keep)!==esSavedJ()){if(keep.enquiries!==undefined)store.enquiries=keep.enquiries;if(keep.salesSettings!==undefined)store.salesSettings=keep.salesSettings;
+      if(keep.sales!==undefined)store.emailTemplates=Object.assign({},store.emailTemplates&&typeof store.emailTemplates==='object'?store.emailTemplates:{},{sales:keep.sales});kept=true;}
+    // a project made from an enquiry and never saved is gone now: the enquiry stays Won, its link is cleared with a note
+    enqList().forEach(e=>{if(e.convertedProjectId&&!store.projects.some(p=>p.id===e.convertedProjectId)){e.convertedProjectId='';enqNote(e,'The project made from this enquiry was discarded before it was saved for the team. Use Convert to project to make it again.','status');kept=true;}});
+    const back=esPendRestore();
+    if(kept){persist();const bil=typeof isChanged==='function'&&isChanged();status('Changes discarded. '+(bil?'Client invoices and enquiries are':'Enquiries are')+' saved on their own, so they were kept.');}
+    else if(back)void 0;
+    if(enqIsSales())enqDraw();}catch(e){console.error(e);}
+  return r;};}
+
+/* ---------- convert to project: the enquiry is saved now, the project follows Save for team ---------- */
+function esToast(re,t){document.querySelectorAll('#toasts .toast span').forEach(sp=>{if(re.test(sp.textContent))sp.textContent=t;});}
+{const esCv0=enqConvert;enqConvert=function(id){const e=enqGet(id),had=!!(e&&e.convertedProjectId&&store.projects.some(p=>p.id===e.convertedProjectId));const r=esCv0.apply(this,arguments);
+  try{const x=enqGet(id),p=x&&x.convertedProjectId&&store.projects.find(q=>q.id===x.convertedProjectId);
+    if(!had&&p&&esCan())esToast(/made and linked/,'Project "'+p.name+'" made and linked. The enquiry is saved. The new project is an unsaved change: fill in its numbers, then click Save for team.');}catch(er){console.error(er);}
+  return r;};}
+{const esAS0=enqAddSave;enqAddSave=function(){const r=esAS0.apply(this,arguments);if(esCan())esToast(/ Save for team so everyone sees it\.$/,'Enquiry added. It saves for the team on its own.');return r;};}
+
+/* ---------- status history ---------- */
+function esBy(st,why){if(enqC&&enqC.busy)return 'Email sent';if(st==='quiet'&&/^no reply for/.test(why||''))return 'Daily check';if(why==='project made')return 'Convert to project';return 'By hand';}
+{const esS0=enqStatus;enqStatus=function(e,st,why){const o=e?(e.status||'new'):'';const r=esS0.apply(this,arguments);
+  try{if(e&&o!==st&&e.status===st){if(!Array.isArray(e.statusHistory))e.statusHistory=[];const n=(e.notes||[]).slice(-1)[0];
+    e.statusHistory.push({at:new Date().toISOString(),from:o,to:st,by:esBy(st,why),why:why||'',noteId:n&&n.kind==='status'?n.id:''});}}catch(er){console.error(er);}
+  return r;};}
+
+/* ---------- Typeform: result shape with field_* keys and all_responses ---------- */
+const esNm=s=>String(s==null?'':s).replace(/\s+/g,' ').trim().toLowerCase();
+function esSections(t){const out=[];String(t||'').split(/^#{2,3}[ \t]+/m).forEach((ch,i)=>{if(!ch.trim())return;const k=ch.indexOf('\n');const q=(k<0?ch:ch.slice(0,k)).trim(),a=(k<0?'':ch.slice(k+1)).trim();
+  if(q&&(i>0||/^#{2,3}[ \t]/.test(String(t).trimStart())))out.push({q,a});});return out;}
+const esIsTF=rec=>!!(rec&&typeof rec==='object'&&!Array.isArray(rec.answers)&&(typeof rec.all_responses==='string'||Object.keys(rec).some(k=>/^field_/.test(k))));
+function esNormTF(rec){const val=v=>Array.isArray(v)?v.filter(z=>z!=null&&typeof z!=='object').join(', '):v!=null&&typeof v!=='object'?String(v):'';
+  const keys=Object.keys(rec).filter(k=>/^field_/.test(k)&&val(rec[k])!=='');const secs=esSections(rec.all_responses),used=new Set(),ans=[];
+  const mk=(k,title)=>{const v=val(rec[k]);return {key:k,title:title||k,type:/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)?'email':'',value:v};};
+  secs.forEach(s=>{const k=keys.find(x=>!used.has(x)&&esNm(val(rec[x]))===esNm(s.a));if(k){used.add(k);ans.push(mk(k,s.q));s.hit=true;}});
+  keys.forEach(k=>{if(!used.has(k)){used.add(k);ans.push(mk(k));}});
+  // answers only in all_responses (no field key or a different format) are kept too, once
+  secs.forEach(s=>{if(s.hit||!s.a||ans.some(a=>esNm(a.title)===esNm(s.q)))return;ans.push({key:'q.'+esNm(s.q).replace(/[^a-z0-9]+/g,'_').slice(0,40),title:s.q,type:'',value:s.a});});
+  if(rec.hidden&&typeof rec.hidden==='object')Object.keys(rec.hidden).forEach(k=>{if(val(rec.hidden[k]))ans.push({key:'hidden.'+k,title:k,type:'hidden',value:val(rec.hidden[k])});});
+  const id=String(rec.response_id||rec.responseId||rec.id||rec.token||'');const at=rec.submitted_at||rec.submittedAt||rec.landed_at||'';
+  return {responseId:id,createdAt:at&&!isNaN(new Date(at))?new Date(at).toISOString():'',answers:ans};}
+{const esN0=enqNorm;enqNorm=function(rec){try{if(esIsTF(rec))return esNormTF(rec);}catch(e){console.error(e);}return esN0.apply(this,arguments);};}
+// an empty page ({responses:[]}) is not a response
+{const esR0=enqRecs;enqRecs=function(){return (esR0.apply(this,arguments)||[]).filter(r=>r&&typeof r==='object'&&Object.keys(r).some(k=>r[k]!=null&&r[k]!==''&&(typeof r[k]!=='object'||(k==='answers'&&Array.isArray(r[k])&&r[k].length)||(Array.isArray(r[k])&&r[k].length&&r[k].every(z=>typeof z!=='object')))));};}
+function esTotal(x){let t=0;const walk=(v,d)=>{if(d>5||!v||typeof v!=='object')return;if(Array.isArray(v)){v.forEach(z=>walk(z,d+1));return;}
+  ['total_items','totalItems','total'].forEach(k=>{if(typeof v[k]==='number'&&v[k]>t)t=v[k];});Object.keys(v).forEach(k=>{if(v[k]&&typeof v[k]==='object'&&!/^(answers|definition)$/.test(k))walk(v[k],d+1);});};walk(x,0);return t;}
+const esRid=N=>{if(N.responseId)return N.responseId;try{return 'h'+JSON.stringify(N.answers.map(a=>a.value)).split('').reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7);}catch(_){return '';}};
+function esRaw(rec,N){let json='';try{json=JSON.stringify(rec);if(json.length>8000)json=json.slice(0,8000);}catch(_){}return {answers:N.answers,json};}
+function esMakeFrom(rec,N,rid,S,imp){const f=esMapAns(N.answers,S);
+  const e=enqMake(Object.assign({source:'typeform',responseId:rid,createdAt:N.createdAt||new Date().toISOString(),raw:esRaw(rec,N)},f));
+  ES_EXTRA.forEach(([k])=>{e[k]=f[k]||'';});
+  if(!e.name)e.name=e.email||'Website enquiry';
+  // an old answer from a full import is not a follow-up due today
+  if(imp&&N.createdAt&&enqDiff(enqDay(N.createdAt),enqToday())>ES_OLD)e.nextFollowUp='';
+  return e;}
+// an enquiry already here: fill in only what is missing (more form answers, empty fields)
+function esUpdate(e,N,rec,S){let ch=false;const n0=e.raw&&Array.isArray(e.raw.answers)?e.raw.answers.length:0;
+  if(N.answers.length>n0){e.raw=Object.assign({},e.raw||{},esRaw(rec,N));ch=true;}
+  const f=esMapAns(N.answers,S);esAllF().forEach(([k])=>{if(!e[k]&&f[k]){e[k]=f[k];ch=true;}});return ch;}
+function esImpPaint(){const t=ESS.impMsg;document.querySelectorAll('#v-enq .es-imp').forEach(p=>{p.textContent=t;p.hidden=!t;});
+  document.querySelectorAll('#v-enq .enq-msg[role="status"]').forEach(p=>{if(/^Import(ing|ed) /.test(p.textContent))p.textContent=ES.msg.sync;});}
+async function esPull(o){o=o||{};const imp=!!o.imp;
+  if(ES.busy.sync)return;
+  if(!enqHasMcp()){ES.zap=false;ES.msg.sync='Connectors are not available here, so nothing was synced.';if(imp)ESS.impMsg=ES.msg.sync;enqDraw();return;}
+  const S=enqSet();
+  if(!S.formId){ES.msg.sync='Pick your Typeform form in Sales settings first.';if(!o.auto)status(ES.msg.sync,'warn');enqDraw();return;}
+  ES.busy.sync=true;ESS.imp=imp;ES.msg.sync=imp?'Importing from Typeform…':'';ESS.impMsg=imp?ES.msg.sync:'';enqDraw();
+  let since='';if(!imp&&S.lastSync){const d=new Date(new Date(S.lastSync).getTime()-2*864e5);if(!isNaN(d))since=d.toISOString().slice(0,19)+'Z';}
+  const have=new Map(enqList().filter(e=>e.responseId).map(e=>[e.responseId,e])),W=enqSetW(),known=new Map((W.fields||[]).map(f=>[f.key,f]));
+  let until='',added=0,upd=0,total=0,err='',nc=false;const seen=new Set();
+  for(let pg=0;pg<200;pg++){const params={formId:S.formId,size:imp?1000:200};if(since)params.since=since;if(until)params.until=until;
+    let r;try{r=await mcp.callTool('Zapier','execute_zapier_read_action',{selected_api:'TypeformCLIAPI',action:'lookup_responses',params});}
+    catch(e){err=enqErr(e);nc=enqNotConn(err);break;}
+    const x=enqUnwrap(r),recs=enqRecs(x);
+    if(x&&typeof x==='object'&&!Array.isArray(x)&&(x.error||x.isError)&&!recs.length){err=enqErr(x.error||x.message||'error');nc=enqNotConn(err);break;}
+    ES.zap=true;enqZapOk=true;total=Math.max(total,esTotal(x));
+    let fresh=0,oldest='';
+    recs.forEach(rec=>{const N=enqNorm(rec),rid=esRid(N);if(!rid||seen.has(rid))return;seen.add(rid);fresh++;
+      if(N.createdAt&&(!oldest||N.createdAt<oldest))oldest=N.createdAt;
+      N.answers.forEach(a=>{const k=known.get(a.key);if(!k||k.title===k.key&&a.title&&a.title!==a.key)known.set(a.key,{key:a.key,title:a.title||a.key});});
+      const ex=have.get(rid);if(ex){if(esUpdate(ex,N,rec,S))upd++;return;}
+      const e=esMakeFrom(rec,N,rid,S,imp);have.set(rid,e);enqArr().push(e);added++;});
+    W.fields=[...known.values()].slice(0,120);
+    if(imp){ES.msg.sync=ESS.impMsg='Imported '+seen.size+(total?' of '+total:'')+'…';esImpPaint();}
+    if(fresh)persist();// kept (and saved) page by page
+    if(!recs.length||!fresh||!oldest||(total&&seen.size>=total))break;
+    const nu=new Date(new Date(oldest).getTime()-1000).toISOString().slice(0,19)+'Z';if(nu===until)break;until=nu;}
+  ES.busy.sync=false;ESS.imp=false;
+  if(err&&!seen.size){if(nc){ES.zap=false;ES.msg.sync='Typeform is not connected in Zapier, so nothing was synced.';}
+    else ES.msg.sync='Typeform sync did not work ('+err.slice(0,140)+'). Nothing was changed. Try again.';
+    ESS.impMsg=imp?ES.msg.sync:'';enqDraw();if(!o.auto)status(ES.msg.sync,'warn');return;}
+  if(err){persist();ES.msg.sync=(imp?'Imported '+seen.size+(total?' of '+total:'')+' so far.':added+' new enquir'+(added===1?'y':'ies')+' added so far.')+' Typeform stopped answering ('+err.slice(0,100)+'). Press '+(imp?'Import':'Sync now')+' again to get the rest. Nothing is added twice.';
+    ESS.impMsg=imp?ES.msg.sync:'';enqDraw();status(ES.msg.sync,'warn');return added;}
+  const now=new Date().toISOString();W.lastSync=now;W.lastSyncN=added;if(imp){W.importedAt=now;W.importN=seen.size;}
+  persist();
+  ES.msg.sync=imp?(added?added+' enquir'+(added===1?'y':'ies')+' imported from Typeform'+(upd?', '+upd+' filled in':'')+'.':'All '+seen.size+' Typeform answers are already here. Nothing was added twice.'+(upd?' '+upd+' filled in.':''))
+    :added?added+' new enquir'+(added===1?'y':'ies')+' added from Typeform.':'No new enquiries. Everything from Typeform is already here.';
+  ESS.impMsg=imp?ES.msg.sync:'';enqDraw();if(!o.auto||added)status(ES.msg.sync,'ok');return added;}
+// the first sync with an empty list is the full import
+enqSync=function(o){o=Object.assign({},o||{});const S=enqSet();if(o.imp===undefined)o.imp=!enqList().length&&!S.importedAt;return esPull(o);};
+
+/* ---------- Google Drive: the Sales folder and the Enquiries backup sheet ---------- */
+const esPay=r=>(r&&r.payload)||{};
+const esFiles=r=>{const p=esPay(r);return p.files||(p.content&&p.content.files)||[];};
+const esQ=s=>String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+async function esList(parent,title,mime){const r=await mcp.callTool('Google Drive','search_files',{query:"parentId = '"+esQ(parent)+"' and title = '"+esQ(title)+"' and trashed = false and mimeType = '"+mime+"'",pageSize:10,excludeContentSnippets:true});
+  return esFiles(r).filter(f=>f&&f.id).map(f=>String(f.id));}
+async function esMake(parent,title,mime){const r=await mcp.callTool('Google Drive','create_file',{title,contentMimeType:mime,parentId:parent});const p=esPay(r),id=p.id||(p.content&&p.content.id);
+  if(!id)throw {code:'Google Drive did not make \u201c'+title+'\u201d'};return String(id);}
+// a sheet found in the Sales folder is used only if it is this module's own (its Read me says so)
+async function esMine(id){try{const r=await mcp.callTool('Google Sheets','get_values',{spreadsheetId:id,range:"'Read me'!A1"});const v=vals(r);return !!(v[0]&&v[0][0]===ES_SHEET);}catch(_){return false;}}
+function esTaken(id){if(!id||id===BACKUP_FOLDER)return true;try{if((store.budgets||[]).some(b=>b.sheetId===id)||store.coSheet===id)return true;
+  const d=store.billing&&store.billing.settings&&store.billing.settings.drive;if(d&&(d.sheet===id||d.folder===id||d.pdfs===id))return true;
+  if(typeof iaOk!=='undefined'&&iaOk&&(iaOk.sheet===id||iaOk.folder===id||iaOk.pdfs===id))return true;}catch(_){}return false;}
+function esStored(){const s=store.salesSettings&&store.salesSettings.backup;const l=esLs().ids||{};return s&&typeof s==='object'&&s.sheet?Object.assign({},s):Object.assign({},l);}
+async function esIds(){if(esOk)return esOk;const D=esStored(),L=esLs();let folder='',sheet='',remade=false;
+  // made on this device a moment ago: Drive search may not list it yet
+  if(D.sheet&&D.folder&&L.madeAt&&Date.now()-L.madeAt<6e5&&L.ids&&L.ids.sheet===D.sheet){folder=D.folder;sheet=D.sheet;}
+  else{const fs=await step('finding the Sales folder',()=>esList(BACKUP_FOLDER,ES_FOLDER,ES_DIR));
+    folder=fs.includes(D.folder)?D.folder:fs[0]||await step('making the Sales folder',()=>esMake(BACKUP_FOLDER,ES_FOLDER,ES_DIR));
+    const ss=await step('finding the enquiries backup sheet',()=>esList(folder,ES_SHEET,ES_SS));
+    if(D.sheet&&ss.includes(D.sheet))sheet=D.sheet;
+    else{for(const id of ss){if(id!==D.sheet&&!esTaken(id)&&await esMine(id)){sheet=id;break;}}
+      if(!sheet){sheet=await step('making the enquiries backup sheet',()=>esMake(folder,ES_SHEET,ES_SS));remade=!!D.sheet;esLsSet({madeAt:Date.now()});}}}
+  if(esTaken(sheet))throw {step:'checking the enquiries backup sheet',message:'the sheet found is used by another backup, so nothing was written'};
+  esOk={folder,sheet};esLsSet({ids:esOk});
+  if(remade){ESS.bkNote='The Enquiries backup sheet was missing in Google Drive (deleted or moved), so a new one was made on '+new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})+'.';
+    status('The Enquiries backup sheet was missing in Google Drive, so a new one was made. Use Open sheet in Sales settings to find it.','warn');}
+  esRemember();return esOk;}
+// the sheet id goes with the next enquiry save (additive: salesSettings.backup)
+function esRemember(){if(!esOk)return;const s=store.salesSettings&&store.salesSettings.backup;if(s&&s.sheet===esOk.sheet&&s.folder===esOk.folder)return;
+  const W=enqSetW();W.backup={folder:esOk.folder,sheet:esOk.sheet};persist();}
+const esGone=e=>/not ?found|404|was deleted|does not exist|requested entity/i.test(errText(e&&e.orig||e)+' '+String(e&&e.message||''));
+async function esCall(tool,input){let last;for(const w of [0,2000,6000]){if(w)await esSleep(w);
+    try{return await mcp.callTool('Google Sheets',tool,input);}catch(e){last=e;const c=String(e&&e.code||'');
+      if(/server_not_connected|needs_reauth|denied|not_granted|consent/.test(c)||/not ?found|404|deleted|does not exist|requested entity|invalid request|no sheet with|no grid with|already exists|duplicate|permission/i.test(errText(e)))throw e;}}
+  throw last;}
+// every Sheets write of this module goes through here: only the verified Enquiries backup sheet
+function esSheets(tool,input){const id=input&&input.spreadsheetId;
+  if(!esOk||!id||id!==esOk.sheet||esTaken(id))return Promise.reject({step:'checking the enquiries backup sheet',message:'refused to write to a sheet that is not the Enquiries backup'});
+  return esCall(tool,input);}
+
+/* ---------- rows (pure: from a copy of the saved enquiries) ---------- */
+let esCut=0;
+function esT(v){v=String(v==null?'':v);if(v.length>ES_MAXC){esCut++;v=v.slice(0,ES_MAXC)+' \u2026 [cut here: the full text is '+v.length+' characters and is kept in the calculator]';}return /^[=+\-@]/.test(v)?"'"+v:v;}
+function esWhen(iso){if(!iso)return '';if(/^\d{4}-\d{2}-\d{2}$/.test(iso))return iso;const d=new Date(iso);if(isNaN(d))return esT(iso);
+  const f=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Edmonton',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d),g=t=>(f.find(x=>x.type===t)||{}).value;
+  return g('year')+'-'+g('month')+'-'+g('day')+' '+g('hour')+':'+g('minute');}
+const ES_ST=st=>ENQ_SN[st||'new']||String(st||'');
+function esRows(snap,when){esCut=0;const L=(snap.enquiries||[]).slice().sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||'')));
+  const pn=id=>{if(!id)return '';const p=(snap.projects||[]).find(x=>x.id===id);return p?p.name:'(project not saved for the team yet)';};
+  // one column per form question, in the order first seen
+  const qs=[],qk=new Map();L.forEach(e=>((e.raw&&Array.isArray(e.raw.answers))?e.raw.answers:[]).forEach(a=>{if(a&&a.key!=null&&!qk.has(a.key)){qk.set(a.key,qs.length);qs.push({key:a.key,title:a.title||a.key});}}));
+  const tc={};qs.forEach(q=>{tc[q.title]=(tc[q.title]||0)+1;});
+  const head=['Enquiry id','Created','Source','Typeform response id','Name','Email','Phone','Address or lot','Project type','Budget','Timeline','Message','Lot status','How they heard about us','Status','Owner','Next follow-up','Last contacted','Emails sent','Last reply','Needs a reply','Lost reason','Closed','Converted project','Converted project id','Email draft saved','Notes']
+    .concat(qs.map(q=>'Form: '+(tc[q.title]>1?q.title+' ('+q.key+')':q.title)));
+  const en=[head],em=[],rp=[],sh=[];
+  L.forEach(e=>{const E=e.emails||[],R=e.replies||[],lr=R[R.length-1],lo=E[E.length-1];let lc='';[lo,lr].forEach(x=>{if(x&&x.at&&x.at>lc)lc=x.at;});
+    const ans=new Map(((e.raw&&Array.isArray(e.raw.answers))?e.raw.answers:[]).map(a=>[a.key,a.value]));
+    const notes=(e.notes||[]).filter(n=>n&&n.kind==='note').map(n=>esWhen(n.at)+': '+(n.text||'')).join('\n');
+    en.push([esT(e.id),esWhen(e.createdAt),e.source==='typeform'?'Website form (Typeform)':e.source==='manual'?'Added by hand':esT(e.source||''),esT(e.responseId||''),esT(e.name),esT(e.email),esT(e.phone),esT(e.address),esT(e.projectType),esT(e.budget),esT(e.timeline),esT(e.message),esT(e.lotStatus||''),esT(e.heardAbout||''),
+      ES_ST(e.status),esT(e.owner),enqOpen(e)?esT(e.nextFollowUp||''):'',esWhen(lc),E.length,lr?esWhen(lr.at):'',enqOpen(e)&&e.needsReply?'Yes':'',esT(e.lostReason||''),esWhen(e.closedAt||''),esT(pn(e.convertedProjectId)),esT(e.convertedProjectId||''),e.draft?esWhen(e.draft.at||''):'',esT(notes)]
+      .concat(qs.map(q=>ans.has(q.key)?esT(ans.get(q.key)):'')));
+    E.forEach(m=>em.push({at:m.at||'',r:[esT(e.id),esT(e.name),esWhen(m.at),esT(m.to),esT(m.cc),esT(m.subject),esT(m.body),m.tpl&&ENQ_TPL[m.tpl]?enqTpls()[m.tpl].name:m.tpl==='reply'?'Reply':esT(m.tpl||''),m.how==='gmail'?'Gmail':esT(m.how||''),esT(m.gmId||''),esT(m.gmThread||'')]}));
+    R.forEach((x,i)=>{const last=i===R.length-1,sg=e.suggest&&e.suggest.replyId===x.id?e.suggest:null;
+      const note=sg?(sg.used?'Answered '+esWhen(sg.used):sg.dismissed?'Flag cleared by hand '+esWhen(sg.dismissed):'Suggested reply ready'):'';
+      rp.push({at:x.at||'',r:[esT(e.id),esT(e.name),esWhen(x.at),esT(x.fromName?x.fromName+' <'+(x.from||'')+'>':x.from),esT(x.subject),esT(x.snippet||x.body),note,last&&enqOpen(e)&&e.needsReply?'Yes':'',esT(x.gmId||'')]});});
+    const H=Array.isArray(e.statusHistory)?e.statusHistory:[],linked=new Set(H.map(h=>h.noteId).filter(Boolean));
+    H.forEach(h=>sh.push({at:h.at||'',r:[esT(e.id),esT(e.name),esWhen(h.at),ES_ST(h.from),ES_ST(h.to),esT(h.by||''),esT(h.why||'')]}));
+    // status changes from before the history was kept: read from the timeline notes
+    (e.notes||[]).forEach(n=>{if(!n||n.kind!=='status'||linked.has(n.id))return;const m=String(n.text||'').match(/^Status: (.+?) \u2192 (.+?)(?: \((.*)\))?$/);if(!m)return;
+      sh.push({at:n.at||'',r:[esT(e.id),esT(e.name),esWhen(n.at),esT(m[1]),esT(m[2]),'From the timeline',esT(m[3]||'')]});});});
+  const srt=a=>a.sort((x,y)=>String(x.at).localeCompare(String(y.at))).map(x=>x.r);
+  const tE=[['Enquiry id','Name','When','To','Cc','Subject','Message','Template','How','Gmail message id','Gmail thread id']].concat(srt(em));
+  const tR=[['Enquiry id','Name','When','From','Subject','Snippet','Note','Needs a reply','Gmail message id']].concat(srt(rp));
+  const tS=[['Enquiry id','Name','When','From','To','By','Why']].concat(srt(sh));
+  const rd=[[ES_SHEET],['Made by the Project planner calculator. It rewrites these tabs after each change to the enquiries.'],['Last backup: '+when],
+    ['Enquiries: '+(en.length-1)+' \u00b7 Emails sent: '+(tE.length-1)+' \u00b7 Replies: '+(tR.length-1)+' \u00b7 Status changes: '+(tS.length-1)],
+    ['Don\u2019t edit these tabs. The next backup writes over them. The calculator never reads this sheet back.'],
+    ['Each form answer has its own column on the Enquiries tab (starting with \u201cForm:\u201d).'],
+    [esCut?esCut+' very long text'+(esCut===1?' was':'s were')+' cut to fit a cell (Google Sheets allows 50,000 characters). The full text is kept in the calculator.':'No text had to be cut.'],
+    ['Times are Edmonton time.']];
+  return {Enquiries:en,'Emails sent':tE,Replies:tR,'Status history':tS,'Read me':rd};}
+
+/* ---------- write the sheet: every tab rewritten, Read me last ---------- */
+async function esWrite(rows,id){
+  const cur=tabsOf(await step('reading the enquiries backup sheet',()=>esSheets('get_spreadsheet',{spreadsheetId:id,fields:['sheets.properties.sheetId','sheets.properties.title']})));
+  const used=new Set(cur.map(t=>t.sheetId)),req=[],fmt=[];let nid=9300;
+  ES_TABS.forEach(tt=>{if(cur.some(t=>t.title===tt))return;let sid;const s1=cur.find(t=>t.title==='Sheet1'&&t.sheetId===0);
+    if(tt==='Enquiries'&&s1&&cur.length===1){sid=0;s1.title=tt;req.push({updateSheetProperties:{properties:{sheetId:0,title:tt},fields:'title'}});}
+    else{while(used.has(nid))nid++;sid=nid;used.add(sid);req.push({addSheet:{properties:{sheetId:sid,title:tt}}});}
+    if(tt!=='Read me')fmt.push({updateSheetProperties:{properties:{sheetId:sid,gridProperties:{frozenRowCount:1}},fields:'gridProperties.frozenRowCount'}});
+    fmt.push({repeatCell:{range:{sheetId:sid,startRowIndex:0,endRowIndex:1},cell:{userEnteredFormat:{textFormat:{bold:true}}},fields:'userEnteredFormat.textFormat.bold'}});});
+  if(req.length)await step('adding tabs to the enquiries backup sheet',()=>esSheets('update_spreadsheet',{spreadsheetId:id,requests:req.concat(fmt)}));
+  for(const tt of ES_TABS){const v=rows[tt],w=Math.max(1,...v.map(r=>r.length)),q="'"+tt.replace(/'/g,"''")+"'!";
+    for(let r=0;r<v.length;r+=200){const part=v.slice(r,r+200).map(x=>x.concat(Array(w-x.length).fill('')));
+      await step('writing the '+tt+' tab',()=>esSheets('update_values',{spreadsheetId:id,range:q+'A'+(r+1)+':'+colL(w)+(r+part.length),values:part}));}
+    // what an earlier, longer or wider backup left: cleared after the new rows are in
+    const cl=[q+'A'+(v.length+1)+':ZZ'];if(w<702)cl.push(q+colL(w+1)+'1:ZZ'+v.length);
+    await step('tidying the '+tt+' tab',()=>esSheets('batch_clear_values',{spreadsheetId:id,ranges:cl}));}}
+
+/* ---------- the background backup: queued, coalesced, one at a time ---------- */
+function esBackup(base){try{if(!(base.enquiries||[]).length&&!esStored().sheet)return;
+  esLsSet({bkPend:base.savedAt||true});if(!mcp){ESS.bk='none';esPaint();return;}
+  ESS.bkNext={enquiries:structuredClone(base.enquiries||[]),projects:(base.projects||[]).map(p=>({id:p.id,name:p.name}))};ESS.bk='run';esPaint();esBkGo();}catch(e){console.error(e);}}
+function esBackupSaved(){try{ESS.lastHash='';esBackup(migrate(JSON.parse(PRISTINE)));}catch(e){console.error(e);}}
+async function esBkGo(){if(ESS.bkRun)return;ESS.bkRun=true;
+  try{while(ESS.bkNext){const job=ESS.bkNext;ESS.bkNext=null;
+      for(let k=0;k<1200;k++){let busy=false;try{busy=!!fsRun||!!bkBusy||(typeof iaRun!=='undefined'&&!!iaRun);}catch(_){}if(!busy)break;await esSleep(250);}
+      ESS.bk='run';esPaint();
+      for(let tries=0;;tries++){
+        try{const ids=await esIds(),rows=esRows(job,edmNow()),h=ids.sheet+'|'+JSON.stringify(ES_TABS.filter(t=>t!=='Read me').map(t=>rows[t]));
+          if(h!==ESS.lastHash){await esWrite(rows,ids.sheet);ESS.lastHash=h;}
+          ESS.bk='ok';ESS.bkErr='';if(!ESS.bkNext)esLsSet({bkPend:null,last:new Date().toISOString()});break;}
+        catch(e){// the sheet (or folder) is gone: find or make it again, once
+          if(tries===0&&esOk&&esGone(e)){esOk=null;esLsSet({madeAt:null});ESS.lastHash='';continue;}
+          if(e&&/refused|another backup/.test(String(e.message||'')))esOk=null;
+          ESS.bk='bad';ESS.bkErr=bkErr(e);status('Enquiries are saved for the team, but the Google Drive backup didn\u2019t work: '+ESS.bkErr,'warn');break;}}
+      esPaint();}}
+  finally{ESS.bkRun=false;esPaint();}}
+window.addEventListener('beforeunload',e=>{if(ESS.bkRun){e.preventDefault();e.returnValue='';}});
+
+/* ---------- status line in the Sales view ---------- */
+function esLine(){const has=enqList().length||esChanged()||ESS.st!=='idle';if(!has)return null;
+  if(!artifact)return {k:'warn',t:'Team save isn\u2019t available here. Changes stay on this device.'};
+  if(restoreMark)return {k:'warn',t:'Showing a restore point. Enquiries are saved when you click Save for team.'};
+  if(ESS.st==='fail'){const n=Object.keys(esPend()).length;return {k:'bad',t:/view this calculator/.test(ESS.err)?'Can\u2019t save: view only':'Couldn\u2019t save'+(n?' \u00b7 sent emails kept on this device':''),btn:'save'};}
+  if(ESS.st==='wait'||ESS.st==='saving'||ESS.tm||ESS.runP||esChanged())return {k:'run',t:'Saving\u2026'};
+  if(ESS.bk==='run'||ESS.bkRun)return {k:'ok',t:'Saved \u00b7 backing up\u2026'};
+  if(ESS.bk==='bad')return {k:'bad',t:'Saved \u00b7 couldn\u2019t back up',btn:'bk'};
+  if(ESS.bk==='ok')return {k:'ok',t:'Saved \u00b7 backed up'};
+  return {k:'ok',t:'Enquiries saved'};}
+function esPaint(){try{const V=$('#v-enq');if(!V||!enqIsSales())return;const root=V.querySelector('.enq');if(!root)return;let el=root.querySelector('.es-st');const L=esLine();
+  if(!L){if(el)el.remove();}
+  else{if(!el){el=document.createElement('div');el.className='es-st';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+      const cr=root.querySelector(':scope>.enq-crumb'),row=document.createElement('div');row.className='es-row'+(cr?'':' es-end');
+      if(cr){cr.replaceWith(row);row.append(cr,el);}else{row.append(el);root.insertBefore(row,root.firstChild);}}
+    const h='<span class="es-dot '+L.k+'" aria-hidden="true"></span><span class="es-t">'+esc(L.t)+'</span>'+(L.btn?'<button type="button" class="ghost es-retry" data-act="es-retry" data-k="'+L.btn+'">Retry</button>':'');
+    if(el._h!==h){const f=document.activeElement&&el.contains(document.activeElement);el._h=h;el.innerHTML=h;el.className='es-st '+L.k;if(f){const b=el.querySelector('.es-retry');if(b)b.focus();}}}
+  V.querySelectorAll('.es-bkline').forEach(p=>{const x=esBkHtml();if(p._h!==x){p._h=x;p.innerHTML=x;}});
+  V.querySelectorAll('[data-act="es-import"]').forEach(b=>{b.disabled=!!ES.busy.sync;if(ES.busy.sync)b.setAttribute('aria-busy','true');else b.removeAttribute('aria-busy');});}catch(e){console.error(e);}}
+{const esDr0=enqDraw;enqDraw=function(){const r=esDr0.apply(this,arguments);esPaint();try{esNoteView();}catch(_){}return r;};}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act^="es-"]');if(!b||b.disabled)return;const a=b.dataset.act;
+  if(a==='es-retry'){if(b.dataset.k==='bk'){esBackupSaved();return;}ESS.st='wait';ESS.retryN=0;esPaint();esRun().then(ok=>{if(ok)status('Enquiries saved for the team.','ok');});return;}
+  if(a==='es-import'){esPull({imp:true});return;}
+  if(a==='es-bknow'){esBackupSaved();return;}});
+
+/* ---------- Sales settings: Import from Typeform + Google Drive backup ---------- */
+const esSheetUrl=id=>'https://docs.google.com/spreadsheets/d/'+encodeURIComponent(id)+'/edit';
+function esBkHtml(){const S=enqSet(),b=(S.backup&&S.backup.sheet?S.backup:esLs().ids)||{},last=esLs().last,t=last?new Date(last):null;
+  const lt=t&&!isNaN(t)?t.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+t.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
+  if(!b.sheet&&!mcp)return '<span>Google Drive isn\u2019t connected here, so there is no backup sheet yet. Enquiries are still saved for the team.</span>';
+  const when=ESS.bkRun||ESS.bk==='run'?'backing up now\u2026':ESS.bk==='bad'?'the last backup didn\u2019t work':lt?'last backup '+lt:'not backed up yet';
+  return (b.sheet?'<span>Backed up to Google Drive \u00b7 <a class="es-link" href="'+esc(esSheetUrl(b.sheet))+'" target="_blank" rel="noopener">Open sheet \u2197</a></span>':'<span>Backs up to Google Drive after each change.</span>')
+    +' <span class="es-when">\u00b7 '+esc(when)+'</span>'+(ESS.bkNote?'<span class="es-note">'+esc(ESS.bkNote)+'</span>':'')+(ESS.bk==='bad'&&ESS.bkErr?'<span class="es-note bad">'+esc(ESS.bkErr)+'</span>':'');}
+function esCards(){const S=enqSet(),n=enqList().filter(e=>e.source==='typeform').length;
+  return '<section class="card es-card" aria-labelledby="es-ih"><h3 id="es-ih">Import from Typeform</h3><p class="enq-mu sm">Pulls in every answer ever sent through your form, with all the details. It runs on its own the first time, when the list is empty. Running it again never adds the same enquiry twice.</p>'
+    +'<p class="sm">'+(S.importedAt?'Last import '+enqH(enqFmt(S.importedAt,true))+' \u00b7 '+enqH(S.importN||0)+' answers read':'Not imported yet')+' \u00b7 '+n+' from the form in the list</p>'
+    +'<div class="enq-dacts"><button type="button" class="ghost enq-btn" data-act="es-import"'+(ES.busy.sync?' disabled aria-busy="true"':'')+'>'+enqIc('form',16)+'Import all existing enquiries from Typeform</button></div>'
+    +'<p class="enq-msg es-imp" role="status"'+(ESS.impMsg?'':' hidden')+'>'+enqH(ESS.impMsg)+'</p></section>'
+    +'<section class="card es-card" aria-labelledby="es-bh"><h3 id="es-bh">Google Drive backup</h3><p class="enq-mu sm">After each save, the \u201c'+ES_SHEET+'\u201d sheet in the \u201c'+ES_FOLDER+'\u201d folder of the calculator backup folder is rewritten: every enquiry with all its details, emails sent, replies and status changes. The app made this sheet and writes only to it.</p>'
+    +'<p class="es-bkline sm" role="status">'+esBkHtml()+'</p><div class="enq-dacts"><button type="button" class="ghost enq-btn" data-act="es-bknow">Back up now</button></div></section>';}
+{const esSH0=enqSettingsHtml;enqSettingsHtml=function(){let h=esSH0.apply(this,arguments);
+  try{h=h.replace('Changes wait for Save for team like everything else.',esCan()?'Changes save for the team on their own.':'Changes wait for Save for team like everything else.');
+    h=esMapTable(h);
+    const i=h.indexOf('<section class="card enq-wide"');h=i>=0?h.slice(0,i)+esCards()+h.slice(i):h+esCards();}catch(e){console.error(e);}return h;};}
+
+// the Field mapping table shows the question actually used for each field (picked, or matched by wording)
+function esMapTable(h){const S=enqSet(),F=S.fields||[];if(!F.length)return h;const fm=S.fieldMap||{},m=esEffMap(S,F);
+  const S2=k=>String(k||'').toLowerCase(),pk=f=>{const v=fm[f];if(!v)return '';const q=F.find(x=>x.key===v)||F.find(x=>S2(x.title)===S2(v))||F.find(x=>S2(x.key)===S2(v));return q?q.key:'';};
+  const rows=esAllF().map(([f,l])=>{const cur=m[f]||'',pick=!!cur&&pk(f)===cur;
+    const opts='<option value=""'+(cur?'':' selected')+'>'+(cur?'Match by wording':'No question matches (pick one)')+'</option>'+F.map(q=>'<option value="'+enqH(q.key)+'"'+(q.key===cur?' selected':'')+'>'+enqH(q.title||q.key)+(q.key===cur&&!pick?' (matched by wording)':'')+'</option>').join('');
+    return '<tr><th scope="row">'+enqH(l)+'</th><td><select class="enq-in" id="enq-map-'+f+'" data-map="'+f+'" aria-label="Form question for '+enqH(l)+'">'+opts+'</select></td></tr>';}).join('');
+  const tbl='<table class="enq-map"><caption class="enq-sr">Which form question fills each enquiry field</caption><thead><tr><th scope="col">Enquiry field</th><th scope="col">Form question</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  h=h.replace(/<table class="enq-map">[\s\S]*?<\/table>/,()=>tbl);
+  return h.replace(/Pick the question that fills each field\. “Guess for me” matches by the question wording\./,'Each field shows the question that fills it. Until you pick one, questions are matched by their wording.');}
+/* ---------- back where you were after the host reloads the page from a save ---------- */
+function esNoteGet(){try{return JSON.parse(sessionStorage.getItem(ES_RE)||'null');}catch(_){return null;}}
+function esForget(){try{sessionStorage.removeItem(ES_RE);}catch(_){}}
+function esNote(savedAt){try{sessionStorage.setItem(ES_RE,JSON.stringify({at:Date.now(),savedAt,on:enqIsSales(),sub:ES.sub,id:ES.id,f:ES.f,y:scrollY}));}catch(_){}}
+function esNoteView(){const o=esNoteGet();if(!o||Date.now()-(o.at||0)>ES_WIN)return;Object.assign(o,{on:enqIsSales(),sub:ES.sub,id:ES.id,f:ES.f,y:scrollY});try{sessionStorage.setItem(ES_RE,JSON.stringify(o));}catch(_){}}
+// read at once: the first drawing of the Sales view would otherwise overwrite the note
+const esRe0=esNoteGet();esForget();
+function esReopen(){const s=esRe0;if(!s||!(Date.now()-(s.at||0)<ES_WIN)||s.savedAt!==store.savedAt||!s.on)return;
+  Object.assign(ES,{sub:s.sub||'list',id:s.id||null,f:s.f||'all'});if(ES.sub==='detail'&&!enqGet(ES.id))ES.sub='list';
+  if(location.hash!=='#enq'){try{navOK=true;}catch(_){}location.hash='enq';}else enqDraw();
+  setTimeout(()=>{try{scrollTo(0,s.y||0);}catch(_){}},150);}
+
+/* ---------- on open ---------- */
+try{esPendRestore();}catch(e){console.error(e);}
+setTimeout(()=>{try{esReopen();}catch(e){console.error(e);}},0);
+{let k=0;const t=setInterval(()=>{if(++k>40){clearInterval(t);return;}if(!artifact)return;clearInterval(t);
+  if(esCan()&&esChanged())esSoon(0);
+  if(esLs().bkPend){let j=0;const u=setInterval(()=>{if(mcp||++j>40){clearInterval(u);if(mcp&&!esChanged())esBackupSaved();}},250);}
+  esPaint();},250);}
+// the connector arrives a moment after the page opens: a backup that waited for it runs then
+{let k=0;const t=setInterval(()=>{if(mcp||++k>40){clearInterval(t);if(mcp&&ESS.bk==='none')esBackupSaved();esPaint();}},250);}
+// test hooks of enq captured the functions before they were wrapped here
+try{if(window.__enq){window.__enq.draw=()=>enqDraw();window.__enq.convert=id=>enqConvert(id);window.__enq.norm=r=>enqNorm(r);window.__enq.recs=x=>enqRecs(x);}}catch(_){}
+try{window.__es={state:()=>({st:ESS.st,err:ESS.err,bk:ESS.bk,bkErr:ESS.bkErr,changed:esChanged(),timer:!!ESS.tm,run:!!ESS.runP,bkRun:ESS.bkRun,line:esLine(),ids:esOk,note:ESS.bkNote,imp:ESS.imp,impMsg:ESS.impMsg}),
+  saveNow:()=>esSaveNow(),busy:()=>!!(ESS.tm||ESS.runP||ESS.bkRun||ESS.bkNext||ES.busy.sync),rows:()=>esRows({enquiries:store.enquiries||[],projects:store.projects},'TEST'),
+  pend:()=>esPend(),reset:()=>{esOk=null;ESS.lastHash='';},pull:o=>esPull(o),norm:r=>enqNorm(r),sheets:(t,i)=>esSheets(t,i),persist:()=>persist()};}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}
