@@ -114,12 +114,13 @@ with sync_playwright() as p:
         for dark in (False, True):
             pg = page(w, 800, dark, q='p=' + KARAN_P)
             m = pg.evaluate("""(()=>{const ml=document.querySelector('#mlive'),r=ml.getBoundingClientRect(),row=ml.querySelector('.fxc-mlrow'),x=row.querySelector('[data-act="fxc-mlx"]').getBoundingClientRect();
-              return {h:r.height,txt:row.querySelector('.fxc-mll').textContent.replace(/\\s+/g,' ').trim(),gp:(document.querySelector('#live .hm-gbar b')||{}).textContent,
+              return {h:r.height,txt:row.querySelector('.fxc-mll').textContent.replace(/\\s+/g,' ').trim(),gp:(document.querySelector('#live .hm-gbar b')||{}).textContent,pf:(document.querySelector('#live .selbox.lvtop .big')||{}).textContent,sn:(document.querySelector('#live .selbox.lvtop .selhd b')||{}).textContent,
                 xh:x.height,xw:x.width,pad:parseFloat(getComputedStyle(document.querySelector('#v-inputs')).paddingBottom),
                 hidden:[...ml.querySelectorAll(':scope > .hm-gbar, :scope > .mlbtn')].every(e=>getComputedStyle(e).display==='none')};})()""")
             tag = '%d%s' % (w, ' dark' if dark else '')
             ok(m['h'] <= 60, '%s: pinned summary is compact (%.0f px, was about 190)' % (tag, m['h']))
-            ok(m['txt'] == 'Gross profit ' + (m['gp'] or '?') and m['gp'] == '$715,000', '%s: one line "%s"' % (tag, m['txt']))
+            # proj2 (P11): the pinned line is the profit after loans, not "Gross profit" (was: 'Gross profit $715,000')
+            ok(m['txt'] == 'Profit after loans (%s) %s' % (m['sn'], m['pf']) and m['gp'] == '$715,000', '%s: one line "%s"' % (tag, m['txt']))
             ok(m['xh'] >= 44 and m['xw'] >= 44 and m['hidden'], '%s: expand control >= 44 px, details folded' % tag)
             ok(abs(m['pad'] - m['h']) < 1.5, '%s: Inputs bottom padding equals the pinned height (%.0f / %.0f)' % (tag, m['pad'], m['h']))
             # a field scrolled to the bottom edge and focused is not under the pinned bar

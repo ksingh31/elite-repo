@@ -13,7 +13,7 @@ with sync_playwright() as p:
   ok('projected build = 1,156,583.00',abs(pg.evaluate(G)-1156583.00)<0.01,pg.evaluate(G))
   pg.click('input[data-radio="budget.src"][value="budget"]');pg.wait_for_timeout(300)
   ok('budget estimate = 1,085,600.00',abs(pg.evaluate(G)-1085600.00)<0.01)
-  ok('warning suggests Projected','Consider Projected' in pg.inner_text('.bcpanel'))
+  ok('warning suggests Expected final cost','Consider Expected final cost' in pg.inner_text('.bcpanel'))
   pg.click('input[data-radio="budget.src"][value="inv"]');pg.wait_for_timeout(300)
   ok('invoiced = 1,138,085.94',abs(pg.evaluate(G)-1138085.94)<0.01)
   pg.click('input[data-radio="budget.src"][value="manual"]');pg.wait_for_timeout(300)

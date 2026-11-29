@@ -2402,6 +2402,24 @@ html.fxtc-pb #v-tocheck .tc{scroll-margin-top:var(--fxtc-sp,0px)}
   .bnav-tabs a{flex:1 1 0;padding:0 6px}
   .bnav-tl{display:none}.bnav-ts{display:inline}
 }
+/* ==== MODULE: proj2 ==== */
+/* proj2: Project setup (#inputs), display only */
+/* P4: hidden steps stay hidden even inside grid/flex containers */
+#v-inputs .p2-ver[hidden],#v-inputs .p2-src[hidden]{display:none!important}
+#v-inputs .p2-verlnk{display:inline-flex;align-items:center;min-height:44px;margin:0 0 2px;padding:0 4px;border:0;background:none;color:var(--teal);font:inherit;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer;border-radius:6px}
+#v-inputs .p2-verlnk:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#v-inputs .p2-ver{margin-top:2px}
+/* P5: flag under "Profit after financing" */
+#live .p2-zl{margin:2px 0 6px;font-size:13px;font-weight:700;line-height:1.35;color:var(--red)}
+/* P2: when the panel is taller than the window it scrolls with the page instead of inside itself */
+@media(min-width:901px){#live{align-self:start}
+ #live.p2-flow,body:has(#nbar:not([hidden])) #live.p2-flow{position:relative;top:auto;max-height:none;overflow:visible}}
+/* P11: pinned bar shows the profit after loans: small label above the figure */
+#mlive .p2-mll{display:flex;flex-direction:column;justify-content:center;line-height:1.2;overflow:hidden}
+#mlive .p2-mll .p2-mlt{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mlive .p2-mll .p2-mlt.p2-mlz{color:var(--red);font-weight:700}
+#mlive .p2-mll b{margin-left:0;white-space:nowrap}
+#mlive.fxc-open>.mlbtn .mlmain{display:none}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -3116,12 +3134,12 @@ function dAct(a,el,b){const ds=dsOf(b);
   if(a==='cmpdiff'){bdDiff=el.dataset.v==='1';renderBudget();return;}
   if(a==='cmpexp'){const cs=[...new Set(ds.flatMap(dCats))];if(cs.every(c=>bdCats.has(c)))bdCats.clear();else cs.forEach(c=>bdCats.add(c));renderBudget();return;}}
 /* project picker: designs can be chosen while nothing is built yet */
-function dOpts(bud,bl){const ds=dsOf(bud);if(!ds.length||bud.built)return '';return `<optgroup label="Build options (before building)">${ds.map(d=>`<option value="d:${esc(d.id)}"${bl.design===d.id?' selected':''}>Build option: ${esc(d.name)} · ${m0(vTotal(d))}</option>`).join('')}</optgroup>`;}
+function dOpts(bud,bl){const ds=dsOf(bud);if(!ds.length||bud.built)return '';return `<optgroup label="Build options (before building)">${ds.map(d=>`<option value="d:${esc(d.id)}"${bl.design===d.id?' selected':''}>Build option: ${esc(d.name)}</option>`).join('')}</optgroup>`;}
 // a budget with build options (designs) and none built yet: its v1 is empty, so say what it offers instead of "$0"
 function blLab(x){const ds=dsOf(x);if(ds.length&&!x.built){const t=ds.map(d=>vTotal(d));return ds.length+' build option'+(ds.length===1?'':'s');}return '';}
 function dPickBlock(bud,bl){const ds=dsOf(bud);if(!ds.length||bud.built)return '';const cur=bl.design&&ds.some(d=>d.id===bl.design)?bl.design:'';
   return `<div class="dpick${cur?'':' need'}" role="group" aria-label="Build option for this project"><div><b>${cur?'Build option used for this project':'Pick a build option'}</b><span>${cur?'This budget has no option built yet, so the project uses the estimated cost of the one you pick.':`This budget has ${ds.length} build option${ds.length===1?'':'s'} and none is built yet, so its build cost is $0 until you pick one.`}</span></div>
-    <div class="ctrl">${ds.map(d=>`<button type="button" class="ghost${cur===d.id?' on':''}" aria-pressed="${cur===d.id}" data-dpick="d:${esc(d.id)}"><b>${esc(d.name)}</b><span>${m0(vTotal(d))}</span></button>`).join('')}${cur?`<button type="button" class="ghost" aria-pressed="false" data-dpick="latest"><b>None</b><span>use the budget as is</span></button>`:''}</div></div>`;}
+    <div class="ctrl">${ds.map(d=>`<button type="button" class="ghost${cur===d.id?' on':''}" aria-pressed="${cur===d.id}" data-dpick="d:${esc(d.id)}"><b>${esc(d.name)}</b><span>${m0(vTotal(d))}</span></button>`).join('')}${cur?`<button type="button" class="ghost" aria-pressed="false" data-dpick="latest"><b>No option</b><span>use the budget without one</span></button>`:''}</div></div>`;}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-dpick]');if(!t)return;const s=document.querySelector('select[data-bl="ver"]');if(!s)return;s.value=t.dataset.dpick;s.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(()=>{const n=document.querySelector('.dpick [aria-pressed="true"]')||document.querySelector('.dpick button');if(n)n.focus();},0);});
 function dPick(bl,val){if(String(val).startsWith('d:')){bl.design=val.slice(2);bl.ver='latest';}else{delete bl.design;bl.ver=val;}}
 const METHODS=['Cheque','E-transfer','Visa','Mastercard','Amex','Debit','Cash','Refund / credit','Other','Not recorded'];
@@ -3133,7 +3151,7 @@ const migrate=st=>{st.company={ohMode:'calc',ohFlat:50000,...st.company};st.budg
 // Build cost figures for a budget version. proj = each line's budget, or its invoices if higher (finished lines use invoices), plus contingency on budget not yet invoiced.
 const budFigs=(v,cont)=>{let est=0,inv=0,proj=0,left=0,over=0,overN=0;(v.items||[]).forEach(i=>{const a=lineTot(i),x=+i.act||0;est+=a;inv+=x;if(x>a+0.005){over+=x-a;overN++;}
   if(i.done)proj+=x;else{proj+=Math.max(a,x);left+=Math.max(0,a-x);}});return {est,inv,proj:proj+left*(+cont||0),left,over,overN,cont:left*(+cont||0)};};
-const SRCNAME={proj:'Projected',budget:'Budget estimate',inv:'Invoiced so far',manual:'Entered by hand'};
+const SRCNAME={proj:'Expected final cost',budget:'Budget only',inv:'Invoiced so far',manual:'My own number'};
 const budSrc=bl=>SRCNAME[bl&&bl.src]?bl.src:'budget';
 const resolveBudget=p=>{const bl=p.budget;if(!bl||!bl.use)return null;const bud=store.budgets.find(x=>x.id===bl.id);if(!bud||!bud.versions.length)return {missing:true};
   const latest=bud.versions[bud.versions.length-1], dz=!bud.built&&bl.design?dsOf(bud).find(d=>d.id===bl.design):null, v=dz||(bl.ver==='latest'?latest:(bud.versions.find(x=>x.id===bl.ver)||latest));const f=budFigs(v,p.budget.cont),src=budSrc(p.budget),man=p.budget.manual;const total=src==='proj'?f.proj:src==='inv'?f.inv:src==='manual'?(man!=null&&man!==''&&!isNaN(man)?+man:f.proj):f.est;
@@ -3186,29 +3204,29 @@ function cpBlock(p){const c=p.cp,amt=c.mode==='amt';
     <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Draw</th><th>Amount</th><th>Taken at</th><th>Interest for</th><th>Interest</th></tr></thead><tbody id="cpplan"></tbody></table></div>
     <div class="feeline" id="cpfee"></div>${loansBlock('cp')}</div>`;}
 function buildField(){const p=P(),bl=p.budget,r=resolveBudget(p);
-  const chk=`<label class="chk"><input type="checkbox" data-bl="use"${bl.use?' checked':''}> Use a budget for build cost</label>`;
+  const chk=`<label class="chk"><input type="checkbox" data-bl="use"${bl.use?' checked':''}> Take the build cost from a budget</label>`;
   const typed=note=>`<div class="bcwrap">${F('Build cost','build','m')}${chk}</div>${note?`<div style="grid-column:1/-1">${note}</div>`:''}`;
   if(!bl.use||!r)return typed('');
   if(r.missing)return store.budgets.length?typed(`<div class="warn">Pick a budget below. Until then the typed build cost is used.</div>${budPick(p,true)}`)
     :typed(`<div class="warn">There are no budgets yet, so the typed build cost is used. <a href="#budget">Create a budget on the Budget tab</a>.</div>`);
   const f=r.figs,src=r.src,card=(k,title,amt,desc,extra)=>`<label class="opt${src===k?' on':''}"><input type="radio" name="bcsrc" data-radio="budget.src" value="${k}"${src===k?' checked':''}><span><b>${title}</b>${amt!=null?`<span class="amt">${m0(amt)}</span>`:''}<small>${desc}</small>${extra||''}</span></label>`;
   return `<div class="bcwrap"><div class="f"><span>Build cost</span><div class="in ro" aria-live="polite"><b id="c-bud">${m(r.total)}</b><small>${esc(SRCNAME[src])}</small></div></div>${chk}</div>
-  <div class="bcpanel" style="grid-column:1/-1"><h3>Build cost from budget <span class="lbl">sets the Build cost above</span></h3>
+  <div class="bcpanel" style="grid-column:1/-1"><h3>Build cost from budget</h3>
     ${budPick(p)}
-    <p class="note" style="margin:8px 0 6px">Which number should this project use? <span id="c-budv" hidden></span></p>
+    <div class="p2-src"${typeof p2NeedOpt==='function'&&p2NeedOpt(r)?' hidden':''}><p class="note" style="margin:8px 0 6px">Which number should this project use? <span id="c-budv" hidden></span></p>
     <div class="choice bcsrc">
-      ${card('proj','Projected <span class="tag rec">Recommended</span>',f.proj,'Each line uses its budget, or its invoices if they are higher. Lines marked finished use their invoices.')}
-      ${card('budget','Budget estimate',f.est,'The budget amounts in '+esc(r.v.label||('build option '+r.v.name))+', ignoring invoices.')}
+      ${card('proj','Expected final cost <span class="tag rec">Recommended</span>',f.proj,'Budget for work not billed yet, actual invoices where they are higher or the line is finished.')}
+      ${card('budget','Budget only',f.est,'The budget amounts in '+esc(r.v.label||('build option '+r.v.name))+', ignoring invoices.')}
       ${card('inv','Invoiced so far',f.inv,'Invoices only. Best once the build is finished.')}
-      ${card('manual','Enter by hand',null,'Your own number.',src==='manual'?`<span class="in m bcman" data-u=""><input data-p="budget.manual" data-t="m" inputmode="decimal" aria-label="Build cost entered by hand" value="${esc(bl.manual==null?'':show(bl.manual,'m'))}" placeholder="${esc(Math.round(f.proj))}"></span>`:'')}
+      ${card('manual','Type my own number',null,'Your own number.',src==='manual'?`<span class="in m bcman" data-u=""><input data-p="budget.manual" data-t="m" inputmode="decimal" aria-label="Build cost entered by hand" value="${esc(bl.manual==null?'':show(bl.manual,'m'))}" placeholder="${esc(Math.round(f.proj))}"></span>`:'')}
     </div>
     ${src==='proj'?`<div class="fields" style="margin-top:10px">${F('Contingency on budget not yet invoiced','budget.cont','p',{hint:`Adds a cushion on the ${m0(f.left)} of budget still to be invoiced${f.cont?': +'+m0(f.cont):''}`})}</div>`:''}
-    ${f.inv>f.est+0.5?`<div class="warn" style="margin-top:10px">Invoices (${m0(f.inv)}) are already ${m0(f.inv-f.est)} over the budget estimate (${m0(f.est)}). ${f.overN} line${f.overN===1?' is':'s are'} over budget.${src==='budget'?' Consider Projected so the build cost reflects this.':''}</div>`:''}
-    <p class="note" style="margin-top:8px">To change the numbers, edit the budget or mark lines finished on the Budget page (<a href="#budget" data-act="b-open">open budget</a>), or untick the box to type a build cost.</p></div>`;}
+    ${f.inv>f.est+0.5?`<div class="warn" style="margin-top:10px">Invoices (${m0(f.inv)}) are already ${m0(f.inv-f.est)} over the budget estimate (${m0(f.est)}). ${f.overN} line${f.overN===1?' is':'s are'} over budget.${src==='budget'?' Consider Expected final cost so the build cost reflects this.':''}</div>`:''}
+    </div><p class="note" style="margin-top:8px">To change the numbers, edit the budget or mark lines finished on the Budget page (<a href="#budget" data-act="b-open">open budget</a>), or untick the box to type a build cost.</p></div>`;}
 function budPick(p,none){const bl=p.budget,bud=none?null:(store.budgets.find(x=>x.id===bl.id)||store.budgets[0]);
   if(none)return `<div class="fields" style="margin-top:6px"><label class="f"><span>Budget</span><span class="in"><select data-bl="id"><option value="" selected>Choose a budget</option>${store.budgets.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}${blLab(x)?' · '+blLab(x):''}</option>`).join('')}</select></span></label></div>`;
-  return `<div class="fields" style="margin-top:6px"><label class="f wide"><span>Budget</span><span class="in"><select data-bl="id">${store.budgets.map(x=>`<option value="${esc(x.id)}"${x.id===bud.id?' selected':''}>${esc(x.name)}${blLab(x)?' · '+blLab(x):''}</option>`).join('')}</select></span></label>
-    <label class="f"><span>Version</span><span class="in"><select data-bl="ver"><option value="latest"${bl.ver==='latest'&&!(bl.design&&!bud.built&&dsOf(bud).some(d=>d.id===bl.design))?' selected':''}>Latest (${esc(bud.versions[bud.versions.length-1].label)})</option>${bud.versions.map(v=>`<option value="${esc(v.id)}"${bl.ver===v.id?' selected':''}>${esc(v.label)} · ${esc(v.date)} (stays on this one)</option>`).join('')}${dOpts(bud,bl)}</select></span></label></div>${dPickBlock(bud,bl)}`;}
+  return `<div class="fields" style="margin-top:6px"><label class="f wide"><span>Budget</span><span class="in"><select data-bl="id">${store.budgets.map(x=>`<option value="${esc(x.id)}"${x.id===bud.id?' selected':''}>${esc(x.name)}${blLab(x)?' · '+blLab(x):''}</option>`).join('')}</select></span></label></div>${typeof p2VerLink==='function'?p2VerLink(bud,bl):''}<div class="fields p2-ver" id="p2-ver"${typeof p2VerShow==='function'&&!p2VerShow(bud,bl)?' hidden':''}>
+    <label class="f wide"><span>Version</span><span class="in"><select data-bl="ver"><option value="latest"${bl.ver==='latest'&&!(bl.design&&!bud.built&&dsOf(bud).some(d=>d.id===bl.design))?' selected':''}>Latest (${esc(bud.versions[bud.versions.length-1].label)})</option>${bud.versions.map(v=>`<option value="${esc(v.id)}"${bl.ver===v.id?' selected':''}>${esc(v.label)} · ${esc(v.date)} (stays on this one)</option>`).join('')}${dOpts(bud,bl)}</select></span></label></div>${dPickBlock(bud,bl)}`;}
 function buildForm(){
   const p=P(), coOpen=!!document.getElementById('codet')?.open;
   $('#form').innerHTML=`
@@ -3327,7 +3345,7 @@ function renderLive(){const s=R.sel,p=P(),has=x=>lo(x)!==0||hi(x)!==0,ded=x=>'�
   const nosell=!(+p.sell>0);
   const rg=x=>x instanceof Rg?' rg':'';
   setHTML($('#live'),`<div class="selbox lvtop"><div class="selhd"><span>Builder profit</span><b>${esc(s.name)}</b></div>
-    <div class="lbl">Profit after financing</div><div class="big${hi(s.profit)<0?' neg':''}${rg(s.profit)}">${m0(s.profit)}</div>${nosell?'<p class="note" style="margin:2px 0 4px">Enter a sell price to see the profit.</p>':''}
+    <div class="lbl">Profit after financing</div><div class="big${hi(s.profit)<0?' neg':''}${rg(s.profit)}">${m0(s.profit)}</div>${typeof p2ZeroFlag==='function'?p2ZeroFlag():''}${nosell?'<p class="note" style="margin:2px 0 4px">Enter a sell price to see the profit.</p>':''}
     ${row('Profit before financing',m0(R.profit0))}
     ${k==='cash'?row('Financing','None','all cash','sub'):fin.join('')+row('Total financing cost',ded(s.fin),'','tot')}
     ${row('Cash needed',m0(s.cash))}${row('ROI on cash',pc(s.roi))}${row('ROI, annualized',s.annRoi==null?'n/a':pc(s.annRoi))}</div>
@@ -3341,7 +3359,7 @@ function renderLive(){const s=R.sel,p=P(),has=x=>lo(x)!==0||hi(x)!==0,ded=x=>'�
     <div class="lbl">Profit before financing</div><div class="big${ngv(R.profit0)?' neg':''}${rg(R.profit0)}">${m0(R.profit0)}</div>
     ${row('Investor return',nosell?'n/a':pc(R.rate0))}${row('Investor return, annualized',nosell||R.annInv==null?'n/a':pc(R.annInv))}${row('Project cost',m0(R.base))}
     ${row('Investor cash',m0(R.invCash))}${row('Investor earnings',m0(R.invEarn))}</div>`);}
-function renderMini(){const s=R.sel;setHTML($('#mlive'),`<button type="button" class="mlbtn" data-act="ml-go"><span class="mlv mlmain"><span>Profit · ${esc(s.name)}</span><b class="${ngv(s.profit)?'neg':''}">${m0(s.profit)}</b></span><span class="mlv mlsec"><span>Before financing</span><b class="${ngv(R.profit0)?'neg':''}">${m0(R.profit0)}</b></span><span class="mlgo"><span class="mlgot">All results</span><span aria-hidden="true">↓</span></span></button>`);}
+function renderMini(){const s=R.sel;setHTML($('#mlive'),`<button type="button" class="mlbtn" data-act="ml-go"><span class="mlv mlmain"><span>Profit after loans (${esc(s.name)})</span><b class="${ngv(s.profit)?'neg':''}">${m0(s.profit)}</b></span><span class="mlv mlsec"><span>Before loans</span><b class="${ngv(R.profit0)?'neg':''}">${m0(R.profit0)}</b></span><span class="mlgo"><span class="mlgot">All results</span><span aria-hidden="true">↓</span></span></button>`);}
 function setHTML(el,h){if(el&&el._h!==h){el._h=h;el.innerHTML=h;}}
 // keyboard: after a re-render, put focus back on the same control (or the one the user tabbed to)
 const focusKey=el=>{if(!el||el===document.body||!el.dataset)return null;const d=el.dataset,q=(k,v)=>'['+k+'="'+CSS.escape(String(v))+'"]';
@@ -7383,6 +7401,54 @@ function bnSync(){bnT=0;const s=bnBuild();if(!s)return;const v=typeof curView===
 function bnLater(){if(bnT)return;bnT=setTimeout(()=>{try{bnSync();}catch(e){console.error(e);}},0);}
 try{bnBuild();BN_PAGES.forEach(p=>{const el=$('#v-'+p[0]);if(el)new MutationObserver(bnLater).observe(el,{childList:true,attributes:true,attributeFilter:['class']});});
   addEventListener('hashchange',bnLater);bnLater();}catch(e){console.error(e);}
+/* ==================== MODULE: proj2 ==================== */
+// proj2: Project setup (#inputs), display only (no change to calculations, ids, data, saving or Sheets)
+// P4  "Build cost from budget" asks one thing at a time: Budget, then build option, then which number.
+//     "Version" sits behind a small "Use an older version" link (the select stays in the page).
+// P5  short "Not real yet" flag under "Profit after financing" when the linked build cost is $0
+//     (the full warning box from fixcore stays at the top of the panel).
+// P2  results panel: sticky only when it fits the window, otherwise it scrolls with the page (no hidden inner scroll).
+// P11 phone: the pinned bar shows the one-line profit after loans, not "Gross profit".
+
+// ---------- P4 ----------
+// the budget has build options, none is built yet and none is picked: the "Which number" cards would all say $0
+function p2NeedOpt(r){try{return !!(r&&r.bud&&dsOf(r.bud).length>0&&!r.bud.built&&!r.design);}catch(_){return false;}}
+const p2VerOpen=new Set();
+function p2VerShow(bud,bl){try{return p2VerOpen.has(P().id)||!!(bl&&bl.ver&&bl.ver!=='latest');}catch(_){return true;}}
+function p2VerLink(bud,bl){if(p2VerShow(bud,bl))return '';
+  return `<button type="button" class="p2-verlnk" data-p2="ver" aria-controls="p2-ver" aria-expanded="false">Use an older version</button>`;}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p2="ver"]');if(!b)return;e.preventDefault();
+  try{p2VerOpen.add(P().id);}catch(_){}
+  const box=document.getElementById('p2-ver');if(box)box.hidden=false;b.remove();
+  const s=box&&box.querySelector('select[data-bl="ver"]');if(s)s.focus();});
+
+// ---------- P5 ----------
+function p2ZeroFlag(){try{if(typeof fxcZeroBuild==='function'&&fxcZeroBuild())return '<p class="p2-zl" role="note">Not real yet: the build cost is $0 until you pick a build option.</p>';}catch(_){}return '';}
+
+// ---------- P2 ----------
+// .live is sticky with its own max-height at >= 901 px. When its content is taller than the window, drop the sticky
+// box so the whole panel scrolls with the page (nothing hidden in an inner scroll with no cue).
+function p2Fit(){const l=$('#live');if(!l)return;
+  if(!matchMedia('(min-width:901px)').matches){l.classList.remove('p2-flow');return;}
+  const top=parseFloat(getComputedStyle(l).top)||16,room=innerHeight-top-16,tall=l.scrollHeight>room+1;
+  if(l.classList.contains('p2-flow')!==tall)l.classList.toggle('p2-flow',tall);}
+let p2FitQ=0;const p2FitSoon=()=>{if(p2FitQ)return;p2FitQ=requestAnimationFrame(()=>{p2FitQ=0;p2Fit();});};
+try{const l=$('#live');if(l&&window.MutationObserver)new MutationObserver(p2FitSoon).observe(l,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['open','hidden']});
+  const nb=$('#nbar');if(nb&&window.MutationObserver)new MutationObserver(p2FitSoon).observe(nb,{attributes:true,attributeFilter:['hidden']});
+  addEventListener('resize',p2FitSoon);}catch(_){}
+
+// ---------- P11: pinned bar on phones and tablets shows the profit after loans ----------
+// Same structure and controls as fixcore's compact bar (.fxc-mlrow / .fxc-mll / "More"); only the figure changes.
+if(typeof fxcMini==='function'){fxcMini=function(){const ml=$('#mlive');if(!ml)return;let row=ml.querySelector(':scope > .fxc-mlrow');
+  if(!row){row=document.createElement('div');row.className='fxc-mlrow';ml.prepend(row);}else if(ml.firstElementChild!==row)ml.prepend(row);
+  let s=null,zero=false;try{s=R&&R.sel;zero=typeof fxcZeroBuild==='function'&&fxcZeroBuild();}catch(_){}
+  const lbl=!s?'':`<span class="fxc-mll p2-mll"><span class="p2-mlt${zero?' p2-mlz':''}">${zero?'Not real yet: build cost is $0':'Profit after loans ('+esc(s.name)+')'}</span> <b class="${ngv(s.profit)?'neg':''}">${m0(s.profit)}</b></span>`;
+  const h=`${lbl}<button type="button" class="fxc-mlx" data-act="fxc-mlx" aria-expanded="${fxcMlOpen}" aria-label="${fxcMlOpen?'Show less of the summary':'Show the full summary'}"><span>${fxcMlOpen?'Less':'More'}</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="${fxcMlOpen?'M6 9l6 6 6-6':'M6 15l6-6 6 6'}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+  if(row._h!==h){row._h=h;row.innerHTML=h;}
+  ml.classList.toggle('fxc-open',fxcMlOpen);fxcMlSize();};}
+
+{const _rf=refresh;refresh=function(){const r=_rf.apply(this,arguments);try{p2Fit();}catch(_){}return r;};}
+try{if(R){if(typeof fxcMini==='function')fxcMini();p2Fit();}}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}
