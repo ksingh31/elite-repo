@@ -42,6 +42,7 @@ with sync_playwright() as p:
     pg.click('[data-act="t-open"]');pg.wait_for_timeout(200)
     # make another unsaved change outside the types window first
     pg.keyboard.press('Escape');pg.wait_for_timeout(150)
+    if pg.locator('[data-act=bud2-tg][data-k=ver][aria-expanded=false]').count(): pg.click('[data-act=bud2-tg][data-k=ver]')
     f=pg.locator('#v-budget [data-b="ver:note"]').first;f.fill("Test note keep me");f.press('Tab');pg.wait_for_timeout(300)
     dirty0=pg.evaluate("document.getElementById('savestate').textContent");ok('other change is unsaved',dirty0=='Unsaved changes',dirty0)
     v0=f.input_value()

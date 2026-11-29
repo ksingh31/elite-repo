@@ -2428,6 +2428,42 @@ html.fxtc-pb #v-tocheck .tc{scroll-margin-top:var(--fxtc-sp,0px)}
 .ia-when{white-space:nowrap}
 .ia-set{margin:0 0 10px}
 @media(max-width:768px){.ia-line .ia-link{display:inline-flex;align-items:center;min-height:44px}.ia-line .ia-when{display:block;white-space:normal}.ia-line .ia-dot{display:none}}
+/* ==== MODULE: bud2 ==== */
+/* bud2: Job budget setup cards fold to one-line headers */
+#v-budget .bud2-fold>.bud2-h,#v-budget .bud2-fold>.vhead>.bud2-h{margin:0;font-size:inherit;color:inherit;flex:1 1 320px;min-width:0}
+#v-budget .bud2-tg{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0;padding:6px 8px 6px 4px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+#v-budget .bud2-tg:hover{background:var(--alt)}
+#v-budget .bud2-tg:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#v-budget .bud2-chev{flex:none;color:var(--teal);transition:transform .15s}
+#v-budget .bud2-tg[aria-expanded="true"] .bud2-chev{transform:rotate(90deg)}
+@media(prefers-reduced-motion:reduce){#v-budget .bud2-chev{transition:none}}
+#v-budget .bud2-tt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;min-width:0}
+#v-budget .bud2-t{font-size:18px;font-weight:700;color:var(--teal)}
+#v-budget .bud2-s{font-size:14.5px;font-weight:500;color:var(--mute);overflow-wrap:anywhere}
+#v-budget .bud2-body{margin-top:6px}
+#v-budget .bud2-body>:first-child{margin-top:0}
+#v-budget .bud2-fold.bud2-shut{padding-top:8px;padding-bottom:8px}
+#v-budget .bud2-fold.bud2-shut>.vhead{row-gap:6px}
+#v-budget .bud2-used>.blinkrow{margin:6px 0 4px!important}
+#v-budget .bud2-ver>.vhead{align-items:center}
+#v-budget .bud2-ver.bud2-shut>.vhead .vacts{padding-bottom:4px}
+#v-budget .bud2-ver>.bud2-body{margin-top:12px}
+/* phone label of the build cost column in "Used by" */
+@media(max-width:767.98px){#v-budget .usedby td:nth-child(3)::before{content:"Build cost used in the project"}}
+#v-budget .bud2-nopick{font-weight:700;color:var(--ink)}
+/* Compare with / Show invoices / Show upgrades now sit at the top of Items */
+#v-budget .vbar.bud2-vbar{margin:6px 0 10px;padding:0 0 10px;border-top:0;border-bottom:1px solid var(--line)}
+/* no build options yet, budget already has amounts: one quiet line at the bottom */
+#v-budget .dcardw.bud2-dl{padding-top:6px;padding-bottom:6px;background:transparent;border-style:dashed}
+#v-budget p.bud2-dlp{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0;color:var(--mute);font-size:14.5px}
+#v-budget .bud2-dlbtn{min-height:44px}
+@media(max-width:767.98px){
+ #v-budget .bud2-fold>.bud2-h,#v-budget .bud2-fold>.vhead>.bud2-h{flex:1 1 100%}
+ #v-budget .bud2-t{font-size:17px}
+ #v-budget .bud2-s{font-size:14px;flex:1 1 100%}
+ #v-budget .bud2-tg{padding-left:0}
+}
+@media print{#v-budget .bud2-body[hidden]{display:block!important}#v-budget .bud2-chev{display:none}}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -3603,18 +3639,18 @@ function renderBudget(){const CHG=(typeof curDiff==='function'&&dirty)?curDiff()
       const paidUp=op.filter(i=>(+i.act||0)>0.005&&(+i.act||0)-paid(i)<0.005),withInv=op.filter(i=>(+i.act||0)>0.005),none=op.length-withInv.length;
       return `<div class="pjnote" role="note"><div><b>Projected final cost ${m0(PJ)}</b> = ${m0(TA)} invoiced so far + <b>${m0(left)}</b> of budget not used yet on ${op.length} line${op.length===1?'':'s'} that ${op.length===1?'is':'are'} not marked finished${none?` (${none} with no invoice yet)`:''}. A line that is not finished is expected to reach its budget. If a line is done, mark it finished and the projection uses what was invoiced.</div>
         ${ed?`<div class="ctrl">${paidUp.length?`<button type="button" class="ghost" data-act="b-finpaid">Mark the ${paidUp.length} fully paid line${paidUp.length===1?'':'s'} finished</button>`:''}${withInv.length>paidUp.length?`<button type="button" class="ghost" data-act="b-fininv">Mark all ${withInv.length} lines with invoices finished</button>`:''}<button type="button" class="ghost" data-act="b-finshow">Show these lines</button></div>`:''}</div>`;})()}`}
-  <div class="card"><h2>${esc(b.name)}</h2><p class="lead">A budget is shared: any number of projects can use it as their build cost. Amounts include GST.</p>
-    <h3>Used by</h3>${used.length?`<div class="scroll"><table class="usedby"><thead><tr><th>Project</th><th style="text-align:left">Uses version</th><th>Build cost it gets</th><th></th></tr></thead><tbody>${used.map(p=>{const r=resolveBudget(p);return `<tr><td>${esc(p.name)}</td><td style="text-align:left"><span class="in" style="max-width:260px"><select data-uv="${esc(p.id)}" aria-label="Version for ${esc(p.name)}"><option value="latest"${p.budget.ver==='latest'&&!(p.budget.design&&!b.built&&dsOf(b).some(d=>d.id===p.budget.design))?' selected':''}>Latest (${esc(latest.label)})</option>${vs.map(x=>`<option value="${esc(x.id)}"${p.budget.ver===x.id?' selected':''}>${esc(x.label)} · ${esc(x.date)} (stays)</option>`).join('')}${dOpts(b,p.budget)}</select></span></td><td>${m(r.total)}<small style="display:block;color:var(--mute)">${esc(SRCNAME[r.src])}</small></td><td><button class="ghost" style="min-height:36px" data-act="b-unlink" data-p="${esc(p.id)}">Unlink</button></td></tr>`;}).join('')}</tbody></table></div>`:'<div class="empty">No project uses this budget yet.</div>'}
+  <div class="card"><h2>${esc(b.name)}</h2><p class="lead">Projects can use this budget as their build cost. All amounts include GST.</p>
+    <h3>Used by</h3>${used.length?`<div class="scroll"><table class="usedby"><thead><tr><th>Project</th><th style="text-align:left">Uses version</th><th>Build cost used in the project</th><th></th></tr></thead><tbody>${used.map(p=>{const r=resolveBudget(p);return `<tr><td>${esc(p.name)}</td><td style="text-align:left"><span class="in" style="max-width:260px"><select data-uv="${esc(p.id)}" aria-label="Version for ${esc(p.name)}"><option value="latest"${p.budget.ver==='latest'&&!(p.budget.design&&!b.built&&dsOf(b).some(d=>d.id===p.budget.design))?' selected':''}>Latest (${esc(latest.label)})</option>${vs.map(x=>`<option value="${esc(x.id)}"${p.budget.ver===x.id?' selected':''}>${esc(x.label)} · ${esc(x.date)} (stays)</option>`).join('')}${dOpts(b,p.budget)}</select></span></td><td>${bud2Cost(b,p,r)}</td><td><button class="ghost" style="min-height:36px" data-act="b-unlink" data-p="${esc(p.id)}">Unlink</button></td></tr>`;}).join('')}</tbody></table></div>`:'<div class="empty">No project uses this budget yet.</div>'}
     ${unlinked.length?`<div class="ctrl blinkrow" style="margin-top:12px"><label class="f" style="min-width:260px"><span>Use this budget for another project</span><span class="in"><select id="blink"><option value="">Choose a project</option>${unlinked.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.budget&&p.budget.use?' (now on '+esc((store.budgets.find(x=>x.id===p.budget.id)||{}).name||'another budget')+')':' (typed build cost)'}</option>`).join('')}</select></span></label><button class="add" data-act="b-link">Link project</button></div>`:''}
-    <p class="note">Unlinking keeps the project's build cost at this budget's current total as a typed amount.</p></div>
+    ${used.length?`<p class="note">Unlink: the project keeps today's total as a fixed amount.</p>`:''}</div>
   ${dCard(b)}
   <div class="card"><div class="ctrl vhead"><h2 style="margin:0" data-vh>Versions</h2><div class="ctrl vacts"><button class="btn pri" style="color:#06231f" data-act="b-newver">+ New version</button><button class="ghost" data-act="t-open">Manage item types</button><a class="ghost lnkbtn" id="bsheet" target="_blank" rel="noopener" hidden>Open Google Sheet</a></div></div>
     <div class="vbar"><label class="cmpsel" for="bcmp"><span>Compare with</span><span class="in"><select id="bcmp"><option value="">No comparison</option>${vs.filter(x=>x!==v).map(x=>`<option value="${esc(x.id)}"${cmp===x?' selected':''}>${esc(x.label)} · ${esc(x.date)}</option>`).join('')}</select></span></label><label class="chk"><input type="checkbox" id="bact"${bshowAct?' checked':''}> Show invoices and payments</label><label class="chk"><input type="checkbox" id="bups"${su?' checked':''}> Show upgrades</label></div>
     <div class="vcards">${vs.map(x=>`<button class="vcard${x===v?' on':''}" data-act="b-view" data-v="${esc(x.id)}"><b>${esc(x.label)} · ${esc(x.date)}</b>${x.design&&dsOf(b).some(d=>d.id===x.design)?`<small><b style="display:inline">Build option: ${esc(dsOf(b).find(d=>d.id===x.design).name)}</b></small>`:''}<small>${x===latest?'Current · editable':'Locked · view only'}</small><span class="t">${m0(vTotal(x))}</span></button>`).join('')}</div>
     <p class="note">${ed?'You are editing '+esc(v.label)+'. Changes are kept on this device as you type. Click Save for team to share them.':'Viewing '+esc(v.label)+', read only. Older versions keep their numbers; make a new version to change them.'}${ed&&vs.length>1?' <button class="ghost" style="min-height:36px;margin-left:8px;color:#b42318" data-act="b-delver">Delete version '+esc(v.label)+'</button>':''}</p>
     ${ed?`<div class="fields" style="margin-top:8px"><label class="f"><span>Version name</span><span class="in"><input data-b="ver:label" value="${esc(v.label)}"></span></label><label class="f"><span>Date</span><span class="in"><input type="date" data-b="ver:date" value="${esc(v.date)}"></span></label><label class="f" style="grid-column:span 2"><span>What changed</span><span class="in"><input data-b="ver:note" value="${esc(v.note||'')}"></span></label></div>`:(v.note?`<p class="note">${esc(v.note)}</p>`:'')}</div>
-  <div class="card"><h2>Square footage</h2><p class="lead">Saved with each version. The basement is valued at its own rate; the rest of the budget is spread over the above-grade floors.</p>
-    <div class="fields">${['above','Above-grade sq ft','base','Basement sq ft','rate','Basement rate ($ per sq ft)'].reduce((a,x,i,arr)=>i%2?a:a+`<label class="f"><span>${arr[i+1]}</span><span class="in">${ed?`<input data-b="ver:${x}" inputmode="decimal" value="${esc(+v[x]||0)}">`:esc((+v[x]||0).toLocaleString('en-CA'))}</span></label>`,'')}</div>
+  <div class="card"><h2>Square footage</h2><p class="lead">Used for the cost per sq ft. Saved with each version. The basement is counted at its own rate; the rest is spread over the floors above ground.</p>
+    <div class="fields">${['above','Sq ft above ground (above grade)','base','Basement sq ft','rate','Basement rate ($ per sq ft)'].reduce((a,x,i,arr)=>i%2?a:a+`<label class="f"><span>${arr[i+1]}</span><span class="in">${ed?`<input data-b="ver:${x}" inputmode="decimal" value="${esc(+v[x]||0)}">`:esc((+v[x]||0).toLocaleString('en-CA'))}</span></label>`,'')}</div>
     <div class="calc"><span>Basement: ${bs.toLocaleString('en-CA')} sq ft × $${rt}</span><b>${m(bc)}</b></div>
     <div class="calc"><span>Above grade: (total − basement) ÷ ${ab.toLocaleString('en-CA')} sq ft</span><b>${ab?m((T-bc)/ab)+' / sq ft':'Enter sq ft'}</b></div>
     <div class="calc"><span>All floors: total ÷ ${(ab+bs).toLocaleString('en-CA')} sq ft</span><b>${ab+bs?m(T/(ab+bs))+' / sq ft':'Enter sq ft'}</b></div></div>
@@ -7611,6 +7647,88 @@ bilSettings=function(){const r=iaSet0.apply(this,arguments);
 {let k=0;const t=setInterval(()=>{if(mcp||++k>40){clearInterval(t);iaPaint();}},250);}
 // test hook
 try{window.__ia={busy:()=>iaRun,ids:()=>iaOk,drive:iaDrive,rows:()=>iaRows(store.billing,store.projects,'TEST',iaOk&&iaOk.folder),sheets:(t,i)=>iaSheets(t,i),txt:iaT,reset:()=>{iaOk=null;iaPdfHave=null;}};}catch(_){}
+/* ==================== MODULE: bud2 ==================== */
+/* bud2: Job budget. The setup cards ("Used by", "Versions", "Square footage") fold to one-line headers that show
+   their summary, so the budget lines ("Items") come up the page. Display only: same controls, ids and data-act values.
+   - Each fold is a real button (aria-expanded, aria-controls, keyboard via the button itself, >= 44 px).
+   - Open / closed is remembered per card on this device (localStorage 'bud2-folds'); all start closed.
+   - The fold is re-applied after every renderBudget (wrapped below), so it survives re-renders.
+   - Opens on its own when it has something to show: a new version was made, or an older (locked) version is viewed.
+   - "Compare with" and the two "Show ..." ticks move from Versions to the top of Items (they only change the table).
+   - "Build options" card with no build options, on a budget that already has amounts: one quiet line at the bottom. */
+const BUD2_K='bud2-folds';
+let bud2St=(()=>{try{const o=JSON.parse(localStorage.getItem(BUD2_K)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(_){return {};}})();
+let bud2Prev=null;
+function bud2Open(k){return bud2St[k]===true;}
+function bud2Put(k,open){bud2St[k]=!!open;try{localStorage.setItem(BUD2_K,JSON.stringify(bud2St));}catch(_){}}
+const BUD2_CHEV='<svg class="bud2-chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* Build cost cell of "Used by": say plainly when it is $0 only because no build option is picked yet */
+function bud2Cost(b,p,r){try{if(r&&r.src==='budget'&&Math.abs(+r.total||0)<0.5&&dsOf(b).length&&!b.built&&!(p.budget&&p.budget.design))
+    return `<b class="bud2-nopick">No build option picked yet</b><small style="display:block;color:var(--mute)">${m(0)} until one is picked</small>`;}catch(_){}
+  return `${m(r.total)}<small style="display:block;color:var(--mute)">${esc(SRCNAME[r.src])}</small>`;}
+
+function bud2Sum(b,v,latest){const used=store.projects.filter(p=>p.budget&&p.budget.use&&p.budget.id===b.id).map(p=>p.name||'(no name)');
+  const usedS=!used.length?'no project yet':used.length<=2?used.join(', '):used.slice(0,2).join(', ')+' and '+(used.length-2)+' more';
+  const n=b.versions.length,verS=(n>1?n+' versions · showing ':'')+v.label+' · '+v.date+' · '+(v===latest?'current':'locked, view only');
+  const ab=+v.above||0,bs=+v.base||0,rt=+v.rate||0,T=vTotal(v);
+  const sqS=!ab&&!bs?'no sq ft entered yet':(ab?ab.toLocaleString('en-CA')+' sq ft above grade':'')+(ab&&bs?' + ':'')+(bs?bs.toLocaleString('en-CA')+' basement':'')+(ab?' · '+m0((T-bs*rt)/ab)+' / sq ft':'');
+  return {used:usedS,ver:verS,sq:sqS,nUsed:used.length};}
+
+/* turn one card into a fold: the card's heading becomes the toggle button, everything after `after` goes in the body */
+function bud2Fold(card,k,h,after,title,sum,keep){if(!card||!h)return;const open=bud2Open(k),id='bud2-b-'+k;
+  card.classList.add('bud2-fold');card.classList.toggle('bud2-shut',!open);
+  h.classList.add('bud2-h');
+  h.innerHTML=`<button type="button" class="bud2-tg" data-act="bud2-tg" data-k="${k}" aria-expanded="${open}" aria-controls="${id}">${BUD2_CHEV}<span class="bud2-tt"><span class="bud2-t">${esc(title)}</span><span class="bud2-s">${esc(sum)}</span></span></button>`;
+  const body=document.createElement('div');body.className='bud2-body';body.id=id;body.hidden=!open;
+  let x=after.nextElementSibling;const mv=[];while(x){mv.push(x);x=x.nextElementSibling;}
+  mv.forEach(e=>{if(!(keep&&keep.includes(e)))body.appendChild(e);});
+  after.after(body);if(keep)keep.forEach(e=>{if(e&&e.parentNode===card)card.appendChild(e);});}
+
+function bud2Apply(){const el=document.getElementById('v-budget');if(!el)return;const b=(()=>{try{return curBud();}catch(_){return null;}})();if(!b)return;
+  const vs=b.versions||[];if(!vs.length)return;const latest=vs[vs.length-1],v=vs.find(x=>x.id===bview)||latest;
+  // open Versions on its own when there is something new to see there
+  if(bud2Prev&&bud2Prev.bid===b.id){if(vs.length>bud2Prev.n)bud2Put('ver',true);else if(v!==latest&&bud2Prev.view!==v.id)bud2Put('ver',true);}
+  bud2Prev={bid:b.id,n:vs.length,view:v.id};
+  const S=bud2Sum(b,v,latest),cards=[...el.querySelectorAll(':scope > .card')];
+  // 1. "Used by" card (the card with the budget name and the "Used by" heading)
+  const uc=cards.find(c=>[...c.children].some(x=>x.tagName==='H3'&&x.textContent.trim()==='Used by'));
+  if(uc&&!uc.classList.contains('bud2-fold')){const h=uc.querySelector(':scope > h2'),h3=[...uc.children].find(x=>x.tagName==='H3'&&x.textContent.trim()==='Used by');
+    if(h3)h3.remove();const lr=uc.querySelector(':scope > .blinkrow');
+    // nothing to summarise yet: keep "Use this budget for another project" on show under the header
+    bud2Fold(uc,'used',h,h,'Used by',S.used,!S.nUsed&&lr?[lr]:null);uc.classList.add('bud2-used');}
+  // 2. Versions
+  const vh=el.querySelector('.vhead h2[data-vh]'),vc=vh&&vh.closest('.card');
+  if(vc&&!vc.classList.contains('bud2-fold')){const vb=vc.querySelector('.vbar'),items=bud2Items(el);
+    if(vb&&items){const ih=items.querySelector(':scope > h2');vb.classList.add('bud2-vbar');(ih||items.firstChild).after(vb);}
+    bud2Fold(vc,'ver',vh,vh.closest('.vhead'),'Versions',S.ver);vc.classList.add('bud2-ver');}
+  // 3. Square footage
+  const sc=cards.find(c=>{const h=c.querySelector(':scope > h2');return h&&h.textContent.trim()==='Square footage';});
+  if(sc&&!sc.classList.contains('bud2-fold')){bud2Fold(sc,'sq',sc.querySelector(':scope > h2'),sc.querySelector(':scope > h2'),'Square footage',S.sq);sc.classList.add('bud2-sq');}
+  // 4. no build options on a budget that already has amounts: one quiet line at the bottom of the page
+  const dn=el.querySelector(':scope > .dcardw.dnone');
+  if(dn&&!dn.classList.contains('bud2-dl')&&latest.items.some(i=>(+i.amt||0)||(+i.act||0)||(i.invs||[]).length)){
+    dn.classList.add('bud2-dlw');el.appendChild(dn);
+    const btn=dn.querySelector('[data-act="b-ds-addopen"]');
+    if(btn&&!dn.querySelector('.dnew')){const p=document.createElement('p');p.className='bud2-dlp';p.innerHTML='<span>Comparing different homes for this lot?</span>';
+      btn.classList.add('bud2-dlbtn');p.appendChild(btn);dn.replaceChildren(p);dn.classList.add('bud2-dl');}}}
+function bud2Items(el){return [...el.querySelectorAll(':scope > .card')].find(c=>{const h=c.querySelector(':scope > h2');return h&&h.textContent.trim()==='Items';})||null;}
+
+/* open or close one fold without re-rendering the page (keeps scroll position and focus) */
+function bud2Toggle(k,open){bud2Put(k,open);const b=document.querySelector('#v-budget [data-act="bud2-tg"][data-k="'+k+'"]');if(!b)return;
+  const body=document.getElementById(b.getAttribute('aria-controls'));b.setAttribute('aria-expanded',String(open));
+  if(body)body.hidden=!open;const c=b.closest('.card');if(c)c.classList.toggle('bud2-shut',!open);}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="bud2-tg"]');if(!b)return;e.preventDefault();
+  bud2Toggle(b.dataset.k,b.getAttribute('aria-expanded')!=='true');});
+/* something inside a closed fold is asked for (a script click, a jump from Find, focus from a re-render): open it first */
+function bud2Reveal(t){const body=t&&t.closest&&t.closest('#v-budget .bud2-body[hidden]');if(!body)return false;
+  const tg=document.querySelector('#v-budget [aria-controls="'+body.id+'"]');if(tg)bud2Toggle(tg.dataset.k,true);return true;}
+document.addEventListener('click',e=>{if(e.target&&e.target.closest)bud2Reveal(e.target);},true);
+document.addEventListener('focusin',e=>{bud2Reveal(e.target);},true);
+
+{const _rb=renderBudget;renderBudget=function(){const r=_rb.apply(this,arguments);try{bud2Apply();}catch(e){console.error(e);}return r;};}
+try{bud2Apply();}catch(_){}
+try{window.__bud2={state:()=>({...bud2St}),open:(k,o)=>bud2Toggle(k,o!==false),render:()=>renderBudget()};}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}
