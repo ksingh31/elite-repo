@@ -309,7 +309,7 @@ with sync_playwright() as p:
         ht = pg.inner_text('#ven-inhint')
         check(ht.startswith('Did you mean ' + want + '?') and 'New vendor' not in ht and pg.locator('#ven-inhint [data-act=ven-use]').count() == 1, f'partial name hint {typed!r}: {ht}')
     pg.fill('#in-vendor', 'Bow River Glass Ltd.'); pg.wait_for_timeout(80)
-    check(pg.inner_text('#ven-inhint') == 'New vendor — it will appear in Vendors', 'hint: new vendor')
+    check(pg.inner_text('#ven-inhint') == 'New vendor. It will appear in Trades and suppliers', 'hint: new vendor')
     pg.fill('#in-vendor', ''); pg.wait_for_timeout(50)
     check(pg.is_hidden('#ven-inhint'), 'hint hidden when empty')
     pg.click('#pmodal [data-act=p-formclose]'); pg.wait_for_timeout(100)

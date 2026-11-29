@@ -19,7 +19,7 @@ def go(pg, h): pg.evaluate("h=>{location.hash=h}", h); pg.wait_for_timeout(350)
 LAYOUT = r'''()=>{const s=document.querySelector('#bnav'),r=[];if(!s||s.hidden)return ['strip not shown'];
   if(document.documentElement.scrollWidth>innerWidth+1)r.push('page scrolls sideways '+document.documentElement.scrollWidth);
   const n=s.querySelector('.bnav-tabs');if(n.scrollWidth>n.clientWidth+1)r.push('sub-tabs overflow');
-  s.querySelectorAll('.bnav-tabs a,.bnav-num').forEach(a=>{const b=a.getBoundingClientRect();if(b.height<44)r.push('tap '+a.textContent.trim()+' '+b.height);
+  s.querySelectorAll('.bnav-tabs a,.bnav-num').forEach(a=>{if(!a.getClientRects().length)return;const b=a.getBoundingClientRect();if(b.height<44)r.push('tap '+a.textContent.trim()+' '+b.height);
     if(b.right>innerWidth+0.5||b.left<-0.5)r.push('off screen '+a.textContent.trim());});
   s.querySelectorAll('.bnav-v,.bnav-tabs a span:not([aria-hidden])').forEach(e=>{if(e.getClientRects().length&&e.scrollWidth>e.clientWidth+1)r.push('cut off '+e.textContent);});
   const nb=[...s.querySelectorAll('.bnav-num')].map(e=>e.getBoundingClientRect().top);if(nb.length===2&&Math.abs(nb[0]-nb[1])>2)r.push('numbers not on one row');
@@ -105,8 +105,13 @@ with sync_playwright() as p:
             go(pg, '#' + h); pg.wait_for_timeout(150)
             r = pg.evaluate(LAYOUT)
             check(r == [], '%s %d%s%s: %s' % (h, w, ' dark' if dark else '', ' collapsed' if col else '', r))
+            # wui: under 1100px the header's sub-page row lists the same three pages, so the card's own tabs are hidden there
+            tv = pg.evaluate("(()=>{const n=document.querySelector('#bnav .bnav-tabs');return !!n&&n.getClientRects().length>0})()")
+            check(tv == (w >= 1100), '%d: card sub-tabs %s' % (w, 'shown' if w >= 1100 else 'hidden (header row has them)'))
+            if w < 1100:
+                hv = pg.evaluate("[...document.querySelectorAll('.top.h2 .tabs a')].filter(a=>a.offsetParent).map(a=>a.getAttribute('href'))")
+                check(hv == ['#payables', '#vendors', '#billing'], '%d: header sub-page row shows the three pages %s' % (w, hv))
             if w <= 640:
-                check(pg.eval_on_selector_all('#bnav .bnav-tabs a', 'e=>e.map(x=>x.innerText.trim())') == ['Bills', 'Trades', 'Invoices'], '%d: short sub-tab labels' % w)
                 check(pg.eval_on_selector_all('#bnav .bnav-tabs a', 'e=>e.map(x=>x.getAttribute("aria-label"))') == ['Bills to pay', 'Trades and suppliers', 'Client invoices'], '%d: full names for screen readers' % w)
         if h == 'billing': pg.screenshot(path=os.path.join(SHOTS, 'bnav-billing-%d%s%s.png' % (w, 'd' if dark else '', 'c' if col else '')))
         pg.close(); c.close()

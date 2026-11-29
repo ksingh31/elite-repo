@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8">
-<script>/* colour mode: light unless this device chose dark; set before first paint, never in the team store */(function(){var t=null;try{t=localStorage.getItem('ec-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})()</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* colour mode: the pick from the More menu on this device, otherwise the device's own light / dark setting; set before first paint, never in the team store */(function(){var t=null;try{t=localStorage.getItem('ec-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Project planner &amp; budget tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -2506,6 +2506,106 @@ html.fxtc-pb #v-tocheck .tc{scroll-margin-top:var(--fxtc-sp,0px)}
   #nbar.nbar .sp{min-width:0;flex:1 1 auto}
   #nbar.nbar button{flex:0 0 auto;white-space:nowrap}
 }
+/* ==== MODULE: wui ==== */
+/* wui: walkthrough UI fixes (see mods/wui.js) */
+
+/* Profit split at 1300: the financing table fits its card. Ranges wrap at the dash; amounts never break. */
+#v-builder .scroll td,#v-builder .scroll th{white-space:normal}
+#v-builder .scroll td:not(:first-child){overflow-wrap:normal;word-break:keep-all}
+#v-builder .scroll td:first-child{min-width:110px}
+
+/* money chip on Bills to pay keeps its amount on one line */
+.pay-lk .n{flex:none;white-space:nowrap}
+
+/* tap targets at least 44px tall, same look (padding / negative margin keeps the visual size) */
+span.in>input:not([type=checkbox]):not([type=radio]),span.in>select{min-height:44px!important;margin-top:-1px;margin-bottom:-1px}
+button.add{min-height:44px!important}
+.catbtn{min-height:44px!important}
+#v-vendors [data-act=ven-payables]{display:inline-flex;align-items:center;min-height:44px!important;margin:-12px 0;vertical-align:middle}
+#v-vendors [data-act=ven-sort]{min-height:44px;margin-top:-6px;margin-bottom:-6px}
+.pay-srt{min-height:44px;margin-top:-4px;margin-bottom:-4px}
+#pmodal .pacts .lnk,#pmodal .pacts button{min-height:44px;margin-top:-4px;margin-bottom:-4px}
+#pmodal .ven-vlink{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0;vertical-align:middle}
+#v-budget button.info{min-width:44px;min-height:44px;margin:-8px -8px -8px -6px}
+
+/* messages: shifted clear of the yellow bar and main buttons (see wuiToastPlace) */
+.toasts{translate:0 var(--wui-ty,0px)}
+
+/* "Showing: Whole company" is information, not a button: plain label */
+.top.h2 .cochip{background:transparent!important;border:0!important;padding:0!important;min-height:0!important;font-size:15.5px;font-weight:700;color:var(--ink);border-radius:0;box-shadow:none;cursor:default}
+.top.h2 #cobar{padding-top:8px;padding-bottom:8px;align-items:baseline}
+.top.h2 #cobar .ctxlbl::after{content:":"}
+
+/* collapsed side menu: page name beside the icon */
+.wui-tip{position:fixed;z-index:30;transform:translateY(-50%);background:#14263d;color:#fff;border:1px solid #2c4666;border-radius:8px;padding:6px 10px;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.wui-tip[hidden]{display:none}
+
+/* New project dialog */
+#wuinew .mbox{max-width:440px}
+#wuinew .wui-dlgx{color:var(--mute);margin:0 0 12px}
+#wuinew .f{display:flex;flex-direction:column;gap:6px}
+#wuinew .wui-err{color:var(--red);font-size:14px;margin:6px 0 0}
+
+/* no selling price yet */
+.wui-np{font-size:16px!important;line-height:1.35!important;font-weight:600!important;color:var(--mute)!important;letter-spacing:0!important}
+.wui-npv{color:var(--mute)!important}
+.wui-npnote{margin:0 0 14px;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:10px;background:var(--card);color:var(--ink);font-size:14.5px}
+
+/* ---------- header under 1100px: smaller, one row of sub-page links ---------- */
+.wui-sh{display:none}
+@media screen and (max-width:1099px){
+  .hbrand .brand{display:none}
+  .hbrand h1{font-size:15.5px}
+  /* sub-page links: one segmented control that belongs to the open section, never wraps */
+  .top.h2 .tabs:not([hidden]){display:flex;flex-wrap:nowrap;gap:0;padding:6px max(2.5vw,16px);overflow:visible}
+  .top.h2 .tabs a:not([hidden]){flex:1 1 0;min-width:0;justify-content:center;text-align:center;gap:6px;height:44px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:0;margin-left:-1px;background:var(--card);color:var(--ink);font-weight:600;font-size:14.5px;white-space:nowrap;position:relative}
+  .top.h2 .tabs a.wui-first{border-radius:10px 0 0 10px;margin-left:0}
+  .top.h2 .tabs a.wui-last{border-radius:0 10px 10px 0}
+  .top.h2 .tabs a:hover{background:var(--alt)}
+  .top.h2 .tabs a[aria-current=page],.top.h2 .tabs a[aria-current=page]:hover{background:var(--tealbg);border-color:var(--teal);color:var(--ink);font-weight:800;z-index:1;box-shadow:inset 0 -3px 0 var(--teal)}
+  .top.h2 .tabs a:focus-visible{outline:3px solid var(--teal);outline-offset:1px;z-index:2}
+  .top.h2 .tabs .ntx{overflow:hidden;text-overflow:ellipsis}
+  .top.h2 .tabs .tc-cnt{flex:none}
+  .top.h2 .ctxbar{padding-top:6px;padding-bottom:6px}
+  main{padding-top:14px}
+}
+@media screen and (max-width:699px){
+  .top.h2 .tabs a:not([hidden]){padding:0 6px;font-size:14px}
+  .top.h2 .tabs .ntx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .top.h2 .tabs .wui-sh{display:inline;overflow:hidden;text-overflow:ellipsis}
+}
+@media screen and (max-width:560px){
+  .hbar{padding-top:6px;padding-bottom:6px;row-gap:6px}
+  .mainnav a{min-height:44px}
+  .top.h2 .tabs:not([hidden]){padding:6px 12px}
+  .top.h2 #projbar>.ctxlbl,.top.h2 #budbar>.ctxlbl{font-size:12.5px;line-height:1.3}
+  .top.h2 #projbar,.top.h2 #budbar{row-gap:4px}
+  .top.h2 #budbar:not([hidden]){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .top.h2 #budbar>.btn{white-space:normal;line-height:1.2}
+  main{padding-top:12px}
+}
+/* phones: the short-lived "Backed up to Sheets" note sits over the app name instead of adding a third header row */
+@media screen and (max-width:560px){
+  .hbar{position:relative}
+  .hbar>.fschip{position:absolute;left:112px;right:116px;top:6px;height:44px;min-height:44px;box-sizing:border-box;justify-content:center;text-align:center;white-space:normal;line-height:1.2;overflow:hidden;background:#22395a;border:1px solid #3a5272;border-radius:10px;z-index:2}
+  .hbar>.fschip[hidden]{display:none}
+}
+/* under 1100px the header's sub-page row already lists Bills / Trades / Invoices: the Bills and invoices card drops its own copy */
+@media screen and (max-width:1099px){
+  #bnav .bnav-tabs{display:none}
+  #bnav.bnav{padding-bottom:12px}
+}
+/* "Working on" band actions look like buttons: outlined, 44px, one line; Delete in red outline */
+.top.h2 #projbar>.btn,.top.h2 #budbar>.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap;line-height:1.2;text-decoration:none;box-shadow:none}
+.top.h2 #projbar>.btn:hover,.top.h2 #budbar>.btn:hover{background:var(--alt);border-color:var(--teal);color:var(--ink);text-decoration:none}
+.top.h2 #projbar>.btn.danger,.top.h2 #budbar>.btn.danger{color:var(--red);border-color:var(--red)}
+.top.h2 #projbar>.btn.danger:hover,.top.h2 #budbar>.btn.danger:hover{background:var(--card);color:var(--red);border-color:var(--red)}
+@media screen and (min-width:561px){.top.h2 #projbar>.btn,.top.h2 #budbar>.btn{margin:2px 0}}
+@media screen and (max-width:560px){
+  .top.h2 #projbar:not([hidden]),.top.h2 #budbar:not([hidden]){grid-template-columns:repeat(4,minmax(0,1fr));column-gap:6px;row-gap:6px}
+  .top.h2 #projbar>.btn,.top.h2 #budbar>.btn{min-width:0;padding:0 4px;font-size:0;white-space:nowrap}
+  .top.h2 #projbar>.btn::after,.top.h2 #budbar>.btn::after{content:attr(data-short);font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -3294,7 +3394,7 @@ function buildField(){const p=P(),bl=p.budget,r=resolveBudget(p);
   const typed=note=>`<div class="bcwrap">${F('Build cost','build','m')}${chk}</div>${note?`<div style="grid-column:1/-1">${note}</div>`:''}`;
   if(!bl.use||!r)return typed('');
   if(r.missing)return store.budgets.length?typed(`<div class="warn">Pick a budget below. Until then the typed build cost is used.</div>${budPick(p,true)}`)
-    :typed(`<div class="warn">There are no budgets yet, so the typed build cost is used. <a href="#budget">Create a budget on the Budget tab</a>.</div>`);
+    :typed(`<div class="warn">There are no budgets yet, so the typed build cost is used. <a href="#budget">Create a budget on the Job budget page</a>.</div>`);
   const f=r.figs,src=r.src,card=(k,title,amt,desc,extra)=>`<label class="opt${src===k?' on':''}"><input type="radio" name="bcsrc" data-radio="budget.src" value="${k}"${src===k?' checked':''}><span><b>${title}</b>${amt!=null?`<span class="amt">${m0(amt)}</span>`:''}<small>${desc}</small>${extra||''}</span></label>`;
   return `<div class="bcwrap"><div class="f"><span>Build cost</span><div class="in ro" aria-live="polite"><b id="c-bud">${m(r.total)}</b><small>${esc(SRCNAME[src])}</small></div></div>${chk}</div>
   <div class="bcpanel" style="grid-column:1/-1"><h3>Build cost from budget</h3>
@@ -3308,7 +3408,7 @@ function buildField(){const p=P(),bl=p.budget,r=resolveBudget(p);
     </div>
     ${src==='proj'?`<div class="fields" style="margin-top:10px">${F('Contingency on budget not yet invoiced','budget.cont','p',{hint:`Adds a cushion on the ${m0(f.left)} of budget still to be invoiced${f.cont?': +'+m0(f.cont):''}`})}</div>`:''}
     ${f.inv>f.est+0.5?`<div class="warn" style="margin-top:10px">Invoices (${m0(f.inv)}) are already ${m0(f.inv-f.est)} over the budget estimate (${m0(f.est)}). ${f.overN} line${f.overN===1?' is':'s are'} over budget.${src==='budget'?' Consider Expected final cost so the build cost reflects this.':''}</div>`:''}
-    </div><p class="note" style="margin-top:8px">To change the numbers, edit the budget or mark lines finished on the Budget page (<a href="#budget" data-act="b-open">open budget</a>), or untick the box to type a build cost.</p></div>`;}
+    </div><p class="note" style="margin-top:8px">To change the numbers, edit the budget or mark lines finished on the Job budget page (<a href="#budget" data-act="b-open">open budget</a>), or untick the box to type a build cost.</p></div>`;}
 function budPick(p,none){const bl=p.budget,bud=none?null:(store.budgets.find(x=>x.id===bl.id)||store.budgets[0]);
   if(none)return `<div class="fields" style="margin-top:6px"><label class="f"><span>Budget</span><span class="in"><select data-bl="id"><option value="" selected>Choose a budget</option>${store.budgets.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}${blLab(x)?' · '+blLab(x):''}</option>`).join('')}</select></span></label></div>`;
   return `<div class="fields" style="margin-top:6px"><label class="f wide"><span>Budget</span><span class="in"><select data-bl="id">${store.budgets.map(x=>`<option value="${esc(x.id)}"${x.id===bud.id?' selected':''}>${esc(x.name)}${blLab(x)?' · '+blLab(x):''}</option>`).join('')}</select></span></label></div>${typeof p2VerLink==='function'?p2VerLink(bud,bl):''}<div class="fields p2-ver" id="p2-ver"${typeof p2VerShow==='function'&&!p2VerShow(bud,bl)?' hidden':''}>
@@ -3351,7 +3451,7 @@ function buildForm(){
       <h3>Later draws, split equally</h3><div class="draws">${(p.priv.ms||[]).map((f,i)=>`<div class="draw"><span>Draw ${i+2}</span><span class="in p"><input data-p="priv.ms.${i}" data-t="p" inputmode="decimal" aria-label="Draw ${i+2} at percent built" value="${esc(show(f,'p'))}"></span>${X('priv.ms',i)}<span class="when">built</span></div>`).join('')}</div>
       <button class="add" data-act="add" data-path="priv.ms">Add draw</button><div id="pvwarn"></div>
       <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Draw</th><th>Amount</th><th>Taken at</th><th>Interest for</th><th>Interest</th></tr></thead><tbody id="pvplan"></tbody></table></div><div class="feeline" id="pvfee"></div>${loansBlock('priv')}</div>`}`}`}
-    <p class="note">The Builder page compares all the options. The ones you are not using keep their last settings.</p></div>
+    <p class="note">The Profit split page compares all the options. The ones you are not using keep their last settings.</p></div>
 
   <div class="card"><h2>Extra costs</h2><p class="lead">Permits, landscaping, staging. Reduces profit for everyone.</p>
     <div class="rows">${p.extras.length?p.extras.map((e,i)=>`<div class="row r3">${F('Cost',`extras.${i}.label`,'t')}${F('Amount',`extras.${i}.amount`,'m')}${F('Paid up front',`extras.${i}.up`,'p',{hint:'Share paid before the sale (adds to cash needed)'})}${X('extras',i)}</div>`).join(''):'<div class="empty">No extra costs on this project.</div>'}</div>
@@ -3467,7 +3567,7 @@ function renderBuilder(){const p=P(),S=R.opts;
   <div class="tile"><div class="lbl">Investor return (${R.annInv==null?'n/a':pc(R.annInv)} a year)</div><div class="v">${pc(R.rate0)}</div></div>
   <div class="tile"><div class="lbl">Company return, ${R.sel.name} (${R.coAnn==null?'n/a':pc(R.coAnn)} a year)</div><div class="v">${R.coRoi==null?'n/a':pc(R.coRoi)}</div></div></div>
   <div class="card"><h2>Profit after financing</h2><div class="bars">${S.map(x=>`<div class="bar"><span>${x.name}</span><div class="track"><div class="fill" style="width:${Math.max(0,x.profit)/max*100}%"></div></div><b class="${x.profit<0?'neg':''}">${m0(x.profit)}</b></div>`).join('')}</div></div>
-  <div class="card"><h2>Financing comparison</h2><p class="lead">Highlighted column is the option you picked on the Inputs page.</p><div class="scroll"><table>
+  <div class="card"><h2>Financing comparison</h2><p class="lead">Highlighted column is the option you picked on Project setup.</p><div class="scroll"><table>
   <thead><tr><th>Line</th>${S.map(x=>`<th class="${x===R.sel?'selcol':''}">${x.name}</th>`).join('')}</tr></thead>
   <tbody>${rows.map(([l,f,t])=>`<tr class="${t?'tot':''}"><td>${l}</td>${S.map(x=>`<td class="${x===R.sel?'selcol':''}${l==='Profit'&&x.profit<0?' neg':''}">${f(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
   <div class="card"><h2>Draw schedule: A Lender + Private</h2><p class="lead">Loan starts ${mo(R.buildM)} before the build is finished (about ${pc(R.done)} built), then ${mo(mkR(+p.close||0,pickMax(p.closeMax,+p.close||0)))} to close. Paid off ${mo(R.T)} after the first draw.</p><div class="scroll"><table>
@@ -3499,7 +3599,7 @@ function renderInvestor(){const p=P();if(who!=='all'&&!R.inv[+who])who='all';con
   const opts=`<option value="all">All investors</option>`+R.inv.map((i,k)=>`<option value="${k}"${String(k)===who?' selected':''}>${esc(i.name)}</option>`).join('');
   $('#v-investors').innerHTML=`<div class="repbar"><label class="f"><span>Show</span><span class="in"><select id="who">${opts}</select></span></label><button class="ghost" data-act="copy">Copy summary</button>${pdfBtn('investor')}</div>
   <div class="rephead"><div class="brand">ELITECRAFT / REAL ESTATE</div><h2>Investor return report</h2><div style="color:#b9c9d8;font-size:14px">${esc(p.name)} | Returns on project profit only, no financing costs</div></div>
-  <div class="rep">${R.inv.length?'':'<div class="empty">Add investors on the Inputs page to see their returns.</div>'}
+  <div class="rep">${R.inv.length?'':'<div class="empty">Add investors on Project setup to see their returns.</div>'}
   <div class="tiles" style="margin-top:4px"><div class="tile"><div class="lbl">Cash invested</div><div class="v">${m0(c)}</div></div><div class="tile"><div class="lbl">Net earnings</div><div class="v">${m0(e)}</div></div>
   <div class="tile"><div class="lbl">Cash ROI</div><div class="v">${pc(R.rate0)}</div></div><div class="tile"><div class="lbl">Annualized ROI</div><div class="v">${R.annInv==null?'n/a':pc(R.annInv)}</div></div><div class="tile"><div class="lbl">Final payout</div><div class="v">${m0(add(c,e))}</div></div></div>
   <h2>Project profit before financing</h2><div class="scroll"><table><tbody><tr><td>Sell price (incl. GST)</td><td>${m(p.sell)}</td></tr><tr><td>GST in the price (to CRA)</td><td>${m(neg(R.gstIn))}</td></tr><tr class="tot"><td>Net sell price</td><td>${m(R.netSell)}</td></tr>
@@ -4013,7 +4113,7 @@ function syncApply(){const b=bkBudget();if(!b)return;const v=b.versions[b.versio
     else if(c.k==='inv-del'){c.i.invs=c.i.invs.filter(x=>x!==c.iv);c.i.pays.forEach(p=>{if(p.inv===c.iv.id)p.inv=null;});touched.add(c.i);}});
   touched.forEach(i=>{i.act=r2((i.invs||[]).reduce((t,x)=>t+(+x.amt||0),0));});
   persist();try{renderBudget();refresh();}catch(_){}
-  $('#syncres').innerHTML='<p class="note">Applied '+pick.length+' change'+(pick.length>1?'s':'')+'. Check the Budget page, then click Save for team to keep them.</p>';status('Brought '+pick.length+' change'+(pick.length>1?'s':'')+' in from the sheet.');}
+  $('#syncres').innerHTML='<p class="note">Applied '+pick.length+' change'+(pick.length>1?'s':'')+'. Check the Job budget, then click Save for team to keep them.</p>';status('Brought '+pick.length+' change'+(pick.length>1?'s':'')+' in from the sheet.');}
 async function backupNow(){if(saving)return;setBusy(true,'Backing up to Google Sheets…','This takes a few seconds. Don’t close or refresh this page.');try{await backupNow0();}finally{setBusy(false);}}
 async function backupNow0(){const msg=$('#bkmsg');msg.textContent='Backing up every budget…';
   try{const h=await writeBackup('Back up now',store);msg.textContent='Done. '+h+'.'+(dirty?' This includes your unsaved changes.':'');status('Backed up to Google Sheets.');bkUpdate();updSheetLink();}
@@ -4294,7 +4394,7 @@ function renderPay(){const {b,v,ed,it}=payCtx();if(!it){closePay();return;}
   const card=iv=>{const ps=sortD((it.pays||[]).filter(p=>p.inv===iv.id)),p=ps.reduce((t,x)=>t+(+x.amt||0),0),o=(+iv.amt||0)-p,id=esc(iv.id);
     const head=ed&&pEdit==='i:'+iv.id
       ?`<div class="ihead edit"><label class="w"><span>Vendor</span><input data-inv="${id}:vendor" value="${esc(iv.vendor||'')}" list="vendlist"></label><label><span>Invoice no.</span><input data-inv="${id}:no" value="${esc(iv.no||'')}"></label><label><span>Date</span><input type="date" data-inv="${id}:date" value="${esc(iv.date||'')}"></label><label><span>Type</span><select data-inv="${id}:kind">${opt(KINDS,iv.kind||'Other')}</select></label><label><span>Amount</span><input data-inv="${id}:amt" inputmode="decimal" value="${esc(+iv.amt||0)}"></label><div class="pacts eacts"><button class="btn pri sm" style="color:#06231f" data-act="p-done">Done</button><button class="ghost sm" data-act="p-cancel" title="Undo what you changed here (Esc)">Cancel</button><button class="ghost sm danger-t pdel" data-act="p-invdel" data-id="${id}" title="Delete this invoice"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Delete invoice</button></div></div>`
-      :`<div class="ihead"><div class="iwho"><div class="iv">${iv.vendor?`<button type="button" class="lnk ven-vlink" data-act="ven-vlink" data-v="${esc(iv.vendor)}" title="Open this vendor in Vendors">${esc(iv.vendor)}</button>`:'Invoice'} <span class="pill k">${esc(iv.kind||'Other')}</span></div><div class="imeta">${[iv.no?'Invoice #'+esc(iv.no):'No invoice no.',esc(iv.date||'No date')].join(' · ')}</div></div>
+      :`<div class="ihead"><div class="iwho"><div class="iv">${iv.vendor?`<button type="button" class="lnk ven-vlink" data-act="ven-vlink" data-v="${esc(iv.vendor)}" title="Open this vendor in Trades and suppliers">${esc(iv.vendor)}</button>`:'Invoice'} <span class="pill k">${esc(iv.kind||'Other')}</span></div><div class="imeta">${[iv.no?'Invoice #'+esc(iv.no):'No invoice no.',esc(iv.date||'No date')].join(' · ')}</div></div>
         <div class="inums"><div><span>Invoice</span><b>${m(+iv.amt||0)}</b></div><div><span>Paid</span><b>${m(p)}</b></div><div class="st">${status(o,1)}</div></div>
         ${ed?`<div class="pacts">${o>0.004?`<button class="btn sm" data-act="p-invpay" data-id="${id}">Pay</button>`:''}<button class="lnk" data-act="p-invedit" data-id="${id}">Edit</button><button class="lnk" data-act="p-invmove" data-id="${id}" aria-label="Move this invoice to another line">Move…</button></div>`:''}</div>`;
     return `<div class="icard${pFocusInv===iv.id?' hl':''}">${head}<div class="plist">${ps.length?ps.map(payLine).join(''):'<div class="pline none">No payments yet</div>'}</div></div>`;};
@@ -4311,7 +4411,7 @@ function renderPay(){const {b,v,ed,it}=payCtx();if(!it){closePay();return;}
     <div class="tiles" style="margin:14px 0 4px"><div class="tile"><div class="lbl">Invoiced</div><div class="v">${m(ac)}</div></div><div class="tile"><div class="lbl">Paid</div><div class="v">${m(pd)}</div></div><div class="tile"><div class="lbl">${rem<-0.004?'Overpaid':'Still owed'}</div><div class="v">${m(Math.abs(rem))}</div></div></div>
     <div class="pbar" aria-hidden="true"><div style="width:${pct}%"></div></div>${typeof fxcLooseNote==='function'?fxcLooseNote(hasInv,loose):''}
     ${byK.length>1?`<div class="kchips">${byK.map(x=>`<div class="kchip"><b>${esc(x.k)}</b><span>${m(x.a)} invoiced</span><span>${m(x.p)} paid</span>${Math.abs(x.a-x.p)<0.005?'<span class="okt">paid in full</span>':`<span class="duet">${m(x.a-x.p)} due</span>`}</div>`).join('')}</div>`:''}
-    ${!hasInv&&(+it.act||0)>0.005?`<div class="pact-old" role="note"><div><b>${m(+it.act||0)} was typed here as “invoiced”, with no invoice behind it.</b> It counts in Still owed, but it has no vendor, date or number, so it can’t show in Payables or Vendors and can’t be paid against.</div>${ed?`<div class="ctrl"><button type="button" class="btn pri" style="color:#06231f" data-act="p-actinv">Turn it into an invoice</button><button type="button" class="ghost" data-act="p-actclear">Remove it</button></div><small>No invoice yet? Add it anyway and type “estimate” as the invoice no.; it is then marked as an estimate until the real invoice arrives.</small>`:''}</div>`:''}
+    ${!hasInv&&(+it.act||0)>0.005?`<div class="pact-old" role="note"><div><b>${m(+it.act||0)} was typed here as “invoiced”, with no invoice behind it.</b> It counts in Still owed, but it has no vendor, date or number, so it can’t show in Bills to pay or Trades and suppliers and can’t be paid against.</div>${ed?`<div class="ctrl"><button type="button" class="btn pri" style="color:#06231f" data-act="p-actinv">Turn it into an invoice</button><button type="button" class="ghost" data-act="p-actclear">Remove it</button></div><small>No invoice yet? Add it anyway and type “estimate” as the invoice no.; it is then marked as an estimate until the real invoice arrives.</small>`:''}</div>`:''}
     ${ed?`<div class="ctrl pbtns"><button class="btn${pForm==='inv'?' on':''}" data-act="p-showinv">+ Add invoice</button><button class="btn${pForm==='pay'?' on':''}" data-act="p-showpay">+ Add payment</button></div>${pForm==='inv'?invForm:pForm==='pay'?payForm:''}`:''}
     <h3 style="margin-top:16px">Invoices (${invs.length})</h3>
     ${invs.length>5?`<div class="pfind"><span class="in"><input id="pq" type="search" placeholder="Search vendor or invoice no." aria-label="Search invoices" value="${esc(pQ)}"></span><label class="chk"><input type="checkbox" id="punpaid"${pUnpaid?' checked':''}> Unpaid only</label></div>`:''}${(()=>{const q=pQ.trim().toLowerCase(),L=invs.filter(iv=>(!pUnpaid||(+iv.amt||0)-invPaid(it,iv)>0.005)&&(!q||((iv.vendor||'')+' '+(iv.no||'')).toLowerCase().includes(q)));return (invs.length>5&&L.length!==invs.length?`<p class="note">Showing ${L.length} of ${invs.length} invoices.</p>`:'')+(L.map(card).join('')||(invs.length?'<p class="note">No invoices match.</p>':'<p class="note">No invoices yet.</p>'));})()}${stmtBox}${looseCard}
@@ -4500,7 +4600,7 @@ function renderNbar(){const el0=$('#nbar');if(!el0)return;const el={set innerHTM
 function openChanges(){const d=curDiff();const b=$('#chbody');
   if(!dirty||!d.list.length){b.innerHTML='<p>'+(restoreMark?'The restore point you loaded is the same as the saved version.':'No unsaved changes. Everyone sees the same numbers.')+'</p>';$('#chbtns').querySelectorAll('[data-act="ch-save"],[data-act="ch-discard"]').forEach(x=>x.hidden=!dirty);}
   else{const groups={};d.list.forEach(x=>(groups[x.g]=groups[x.g]||[]).push(x));
-    b.innerHTML='<p class="note" style="margin:0">'+(restoreMark?'Differences between the restore point from '+esc(restoreMark.when)+' and the last team save.':'Changes since the last team save'+(draftAt?' (last change '+esc(when2(draftAt))+')':'')+'. They are only on this device.')+' Edited budget lines are marked with a yellow bar on the Budget page.</p><div class="chlist">'+Object.keys(groups).map(g=>'<h4>'+esc(g)+' · '+groups[g].length+'</h4>'+groups[g].slice(0,300).map(x=>'<div class="'+x.c+'">'+esc(x.t)+'</div>').join('')+(groups[g].length>300?'<div>…and '+(groups[g].length-300)+' more</div>':'')).join('')+'</div>';
+    b.innerHTML='<p class="note" style="margin:0">'+(restoreMark?'Differences between the restore point from '+esc(restoreMark.when)+' and the last team save.':'Changes since the last team save'+(draftAt?' (last change '+esc(when2(draftAt))+')':'')+'. They are only on this device.')+' Edited budget lines are marked with a yellow bar on the Job budget page.</p><div class="chlist">'+Object.keys(groups).map(g=>'<h4>'+esc(g)+' · '+groups[g].length+'</h4>'+groups[g].slice(0,300).map(x=>'<div class="'+x.c+'">'+esc(x.t)+'</div>').join('')+(groups[g].length>300?'<div>…and '+(groups[g].length-300)+' more</div>':'')).join('')+'</div>';
     $('#chbtns').querySelectorAll('button').forEach(x=>x.hidden=false);
     const dbtn=$('#chbtns [data-act="ch-discard"]');dbtn.textContent=restoreMark?'Undo restore':'Discard all changes';}
   $('#chmodal').hidden=false;}
@@ -8263,6 +8363,132 @@ renderNbar=function(){const r=wnNbar0.apply(this,arguments);try{const el=$('#nba
     sp.dataset.wn='1';}}catch(e){console.error(e);}return r;};
 try{renderNbar();}catch(_){}
 try{window.__wn={lost:wnLost,ask:wnAsk,askDiscard:(f,u)=>askDiscard(f,u)};}catch(_){}
+/* ==================== MODULE: wui ==================== */
+/* wui: small UI fixes from the walkthrough (display only; no data, saving or Sheets logic changed).
+   1 colour mode follows the device until the user picks Light or Dark in the More menu
+   2 messages (toasts): at most 2, newest replaces oldest, short time for ok messages, kept clear of the yellow bar
+     and the main action buttons
+   3 collapsed side menu: page name shows beside the icon on hover and keyboard focus
+   4 sub-page links under 1100px: one segmented row that never wraps (short names on phones)
+   5 "New project" asks for a name first (Cancel = nothing made)
+   6 a project with no selling price shows a neutral note instead of a red profit */
+
+/* ---------- 1. colour mode: follow the device while the user has not picked one ---------- */
+function wuiPicked(){try{const t=localStorage.getItem('ec-theme');return t==='dark'||t==='light'?t:null;}catch(_){return null;}}
+try{const mq=matchMedia('(prefers-color-scheme: dark)');
+  const follow=()=>{if(wuiPicked())return;document.documentElement.setAttribute('data-theme',mq.matches?'dark':'light');try{thSync();}catch(_){}};
+  follow();
+  if(mq.addEventListener)mq.addEventListener('change',follow);else if(mq.addListener)mq.addListener(follow);}catch(_){}
+
+/* ---------- 2. messages ---------- */
+const WUI_OK_MS=3500,WUI_MAX=2;
+const WUI_AVOID='#nbar:not([hidden]),#tcpbar:not([hidden]),.bil-actbar,.pay-lbar,.tcbulk:not([hidden]),.fxc-mini,.mlive,main .btn.pri,main button.pri,main .bil-pri';
+let wuiTQ=0;
+function wuiToastPlace(){wuiTQ=0;const box=$('#toasts');if(!box)return;
+  if(!box.children.length||document.body.classList.contains('fxc-mopen')){box.style.removeProperty('--wui-ty');return;}
+  const cur=parseFloat(box.style.getPropertyValue('--wui-ty'))||0,r0=box.getBoundingClientRect();if(!r0.height)return;
+  const top=r0.top-cur,bot=r0.bottom-cur,atBottom=top>innerHeight/2;
+  const hits=[];document.querySelectorAll(WUI_AVOID).forEach(e=>{if(box.contains(e))return;const q=e.getBoundingClientRect();
+    if(!q.width||!q.height||q.bottom<=0||q.top>=innerHeight)return;
+    if(q.right<=r0.left||q.left>=r0.right)return;if(q.bottom<=top-2||q.top>=bot+2)return;hits.push(q);});
+  let ty=0;
+  if(hits.length){if(atBottom)ty=-(bot-Math.min(...hits.map(q=>q.top))+8);else ty=Math.max(...hits.map(q=>q.bottom))-top+8;}
+  const h=bot-top;ty=Math.max(Math.min(ty,innerHeight-h-8-top),8-top);
+  if(Math.abs(ty)<1)box.style.removeProperty('--wui-ty');else box.style.setProperty('--wui-ty',Math.round(ty)+'px');}
+function wuiToastSoon(){if(!wuiTQ)wuiTQ=requestAnimationFrame(wuiToastPlace);}
+function wuiToasts(){const box=$('#toasts');if(!box)return;
+  while(box.children.length>WUI_MAX)box.firstElementChild.remove();
+  [...box.children].forEach(el=>{if(el.dataset.wui)return;el.dataset.wui='1';
+    const ok=!/\b(warn|err)\b/.test(el.className);if(ok)setTimeout(()=>{if(el.isConnected)el.remove();},WUI_OK_MS);});
+  wuiToastSoon();}
+try{const box=$('#toasts');if(box){new MutationObserver(wuiToasts).observe(box,{childList:true});wuiToasts();}
+  addEventListener('resize',wuiToastSoon);addEventListener('scroll',wuiToastSoon,true);}catch(_){}
+
+/* ---------- 3. collapsed side menu: name on hover / focus ---------- */
+let wuiTip=null;
+function wuiTipShow(a){if(!document.body.classList.contains('sbc')||!a)return;const t=(a.querySelector('.ntx')||{}).textContent;if(!t)return;
+  if(!wuiTip){wuiTip=document.createElement('div');wuiTip.className='wui-tip';wuiTip.setAttribute('aria-hidden','true');document.body.appendChild(wuiTip);}
+  const r=a.getBoundingClientRect();wuiTip.textContent=t.trim();wuiTip.style.left=Math.round(r.right+10)+'px';wuiTip.style.top=Math.round(r.top+r.height/2)+'px';wuiTip.hidden=false;}
+function wuiTipHide(){if(wuiTip)wuiTip.hidden=true;}
+const WUI_SBL='.top.h2 .tabs a,#sbtog';
+document.addEventListener('mouseover',e=>{const a=e.target.closest&&e.target.closest(WUI_SBL);if(a)wuiTipShow(a);else wuiTipHide();});
+document.addEventListener('focusin',e=>{const a=e.target.closest&&e.target.closest(WUI_SBL);if(a&&a.matches(':focus-visible'))wuiTipShow(a);else wuiTipHide();});
+document.addEventListener('focusout',wuiTipHide);
+addEventListener('scroll',wuiTipHide,true);addEventListener('hashchange',wuiTipHide);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#sbtog'))wuiTipHide();});
+
+/* ---------- 4. sub-page links: short names for the phone segmented row ---------- */
+const WUI_SHORT={inputs:'Setup',builder:'Profit split',investors:'Investors',breport:'Builder',budget:'Job budget',tocheck:'Invoice review',payables:'Bills',vendors:'Trades',billing:'Invoices'};
+function wuiSub(){document.querySelectorAll('.top.h2 .tabs a').forEach(a=>{const k=(a.getAttribute('href')||'').slice(1);if(!WUI_SHORT[k]||a.querySelector('.wui-sh'))return;
+  const s=document.createElement('span');s.className='wui-sh';s.setAttribute('aria-hidden','true');s.textContent=WUI_SHORT[k];
+  const n=a.querySelector('.ntx');if(n)n.after(s);else a.appendChild(s);});
+  const t=document.querySelector('.top.h2 .tabs');if(!t)return;const vis=[...t.querySelectorAll('a')].filter(a=>!a.hidden);
+  t.querySelectorAll('a').forEach(a=>{const f=a===vis[0],l=a===vis[vis.length-1];if(a.classList.contains('wui-first')!==f)a.classList.toggle('wui-first',f);if(a.classList.contains('wui-last')!==l)a.classList.toggle('wui-last',l);});}
+try{wuiSub();const t=document.querySelector('.top.h2 .tabs');if(t)new MutationObserver(wuiSub).observe(t,{attributes:true,attributeFilter:['hidden'],subtree:true,childList:true});}catch(_){}
+
+/* ---------- 5. New project: ask for a name ---------- */
+let wuiNewGo=false;
+function wuiNewDlg(){let d=$('#wuinew');if(d)return d;d=document.createElement('div');d.id='wuinew';d.className='modal';d.hidden=true;
+  d.innerHTML='<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="wuinewt"><h2 id="wuinewt">New project</h2>'
+    +'<p class="wui-dlgx">It starts empty, with your company rates. You can change the name later.</p>'
+    +'<label class="f"><span>Project name</span><span class="in t"><input id="wuinewn" autocomplete="off" maxlength="80"></span></label>'
+    +'<p class="wui-err" id="wuinewe" hidden>Type a name for the project.</p>'
+    +'<div class="ctrl" style="margin-top:14px"><button type="button" class="btn pri" id="wuinewok">Make project</button><button type="button" class="ghost" id="wuinewno">Cancel</button></div></div>';
+  document.body.appendChild(d);
+  const close=()=>{d.hidden=true;const b=document.querySelector('#projbar [data-act=new]');if(b&&b.offsetParent)b.focus();};
+  const ok=()=>{const v=$('#wuinewn').value.trim();if(!v){$('#wuinewe').hidden=false;$('#wuinewn').focus();return;}
+    d.hidden=true;const b=document.querySelector('[data-act=new]');if(!b)return;
+    /* unsaved work stays on this device: run the app's own New action without its unsaved-work detour (persist() marks it unsaved again) */
+    const was=dirty;wuiNewGo=true;try{dirty=false;b.click();}finally{wuiNewGo=false;if(was&&!dirty){dirty=true;try{markDirty();}catch(_){}}}
+    try{const p=P();if(p&&p.name==='New project'&&v!=='New project'){p.name=v;persist();buildForm();}}catch(e){console.error(e);}
+    try{status('Project "'+v+'" made. Save for team so everyone sees it.');}catch(_){}};
+  $('#wuinewok').onclick=ok;$('#wuinewno').onclick=close;
+  d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}
+    else if(e.key==='Enter'&&e.target.id==='wuinewn'){e.preventDefault();ok();}
+    else if(e.key==='Tab'){const f=[$('#wuinewn'),$('#wuinewok'),$('#wuinewno')];const i=f.indexOf(document.activeElement);
+      if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}}});
+  d.addEventListener('click',e=>{if(e.target===d)close();});
+  $('#wuinewn').addEventListener('input',()=>{$('#wuinewe').hidden=true;});
+  return d;}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="new"]');if(!b||wuiNewGo)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const d=wuiNewDlg();$('#wuinewn').value='';$('#wuinewe').hidden=true;d.hidden=false;$('#wuinewn').focus();},true);
+
+/* ---------- 6. no selling price yet: neutral note, not a red profit ---------- */
+const WUI_NOPRICE='Add a selling price and build cost to see profit';
+function wuiNoSell(){try{const p=P();if(!p)return false;const s=effP(p).sell;return !(+s>0);}catch(_){return false;}}
+let wuiPQ=0,wuiPBusy=false;
+function wuiProfit(){wuiPQ=0;if(wuiPBusy)return;wuiPBusy=true;try{
+  const none=wuiNoSell();
+  if(!none)return;
+  /* big profit figures in the results panels */
+  document.querySelectorAll('#live .selbox .big.neg,#mlive .big.neg,#mlive b.neg,#mlive .neg').forEach(e=>{if(e.dataset.wuiNp)return;
+    e.dataset.wuiNp='1';e.classList.remove('neg');e.classList.add('wui-np');e.textContent=WUI_NOPRICE;});
+  /* Profit split bars and the statement tiles */
+  document.querySelectorAll('#v-builder .bars b.neg,#v-builder .tile .v.neg,#v-breport .tile .v.neg,#v-investors .tile .v.neg').forEach(e=>{if(e.dataset.wuiNp)return;
+    e.dataset.wuiNp='1';e.classList.remove('neg');e.classList.add('wui-npv');e.textContent='–';e.setAttribute('title',WUI_NOPRICE);});
+  ['#v-builder','#v-breport','#v-investors'].forEach(s=>{const v=$(s);if(!v||!v.firstElementChild||v.querySelector('.wui-npnote'))return;
+    const n=document.createElement('p');n.className='wui-npnote';n.setAttribute('role','note');n.textContent=WUI_NOPRICE+'. Enter them on Project setup.';v.insertBefore(n,v.firstElementChild);});
+}finally{wuiPBusy=false;}}
+function wuiProfitSoon(){if(!wuiPQ)wuiPQ=requestAnimationFrame(wuiProfit);}
+try{const mo=new MutationObserver(wuiProfitSoon);['#live','#mlive','#v-builder','#v-breport','#v-investors'].forEach(s=>{const e=$(s);if(e)mo.observe(e,{childList:true,subtree:true,characterData:true});});
+  wuiProfitSoon();}catch(_){}
+
+/* ---------- 7. old page names in text written by other modules (runtime, text only) ---------- */
+const WUI_TXT=[['opened from its Budget page','opened from its Job budget page'],['New vendor — it will appear in Vendors','New vendor. It will appear in Trades and suppliers']];
+let wuiXQ=0;
+function wuiTxt(){wuiXQ=0;document.querySelectorAll('.pay-scope .sp,.ven-hint').forEach(el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;
+  while((n=w.nextNode())){let v=n.nodeValue,o=v;WUI_TXT.forEach(([a,b])=>{if(v.indexOf(a)>=0)v=v.split(a).join(b);});
+    if(v.indexOf('its Budget page')>=0)v=v.split('its Budget page').join('its Job budget page');if(v!==o)n.nodeValue=v;}});}
+function wuiTxtSoon(){if(!wuiXQ)wuiXQ=requestAnimationFrame(wuiTxt);}
+try{const mn=document.querySelector('main');if(mn)new MutationObserver(wuiTxtSoon).observe(mn,{childList:true,subtree:true});
+  const mb=document.querySelector('body');if(mb)new MutationObserver(m=>{if(m.some(x=>x.target.closest&&x.target.closest('.ven-hint')))wuiTxtSoon();}).observe(mb,{childList:true,subtree:true});}catch(_){}
+
+/* ---------- 8. "Working on" band actions: real buttons, short labels on phones (full name kept for screen readers) ---------- */
+function wuiBandBtn(b){const full=(b.textContent||'').trim();if(!full)return;const short=full.replace(/\s+(project|budget)$/i,'');
+  if(b.dataset.short!==short)b.dataset.short=short;if(b.getAttribute('aria-label')!==full)b.setAttribute('aria-label',full);}
+function wuiBand(){document.querySelectorAll('#projbar>.btn,#budbar>.btn').forEach(wuiBandBtn);}
+try{wuiBand();const mo=new MutationObserver(wuiBand);document.querySelectorAll('#projbar,#budbar').forEach(x=>mo.observe(x,{childList:true,subtree:true,characterData:true}));}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}
