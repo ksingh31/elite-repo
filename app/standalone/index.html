@@ -2420,6 +2420,14 @@ html.fxtc-pb #v-tocheck .tc{scroll-margin-top:var(--fxtc-sp,0px)}
 #mlive .p2-mll .p2-mlt.p2-mlz{color:var(--red);font-weight:700}
 #mlive .p2-mll b{margin-left:0;white-space:nowrap}
 #mlive.fxc-open>.mlbtn .mlmain{display:none}
+/* ==== MODULE: invarch ==== */
+/* invarch: "Backed up to Google Drive" line (Client invoices list header + Invoice settings) */
+.ia-line{margin:2px 0 0;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.ia-line .ia-link{color:var(--teal);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.ia-line .ia-link:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:4px}
+.ia-when{white-space:nowrap}
+.ia-set{margin:0 0 10px}
+@media(max-width:768px){.ia-line .ia-link{display:inline-flex;align-items:center;min-height:44px}.ia-line .ia-when{display:block;white-space:normal}.ia-line .ia-dot{display:none}}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -7449,6 +7457,160 @@ if(typeof fxcMini==='function'){fxcMini=function(){const ml=$('#mlive');if(!ml)r
 
 {const _rf=refresh;refresh=function(){const r=_rf.apply(this,arguments);try{p2Fit();}catch(_){}return r;};}
 try{if(R){if(typeof fxcMini==='function')fxcMini();p2Fit();}}catch(_){}
+/* ==================== MODULE: invarch ==================== */
+// invarch: back up client invoices to Google Drive, in their own folder inside the backup folder:
+//   <backup folder>/Client invoices/  ├─ "Client invoices backup" (one calculator-owned Google Sheet: Invoices, Payments, Emails sent, Read me)
+//                                     └─ Invoice PDFs/ (one PDF per numbered invoice, named like the download)
+// Runs in the background after a successful Save for team (after the Sheets backup), one run at a time; never blocks the save.
+// Writes ONLY to the sheet found or made inside the "Client invoices" folder. Never deletes a tab or a file.
+// Ids are remembered on this device at once and in store.billing.settings.drive = {folder,sheet,pdfs} with the next Save for team (additive).
+const IA_FOLDER='Client invoices',IA_SHEET='Client invoices backup',IA_PDFS='Invoice PDFs',IA_DIR='application/vnd.google-apps.folder',IA_SS='application/vnd.google-apps.spreadsheet';
+const IA_TABS=['Invoices','Payments','Emails sent','Read me'],IA_MAXPDF=15;
+let iaRun=false,iaNext=null,iaOk=null,iaPdfHave=null;
+const iaFolderUrl=id=>'https://drive.google.com/drive/folders/'+id;
+function iaLs(){try{const o=JSON.parse(localStorage.getItem('ec-ia')||'{}');return o&&typeof o==='object'?o:{};}catch(_){return {};}}
+function iaLsSet(o){try{localStorage.setItem('ec-ia',JSON.stringify(Object.assign(iaLs(),o)));}catch(_){}}
+function iaDrive(){const s=store.billing&&store.billing.settings&&store.billing.settings.drive;const l=iaLs();return Object.assign({},l.ids||{},s&&typeof s==='object'?s:{},iaOk||{});}
+// text from data goes in as plain text: a leading = + - @ would make Sheets read it as a formula
+const iaT=v=>{v=String(v==null?'':v);return /^[=+\-@]/.test(v)?"'"+v:v;};
+const iaN=v=>Math.round((+v||0)*100)/100;
+function iaWhen(iso){if(!iso)return '';const d=new Date(iso);if(isNaN(d))return iaT(String(iso));
+  const f=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Edmonton',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d),g=t=>(f.find(x=>x.type===t)||{}).value;
+  return g('year')+'-'+g('month')+'-'+g('day')+' '+g('hour')+':'+g('minute');}
+function iaB64(u){let s='';const C=0x8000;for(let i=0;i<u.length;i+=C)s+=String.fromCharCode.apply(null,u.subarray(i,i+C));return btoa(s);}
+const iaHas=B=>!!(B&&(B.invoices||[]).some(x=>x.no));
+const iaPay=r=>(r&&r.payload)||{};
+const iaFiles=r=>{const p=iaPay(r);return p.files||(p.content&&p.content.files)||[];};
+const iaQ=s=>String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+
+/* ---------- rows (pure: built from a copy of store.billing + projects) ---------- */
+const IA_HOW={gmail:'Gmail',email:'Own email',pdf:'PDF only'},IA_TYPE={sent:'Invoice',resent:'Sent again',reminder:'Reminder',receipt:'Receipt'};
+function iaRows(B,projects,when,folder){const custOf=iv=>(iv.no&&iv.issuedWith&&iv.issuedWith.customer)||(B.customers||[]).find(c=>c.id===iv.cust)||{};
+  const proj=iv=>{const p=(projects||[]).find(x=>x.id===iv.proj);return p?p.name:'';};
+  const L=(B.invoices||[]).filter(iv=>iv.no||!bilEmpty(iv)).slice().sort((a,b)=>{if(!a.no!==!b.no)return a.no?-1:1;return String(a.no||'').localeCompare(String(b.no||''))||String(a.date||'').localeCompare(String(b.date||''));});
+  const inv=[['Number','Status','Client','Email','Job','Project','Invoice date','Due','Subtotal','GST','Total','Paid','Owing','Last sent']];
+  const pay=[['Invoice','Date','Amount','Method','Note']],mail=[];
+  L.forEach(iv=>{const T=bilTot(iv),c=custOf(iv),s=bilSends(iv).pop();
+    inv.push([iaT(iv.no||''),BIL_PL[bilSt(iv)]||'',iaT(c.name||''),iaT(c.email||''),iaT(iv.job||''),iaT(proj(iv)),iv.no?iaT(iv.date||''):'',iv.no?iaT(bilDue(iv)):'',T.sub,T.gst,T.total,T.paid,T.owing,s?iaWhen(s.at):'']);
+    (iv.payments||[]).forEach(p=>pay.push([iaT(iv.no||''),iaT(p.date||''),iaN(p.amt),iaT(p.method||''),iaT(p.ref||p.note||'')]));
+    (iv.hist||[]).forEach(h=>{if(IA_TYPE[h.t])mail.push({at:h.at||'',r:[iaWhen(h.at),iaT(iv.no||h.no||''),IA_TYPE[h.t],iaT(h.to||''),iaT(h.cc||''),iaT(h.subject||''),IA_HOW[h.how]||(h.how?iaT(h.how):'Not recorded'),iaT(h.gmThread||'')]});});});
+  mail.sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+  const em=[['When','Invoice','Type','To','CC','Subject','How','Gmail thread id']].concat(mail.map(x=>x.r));
+  const nNo=L.filter(x=>x.no).length;
+  const rd=[['Client invoices backup'],['Made by the Project planner calculator. It rewrites these tabs after each Save for team.'],['Last backup: '+when],
+    ['Invoices: '+(inv.length-1)+' ('+nNo+' numbered) · Payments: '+(pay.length-1)+' · Emails sent: '+(em.length-1)],
+    ['Don’t edit these tabs. The next backup writes over them. The calculator never reads this sheet back.'],
+    ['Invoice PDFs are in the “'+IA_PDFS+'” folder next to this sheet.'+(folder?' '+iaFolderUrl(folder):'')],['Times are Edmonton time. Money is in dollars.']];
+  return {Invoices:inv,Payments:pay,'Emails sent':em,'Read me':rd};}
+
+/* ---------- Drive: find or make the folder, the sheet and the PDF folder ---------- */
+async function iaFind(parent,title,mime,want){const r=await mcp.callTool('Google Drive','search_files',{query:"parentId = '"+iaQ(parent)+"' and title = '"+iaQ(title)+"' and trashed = false and mimeType = '"+mime+"'",pageSize:10,excludeContentSnippets:true});
+  const fs=iaFiles(r).filter(f=>f&&f.id);if(!fs.length)return null;const hit=want&&fs.find(f=>String(f.id)===String(want));return String((hit||fs[0]).id);}
+async function iaMake(parent,title,mime){const r=await mcp.callTool('Google Drive','create_file',{title,contentMimeType:mime,parentId:parent});const p=iaPay(r),id=p.id||(p.content&&p.content.id);
+  if(!id)throw {code:'Google Drive did not make “'+title+'”'};return String(id);}
+async function iaIds(){if(iaOk)return iaOk;const D=iaDrive();
+  const folder=await step('finding the Client invoices folder',async()=>await iaFind(BACKUP_FOLDER,IA_FOLDER,IA_DIR,D.folder)||await iaMake(BACKUP_FOLDER,IA_FOLDER,IA_DIR));
+  const sheet=await step('finding the invoice backup sheet',async()=>await iaFind(folder,IA_SHEET,IA_SS,D.sheet)||await iaMake(folder,IA_SHEET,IA_SS));
+  const pdfs=await step('finding the Invoice PDFs folder',async()=>await iaFind(folder,IA_PDFS,IA_DIR,D.pdfs)||await iaMake(folder,IA_PDFS,IA_DIR));
+  if(iaTaken(sheet))throw {step:'checking the invoice backup sheet',message:'the sheet found is used by another backup, so nothing was written'};
+  iaOk={folder,sheet,pdfs};iaLsSet({ids:iaOk});return iaOk;}
+// a sheet that belongs to any other backup is never written
+function iaTaken(id){return !id||id===BACKUP_FOLDER||(store.budgets||[]).some(b=>b.sheetId===id)||store.coSheet===id;}
+// every Sheets call of this module goes through here: only the verified invoice sheet
+function iaSheets(tool,input){const id=input&&input.spreadsheetId;
+  if(!iaOk||!id||id!==iaOk.sheet||id!==iaDrive().sheet||iaTaken(id))return Promise.reject({step:'checking the invoice backup sheet',message:'refused to write to a sheet that is not the Client invoices backup'});
+  return sheetsCall(tool,input);}
+
+/* ---------- write the sheet ---------- */
+async function iaWriteSheet(rows,id){
+  const cur=tabsOf(await step('reading the invoice backup sheet',()=>iaSheets('get_spreadsheet',{spreadsheetId:id,fields:['sheets.properties.sheetId','sheets.properties.title']})));
+  const used=new Set(cur.map(t=>t.sheetId)),req=[];let nid=9100;const fmt=[];
+  IA_TABS.forEach(tt=>{if(cur.some(t=>t.title===tt))return;let sid;
+    const s1=cur.find(t=>t.title==='Sheet1'&&t.sheetId===0);
+    if(tt==='Invoices'&&s1&&cur.length===1){sid=0;s1.title=tt;req.push({updateSheetProperties:{properties:{sheetId:0,title:tt},fields:'title'}});}
+    else{while(used.has(nid))nid++;sid=nid;used.add(sid);req.push({addSheet:{properties:{sheetId:sid,title:tt}}});}
+    if(tt!=='Read me')fmt.push({updateSheetProperties:{properties:{sheetId:sid,gridProperties:{frozenRowCount:1}},fields:'gridProperties.frozenRowCount'}});
+    fmt.push({repeatCell:{range:{sheetId:sid,startRowIndex:0,endRowIndex:1},cell:{userEnteredFormat:{textFormat:{bold:true}}},fields:'userEnteredFormat.textFormat.bold'}});});
+  if(req.length)await step('adding tabs to the invoice backup sheet',()=>iaSheets('update_spreadsheet',{spreadsheetId:id,requests:req.concat(fmt)}));
+  for(const tt of IA_TABS){const v=rows[tt],w=Math.max(1,...v.map(r=>r.length)),q="'"+tt.replace(/'/g,"''")+"'!";
+    for(let r=0;r<v.length;r+=250){const part=v.slice(r,r+250).map(x=>x.concat(Array(w-x.length).fill('')));
+      await step('writing the '+tt+' tab',()=>iaSheets('update_values',{spreadsheetId:id,range:q+'A'+(r+1)+':'+colL(w)+(r+part.length),values:part}));}
+    // rows left over from a longer earlier backup: cleared only after the new rows are written
+    await step('tidying the '+tt+' tab',()=>iaSheets('batch_clear_values',{spreadsheetId:id,ranges:[q+'A'+(v.length+1)+':'+colL(Math.max(w,14))]}));}}
+
+/* ---------- PDFs ---------- */
+async function iaPdfTitles(folder){if(iaPdfHave&&iaPdfHave.folder===folder)return iaPdfHave.t;const t=new Set();let tok='';
+  for(let k=0;k<30;k++){const inp={query:"parentId = '"+iaQ(folder)+"' and trashed = false and mimeType = 'application/pdf'",pageSize:100,excludeContentSnippets:true};if(tok)inp.pageToken=tok;
+    const r=await mcp.callTool('Google Drive','search_files',inp);iaFiles(r).forEach(f=>{if(f&&f.title!=null)t.add(String(f.title));else if(f&&f.name!=null)t.add(String(f.name));});
+    const p=iaPay(r);tok=p.nextPageToken||(p.content&&p.content.nextPageToken)||'';if(!tok)break;}
+  iaPdfHave={folder,t};return t;}
+// only invoices whose number is in the last team save (a number that was never saved could still be discarded)
+function iaSavedNos(){try{const s=JSON.parse(PRISTINE);return new Map(((s.billing&&s.billing.invoices)||[]).filter(x=>x.no).map(x=>[x.id,x.no]));}catch(_){return new Map();}}
+async function iaPdfs(ids,want){const saved=iaSavedNos(),have=await step('listing the invoice PDFs',()=>iaPdfTitles(ids.pdfs));let n=0,left=0;
+  const list=(store.billing.invoices||[]).filter(iv=>iv.no&&saved.get(iv.id)===iv.no);
+  const ord=list.filter(iv=>want.has(iv.id)).concat(list.filter(iv=>!want.has(iv.id)).sort((a,b)=>String(b.no).localeCompare(String(a.no))));
+  for(const iv of ord){const title=bilFile(iv);if(have.has(title))continue;if(n>=IA_MAXPDF){left++;continue;}
+    let pdf;try{pdf=bilPdf(bilModel(iv));}catch(_){continue;}
+    await step('saving the PDF of '+iv.no,()=>mcp.callTool('Google Drive','create_file',{title,parentId:ids.pdfs,contentMimeType:'application/pdf',disableConversionToGoogleType:true,base64Content:iaB64(pdf)}));
+    have.add(title);n++;}
+  return {n,left};}
+
+/* ---------- the background run ---------- */
+function iaQueue(job){if(!mcp||!store.billing)return;const q=iaNext||(iaNext={full:false,snap:null,pdf:new Set()});
+  if(job.full){q.full=true;q.snap=job.snap;}(job.pdf||[]).forEach(x=>q.pdf.add(x));iaGo();}
+async function iaGo(){if(iaRun)return;iaRun=true;
+  try{while(iaNext){const job=iaNext;iaNext=null;
+      // let the budget Sheets backup finish first (one backup at a time)
+      for(let k=0;k<1200;k++){let busy=false;try{busy=!!fsRun;}catch(_){}if(!busy&&!bkBusy)break;await new Promise(r=>setTimeout(r,250));}
+      const chip=typeof fsChip==='function'?fsChip:()=>{};chip('run','Backing up client invoices…');iaPaint();
+      try{const ids=await iaIds(),when=edmNow();
+        if(job.full&&job.snap)await iaWriteSheet(iaRows(job.snap.billing,job.snap.projects,when,ids.folder),ids.sheet);
+        const r=await iaPdfs(ids,job.pdf);
+        if(job.full)iaLsSet({last:new Date().toISOString()});
+        if(r.left)iaQueue({pdf:[]});
+        chip('ok',job.full?'Client invoices backed up':'Invoice PDF saved to Drive');}
+      catch(e){chip('bad','Invoice backup didn’t work');
+        status('Saved for the team, but the client invoice backup to Google Drive didn’t work: '+bkErr(e),'warn');
+        if(e&&e.step&&/refused|another backup/.test(String(e.message||'')))iaOk=null;}
+      iaPaint();}}
+  finally{iaRun=false;iaPaint();}}
+
+/* ---------- hooks ---------- */
+const iaSave0=saveTeam;
+saveTeam=async function(){
+  // ids found on this device reach the team copy with this save (additive)
+  if(iaOk&&store.billing&&store.billing.settings){const d=store.billing.settings.drive||{};if(d.folder!==iaOk.folder||d.sheet!==iaOk.sheet||d.pdfs!==iaOk.pdfs)store.billing.settings.drive=Object.assign({},d,iaOk);}
+  const r=await iaSave0.apply(this,arguments);
+  try{if(r===true&&mcp&&iaHas(store.billing))iaQueue({full:true,snap:structuredClone({billing:store.billing,projects:(store.projects||[]).map(p=>({id:p.id,name:p.name}))})});}catch(_){}
+  return r;};
+const iaSendGo0=bilSendGo;
+bilSendGo=async function(){const id=bs&&bs.id,iv=id&&bilIv(id),n=iv?iv.hist.length:0;const r=await iaSendGo0.apply(this,arguments);
+  try{if(iv&&iv.hist.length>n&&mcp)iaQueue({pdf:[id]});}catch(_){}return r;};
+const iaSendYes0=bilSendYes;
+bilSendYes=function(){const id=bs&&bs.id,iv=id&&bilIv(id),n=iv?iv.hist.length:0;const r=iaSendYes0.apply(this,arguments);
+  try{if(iv&&iv.hist.length>n&&mcp)iaQueue({pdf:[id]});}catch(_){}return r;};
+window.addEventListener('beforeunload',e=>{if(iaRun){e.preventDefault();e.returnValue='';}});
+
+/* ---------- UI: one line in the list header and in Invoice settings ---------- */
+function iaLine(){const d=iaDrive(),last=iaLs().last;
+  if(!d.folder&&!mcp)return '';
+  const t=last?new Date(last):null,lt=t&&!isNaN(t)?t.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+t.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
+  const parts=d.folder?['Backed up to Google Drive: <a class="ia-link" href="'+esc(iaFolderUrl(d.folder))+'" target="_blank" rel="noopener">Client invoices folder ↗</a>']:['Backed up to Google Drive after each Save for team.'];
+  return parts[0]+' <span class="ia-when"><span class="ia-dot" aria-hidden="true">· </span>'+(iaRun?'backing up now…':lt?'last backup '+esc(lt):'not backed up yet')+'</span>';}
+function iaPaint(){document.querySelectorAll('.ia-line').forEach(p=>{const h=iaLine();p.innerHTML=h;p.hidden=!h;});}
+const iaRender0=renderBilling;
+renderBilling=function(el){const r=iaRender0.apply(this,arguments);
+  try{const nx=document.querySelector('#v-billing .bil-nxline');if(nx&&!nx.parentNode.querySelector('.ia-line')){const p=document.createElement('p');p.className='ia-line';nx.insertAdjacentElement('afterend',p);iaPaint();}}catch(_){}
+  return r;};
+const iaSet0=bilSettings;
+bilSettings=function(){const r=iaSet0.apply(this,arguments);
+  try{const mb=document.querySelector('#bil-settings .bil-mb');if(mb&&!mb.querySelector('.ia-line')){const p=document.createElement('p');p.className='bil-note ia-line ia-set';mb.insertAdjacentElement('afterbegin',p);iaPaint();}}catch(_){}
+  return r;};
+
+// the connector arrives a moment after the page opens: show the line then
+{let k=0;const t=setInterval(()=>{if(mcp||++k>40){clearInterval(t);iaPaint();}},250);}
+// test hook
+try{window.__ia={busy:()=>iaRun,ids:()=>iaOk,drive:iaDrive,rows:()=>iaRows(store.billing,store.projects,'TEST',iaOk&&iaOk.folder),sheets:(t,i)=>iaSheets(t,i),txt:iaT,reset:()=>{iaOk=null;iaPdfHave=null;}};}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}
