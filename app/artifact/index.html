@@ -2301,6 +2301,57 @@ body:has(.modal:not([hidden])) .hbar .nh{visibility:hidden}
 html{scroll-padding-top:var(--fxtc-sp,0px);scroll-padding-bottom:var(--fxtc-bot,0px)}
 html.fxtc-pb #v-tocheck .filters{position:sticky;top:var(--fxtc-top,0px);z-index:7;background:var(--bg);margin-inline:-6px;padding:8px 6px;box-shadow:0 6px 8px -8px rgba(0,0,0,.25)}
 html.fxtc-pb #v-tocheck .tc{scroll-margin-top:var(--fxtc-sp,0px)}
+/* ==== MODULE: fixup ==== */
+/* fixup: upgrades on build option lines (editor table) */
+.fxu-dtab td.fxu-ups{width:1%;white-space:nowrap}
+.fxu-dtab td.fxu-lt{white-space:nowrap;font-variant-numeric:tabular-nums;min-width:110px}
+.fxu-dtab td.fxu-lt b{font-weight:700}
+.fxu-dtab td.fxu-lt .upcap{display:block;font-size:12px;color:var(--mute);font-weight:500}
+.fxu-dtab tr.upopen>td{border-bottom-color:transparent}
+.fxu-dtab tr.fxu-uprow>td{background:var(--upbox,var(--alt));padding:0 8px 14px 24px;text-align:left;white-space:normal;border-bottom:2px solid var(--line)}
+.fxu-dtab tr.fxu-uprow>td>.upbox{width:0;min-width:100%;box-sizing:border-box}
+/* the editor is narrower than the budget table: slightly narrower upgrade columns so the row fits */
+@container (min-width:761px){#v-budget .fxu-dtab .ugrid{grid-template-columns:112px minmax(140px,2.2fr) 120px 108px 132px minmax(100px,1.6fr) 44px}}
+.fxu-dtab tr.fxu-uprow>td{padding-left:16px}
+/* tablets: each line is a small card (name, amount, upgrades, remove / notes, line total) so nothing is squeezed */
+@media(min-width:641px) and (max-width:1040px){
+ .fxu-dtab,.fxu-dtab tbody,.fxu-dtab tfoot,.fxu-dtab tr,.fxu-dtab td{display:block;width:auto}
+ .fxu-dtab thead{display:none}
+ .fxu-dtab td{border:0!important;padding:0!important;min-width:0!important}
+ .fxu-dtab tr{display:grid;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+ .fxu-dtab tr.fxu-li{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) 44px;align-items:start}
+ .fxu-dtab tr.fxu-li td:nth-child(1){grid-column:1;grid-row:1}
+ .fxu-dtab tr.fxu-li td:nth-child(2){grid-column:2;grid-row:1}
+ .fxu-dtab tr.fxu-li td.fxu-ups{grid-column:3;grid-row:1;white-space:normal;width:auto}
+ .fxu-dtab tr.fxu-li td:nth-child(6){grid-column:4;grid-row:1}
+ .fxu-dtab tr.fxu-li td:nth-child(5){grid-column:1/3;grid-row:2}
+ .fxu-dtab tr.fxu-li td.fxu-lt{grid-column:3/5;grid-row:2;text-align:right;min-height:44px;display:flex;flex-direction:column;justify-content:center}
+ .fxu-dtab tr.fxu-li td.fxu-lt.fxu-noup{display:none}
+ .fxu-dtab tr.fxu-li td.fxu-lt::before{content:attr(data-l);font-size:12px;font-weight:600;color:var(--mute)}
+ .fxu-dtab td.num .in{max-width:none!important}
+ .fxu-dtab .uchip{width:100%;min-width:0}
+ #v-budget .fxu-dtab .uchip.has .t{display:none}#v-budget .fxu-dtab .uchip.has .v{margin-left:auto}
+ .fxu-dtab tr.dcat,.fxu-dtab tfoot tr{grid-template-columns:minmax(0,1fr) auto;padding:10px;background:var(--alt);border-radius:8px}
+ .fxu-dtab tr.dcat td:nth-child(3),.fxu-dtab tfoot td:nth-child(3){display:none}
+ .fxu-dtab tr.fxu-li.upopen{border-bottom:0;padding-bottom:0}
+ .fxu-dtab tr.fxu-uprow{display:block;padding:0 0 10px}
+ .fxu-dtab tr.fxu-uprow>td{display:block;padding:0 12px 12px!important;border-radius:0 0 8px 8px}
+}
+@media(max-width:640px){
+ .fxu-dtab tr.fxu-li td:nth-child(1){grid-column:1/-1;grid-row:1}
+ .fxu-dtab tr.fxu-li td:nth-child(2){grid-column:1;grid-row:2}
+ .fxu-dtab tr.fxu-li td:nth-child(6){grid-column:2;grid-row:2}
+ .fxu-dtab tr.fxu-li td.fxu-ups{grid-column:1/-1;grid-row:4;width:auto;white-space:normal}
+ .fxu-dtab tr.fxu-li td.fxu-lt{grid-column:1/-1;grid-row:5;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;min-height:32px;padding:0 10px!important;border-radius:8px;background:var(--alt)}
+ .fxu-dtab tr.fxu-li td.fxu-lt::before{content:attr(data-l);font-size:13px;font-weight:600;color:var(--mute)}
+ .fxu-dtab tr.fxu-li td.fxu-lt .upcap{order:3;flex-basis:100%;text-align:right;margin-top:-4px}
+ .fxu-dtab tr.fxu-li td.fxu-lt.fxu-noup{display:none}
+ .fxu-dtab tr.fxu-li td:nth-child(5){grid-column:1/-1;grid-row:3}
+ .fxu-dtab tr.fxu-li.upopen{border-bottom:0;padding-bottom:0}
+ .fxu-dtab tr.fxu-uprow{display:block;padding:0 0 10px;border-bottom:1px solid var(--line)}
+ .fxu-dtab tr.fxu-uprow>td{display:block;padding:0 10px 10px!important;border-radius:0 0 8px 8px}
+ .fxu-dtab tr.fxu-uprow .upbox{border-left:0;padding:10px 0 0}
+}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -2921,8 +2972,8 @@ let bdOpen={},bdEdit=null,bdCats=new Set(),bdDiff=false,bdAdd=false;
 function dEmpty(b){const L=b.versions[b.versions.length-1];return dsOf(b).length>0&&!b.built&&b.versions.length===1&&!hasActs(L)&&!L.items.some(i=>(+i.amt||0)||upsOf(i).length||i.done||(+i.act||0));}
 const dGross=(d,T)=>d.sell?+d.sell-(+d.lot||0)-T:null,dGL=ds=>ds.some(d=>+d.lot>0)?'Gross return':'Selling price − budget';
 function dPer(x){if(!vTotal(x))return null;const ab=+x.above||0,bc=(+x.base||0)*(+x.rate||0);return ab?(vTotal(x)-bc)/ab:null;}
-function dCopyItems(items){return items.map(i=>{const o={id:uid(),cat:i.cat,name:i.name,amt:+i.amt||0,act:0,note:i.note||'',pays:[],invs:[]};return o;});}
-function dNew(name,src){const s=src||blankVersion();const d={_f:0,id:uid(),name,note:'',above:+s.above||0,base:+s.base||0,rate:s.rate==null?120:+s.rate,cats:[...(s.cats||[])],items:dCopyItems((s.items||[]).map(i=>({...i,amt:lineTot(i)})))};delete d._f;if(src&&src.sell)d.sell=+src.sell;if(src&&+src.lot>0)d.lot=+src.lot;return d;}
+function dCopyItems(items){return items.map(i=>{const o={id:uid(),cat:i.cat,name:i.name,amt:+i.amt||0,act:0,note:i.note||'',pays:[],invs:[]};if(upsOf(i).length)o.ups=upsOf(i).map(u=>({...structuredClone(u),id:uid()}));return o;});}
+function dNew(name,src){const s=src||blankVersion();const d={_f:0,id:uid(),name,note:'',above:+s.above||0,base:+s.base||0,rate:s.rate==null?120:+s.rate,cats:[...(s.cats||[])],items:dCopyItems(s.items||[])};delete d._f;if(src&&src.sell)d.sell=+src.sell;if(src&&+src.lot>0)d.lot=+src.lot;return d;}
 function dCats(d){return [...(d.cats||[]),...[...new Set(d.items.map(i=>i.cat))].filter(c=>!(d.cats||[]).includes(c))];}
 function dCmp(b,ds){const hi=b.built,cats=[];ds.forEach(x=>dCats(x).forEach(c=>{if(!cats.includes(c))cats.push(c);}));
   const tots=ds.map(vTotal),low=Math.min(...tots),lowN=tots.filter(t=>Math.abs(t-low)<0.005).length;
@@ -2953,14 +3004,14 @@ function dCmp(b,ds){const hi=b.built,cats=[];ds.forEach(x=>dCats(x).forEach(c=>{
 function dEditor(b,d){const cats=dCats(d),T=vTotal(d),id=esc(d.id);
   const fld=(lbl,k,num,ph,w)=>`<label class="f"${w?' style="grid-column:span 2"':''}><span>${lbl}</span><span class="in"><input data-d="${id}:${k}"${num?' inputmode="decimal"':''} value="${esc(num?(+d[k]?(+d[k]).toLocaleString('en-CA',{maximumFractionDigits:2}):(k==='rate'||k==='above'||k==='base'?'0':'')):(d[k]||''))}"${ph?` placeholder="${esc(ph)}"`:''}></span></label>`;
   const rows=cats.map(c=>{const its=d.items.filter(i=>i.cat===c),sub=its.reduce((t,i)=>t+lineTot(i),0);
-    return `<tr class="dcat"><td colspan="2"><b>${esc(c)}</b> <span class="lbl">${its.length} item${its.length!==1?'s':''}</span></td><td class="num"><b>${m(sub)}</b></td><td></td></tr>`+its.map(i=>{const used=new Set(its.filter(x=>x!==i).map(x=>x.name)),opts=[...new Set([i.name,...catTypes(c).filter(t=>!used.has(t))].filter(Boolean))];
-      return `<tr><td><span class="in"><select data-d="${id}:item:${esc(i.id)}:name" aria-label="Item type">${opts.map(o=>`<option${o===i.name?' selected':''}>${esc(o)}</option>`).join('')}</select></span></td><td class="num"><span class="in m"><input data-d="${id}:item:${esc(i.id)}:amt" inputmode="decimal" aria-label="Amount for ${esc(i.name)}" value="${esc((+i.amt||0).toLocaleString('en-CA',{maximumFractionDigits:2}))}"></span></td><td><span class="in"><input data-d="${id}:item:${esc(i.id)}:note" aria-label="Notes for ${esc(i.name)}" placeholder="Notes" value="${esc(i.note||'')}"></span></td><td class="c-x"><button type="button" class="x" data-act="b-ds-delitem" data-d="${id}" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)} from this build option" title="Remove line">×</button></td></tr>`;}).join('')
-      +`<tr class="dadd"><td colspan="4"><button type="button" class="add" data-act="b-ds-additem" data-d="${id}" data-c="${esc(c)}">+ Add item to ${esc(c)}</button></td></tr>`;}).join('');
+    return `<tr class="dcat"><td colspan="3"><b>${esc(c)}</b> <span class="lbl">${its.length} item${its.length!==1?'s':''}</span></td><td class="num"><b>${m(sub)}</b></td><td colspan="2"></td></tr>`+its.map(i=>{const used=new Set(its.filter(x=>x!==i).map(x=>x.name)),opts=[...new Set([i.name,...catTypes(c).filter(t=>!used.has(t))].filter(Boolean))];
+      return `<tr class="fxu-li${bupOpen.has(i.id)?' upopen':''}"><td><span class="in"><select data-d="${id}:item:${esc(i.id)}:name" aria-label="Item type">${opts.map(o=>`<option${o===i.name?' selected':''}>${esc(o)}</option>`).join('')}</select></span></td><td class="num"><span class="in m"><input data-d="${id}:item:${esc(i.id)}:amt" inputmode="decimal" aria-label="Amount for ${esc(i.name)}" value="${esc((+i.amt||0).toLocaleString('en-CA',{maximumFractionDigits:2}))}"></span></td>${fxuCells(i)}<td><span class="in"><input data-d="${id}:item:${esc(i.id)}:note" aria-label="Notes for ${esc(i.name)}" placeholder="Notes" value="${esc(i.note||'')}"></span></td><td class="c-x"><button type="button" class="x" data-act="b-ds-delitem" data-d="${id}" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)} from this build option" title="Remove line">×</button></td></tr>`+fxuPanel(d,i);}).join('')
+      +`<tr class="dadd"><td colspan="6"><button type="button" class="add" data-act="b-ds-additem" data-d="${id}" data-c="${esc(c)}">+ Add item to ${esc(c)}</button></td></tr>`;}).join('');
   return `<div class="ded" id="ded-${id}"><div class="ctrl vhead"><h3 style="margin:0">Editing build option: ${esc(d.name)}</h3><div class="ctrl vacts"><button type="button" class="btn pri" style="color:#06231f" data-act="b-ds-edit" data-d="${id}">Done</button></div></div>
     <p class="note">Changes are kept on this device as you type. Click Save for team to share them.${b.built===d.id?' This build option was already built: changing it here does not change the budget below.':''}</p>
     <div class="fields">${fld('Build option name','name',0,'e.g. Bungalow',1)}${fld('Selling price','sell',1)}${fld('Lot price','lot',1)}${fld('Above-grade sq ft','above',1)}${fld('Basement sq ft','base',1)}${fld('Basement rate ($ per sq ft)','rate',1)}${fld('Notes','note',0,'',1)}</div>
     <div class="calc"><span>Gross return: selling price ${d.sell?m0(+d.sell):'(not set)'} − lot ${m0(+d.lot||0)} − budget ${m0(T)}</span><b>${d.sell?m0(dGross(d,T)):'Add selling price'}</b></div>
-    <div class="scroll"><table class="dtab"><thead><tr><th>Item</th><th class="num">Amount</th><th>Notes</th><th></th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total</td><td class="num"><b>${m(T)}</b></td><td colspan="2"></td></tr></tfoot></table></div><div class="ctrl" style="justify-content:space-between;margin-top:12px"><button type="button" class="ghost danger-t" data-act="b-ds-del" data-d="${id}">Delete this build option</button><button type="button" class="btn pri" style="color:#06231f" data-act="b-ds-edit" data-d="${id}">Done</button></div></div>`;}
+    <div class="scroll"><table class="dtab fxu-dtab"><thead><tr><th>Item</th><th class="num">Amount</th><th>Upgrades</th><th class="num">Line total</th><th>Notes</th><th></th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="3">Total</td><td class="num"><b>${m(T)}</b></td><td colspan="2"></td></tr></tfoot></table></div><div class="ctrl" style="justify-content:space-between;margin-top:12px"><button type="button" class="ghost danger-t" data-act="b-ds-del" data-d="${id}">Delete this build option</button><button type="button" class="btn pri" style="color:#06231f" data-act="b-ds-edit" data-d="${id}">Done</button></div></div>`;}
 function dCard(b){const ds=dsOf(b),L=b.versions[b.versions.length-1];
   const add=bdAdd?`<div class="dnew"><label class="f"><span>New build option name</span><span class="in"><input id="dn-name" placeholder="e.g. 2 storey, back garage"></span></label><label class="f"><span>Start from</span><span class="in"><select id="dn-src"><option value="v">Current budget (${esc(L.label)})</option>${ds.map(d=>`<option value="${esc(d.id)}">Copy of ${esc(d.name)}</option>`).join('')}<option value="t">Empty template</option></select></span></label><div class="ctrl"><button type="button" class="btn pri" style="color:#06231f" data-act="b-ds-add">Add build option</button><button type="button" class="ghost" data-act="b-ds-addcancel">Cancel</button></div></div>`:'';
   if(!ds.length)return `<div class="card dcardw dnone"><div class="ctrl vhead"><h2 style="margin:0">Build options</h2>${add?'':'<div class="ctrl vacts"><button type="button" class="ghost" data-act="b-ds-addopen">+ Add build option</button></div>'}</div><p class="lead" style="margin-bottom:0">No build options yet. Build options are the different homes you could build here, for example a bungalow or a 2 storey. Add two or more to compare cost and gross return side by side, then build one.</p>${add}</div>`;
@@ -2986,7 +3037,7 @@ function dBuild(b,id){const d=dsOf(b).find(x=>x.id===id);if(!d)return;const vs=b
     let tgt;if(empty){tgt=L;Object.assign(L,cp,{date:today(),note:'From build option: '+d.name});}
     else{tgt={id:uid(),label:'v'+(vs.length+1),date:today(),note:'From build option: '+d.name,...cp};
       const usedT=new Set();carry.forEach(i=>{let t=tgt.items.find(x=>!usedT.has(x)&&x.cat===i.cat&&x.name===i.name);if(!t){t={id:uid(),cat:i.cat,name:i.name,amt:0,act:0,note:'',pays:[],invs:[]};tgt.items.push(t);if(!tgt.cats.includes(i.cat))tgt.cats.push(i.cat);}usedT.add(t);
-        t.invs=structuredClone(i.invs||[]);t.pays=structuredClone(i.pays||[]);if(upsOf(i).length)t.ups=structuredClone(i.ups);if(i.done)t.done=true;t.act=+i.act||0;if(i.note&&!t.note)t.note=i.note;});
+        t.invs=structuredClone(i.invs||[]);t.pays=structuredClone(i.pays||[]);if(upsOf(i).length)t.ups=fxuMergeUps(t,i);if(i.done)t.done=true;t.act=+i.act||0;if(i.note&&!t.note)t.note=i.note;});
       vs.push(tgt);}
     b.built=d.id;store.projects.forEach(p=>{if(p.budget&&p.budget.id===b.id)delete p.budget.design;});
     bdEdit=null;bview=tgt.id;bcmp=undefined;persist();renderBudget();refresh();buildForm();
@@ -4239,10 +4290,10 @@ function diffStores(A,B){const out=[],items=new Set(),J=x=>JSON.stringify(x==nul
       if(od.name!==d.name)add(G,'Build option renamed: '+od.name+' → '+d.name);
       ['sell','lot','above','base','rate','note'].forEach(k=>{if(J(od[k])!==J(d[k]))add(G,DN(d)+({sell:'selling price',lot:'lot price',above:'above-grade sq ft',base:'basement sq ft',rate:'basement rate',note:'notes'})[k]+(k==='note'?' changed':' '+(k==='sell'||k==='lot'||k==='rate'?m0(+od[k]||0):(+od[k]||0).toLocaleString('en-CA'))+' → '+(k==='sell'||k==='lot'||k==='rate'?m0(+d[k]||0):(+d[k]||0).toLocaleString('en-CA'))));});
       const ia=new Map(od.items.map(i=>[i.id,i])),ib=new Set(d.items.map(i=>i.id));
-      d.items.forEach(i=>{const oi=ia.get(i.id);if(!oi){add(G,DN(d)+'new line '+i.name+' '+m(+i.amt||0),'add');return;}
+      d.items.forEach(i=>{const oi=ia.get(i.id);if(!oi){add(G,DN(d)+'new line '+i.name+' '+m(+i.amt||0),'add');if(typeof fxuUpDiff==='function')fxuUpDiff({},i).forEach(x=>add(G,DN(d)+x[0],x[1]));return;}
         if((+oi.amt||0)!==(+i.amt||0))add(G,DN(d)+i.name+' '+m(+oi.amt||0)+' → '+m(+i.amt||0));
         if(oi.name!==i.name)add(G,DN(d)+'line renamed '+oi.name+' → '+i.name);
-        if((oi.note||'')!==(i.note||''))add(G,DN(d)+i.name+' note changed');});
+        if((oi.note||'')!==(i.note||''))add(G,DN(d)+i.name+' note changed');if(typeof fxuUpDiff==='function')fxuUpDiff(oi,i).forEach(x=>add(G,DN(d)+x[0],x[1]));});
       od.items.forEach(i=>{if(!ib.has(i.id))add(G,DN(d)+'removed line '+i.name,'del');});});
     dsOf(o).forEach(d=>{if(!dsOf(b).some(x=>x.id===d.id))add(G,'Deleted build option: '+d.name,'del');});
     if((o.built||'')!==(b.built||''))add(G,'Building: '+((dsOf(b).find(d=>d.id===b.built)||{}).name||'none'));}
@@ -7084,6 +7135,60 @@ function fxtcPbarSpace(){const el=$('#tcpbar'),de=document.documentElement;
   de.style.setProperty('--fxtc-bot',on&&!wide?(el.offsetHeight+8)+'px':'0px');}
 {const _rp=tcRenderPbar;tcRenderPbar=function(){_rp.apply(this,arguments);try{fxtcPbarSpace();requestAnimationFrame(()=>{try{fxtcPbarSpace();}catch(_){}});}catch(e){console.error(e);}};}
 addEventListener('resize',()=>{try{fxtcPbarSpace();}catch(_){}});
+/* ==================== MODULE: fixup ==================== */
+// fixup: upgrades on build option lines, before building.
+// Data: b.designs[].items[].ups = [{id,name,amt,yes,by,status,note}] (optional, same shape as budget lines; additive only).
+// Totals already go through lineTot / vTotal, which count upgrades set to Yes.
+
+// ---------- editor cells and upgrade rows (the budget's own chip and panel) ----------
+function fxuCells(i){const a=+i.amt||0,u=upYes(i);
+  return `<td class="c-ups fxu-ups">${upChip(i)}</td><td class="num fxu-lt${upsOf(i).length?'':' fxu-noup'}" data-l="Line total"><b>${m(a+u)}</b>${u?`<small class="upcap">${m0(a)} + ${m0(u)}</small>`:''}</td>`;}
+function fxuPanel(d,i){if(!bupOpen.has(i.id))return '';
+  return `<tr class="fxu-uprow"><td colspan="6">${upPanel(i,{label:'build option '+(d.name||'')},true)}</td></tr>`;}
+
+// ---------- upgrade buttons and inputs find build option lines too ----------
+const fxuUpCtx0=upCtx;
+upCtx=function(iid,uid0){const r=fxuUpCtx0(iid,uid0);if(r&&r.it)return r;
+  const b=curBud();if(!b)return r||{};
+  for(const d of dsOf(b)){const it=(d.items||[]).find(x=>x.id===iid);if(it)return {it,u:it&&uid0?upsOf(it).find(x=>x.id===uid0):null};}
+  return r||{};};
+
+// ---------- switching options: keep the option's upgrades, add the ones carried from the budget (no doubles) ----------
+const fxuSame=(a,b)=>String(a.name||'').trim().toLowerCase()===String(b.name||'').trim().toLowerCase()&&Math.abs((+a.amt||0)-(+b.amt||0))<0.005;
+function fxuMergeUps(t,i){const car=structuredClone(upsOf(i));return [...upsOf(t).filter(o=>!car.some(c=>fxuSame(c,o))),...car];}
+
+// ---------- "See what changed" on build option lines ----------
+function fxuUpDiff(oi,i){const out=[],A=new Map(upsOf(oi).map(u=>[u.id,u])),B=new Set(upsOf(i).map(u=>u.id)),
+    nm=u=>'“'+(u.name||'unnamed')+'”',yn=u=>u.yes?'Yes':'No',ln=i.name||'(no name)';
+  upsOf(i).forEach(u=>{const o=A.get(u.id);
+    if(!o){out.push(['upgrade '+nm(u)+' added on '+ln+', +'+m(+u.amt||0)+' ('+yn(u)+')','add']);return;}
+    const f=[];if((o.name||'')!==(u.name||''))f.push('renamed from '+nm(o));if((+o.amt||0)!==(+u.amt||0))f.push('price '+m(+o.amt||0)+' → '+m(+u.amt||0));
+    if(!!o.yes!==!!u.yes)f.push(yn(o)+' → '+yn(u));if((o.status||'')!==(u.status||''))f.push('status '+(o.status||'none')+' → '+(u.status||'none'));
+    if((o.by||'')!==(u.by||''))f.push('requested by '+(u.by||'nobody'));if((o.note||'')!==(u.note||''))f.push('note changed');
+    if(f.length)out.push(['upgrade '+nm(u)+' changed on '+ln+': '+f.join(', '),'']);});
+  upsOf(oi).forEach(u=>{if(!B.has(u.id))out.push(['upgrade '+nm(u)+' removed from '+ln+', was +'+m(+u.amt||0),'del']);});
+  return out;}
+
+// ---------- Home "choose a build option" card: option totals include upgrades (same as the Job budget page) ----------
+if(typeof hmTodo==='function'){const fxuHm0=hmTodo;
+  hmTodo=function(){const T=fxuHm0();
+    try{T.forEach(x=>{if(x.pill!=='Decide'||!x.bud)return;const b=store.budgets.find(y=>y.id===x.bud);const D=dsOf(b);if(!D.length||b.built)return;
+      const tt=D.map(vTotal),lo=Math.min(...tt),hi=Math.max(...tt);
+      x.d=D.length+' build option'+(D.length===1?'':'s')+(D.length>1?' compared, from '+m0(lo)+' to '+m0(hi)+'.':', '+m0(lo)+'.');});}catch(_){}
+    return T;};}
+
+// ---------- Stop building: upgrades that came from the option itself are not "work done" ----------
+// (they are still on the build option, so nothing is lost when the budget lines go back to $0)
+function fxuFromOpt(d,i){const di=(d.items||[]).filter(x=>x.cat===i.cat&&x.name===i.name),pool=di.flatMap(upsOf);
+  return upsOf(i).every(u=>pool.some(o=>fxuSame(o,u)&&!!o.yes===!!u.yes));}
+if(typeof fxUnbuild==='function'){const fxuUnb0=fxUnbuild;
+  fxUnbuild=function(b,id){const d=dsOf(b).find(x=>x.id===id),L=b&&b.versions[b.versions.length-1];
+    if(!d||!L||b.built!==id)return fxuUnb0(b,id);
+    const hid=[];L.items.forEach(i=>{if(upsOf(i).length&&fxuFromOpt(d,i)){hid.push([i,i.ups]);delete i.ups;}});
+    try{return fxuUnb0(b,id);}finally{hid.forEach(([i,u])=>{if(!('ups' in i))i.ups=u;});}};}
+
+// test hook
+try{window.__fxu={store:()=>store,vTotal,lineTot,diffStores,pristine:()=>JSON.parse(PRISTINE),buildSheets,hmTodo:()=>hmTodo(),render:()=>renderBudget()};}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}
