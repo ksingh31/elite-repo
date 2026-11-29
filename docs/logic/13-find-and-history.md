@@ -51,10 +51,15 @@ with the app name and a "Working on" line (current project / budget / whole comp
 bar with four section tabs stays. Page layouts tuned by window width get a second range shifted by 232 px at start-up
 (`hdShift`), so a page beside the menu lays out as it would in a window 232 px narrower.
 
-Visible names (hashes and code keys unchanged): Home · Project: Pro forma (#inputs), Profit split (#builder), Investor
+Visible names (hashes and code keys unchanged): Home · Project: Project setup (#inputs), Profit split (#builder), Investor
 statement (#investors), Builder statement (#breport) · Job costing: Job budget (#budget), Invoice review (#tocheck) ·
 Payables and billing: Bills to pay (#payables), Trades and suppliers (#vendors), Client invoices (#billing). Phone short
 section names: Home, Project, Costing, Payables.
 
 The project / budget picker sits in a tinted "Working on" band with a large teal-bordered picker; Rename / New /
 Duplicate / Delete are quiet text buttons beside it.
+
+Side menu: each page has a line icon; "Collapse menu" at the bottom shrinks it to a 72 px icon rail (names as tooltips), remembered on
+this device (`ec-sb`). The duplicate "Working on" box in the menu was removed (the band beside the picker shows it).
+Colour mode: browsers without CSS `light-dark()` (Safari before 17.5, older Firefox) get a resolved copy of the colour rules
+(`thFix`), swapped when Light / Dark is clicked.

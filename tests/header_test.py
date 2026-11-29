@@ -20,8 +20,8 @@ with sync_playwright() as p:
     # go(g): open a section. Under 1100 that is its section tab; on wide screens the side menu link (page given, or the section's first page)
     def go(g,page=None):
       pg.click(f'.tabs a[href="{page or FIRST[g]}"]' if side else f'.mainnav a[data-g={g}]');pg.wait_for_timeout(300)
-    NAMES={'#home':'Home','#inputs':'Pro forma','#builder':'Profit split','#investors':'Investor statement','#breport':'Builder statement','#budget':'Job budget','#tocheck':'Invoice review','#payables':'Bills to pay','#vendors':'Trades and suppliers','#billing':'Client invoices'}
-    got=pg.evaluate("Object.fromEntries([...document.querySelectorAll('.tabs a')].map(a=>[a.getAttribute('href'),[...a.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('').trim()]))")
+    NAMES={'#home':'Home','#inputs':'Project setup','#builder':'Profit split','#investors':'Investor statement','#breport':'Builder statement','#budget':'Job budget','#tocheck':'Invoice review','#payables':'Bills to pay','#vendors':'Trades and suppliers','#billing':'Client invoices'}
+    got=pg.evaluate("Object.fromEntries([...document.querySelectorAll('.tabs a')].map(a=>[a.getAttribute('href'),(a.querySelector('.ntx')||a).textContent.trim()]))")
     ck(got==NAMES,T+'page names '+str(got));ck(pg.locator('#tocheck, .tabs a[href="#tocheck"] #tccnt').count()>=1 and pg.locator('.tabs a[href="#tocheck"] #tccnt').count()==1,T+'count badge still inside the Invoice review link')
     ck(pg.eval_on_selector_all('.tabs .navgrp','e=>e.map(x=>x.textContent)')==['Project','Job costing','Payables and billing'],T+'section headings')
     ck(pg.eval_on_selector_all('.mainnav a','e=>e.map(x=>x.getAttribute("aria-label").split(",")[0])')==['Home','Project','Job costing','Payables and billing'],T+'section tab full names (aria-label)')
@@ -40,8 +40,9 @@ with sync_playwright() as p:
         ck(pg.evaluate("(()=>{const m=document.querySelector('main').getBoundingClientRect();return m.right<=innerWidth+1&&[...document.querySelectorAll('.view.on *')].every(e=>{if(!e.offsetParent)return true;for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const o=getComputedStyle(p).overflowX;if(o!=='visible')return true}return e.getBoundingClientRect().right<=innerWidth+1})})()"),T+'side: nothing runs off the right edge '+h)
       ck(pg.evaluate("Math.min(...[...document.querySelectorAll('.tabs a')].map(e=>Math.round(e.getBoundingClientRect().height)))")>=44,T+'side: links >=44 tall')
       # "Working on" line follows the page and the picker
-      wk=lambda:pg.evaluate("document.querySelector('#hd-work').innerText.replace(/\\s+/g,' ').trim()")
-      pg.click('.tabs a[href="#inputs"]');pg.wait_for_timeout(300);pn=pg.evaluate("document.querySelector('#proj').selectedOptions[0].text");ck(pg.locator('#hd-work').is_visible() and wk()=='Working on project '+pn,T+'side: Working on project line: '+wk())
+      wk=lambda:pg.evaluate("(()=>{const b=[...document.querySelectorAll('#projbar,#budbar,#cobar')].find(x=>!x.hidden);if(!b)return '';const l=b.querySelector('.ctxlbl').textContent.trim(),s=b.querySelector('select'),c=b.querySelector('.cochip');return l+' '+(s?s.selectedOptions[0].text:c?c.textContent:'').trim();})()")
+      ck(pg.evaluate("getComputedStyle(document.querySelector('#hd-work')).display")=='none',T+'side: no duplicate working-on box in the menu')
+      pg.click('.tabs a[href="#inputs"]');pg.wait_for_timeout(300);pn=pg.evaluate("document.querySelector('#proj').selectedOptions[0].text");ck(wk()=='Working on project '+pn,T+'side: Working on project line: '+wk())
       n=pg.evaluate("document.querySelector('#proj').options.length")
       if n>1:
         pg.select_option('#proj',index=1 if pg.evaluate("document.querySelector('#proj').selectedIndex")==0 else 0);pg.wait_for_timeout(400);pn2=pg.evaluate("document.querySelector('#proj').selectedOptions[0].text");ck(pn2!=pn and wk()=='Working on project '+pn2,T+'side: line follows the project picker: '+wk())

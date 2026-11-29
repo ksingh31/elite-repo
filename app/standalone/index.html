@@ -1672,6 +1672,21 @@ details.ven-d>.bd{padding:0 16px 14px}
 .ven-grp .ven-phl li{flex-wrap:nowrap;align-items:baseline}.ven-grp .ven-phl li span{white-space:normal;color:var(--mute)}
 .ven-grp .ven-phl li{flex-wrap:wrap}.ven-phb{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}.ven-phb .ghost{min-height:44px;flex:0 1 auto}
 .ven-grp .ven-phl li.ed{flex-direction:column;align-items:stretch;gap:8px;padding:8px 0 10px}.ven-grp .ven-phl li.ed .f span{white-space:normal}
+/* display fixes: hide Projects column when every listed vendor has 1 project; one-column card when By project is hidden;
+   clean-up "Keeps:" line, "Show all N" and the outlined "Merge all" at the bottom of the group */
+.ven-list.nopj .ven-hrow,.ven-list.nopj .ven-row{grid-template-columns:minmax(200px,2.4fr) 60px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 96px 18px}
+.ven-list.nopj .ven-hrow>span:nth-child(2),.ven-list.nopj .ven-row .c.pj{display:none}
+.ven-cols.one{grid-template-columns:minmax(0,1fr)}
+.ven-cols.one .ven-contact{max-width:760px}
+.ven-keeps{margin:0 0 10px;font-size:13px;color:var(--mute)}
+.ven-keeps b{color:var(--ink);overflow-wrap:anywhere}
+.ven-cmore{border-top:0;padding:12px 0 0}
+.ven-cmore .ghost{min-height:44px}
+.ven-mall{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.ven-mall .ghost{min-height:44px}
+.ven-mall p{margin:0;font-size:13px;flex:1 1 240px;min-width:0}
+@media (max-width:900px){.ven-list.nopj .ven-row{grid-template-columns:1fr 1fr 1fr}}
+@media (max-width:560px){.ven-mall .ghost{flex:1 1 100%}}
 /* ==== MODULE: billing ==== */
 /* Billing (customer invoices). Uses the app's variables; extra status colours below work in light and dark. */
 :root{--bil-okbg:light-dark(#e3f4ee,#123a31);--bil-okfg:light-dark(#0d6b52,#7fe0c4);--bil-duebg:light-dark(#fdecdc,#3d2610);--bil-duefg:light-dark(#a24a07,#ffb877);--bil-kbg:light-dark(#e8edf3,#22334a);--bil-kfg:light-dark(#3b4b60,#c2cfdc);--bil-redbg:light-dark(#fde7e4,#3d1613);--bil-bluebg:light-dark(#e3edfb,#152c4d);--bil-bluefg:light-dark(#1d4f9c,#9cc3ff);--bil-purbg:light-dark(#efe8fb,#2b2147);--bil-purfg:light-dark(#5b3aa6,#c9b5ff)}
@@ -1962,14 +1977,36 @@ body:has(#v-billing.on .bil-actbar):not(:has(#comodal:not([hidden]) .bil-m)) .to
 .hm-proj{display:flex;flex-direction:column;gap:12px;margin:0}
 .hm-ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}.hm-ph h3{margin:0;font-size:17px}
 .hm-gp,.hm-gbar{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--tealbg)}
-.hm-gp b,.hm-gbar b{font-size:22px;font-variant-numeric:tabular-nums}.hm-gp.neg b,.hm-gbar b.neg{color:var(--red)}
+.hm-gp .hm-gpv,.hm-gbar>b{font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}.hm-gp.neg .hm-gpv,.hm-gbar b.neg{color:var(--red)}
+.hm-gp.nob .hm-gpv,.hm-gbar b.nob{color:var(--mute)}.hm-gp.nob,.hm-gbar.nob{background:var(--alt)}
 .hm-gp small,.hm-gbar small{color:var(--mute);font-size:12.5px}
 .hm-gbar{margin-bottom:12px}
 .hm-n3{display:flex;flex-direction:column;gap:4px}.hm-n3>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.hm-n3 b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .hm .lbl,.hm-gbar .lbl{font-size:12.5px;color:var(--mute)}
-.hm-tiles{margin:0}
+.hm-tiles{margin:0;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.hm-tiles .tile{margin:0;height:auto;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:2px}
+@media(max-width:640px){.hm-tiles{grid-template-columns:1fr}}
+.hm-gpr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
+.hm-help{margin:0;font-size:13px;line-height:1.4;color:var(--mute);font-weight:400}
+.hm-gp .hm-help{margin-top:4px}
+.hm-how{align-self:flex-start;min-height:44px;margin:2px 0 -6px -8px;padding:0 8px;border:0;background:none;color:var(--teal);font:inherit;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;border-radius:6px}
+.hm-how:focus-visible,.hm-x:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.hm-how::after{content:" \25BE"}.hm-how[aria-expanded=true]::after{content:" \25B4"}
+.hm-next{margin:0;font-size:14.5px;color:var(--ink)}.hm-next span{font-weight:700}
+.hm [hidden],.hm-add [hidden]{display:none!important}
 .hm-add .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:10px 0}
-.hm-add select,.hm-add input{min-height:44px}
+.hm-ahead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:4px}.hm-ahead h2{margin:0}
+.hm-x{width:44px;height:44px;margin:-8px -10px 0 0;border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:var(--mute);flex:none;border-radius:8px}
+.hm-x:hover{color:var(--ink)}
+.hm-add .in{min-height:44px}
+.hm-add .in input,.hm-add .in select{font-size:16px;min-height:42px}
+.hm-add .in select{cursor:pointer}
+.hm-add .in:focus-within{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+.hm-add .in input:focus-visible,.hm-add .in select:focus-visible{outline:0}
+.hm-add .hm-afoot{justify-content:flex-end}
+@media(max-width:640px){.hm-add .fields{grid-template-columns:1fr}
+ .hm-add .hm-afoot{position:sticky;bottom:-16px;background:var(--card);padding:10px 0 12px;margin-bottom:-16px;border-top:1px solid var(--line);z-index:1}
+ .hm-add .hm-afoot>button{flex:1 1 auto}}
 #hm-err{color:var(--red);min-height:1.2em}
 .hm .pay-pill.p-age{background:var(--tealbg)}
 .tabs{flex-wrap:wrap;overflow:visible;row-gap:0}
@@ -2100,6 +2137,35 @@ body.h2 .fd.open{left:auto;right:max(2.5vw,16px);top:62px;bottom:auto;z-index:26
  body.h2 .pay-srow{grid-template-columns:1fr 1fr}body.h2 .pay-srow .w,body.h2 .pay-srow .sx,body.h2 .pay-srow .ghost{grid-column:1/-1}body.h2 .pay-srow .n{text-align:left}}
 /* budget table name column follows the page width, not the window width, beside the side menu */
 @media screen and (min-width:1532px) and (max-width:1831px){body.h2 #v-budget .btable.act{--bnw:min(300px,max(240px,100vw - 1292px))}}
+/* client invoice page: keep one column until the page itself is wide enough for the money tiles */
+@media screen and (min-width:1100px) and (max-width:1339px){body.h2 .bil-dgrid{grid-template-columns:minmax(0,1fr)}}
+
+/* side menu, simpler: icons, one-line name, no duplicate "working on" box, collapsible */
+.tabs .nic,.sbtog{display:none}
+.hwork,.hwork:not([hidden]){display:none!important}
+@media screen and (min-width:1100px){
+ .top.h2 .tabs a{gap:12px}
+ .top.h2 .tabs .nic{display:inline-flex;flex:none;width:20px;justify-content:center;opacity:.9}
+ .top.h2 .tabs a[aria-current=page] .nic{opacity:1}
+ .top.h2 .tabs .navgrp{margin:16px 0 4px}
+ .top.h2 .tabs>.hbrand{padding:2px 12px 12px;margin-bottom:6px}
+ .top.h2 .tabs>.hbrand h1{font-size:16px}
+ .sbtog{display:flex;align-items:center;gap:12px;margin-top:auto;min-height:44px;padding:4px 12px;border:0;border-radius:10px;background:transparent;color:#b9c9d8;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:left}
+ .sbtog .nic{display:inline-flex;width:20px;justify-content:center}
+ .sbtog:hover{background:#21395a;color:#fff}
+ .sbtog:focus-visible{outline:3px solid #2bb3a8;outline-offset:-3px}
+ body.h2.sbc{padding-left:72px}
+ body.h2.sbc .top.h2 .tabs{width:72px;padding:12px 10px 16px}
+ body.h2.sbc .top.h2 .tabs>.hbrand{display:none}
+ body.h2.sbc .top.h2 .tabs a,body.h2.sbc .sbtog{justify-content:center;padding:4px 0;position:relative}
+ body.h2.sbc .top.h2 .tabs .ntx,body.h2.sbc .sbtog .ntx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ body.h2.sbc .top.h2 .tabs .navgrp{font-size:0;height:1px;padding:0;margin:10px 6px;background:#2c4666}
+ body.h2.sbc .top.h2 .tabs .tc-cnt{position:absolute;top:2px;right:2px;margin:0;min-width:18px;height:18px;font-size:10.5px;padding:0 4px}
+ body.h2.sbc .sbtog .nic{transform:rotate(180deg)}
+ body.h2.sbc .tcbulk{left:calc(50% + 36px);width:min(1100px,calc(100% - 96px))}
+}
+/* project length figure keeps its own width so it stays inside its box */
+@media screen and (min-width:1100px){body.h2 #form .calc b{flex:none}}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -5219,7 +5285,7 @@ const VEN_ICON={tel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
   mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
   sms:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>'};
 const venPhone=()=>innerWidth<700;
-let VUI={view:'list',card:null,q:'',proj:'',type:'All',owed:false,review:false,arch:false,sort:'name',limit:0,invAll:false,invUnpaid:false,menu:false,from:null,open:{same:true,maybe:false,typo:false,ph:false}};
+let VUI={view:'list',card:null,q:'',proj:'',type:'All',owed:false,review:false,arch:false,sort:'owed',limit:0,cleanAll:{},invAll:false,invUnpaid:false,menu:false,from:null,open:{same:true,maybe:false,typo:false,ph:false}};
 let venM=null,venP=null,venF=null,venCache=null;
 function venPl(n,w,p){return n+' '+(n===1?w:(p||w+'s'));}
 function venZ(n){return Math.abs(n)<0.005?0:Math.round(n*100)/100;}
@@ -5332,7 +5398,7 @@ function venFlags(v,full){const r=v.rec;let h='';
   const e=venExp(r.wcb),e2=venExp(r.ins);
   if(e==='expired')h+='<span class="ven-flag exp">WCB expired</span>';else if(e==='soon')h+='<span class="ven-flag soon">WCB ends soon</span>';
   if(e2==='expired')h+='<span class="ven-flag exp">Insurance expired</span>';else if(e2==='soon')h+='<span class="ven-flag soon">Insurance ends soon</span>';
-  if(v.rev.length)h+='<span class="ven-flag rev">'+(full?{dup:'Possible duplicate',maybe:'Possible duplicate',typo:'Looks misspelled',ph:'Not a real vendor?'}[v.rev[0]]:'Needs review')+'</span>';
+  if(v.rev.length)h+='<span class="ven-flag rev">'+(full?{dup:'Possible duplicate',maybe:'Possible duplicate',typo:'Looks misspelled',ph:'Not a real vendor?'}[v.rev[0]]:'Check name')+'</span>';
   return h;}
 // project filter: the list (tiles, chips, rows) shows only what happened in one budget; the card and dialogs keep all projects
 function venScope(D){const bid=VUI.proj;if(!bid||D.scoped)return D;if(!(store.budgets||[]).some(b=>b.id===bid)){VUI.proj='';return D;}
@@ -5351,11 +5417,12 @@ function venRows(D){D=venScope(D);const q=VUI.q.trim().toLowerCase();
   const s=VUI.sort,nm=(x,y)=>x.name.localeCompare(y.name,undefined,{sensitivity:'base'});
   a.sort((x,y)=>(s==='paid'?y.paid-x.paid:s==='owed'?y.owed-x.owed:s==='inv'?y.invoiced-x.invoiced:s==='last'?(y.last||'').localeCompare(x.last||''):0)||nm(x,y));return a;}
 function venRowsHtml(D){D=venScope(D);const a=venRows(D),show=a.slice(0,VUI.limit),tot=a.reduce((t,v)=>t+v.owed,0);
-  let h='<p class="ven-count" role="status">'+(a.length?venPl(a.length,'vendor')+(VUI.owed?' · '+m0(tot)+' owed in total':''):'')+'</p><div class="ven-list">';
+  const onePj=a.length>0&&a.every(v=>v.buds.size===1);
+  let h='<p class="ven-count" role="status">'+(a.length?venPl(a.length,'vendor')+(VUI.owed?' · '+m0(tot)+' owed in total':''):'')+'</p><div class="ven-list'+(onePj?' nopj':'')+'">';
   const sb=(k,t,r)=>'<span class="'+(r?'r':'')+'"><button type="button" data-act="ven-sort" data-v="'+k+'" aria-pressed="'+(VUI.sort===k)+'">'+t+(VUI.sort===k?' ▾':'')+'</button></span>';
   h+='<div class="ven-hrow">'+sb('name','Vendor')+'<span class="r">Projects</span><span class="r">Invoices</span>'+sb('inv','Invoiced',1)+sb('paid','Paid',1)+sb('owed','Owed',1)+sb('last','Last invoice',1)+'<span></span></div>';
   if(!a.length){const q=vClean(VUI.q);h+='<div class="ven-empty"><p style="margin:0 0 10px"><b>No vendor matches.</b><br>'+(q?'Nothing found for “'+esc(q)+'”.':VUI.proj&&!D.V.size?'This project has no invoices or payments yet.':'Try another filter.')+'</p><div class="ven-ctrl" style="justify-content:center"><button type="button" class="ghost" data-act="ven-clearf">Clear search and filters</button>'+(q?'<button type="button" class="ghost ven-go" data-act="ven-add" data-v="'+venA(q)+'">+ Add “'+esc(q)+'” as a vendor</button>':'')+'</div></div>';}
-  show.forEach(v=>{const ow=v.owed>0?m0(v.owed):v.owed<0?m0(v.owed):'—';
+  show.forEach(v=>{const ow=v.owed>0?m0(v.owed):v.owed<0?m0(v.owed):'Paid up';
     h+='<button type="button" class="ven-row'+(v.rec.archived?' arch':'')+'" data-act="ven-open" data-v="'+venA(v.name)+'"><span class="nm"><b>'+esc(venNm(v.name))+'</b><span class="pill k">'+esc(v.type)+'</span>'+venFlags(v)+'<span class="does">'+(esc(v.does)||(v.invs.length?'':'No invoices yet'))+'</span></span>'
       +'<span class="c pj r ven-num">'+v.buds.size+'</span><span class="c ni r ven-num">'+v.invs.length+'</span>'
       +'<span class="c r ven-num"><small>Invoiced</small>'+m0(v.invoiced)+'</span><span class="c r ven-num"><small>Paid</small>'+m0(v.paid)+'</span>'
@@ -5365,13 +5432,15 @@ function venRowsHtml(D){D=venScope(D);const a=venRows(D),show=a.slice(0,VUI.limi
   return h+'</div>';}
 function venListHtml(D){D=venScope(D);const all=[...D.V.values()],act=all.filter(v=>!v.rec.archived),I=D.issues;
   const T=k=>venZ(act.reduce((t,v)=>t+v[k],0)),ow=act.filter(v=>v.owed>0),narch=all.length-act.length,cnt=t=>act.filter(v=>v.type===t).length;
-  const nb=new Set();act.forEach(v=>v.buds.forEach((o,id)=>nb.add(id)));
-  const chip=(a,v,t,n,on,w)=>'<button type="button" class="ghost'+(w?' w':'')+'" data-act="'+a+'" data-v="'+v+'" aria-pressed="'+on+'">'+t+' <b>'+n+'</b></button>';
-  let h='<div class="ven-head"><div><h2 id="ven-h">Vendors</h2><p class="lead" style="margin:2px 0 0">'+(VUI.proj?'Vendors with invoices or payments in <b>'+esc(((store.budgets||[]).find(b=>b.id===VUI.proj)||{}).name||'')+'</b> only. Figures are for this project. <button type="button" class="lnk ven-allp" data-act="ven-allproj">Show all projects</button>':'Every trade and supplier you have an invoice from, across all projects. The list builds itself from your invoices.')+'</p></div><div class="ven-ctrl"><button type="button" class="ghost ven-go" data-act="ven-add">+ Add vendor</button></div></div>';
-  h+='<div class="tiles ven-tiles"><div class="tile"><div class="lbl">Vendors</div><div class="v">'+act.length+'</div><div class="sub">in '+venPl(nb.size,'project')+'</div></div><div class="tile"><div class="lbl">Invoiced</div><div class="v">'+m0(T('invoiced'))+'</div></div><div class="tile"><div class="lbl">Paid on invoices</div><div class="v">'+m0(T('paid'))+'</div>'+(T('unm')?'<div class="sub">+ '+m0(T('unm'))+' not matched to an invoice</div>':'')+'</div><div class="tile warn"><div class="lbl">Still owed</div><div class="v">'+m0(T('owed'))+'</div><div class="sub">to '+venPl(ow.length,'vendor')+' · <button type="button" class="lnk" data-act="ven-payables">See in Payables →</button></div></div></div>'+venCoLine(T('coPaid'),act.filter(v=>v.coPaid).length);
-  if(I.n){const dup=I.same.length+I.maybe.length;h+='<div class="ven-tidy"><div class="t"><b>Tidy up names:</b> '+[dup&&venPl(dup,'possible duplicate'),I.typo.length&&venPl(I.typo.length,'possible typo'),I.ph.length&&I.ph.length+' that may not be real '+(I.ph.length===1?'vendor':'vendors')].filter(Boolean).join(' · ')+'. Fixing them makes the totals per vendor right.</div><button type="button" class="ghost" data-act="ven-clean">Review and fix</button></div>';}
+    const chip=(a,v,t,n,on,w)=>'<button type="button" class="ghost'+(w?' w':'')+'" data-act="'+a+'" data-v="'+v+'" aria-pressed="'+on+'">'+t+' <b>'+n+'</b></button>';
+  let h='<div class="ven-head"><div><h2 id="ven-h">Trades and suppliers</h2><p class="lead" style="margin:2px 0 0">'+(VUI.proj?'Vendors with invoices or payments in <b>'+esc(((store.budgets||[]).find(b=>b.id===VUI.proj)||{}).name||'')+'</b> only. Figures are for this project. <button type="button" class="lnk ven-allp" data-act="ven-allproj">Show all projects</button>':'Every trade and supplier you have an invoice from, across all projects. The list builds itself from your invoices.')+'</p></div><div class="ven-ctrl"><button type="button" class="ghost ven-go" data-act="ven-add">+ Add vendor</button></div></div>';
+  h+='<div class="tiles ven-tiles"><div class="tile"><div class="lbl">Vendors</div><div class="v">'+act.length+'</div></div><div class="tile"><div class="lbl">Invoiced by vendors, all time</div><div class="v">'+m0(T('invoiced'))+'</div></div><div class="tile"><div class="lbl">Paid to vendors</div><div class="v">'+m0(T('paid'))+'</div>'+(T('unm')?'<div class="sub">plus '+m0(T('unm'))+' paid without an invoice number</div>':'')+'</div><div class="tile warn"><div class="lbl">Unpaid invoices</div><div class="v">'+m0(T('owed'))+'</div><div class="sub">'+(T('unm')?'before the '+m0(T('unm'))+' paid without an invoice number is taken off. ':'')+'<button type="button" class="lnk" data-act="ven-payables">See Bills to pay</button></div></div></div>'+venCoLine(T('coPaid'),act.filter(v=>v.coPaid).length);
+  if(I.n){const nPh=act.filter(v=>v.rev.includes('ph')).length,nDup=act.filter(v=>v.rev.length&&!v.rev.includes('ph')).length;
+    const s1=nDup?venPl(nDup,'vendor')+' '+(nDup===1?'looks':'look')+' like the same company typed two ways':'',s2=nPh?(nPh===1?'1 is a note, not a vendor':nPh+' are notes, not vendors'):'';
+    const txt=s1&&s2?s1+', and '+s2:s1||(nPh===1?'1 vendor is a note, not a vendor':nPh?nPh+' vendors are notes, not vendors':'Some vendor names need a check');
+    h+='<div class="ven-tidy"><div class="t">'+txt+'. Fixing them makes each vendor’s total right.</div><button type="button" class="ghost" data-act="ven-clean">Tidy up names</button></div>';}
   h+='<div class="ven-tools"><span class="in"><input type="search" id="ven-q" placeholder="Search vendor, trade, contact or tag" aria-label="Search vendors" value="'+venA(VUI.q)+'"></span>'+venProjSel()+'<label class="ven-sortlbl">Sort by <select id="ven-sort" aria-label="Sort vendors">'+[['name','Name A to Z'],['owed','Most owed'],['paid','Most paid'],['inv','Most invoiced'],['last','Latest invoice']].map(o=>'<option value="'+o[0]+'"'+(VUI.sort===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label></div>';
-  h+='<div class="bflt ven-chips">'+chip('ven-ftype','All','All',act.length,VUI.type==='All')+VEN_TYPES.map(t=>chip('ven-ftype',t,t,cnt(t),VUI.type===t)).join('')+'<span class="sep"></span>'+chip('ven-fowed','','Owed money',ow.length,VUI.owed,1)+chip('ven-frev','','Needs review',act.filter(v=>v.rev.length).length,VUI.review)+'</div>';
+  h+='<div class="bflt ven-chips">'+chip('ven-ftype','All','All',act.length,VUI.type==='All')+VEN_TYPES.map(t=>chip('ven-ftype',t,t,cnt(t),VUI.type===t)).join('')+'<span class="sep"></span>'+chip('ven-fowed','','Owed money',ow.length,VUI.owed,1)+chip('ven-frev','','Names to tidy',act.filter(v=>v.rev.length).length,VUI.review)+'</div>';
   if(narch)h+='<label class="chk ven-archk"><input type="checkbox" id="ven-arch"'+(VUI.arch?' checked':'')+'> Show archived ('+narch+')</label>';
   return h+'<div id="ven-rows">'+venRowsHtml(D)+'</div>';}
 
@@ -5390,7 +5459,7 @@ function venCardHtml(D){const v=D.V.get(VUI.card),r=v.rec,n=venA(v.name),I=D.iss
     +(r.archived?'<button type="button" data-act="ven-unarchive" data-v="'+n+'">Bring back from archive</button>':'<button type="button" data-act="ven-archive" data-v="'+n+'">Archive vendor…</button>')
     +'<button type="button" class="dng" data-act="ven-delete" data-v="'+n+'"'+(v.used||!venRec(v.name)?' disabled':'')+'>Delete vendor record…</button>'+(v.used?'<small>Invoices or payments use this name, so it can only be archived.</small>':!venRec(v.name)?'<small>Nothing saved to delete.</small>':'')+'</div></div></div></div>';
   const tel=venDigits(r.phone);
-  h+='<div class="ven-quick">'+(tel?'<a class="go" href="tel:'+venA(tel)+'">'+VEN_ICON.tel+'Call</a><a href="sms:'+venA(tel)+'">'+VEN_ICON.sms+'Text</a>':'')+(r.email?'<a href="mailto:'+venA(r.email)+'">'+VEN_ICON.mail+'Email</a>':'')+(!tel&&!r.email?'<button type="button" data-act="ven-edit">+ Add phone or email</button>':'')+'</div></div>';
+  if(tel||r.email)h+='<div class="ven-quick">'+(tel?'<a class="go" href="tel:'+venA(tel)+'">'+VEN_ICON.tel+'Call</a><a href="sms:'+venA(tel)+'">'+VEN_ICON.sms+'Text</a>':'')+(r.email?'<a href="mailto:'+venA(r.email)+'">'+VEN_ICON.mail+'Email</a>':'')+'</div>';h+='</div>';
   // warnings
   if(v.rev.includes('ph'))h+='<div class="ven-warn pur"><div class="t"><b>Not a real vendor?</b> This looks like a note, not a company name.</div><button type="button" class="ghost ven-go" data-act="ven-markph" data-v="'+n+'">Mark as placeholder</button>'+(v.name?'<button type="button" class="ghost" data-act="ven-rename" data-v="'+n+'">Put the real name…</button>':'')+'<button type="button" class="ghost" data-act="ven-realv" data-v="'+n+'">It is a real vendor</button></div>';
   if(r.placeholder)h+='<div class="ven-warn pur"><div class="t"><b>Placeholder.</b> Counts in the budget, but is not offered when adding invoices. When the real invoice arrives, put the real name.</div>'+(v.name?'<button type="button" class="ghost" data-act="ven-rename" data-v="'+n+'">Put the real name…</button>':'')+'</div>';
@@ -5403,18 +5472,19 @@ function venCardHtml(D){const v=D.V.get(VUI.card),r=v.rec,n=venA(v.name),I=D.iss
   if(e==='soon'||e2==='soon')h+='<div class="ven-warn"><div class="t"><b>'+[e==='soon'&&'WCB coverage ends '+esc(r.wcb),e2==='soon'&&'Insurance ends '+esc(r.ins)].filter(Boolean).join(' · ')+'.</b> Ask for the new paperwork.</div><button type="button" class="ghost" data-act="ven-edit">Update date</button></div>';
   // tiles
   h+='<div class="tiles ven-tiles"><div class="tile"><div class="lbl">Invoiced</div><div class="v">'+m0(v.invoiced)+'</div></div><div class="tile"><div class="lbl">Paid on invoices</div><div class="v">'+m0(v.paid)+'</div>'+(v.unm?'<div class="sub">+ '+m0(v.unm)+' not matched</div>':'')+'</div>'
-    +'<div class="tile'+(v.owed>0?' warn':'')+'"><div class="lbl">Still owed</div><div class="v">'+m0(v.owed)+'</div>'+(v.owed>0?'<div class="sub"><button type="button" class="lnk" data-act="ven-payables">See in Payables →</button></div>':'<div class="sub">Nothing owed</div>')+'</div><div class="tile"><div class="lbl">Invoices</div><div class="v">'+v.invs.length+'</div><div class="sub">'+v.unpaid+' not fully paid</div></div></div>'+venCoLine(v.coPaid,0,v.co.length);
+    +'<div class="tile'+(v.owed>0?' warn':'')+'"><div class="lbl">Still owed</div><div class="v">'+m0(v.owed)+'</div>'+(v.owed>0?'<div class="sub"><button type="button" class="lnk" data-act="ven-payables">See in Bills to pay →</button></div>':'<div class="sub">Nothing owed</div>')+'</div></div>'+venCoLine(v.coPaid,0,v.co.length);
   if(v.unm)h+='<div class="ven-warn"><div class="t"><b>'+m0(v.unm)+' was paid but is not matched to an invoice.</b> '+(v.unm>=v.owed?'That is at least the '+m0(v.owed)+' shown as owed, so you may owe nothing, or an invoice is missing.':'After matching, about '+m0(v.owed-v.unm)+' would still be owed.')+'</div><button type="button" class="ghost" data-act="ven-jump" data-v="ven-loose">Show these payments</button></div>';
   // contact + by project
   const row=(k,val)=>val?'<dt>'+k+'</dt><dd>'+val+'</dd>':'';
   const ex=(d,s)=>d?esc(d)+(s==='expired'?' <span class="ven-flag exp">Expired</span>':s==='soon'?' <span class="ven-flag soon">Ends soon</span>':''):'';
   const has=r.contact||r.phone||r.email||r.addr||r.gst||r.wcb||r.ins||r.pay||r.notes;
-  h+='<div class="ven-cols"><div class="card ven-contact"><div class="ven-sec"><h3>Contact and paperwork</h3><button type="button" class="ghost sm" data-act="ven-edit">Edit</button></div>'
+  const pjOne=v.buds.size===1;
+  h+='<div class="ven-cols'+(pjOne?' one':'')+'"><div class="card ven-contact"><div class="ven-sec"><h3>Contact and paperwork</h3>'+(has?'<button type="button" class="ghost sm" data-act="ven-edit">Edit</button>':'')+'</div>'
     +(has?'<dl>'+row('Contact',esc(r.contact))+row('Phone',r.phone&&'<a href="tel:'+venA(tel)+'">'+esc(r.phone)+'</a>')+row('Email',r.email&&'<a href="mailto:'+venA(r.email)+'">'+esc(r.email)+'</a>')+row('Address',esc(r.addr))+row('GST no.',esc(r.gst))+row('WCB good until',ex(r.wcb,e))+row('Insurance until',ex(r.ins,e2))+row('Pay by',esc(r.pay))+row('Notes',esc(r.notes))+'</dl>'
-      :'<p class="ven-mute" style="margin:0 0 10px;font-size:14px">No contact details yet. They are optional: add a phone number so the site crew can call from here.</p><button type="button" class="ghost" data-act="ven-edit">+ Add contact details</button>')+'</div><div>';
-  if(v.buds.size)h+='<div class="card"><div class="ven-sec"><h3>By project</h3></div><table class="ven-t stack"><thead><tr><th>Project</th><th class="r">Invoices</th><th class="r">Invoiced</th><th class="r">Paid</th><th class="r">Owed</th></tr></thead><tbody>'+[...v.buds.values()].map(o=>{const ow=venZ(o.a-o.p);return '<tr><td class="full"><b>'+esc(o.b.name)+'</b><small>'+Object.keys(o.lines).map(esc).join(', ')+'</small></td><td class="r" data-l="Invoices">'+o.n+'</td><td class="r" data-l="Invoiced">'+m0(o.a)+'</td><td class="r" data-l="Paid">'+m0(o.p)+'</td><td class="r'+(ow>0?' ven-owed':'')+'" data-l="Owed">'+(ow?m0(ow):'—')+'</td></tr>';}).join('')+'</tbody></table></div>';
+      :'<p class="ven-mute" style="margin:0 0 10px;font-size:14px">No contact details yet. They are optional: add a phone number so the site crew can call from here.</p><button type="button" class="ghost" data-act="ven-edit">+ Add contact details</button>')+'</div>'+(pjOne?'':'<div>');
+  if(pjOne){}else if(v.buds.size)h+='<div class="card"><div class="ven-sec"><h3>By project</h3></div><table class="ven-t stack"><thead><tr><th>Project</th><th class="r">Invoices</th><th class="r">Invoiced</th><th class="r">Paid</th><th class="r">Owed</th></tr></thead><tbody>'+[...v.buds.values()].map(o=>{const ow=venZ(o.a-o.p);return '<tr><td class="full"><b>'+esc(o.b.name)+'</b><small>'+Object.keys(o.lines).map(esc).join(', ')+'</small></td><td class="r" data-l="Invoices">'+o.n+'</td><td class="r" data-l="Invoiced">'+m0(o.a)+'</td><td class="r" data-l="Paid">'+m0(o.p)+'</td><td class="r'+(ow>0?' ven-owed':'')+'" data-l="Owed">'+(ow?m0(ow):'—')+'</td></tr>';}).join('')+'</tbody></table></div>';
   else h+='<div class="card"><div class="ven-sec"><h3>By project</h3></div><p class="ven-mute" style="margin:0">No invoices yet. This vendor is suggested when you add an invoice in a budget.</p></div>';
-  h+='</div></div>';
+  h+=(pjOne?'':'</div>')+'</div>';
   // invoices
   let iv=[...v.invs].sort((a,b)=>(b.iv.date||'').localeCompare(a.iv.date||''));const unp=iv.filter(x=>x.owed>0.005);if(VUI.invUnpaid)iv=unp;const ivs=VUI.invAll?iv:iv.slice(0,6);
   h+='<div class="card" id="ven-invs"><div class="ven-sec"><h3>Invoices ('+v.invs.length+')</h3>'+(v.invs.length?'<div class="bflt" style="margin:0"><button type="button" class="ghost" data-act="ven-invf" data-v="0" aria-pressed="'+!VUI.invUnpaid+'">All <b>'+v.invs.length+'</b></button><button type="button" class="ghost" data-act="ven-invf" data-v="1" aria-pressed="'+VUI.invUnpaid+'">Not fully paid <b>'+unp.length+'</b></button></div>':'')+'</div>';
@@ -5433,18 +5503,21 @@ function venCardHtml(D){const v=D.V.get(VUI.card),r=v.rec,n=venA(v.name),I=D.iss
 /* ---------- clean-up ---------- */
 function venCleanHtml(D){const I=D.issues,V=D.V;
   const li=n=>{const v=V.get(n);return '<li><b>'+esc(venNm(n))+'</b><span>'+venPl(v.invs.length,'invoice')+' · '+m0(v.invoiced)+' · '+venPl(v.buds.size,'project')+'</span></li>';};
-  const grp=g=>'<div class="ven-grp"><ul>'+g.names.map(li).join('')+'</ul><div class="ven-ctrl"><button type="button" class="ghost ven-go" data-act="ven-merge" data-v="'+venA(JSON.stringify(g.names))+'">'+(g.kind==='same'?'Merge into one':'Check and merge…')+'</button><button type="button" class="ghost" data-act="ven-diff" data-v="'+venA(JSON.stringify(g.names))+'">These are different vendors</button></div></div>';
+  // "Keeps:" = g.names[0], the same name the merge dialog preselects and "Merge all" keeps (most invoices, then A to Z)
+  const grp=g=>'<div class="ven-grp"><ul>'+g.names.map(li).join('')+'</ul><p class="ven-keeps">Keeps: <b>'+esc(venNm(g.names[0]))+'</b></p><div class="ven-ctrl"><button type="button" class="ghost ven-go" data-act="ven-merge" data-v="'+venA(JSON.stringify(g.names))+'">'+(g.kind==='same'?'Merge into one':'Check and merge…')+'</button><button type="button" class="ghost" data-act="ven-diff" data-v="'+venA(JSON.stringify(g.names))+'">These are different vendors</button></div></div>';
+  // first 4 cards per section, then "Show all N"
+  const cap=(k,arr,fn)=>{const all=VUI.cleanAll[k]||arr.length<=4,L=all?arr:arr.slice(0,4);return '<div class="ven-grps">'+L.map(fn).join('')+'</div>'+(all?'':'<div class="ven-more ven-cmore"><button type="button" class="ghost" data-act="ven-cleanall" data-v="'+k+'">Show all '+arr.length+'</button></div>');};
   const sec=(k,title,n,hint,body)=>'<details class="ven-d" data-k="'+k+'"'+(VUI.open[k]&&n?' open':'')+'><summary>'+title+' <span class="cnt">'+n+'</span><span class="hint">'+hint+'</span></summary><div class="bd">'+(n?body:'<div class="ven-done">All clear here.</div>')+'</div></details>';
   let h='<button type="button" class="ven-back" data-act="ven-list">‹ All vendors</button><div class="ven-head"><div><h2 id="ven-th" tabindex="-1">Tidy up vendor names</h2><p class="lead" style="margin:2px 0 0">The same vendor typed three ways shows as three vendors. Fix a name here and it is fixed on every invoice. Nothing is deleted, and amounts never change.</p></div></div>';
   if(!I.n)h+='<div class="ven-done" style="margin-bottom:18px">Nothing to tidy. Every vendor name is unique.</div>';
-  h+=sec('same','Same name, written differently',I.same.length,'Only capitals, spaces or “Ltd.” differ. Safe to merge.',(I.same.length>1?'<div class="ven-warn pur" style="margin:0"><div class="t">Each group keeps the spelling used on the most invoices. You can still do them one by one.</div><button type="button" class="ghost ven-go" data-act="ven-mergeall">Merge all '+I.same.length+' groups</button></div>':'')+'<div class="ven-grps">'+I.same.map(grp).join('')+'</div>');
-  h+=sec('maybe','Might be the same company',I.maybe.length,'Similar names. Check before merging.','<div class="ven-grps">'+I.maybe.map(grp).join('')+'</div>');
-  h+=sec('typo','Looks misspelled',I.typo.length,'We never change a name without asking.','<div class="ven-grps">'+I.typo.map(t=>{const v=V.get(t.name);return '<div class="ven-grp"><p class="ven-arrow"><s>'+esc(t.name)+'</s> → <b>'+esc(t.to)+'</b>?<br><span class="ven-mute" style="font-size:13px">'+venPl(v.invs.length,'invoice')+' · '+m0(v.invoiced)+(V.get(t.to)?' · “'+esc(t.to)+'” has '+venPl(V.get(t.to).invs.length,'invoice'):'')+'</span></p><div class="ven-ctrl"><button type="button" class="ghost ven-go" data-act="ven-rename" data-v="'+venA(t.name)+'" data-to="'+venA(t.to)+'">Fix spelling…</button><button type="button" class="ghost" data-act="ven-okspell" data-v="'+venA(t.name)+'">The name is correct</button></div></div>';}).join('')+'</div>');
+  h+=sec('same','Same name, written differently',I.same.length,'Only capitals, spaces or “Ltd.” differ. Safe to merge.',cap('same',I.same,grp)+(I.same.length>1?'<div class="ven-mall"><button type="button" class="ghost" data-act="ven-mergeall">Merge all '+I.same.length+' groups</button><p class="ven-mute">Safe: these differ only by capitals, spaces or Ltd. Each group keeps the spelling used on the most invoices.</p></div>':''));
+  h+=sec('maybe','Might be the same company',I.maybe.length,'Similar names. Check before merging.',cap('maybe',I.maybe,grp));
+  h+=sec('typo','Looks misspelled',I.typo.length,'We never change a name without asking.',cap('typo',I.typo,t=>{const v=V.get(t.name);return '<div class="ven-grp"><p class="ven-arrow"><s>'+esc(t.name)+'</s> → <b>'+esc(t.to)+'</b>?<br><span class="ven-mute" style="font-size:13px">'+venPl(v.invs.length,'invoice')+' · '+m0(v.invoiced)+(V.get(t.to)?' · “'+esc(t.to)+'” has '+venPl(V.get(t.to).invs.length,'invoice'):'')+'</span></p><div class="ven-ctrl"><button type="button" class="ghost ven-go" data-act="ven-rename" data-v="'+venA(t.name)+'" data-to="'+venA(t.to)+'">Fix spelling…</button><button type="button" class="ghost" data-act="ven-okspell" data-v="'+venA(t.name)+'">The name is correct</button></div></div>';}));
   const phInv=n=>{const v=V.get(n),L=v.invs.slice().sort((a,b)=>(+b.iv.amt||0)-(+a.iv.amt||0)),S=L.slice(0,4);const names=[...V.values()].filter(q=>q.name&&!q.rec.archived&&!q.rec.placeholder&&!VEN_PH.test(q.name)).map(q=>q.name).sort((a,b)=>a.localeCompare(b));
     return '<ol class="ven-phl">'+S.map(x=>{const what=esc((x.it&&x.it.name)||'Budget line')+(x.iv.date?' · '+esc(x.iv.date):'')+(x.b&&x.b.name?' · '+esc(x.b.name):'');
       if(VUI.phEdit===x.iv.id)return '<li class="ed"><label class="f"><span>Vendor for '+what+' ('+m0(+x.iv.amt||0)+')</span><span class="in"><input id="ven-phin" list="ven-phdl" autocomplete="off" placeholder="Company name as on their invoice"></span></label><datalist id="ven-phdl">'+names.map(q=>'<option value="'+venA(q)+'">').join('')+'</datalist><div class="ven-ctrl"><button type="button" class="ghost ven-go" data-act="ven-phsave" data-id="'+venA(x.iv.id)+'">Save vendor</button><button type="button" class="ghost" data-act="ven-phcancel">Cancel</button></div></li>';
       return '<li><span>'+what+'</span><b>'+m0(+x.iv.amt||0)+'</b><div class="ven-phb"><button type="button" class="ghost" data-act="ven-phset" data-id="'+venA(x.iv.id)+'">Set vendor…</button><button type="button" class="ghost" data-act="ven-inbud" data-b="'+venA(x.b.id)+'" data-i="'+venA(x.it.id)+'">Open in budget</button></div></li>';}).join('')+'</ol>'+(n?'<button type="button" class="linkbtn ven-phsee" data-act="ven-open" data-v="'+venA(n)+'">'+(L.length>S.length?'See all '+L.length+' invoices and their payments':L.length===1?'See this invoice and its payments':'See these invoices and their payments')+'</button>':'');};
-  h+=sec('ph','Not a real vendor?',I.ph.length,'Invoices where a note was typed instead of a company name.','<p class="note" style="margin-top:0">These invoices have a note like “Missing Invoice” in the vendor box. Nothing is wrong with the money: they still count in the budget. Pick what is true for each one.</p><div class="ven-grps">'+I.ph.map(n=>'<div class="ven-grp"><ul>'+li(n)+'</ul>'+phInv(n)+'<div class="ven-ctrl">'+(n?'<button type="button" class="ghost ven-go" data-act="ven-rename" data-v="'+venA(n)+'">Type the real vendor name…</button><button type="button" class="ghost" data-act="ven-markph" data-v="'+venA(n)+'">Mark as placeholder</button><button type="button" class="ghost" data-act="ven-realv" data-v="'+venA(n)+'">It is a real vendor</button>':'<button type="button" class="ghost ven-go" data-act="ven-open" data-v="">See these invoices</button><button type="button" class="ghost" data-act="ven-markph" data-v="">Leave as is (placeholder)</button>')+'</div></div>').join('')+'</div>'
+  h+=sec('ph','Not a real vendor?',I.ph.length,'Invoices where a note was typed instead of a company name.','<p class="note" style="margin-top:0">These invoices have a note like “Missing Invoice” in the vendor box. Nothing is wrong with the money: they still count in the budget. Pick what is true for each one.</p>'+cap('ph',I.ph,n=>'<div class="ven-grp"><ul>'+li(n)+'</ul>'+phInv(n)+'<div class="ven-ctrl">'+(n?'<button type="button" class="ghost ven-go" data-act="ven-rename" data-v="'+venA(n)+'">Type the real vendor name…</button><button type="button" class="ghost" data-act="ven-markph" data-v="'+venA(n)+'">Mark as placeholder</button><button type="button" class="ghost" data-act="ven-realv" data-v="'+venA(n)+'">It is a real vendor</button>':'<button type="button" class="ghost ven-go" data-act="ven-open" data-v="">See these invoices</button><button type="button" class="ghost" data-act="ven-markph" data-v="">Leave as is (placeholder)</button>')+'</div></div>')
     +'<p class="note"><b>Type the name</b> moves these invoices to the real vendor. <b>Mark as placeholder</b> keeps the note until the real invoice arrives: it stays in the budget totals but is not offered as a vendor when adding invoices. <b>It is a real vendor</b> stops this question.</p>');
   const marked=[...V.values()].filter(v=>v.rec.placeholder);
   if(marked.length)h+='<div class="card"><div class="ven-sec"><h3>Placeholders waiting for a real invoice</h3></div><table class="ven-t"><tbody>'+marked.map(v=>'<tr><td><button type="button" class="lnk" data-act="ven-open" data-v="'+venA(v.name)+'">'+esc(venNm(v.name))+'</button><small>'+esc(v.does)+'</small></td><td class="r">'+m0(v.invoiced)+'</td></tr>').join('')+'</tbody></table></div>';
@@ -5507,7 +5580,7 @@ function venGo(view,card,focusSel){const from=VUI.card;if(view==='list'||card!==
   if(view!=='list')try{history.pushState({ven:view,card:VUI.card},'',location.hash||'#vendors');}catch(_){}
   venRender(null,focusSel||(view==='card'?'#ven-ch':view==='clean'?'#ven-th':'#ven-h'));if(view!=='list'||!focusSel)window.scrollTo(0,0);}
 // "See in Payables →": open Payables filtered to this vendor (card) or unfiltered (list), with a way back here; always at the top
-function venPayArgs(){const o={back:'vendors'};if(VUI.view==='card'&&VUI.card!=null){o.vendor=VUI.card;o.backLabel=venNm(VUI.card);}else o.backLabel='Vendors';return o;}
+function venPayArgs(){const o={back:'vendors'};if(VUI.view==='card'&&VUI.card!=null){o.vendor=VUI.card;o.backLabel=venNm(VUI.card);}else o.backLabel='Trades and suppliers';return o;}
 function venToPayables(){const o=venPayArgs();VUI.menu=false;
   if(typeof payOpenFor==='function')payOpenFor(o);else location.hash='#payables';venTop();}
 function venTop(){window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));setTimeout(()=>window.scrollTo(0,0),60);}
@@ -5532,6 +5605,7 @@ document.addEventListener('click',e=>{
     case 'ven-list':venBack();break;
     case 'ven-tobud':{const f=VUI.from;VUI.from=null;if(f&&(store.budgets||[]).some(x=>x.id===f.bid))openInBudget(f.bid,f.item);else venGo('list');}break;
     case 'ven-clean':venGo('clean');break;
+    case 'ven-cleanall':{VUI.cleanAll[v]=true;const L=document.querySelectorAll('details[data-k="'+v+'"] .ven-grp').length;venRender();const g=document.querySelectorAll('details[data-k="'+CSS.escape(v)+'"] .ven-grp')[L];const f=g&&g.querySelector('button');if(f)try{f.focus({preventScroll:true});}catch(_){}}break;
     case 'ven-open':if(inDlg){venF=null;coClose();}venGo('card',v);break;
     case 'ven-add':venEditDlg(null,v);break;
     case 'ven-edit':VUI.menu=false;venEditDlg(VUI.card);break;
@@ -6347,54 +6421,69 @@ function hmGross(p){const e=effP(p),sell=+e.sell||0,lot=+e.lot||0,build=+e.build
 function hmBillOut(){const B=store.billing||{},r={out:0,drafts:0};(B.invoices||[]).forEach(iv=>{if(iv.void)return;if(!iv.no){r.drafts++;return;}
   const sub=(iv.lines||[]).reduce((t,l)=>t+(+l.q||0)*(+l.p||0),0),tot=sub*(1+(iv.gst?(+iv.gstRate||0.05):0)),pd=(iv.payments||[]).reduce((t,p)=>t+(+p.amt||0),0);r.out+=Math.max(0,tot-pd);});return r;}
 function hmTodo(){const T=[];
-  try{if(typeof TC==='object'&&TC&&TC.st==='ok'){const n=TC.items.filter(x=>x.status==='open').length,b=store.budgets.find(x=>x.id===TC.bid);if(n&&b)T.push({pill:'Check',tone:'warn',t:n+' invoice row'+(n===1?'':'s')+' need'+(n===1?'s':'')+' an answer',d:b.name+'. The invoice check could not settle '+(n===1?'it':'them')+' on its own.',btn:'Review rows',act:'hm-go',hash:'#tocheck',bud:b.id});}}catch(_){}
+  try{if(typeof TC==='object'&&TC&&TC.st==='ok'){const n=TC.items.filter(x=>x.status==='open').length,b=store.budgets.find(x=>x.id===TC.bid);if(n&&b)T.push({pill:'Check',tone:'warn',t:n+' invoice row'+(n===1?'':'s')+' need'+(n===1?'s':'')+' an answer',d:b.name+'. The invoice check could not settle '+(n===1?'it':'them')+' on its own.',btn:'Open Invoice review',act:'hm-go',hash:'#tocheck',bud:b.id});}}catch(_){}
   let owed=0,nb=0;store.budgets.forEach(b=>{const f=hmBudFig(b);if(f&&f.owed>0.5){owed+=f.owed;nb++;}});
-  if(owed>0.5)T.push({pill:'Pay',tone:'bad',t:m0(owed)+' owed on invoices',d:'Across '+nb+' budget'+(nb===1?'':'s')+'. See who is owed and record payments.',btn:'See bills',act:'hm-go',hash:'#payables'});
-  try{if(typeof payStatements==='function'){const n=payStatements().filter(r=>r.st==='over').length;if(n)T.push({pill:'Check',tone:'warn',t:n+' bulk payment'+(n===1?'':'s')+' larger than the invoices on file',d:'A vendor was paid more than its invoices add up to, so invoices are missing.',btn:'See which',act:'hm-go',hash:'#payables'});}}catch(_){}
+  if(owed>0.5)T.push({pill:'Pay',tone:'bad',t:m0(owed)+' owed on invoices',d:'Across '+nb+' budget'+(nb===1?'':'s')+'. See who is owed and record payments.',btn:'See who we owe',act:'hm-go',hash:'#payables'});
+  try{if(typeof payStatements==='function'){const n=payStatements().filter(r=>r.st==='over').length;if(n)T.push({pill:'Check',tone:'warn',t:n+' bulk payment'+(n===1?'':'s')+' larger than the invoices on file',d:'A vendor was paid more than its invoices add up to, so invoices are missing.',btn:'See in Bills to pay',act:'hm-go',hash:'#payables'});}}catch(_){}
   store.budgets.forEach(b=>{const D=dsOf(b);if(D.length&&!b.built){const tt=D.map(d=>d.items.reduce((t,i)=>t+(+i.amt||0),0)),lo=Math.min(...tt),hi=Math.max(...tt);
     T.push({pill:'Decide',tone:'info',t:b.name+': choose a build option',d:D.length+' build option'+(D.length===1?'':'s')+(D.length>1?' compared, from '+m0(lo)+' to '+m0(hi)+'.':', '+m0(lo)+'.'),btn:'Compare build options',act:'hm-go',hash:'#budget',bud:b.id});}});
-  const bo=hmBillOut();if(bo.drafts)T.push({pill:'Send',tone:'info',t:bo.drafts+' customer invoice'+(bo.drafts===1?'':'s')+' not issued yet',d:'Drafts have no number until they are issued.',btn:'Open Billing',act:'hm-go',hash:'#billing'});
+  const bo=hmBillOut();if(bo.drafts)T.push({pill:'Send',tone:'info',t:bo.drafts+' client invoice'+(bo.drafts===1?'':'s')+' not issued yet',d:'Drafts have no number until they are issued.',btn:'Open Client invoices',act:'hm-go',hash:'#billing'});
   return T;}
+const hmOpenF=new Set();
+function hmNext(bl,f,g){if(!bl)return 'Link a budget to this project from the Job budget page.';
+  const D=dsOf(bl);if(D.length&&!bl.built)return 'Pick a build option for '+bl.name+'.';
+  if(!f||f.bud<0.5)return 'Add budget lines so the build cost shows.';
+  if(f.owed>0.5)return 'Pay vendors the '+m0(f.owed)+' still owed.';
+  return 'Nothing waiting. Add vendor invoices as they come in.';}
+function hmGpHtml(g,key,bud0){const nob=g.build<0.5,open=hmOpenF.has(key),fid='hm-f-'+key.replace(/[^\w-]/g,'_');
+  return `<div class="hm-gp${nob?' nob':g.gross<0?' neg':''}"><div class="hm-gpr"><span class="lbl">${nob?'Gross profit (no build cost yet)':'Gross profit'}</span><b class="hm-gpv">${m0(g.gross)}</b></div>
+    ${bud0?'<p class="hm-help">Its budget is $0 so far: pick a build option or add budget lines.</p>':''}
+    <button type="button" class="hm-how" data-act="hm-how" data-key="${hmEsc(key)}" aria-expanded="${open}" aria-controls="${fid}">How is this worked out?</button>
+    <p class="hm-help hm-fx" id="${fid}"${open?'':' hidden'}>Sell ${m0(g.sell)} − lot ${m0(g.lot)} − build ${m0(g.build)}${g.fromBudget?' (build from its budget)':''}. Before financing, fees, tax and overhead.</p></div>`;}
+function hmN3(f){return `<div class="hm-n3"><div><span class="lbl">Budget</span><b>${m0(f.bud)}</b></div><div><span class="lbl">Invoiced</span><b>${m0(f.inv)}</b></div><div><span class="lbl">Still owed</span><b>${m0(f.owed)}</b></div></div>`;}
 function renderHome(el){el=el||$('#v-home');if(!el)return;const T=hmTodo(),bo=hmBillOut();let owed=0,pd=0;const used=new Set();
   const pcards=store.projects.map(p=>{const g=hmGross(p),bl=p.budget&&p.budget.id?store.budgets.find(b=>b.id===p.budget.id):null,f=bl?hmBudFig(bl):null;if(bl)used.add(bl.id);
-    return `<article class="card hm-proj"><div class="hm-ph"><h3>${hmEsc(p.name)}</h3>${bl?`<span class="pay-pill p-age">Budget: ${hmEsc(bl.name)}</span>`:'<span class="pay-pill p-age">No budget linked</span>'}</div>
-      <div class="hm-gp${g.gross<0?' neg':''}"><span class="lbl">Gross profit</span><b>${m0(g.gross)}</b><small>Sell ${m0(g.sell)} − lot ${m0(g.lot)} − build ${m0(g.build)}${g.fromBudget?' (build from its budget)':''}. Before financing, fees, tax and overhead.${g.fromBudget&&g.build<0.5?' <b>Its budget is $0 so far: pick a build option or add budget lines.</b>':''}</small></div>
-      ${f?`<div class="hm-n3"><div><span class="lbl">Budget</span><b>${m0(f.bud)}</b></div><div><span class="lbl">Invoiced</span><b>${m0(f.inv)}</b></div><div><span class="lbl">Still owed</span><b>${m0(f.owed)}</b></div></div>`:''}
-      <div class="ctrl"><button type="button" class="ghost" data-act="hm-go" data-hash="#inputs" data-proj="${hmEsc(p.id)}">Open project</button>${bl?`<button type="button" class="ghost" data-act="hm-go" data-hash="#budget" data-bud="${hmEsc(bl.id)}">Open budget</button>`:''}</div></article>`;}).join('');
+    return `<article class="card hm-proj"><div class="hm-ph"><h3>${hmEsc(p.name)}</h3>${bl?`<span class="pay-pill p-age">Budget: ${hmEsc(bl.name)}</span>`:'<span class="pay-pill p-age">No budget yet</span>'}</div>
+      <p class="hm-next"><span>Next:</span> ${hmEsc(hmNext(bl,f,g))}</p>
+      ${f?hmN3(f):''}${bl?'':'<p class="hm-help">This project has a plan but no budget yet. Costs and invoices show here once a budget is linked.</p>'}
+      ${hmGpHtml(g,'p'+p.id,!!(bl&&g.fromBudget&&g.build<0.5))}
+      <div class="ctrl"><button type="button" class="ghost" data-act="hm-go" data-hash="#inputs" data-proj="${hmEsc(p.id)}">Open Project setup</button>${bl?`<button type="button" class="ghost" data-act="hm-go" data-hash="#budget" data-bud="${hmEsc(bl.id)}">Open Job budget</button>`:''}</div></article>`;}).join('');
   const bcards=store.budgets.map(b=>{const f=hmBudFig(b);if(f){owed+=Math.max(0,f.owed);pd+=f.pd;}if(used.has(b.id)||!f)return '';const D=dsOf(b),pick=D.length&&!b.built;
     return `<article class="card hm-proj"><div class="hm-ph"><h3>${hmEsc(b.name)}</h3><span class="pay-pill p-age">${pick?'Choosing a build option':'Budget'}</span></div>
-      <div class="hm-n3"><div><span class="lbl">Budget</span><b>${m0(f.bud)}</b></div><div><span class="lbl">Invoiced</span><b>${m0(f.inv)}</b></div><div><span class="lbl">Still owed</span><b>${m0(f.owed)}</b></div></div>
-      <div class="ctrl"><button type="button" class="ghost" data-act="hm-go" data-hash="#budget" data-bud="${hmEsc(b.id)}">Open budget</button></div></article>`;}).join('');
+      <p class="hm-next"><span>Next:</span> ${hmEsc(hmNext(b,f))}</p>
+      ${hmN3(f)}
+      <div class="ctrl"><button type="button" class="ghost" data-act="hm-go" data-hash="#budget" data-bud="${hmEsc(b.id)}">Open Job budget</button></div></article>`;}).join('');
   el.innerHTML=`<div class="hm">
     <div class="pay-head"><h2 class="cotitle" id="hm-h">Home</h2><p class="lead" style="margin:2px 0 0">What needs doing, and where every project stands.</p></div>
     <section class="card" aria-labelledby="hm-t"><h2 id="hm-t">Needs you today</h2>${T.length?`<ul class="hm-todo">${T.map(x=>`<li><span class="pay-pill ${x.tone==='bad'?'p-red':x.tone==='warn'?'p-due':'p-age'}">${x.pill}</span><div class="w"><b>${hmEsc(x.t)}</b><span>${hmEsc(x.d)}</span></div><button type="button" class="ghost" data-act="${x.act}" data-hash="${x.hash}"${x.bud?` data-bud="${hmEsc(x.bud)}"`:''}>${x.btn}</button></li>`).join('')}</ul>`:'<p class="note">Nothing needs you right now.</p>'}</section>
-    <section aria-labelledby="hm-q"><h2 id="hm-q" class="hm-h2">Quick actions</h2><div class="ctrl"><button type="button" class="btn pri" style="color:#06231f" data-act="hm-addinv">+ Add invoice</button><button type="button" class="ghost" data-act="hm-go" data-hash="#payables">Record a payment</button><button type="button" class="ghost" data-act="hm-go" data-hash="#billing">New customer invoice</button><button type="button" class="ghost" data-act="hm-go" data-hash="#inputs">Projects and plans</button></div></section>
+    <section aria-labelledby="hm-m"><h2 id="hm-m" class="hm-h2">Money at a glance</h2><div class="tiles hm-tiles"><div class="tile${owed>0.5?' warn':''}"><div class="lbl">We owe vendors</div><div class="v">${m0(owed)}</div></div><div class="tile"><div class="lbl">Paid to vendors so far</div><div class="v">${m0(pd)}</div></div><div class="tile"><div class="lbl">Customers owe us</div><div class="v">${m0(bo.out)}</div></div></div></section>
+    <section aria-labelledby="hm-q"><h2 id="hm-q" class="hm-h2">Quick actions</h2><div class="ctrl"><button type="button" class="btn pri" style="color:#06231f" data-act="hm-addinv">+ Add a vendor invoice</button><button type="button" class="ghost" data-act="hm-go" data-hash="#payables">Pay a vendor</button><button type="button" class="ghost" data-act="hm-go" data-hash="#billing">New client invoice</button><button type="button" class="ghost" data-act="hm-go" data-hash="#inputs">Project setup</button></div></section>
     <section aria-labelledby="hm-p"><h2 id="hm-p" class="hm-h2">Your projects</h2><div class="hm-grid">${pcards||'<p class="note">No projects yet.</p>'}</div></section>
-    ${bcards?`<section aria-labelledby="hm-b"><h2 id="hm-b" class="hm-h2">Budgets not linked to a project</h2><div class="hm-grid">${bcards}</div></section>`:''}
-    <section aria-labelledby="hm-m"><h2 id="hm-m" class="hm-h2">Money at a glance</h2><div class="tiles hm-tiles"><div class="tile${owed>0.5?' warn':''}"><div class="lbl">We owe vendors</div><div class="v">${m0(owed)}</div></div><div class="tile"><div class="lbl">Paid to vendors so far</div><div class="v">${m0(pd)}</div></div><div class="tile"><div class="lbl">Customers owe us</div><div class="v">${m0(bo.out)}</div></div></div></section></div>`;}
+    ${bcards?`<section aria-labelledby="hm-b"><h2 id="hm-b" class="hm-h2">Budgets not linked to a project</h2><div class="hm-grid">${bcards}</div></section>`:''}</div>`;}
 function hmGo(hash,bud,proj){
   if(bud&&bud!==store.curBudget&&store.budgets.some(b=>b.id===bud)){store.curBudget=bud;try{bview=null;bcmp=undefined;}catch(_){}try{fillBar();}catch(_){}}
   if(proj&&proj!==store.cur&&store.projects.some(p=>p.id===proj)){store.cur=proj;try{buildForm();}catch(_){}try{refresh();}catch(_){}}
   if(location.hash===hash)route();else location.hash=hash;window.scrollTo(0,0);}
 /* quick Add invoice: one form from anywhere */
 let hmD=null;
-function hmAddOpen(){const b0=curBud()||store.budgets[0];if(!b0){status('Make a budget first, then add invoices to its lines.','warn');return;}hmD={bud:b0.id,init:''};hmAddDraw();hmD.init=hmAddSnap();const f=$('#hm-line');if(f)f.focus();}
+function hmAddOpen(){const b0=curBud()||store.budgets[0];if(!b0){status('Make a budget first, then add invoices to its lines.','warn');return;}hmD={bud:b0.id,init:''};hmAddDraw();hmD.init=hmAddSnap();const f=$('#hm-vendor');if(f)f.focus();}
 function hmAddSnap(){return ['hm-line','hm-vendor','hm-amt','hm-no'].map(i=>($('#'+i)||{}).value||'').join('|');}
 function hmAddDraw(keep){const b=store.budgets.find(x=>x.id===hmD.bud),v=curVerOf(b),k=keep||{};
   const names=[...new Set(allInvs().map(r=>r.vendor).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-  coOpen(`<div class="hm-add"><div class="bkhead"><h2 id="hm-at">Add invoice</h2><button type="button" class="ghost" data-act="hm-addclose">Close</button></div>
+  coOpen(`<div class="hm-add"><div class="hm-ahead"><h2 id="comt">Add a vendor invoice</h2><button type="button" class="hm-x" data-act="hm-addclose" aria-label="Close">×</button></div>
     <p class="lead">One short form. It lands on the budget line you pick.</p>
-    <div class="fields"><label class="f"><span>Budget</span><select id="hm-bud">${store.budgets.map(x=>`<option value="${hmEsc(x.id)}"${x.id===b.id?' selected':''}>${hmEsc(x.name)}</option>`).join('')}</select></label>
-    <label class="f"><span>What is it for? (budget line)</span><select id="hm-line"><option value="">Pick a line</option>${v.cats.map(c=>`<optgroup label="${hmEsc(c)}">${v.items.filter(i=>i.cat===c).map(i=>`<option value="${hmEsc(i.id)}"${k.line===i.id?' selected':''}>${hmEsc(i.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
-    <label class="f"><span>Vendor</span><input id="hm-vendor" list="hm-vl" autocomplete="off" value="${hmEsc(k.vendor||'')}"><datalist id="hm-vl">${names.map(n=>`<option value="${hmEsc(n)}">`).join('')}</datalist></label>
+    <div class="fields">
+    <label class="f"><span>Vendor</span><span class="in"><input id="hm-vendor" list="hm-vl" autocomplete="off" value="${hmEsc(k.vendor||'')}"></span><datalist id="hm-vl">${names.map(n=>`<option value="${hmEsc(n)}">`).join('')}</datalist></label>
     <label class="f"><span>Amount, with GST</span><span class="in m"><input id="hm-amt" inputmode="decimal" value="${hmEsc(k.amt||'')}"></span></label>
-    <label class="f"><span>Invoice date</span><input id="hm-date" type="date" value="${hmEsc(k.date||today())}"></label>
-    <label class="f"><span>Invoice no. (leave empty if none yet)</span><input id="hm-no" value="${hmEsc(k.no||'')}"></label>
-    <label class="f"><span>Type</span><select id="hm-kind">${KINDS.map(x=>`<option${(k.kind||'Trade')===x?' selected':''}>${x}</option>`).join('')}</select></label>
-    <label class="f"><span>Paid already?</span><select id="hm-paid"><option value="">Not yet</option><option value="full"${k.paid==='full'?' selected':''}>Paid in full</option></select></label>
-    <label class="f" id="hm-mw"${k.paid==='full'?'':' hidden'}><span>Paid by</span><select id="hm-method">${METHODS.map(x=>`<option${(k.method||'Cheque')===x?' selected':''}>${x}</option>`).join('')}</select></label></div>
+    <label class="f"><span>Invoice date</span><span class="in"><input id="hm-date" type="date" value="${hmEsc(k.date||today())}"></span></label>
+    <label class="f"><span>Invoice number (leave empty if none yet)</span><span class="in"><input id="hm-no" value="${hmEsc(k.no||'')}"></span></label>
+    <label class="f"><span>Budget</span><span class="in"><select id="hm-bud">${store.budgets.map(x=>`<option value="${hmEsc(x.id)}"${x.id===b.id?' selected':''}>${hmEsc(x.name)}</option>`).join('')}</select></span></label>
+    <label class="f"><span>What is it for? (budget line)</span><span class="in"><select id="hm-line"><option value="">Pick a line</option>${v.cats.map(c=>`<optgroup label="${hmEsc(c)}">${v.items.filter(i=>i.cat===c).map(i=>`<option value="${hmEsc(i.id)}"${k.line===i.id?' selected':''}>${hmEsc(i.name)}</option>`).join('')}</optgroup>`).join('')}</select></span></label>
+    <label class="f"><span>Type</span><span class="in"><select id="hm-kind">${KINDS.map(x=>`<option${(k.kind||'Trade')===x?' selected':''}>${x}</option>`).join('')}</select></span></label>
+    <label class="f"><span>Paid already?</span><span class="in"><select id="hm-paid"><option value="">Not yet</option><option value="full"${k.paid==='full'?' selected':''}>Paid in full</option></select></span></label>
+    <label class="f" id="hm-mw"${k.paid==='full'?'':' hidden'}><span>Paid by</span><span class="in"><select id="hm-method">${METHODS.map(x=>`<option${(k.method||'Cheque')===x?' selected':''}>${x}</option>`).join('')}</select></span></label></div>
     <p class="note" id="hm-err" role="alert"></p>
-    <div class="ctrl" style="justify-content:flex-end"><button type="button" class="ghost" data-act="hm-addclose">Cancel</button><button type="button" class="ghost" data-act="hm-addsave" data-more="1">Save and add another</button><button type="button" class="btn pri" style="color:#06231f" data-act="hm-addsave">Save invoice</button></div></div>`,
+    <div class="ctrl hm-afoot"><button type="button" class="ghost" data-act="hm-addclose">Cancel</button><button type="button" class="ghost" data-act="hm-addsave" data-more="1">Save and add another</button><button type="button" class="btn pri" style="color:#06231f" data-act="hm-addsave">Save invoice</button></div></div>`,
     {guard:()=>{if(hmD&&hmAddSnap()!==hmD.init){askDiscard(()=>coClose());return true;}return false;},onClose:()=>{hmD=null;}});}
 function hmAddSave(more){const g=i=>$('#'+i),err=t=>{g('hm-err').textContent=t;};const b=store.budgets.find(x=>x.id===hmD.bud),v=curVerOf(b),it=v&&v.items.find(i=>i.id===g('hm-line').value);
   const a=numIn(g('hm-amt').value),vendor=g('hm-vendor').value.trim();
@@ -6410,6 +6499,7 @@ function hmAddSave(more){const g=i=>$('#'+i),err=t=>{g('hm-err').textContent=t;}
   if(curView==='home')renderHome();}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act^="hm-"]');if(!t)return;const a=t.dataset.act;
   if(a==='hm-go'){hmGo(t.dataset.hash,t.dataset.bud,t.dataset.proj);return;}
+  if(a==='hm-how'){const k=t.dataset.key,o=t.getAttribute('aria-expanded')!=='true';if(o)hmOpenF.add(k);else hmOpenF.delete(k);t.setAttribute('aria-expanded',String(o));const x=document.getElementById(t.getAttribute('aria-controls'));if(x)x.hidden=!o;return;}
   if(a==='hm-addinv'){hmAddOpen();return;}
   if(a==='hm-addclose'){coRequestClose();return;}
   if(a==='hm-addsave'){hmAddSave(!!t.dataset.more);return;}});
@@ -6419,7 +6509,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!hmD||!t)return;
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&hmD&&e.target&&e.target.closest&&e.target.closest('.hm-add')&&e.target.tagName==='INPUT'){e.preventDefault();hmAddSave(false);}});
 /* Inputs page: gross profit line above the results (sell − lot − build) */
 function hmGrossBar(){try{const p=P();if(!p)return;const g=hmGross(p);['live','mlive'].forEach(id=>{const host=$('#'+id);if(!host)return;let el=host.querySelector('.hm-gbar');if(!el){el=document.createElement('div');el.className='hm-gbar';host.prepend(el);}
-  el.innerHTML='<span class="lbl">Gross profit</span><b class="'+(g.gross<0?'neg':'')+'">'+m0(g.gross)+'</b><small>Sell '+m0(g.sell)+' − lot '+m0(g.lot)+' − build '+m0(g.build)+(g.fromBudget?' (from its budget)':'')+'. Before financing, fees, tax and overhead.</small>';});}catch(_){}}
+  const nob=g.build<0.5;el.classList.toggle('nob',nob);el.innerHTML='<span class="lbl">'+(nob?'Gross profit (no build cost yet)':'Gross profit')+'</span><b class="'+(nob?'nob':g.gross<0?'neg':'')+'">'+m0(g.gross)+'</b><small>Sell '+m0(g.sell)+' − lot '+m0(g.lot)+' − build '+m0(g.build)+(g.fromBudget?' (from its budget)':'')+'. Before financing, fees, tax and overhead.'+(nob?' Pick a build option or add budget lines to see the real profit.':'')+'</small>';});}catch(_){}}
 {const _rf=refresh;refresh=function(){_rf.apply(this,arguments);hmGrossBar();if(curView==='home'){try{renderHome();}catch(_){}}};try{hmGrossBar();}catch(_){}}
 /* ==================== MODULE: find ==================== */
 /* Find box: a small collapsible panel (bottom left) that finds invoices, payments, budget lines, vendors, projects,
@@ -6567,13 +6657,22 @@ try{window.__nh={state:()=>NH};}catch(_){}
 const HD_G={home:['home'],project:['inputs','builder','investors','breport'],costs:['budget','tocheck'],money:['payables','vendors','billing']};
 const HD_N={home:'Home',project:'Project',costs:'Job costing',money:'Payables and billing'};
 const HD_S={home:'Home',project:'Project',costs:'Costing',money:'Payables'};
-const HD_P={home:'Home',inputs:'Pro forma',builder:'Profit split',investors:'Investor statement',breport:'Builder statement',budget:'Job budget',tocheck:'Invoice review',payables:'Bills to pay',vendors:'Trades and suppliers',billing:'Client invoices'};
-const HD_T={home:'opening Home',inputs:'opening the Pro forma',builder:'opening Profit split',investors:'opening the Investor statement',breport:'opening the Builder statement',budget:'opening the Job budget',tocheck:'opening Invoice review',payables:'opening Bills to pay',vendors:'opening Trades and suppliers',billing:'opening Client invoices'};
+const HD_P={home:'Home',inputs:'Project setup',builder:'Profit split',investors:'Investor statement',breport:'Builder statement',budget:'Job budget',tocheck:'Invoice review',payables:'Bills to pay',vendors:'Trades and suppliers',billing:'Client invoices'};
+const HD_T={home:'opening Home',inputs:'opening Project setup',builder:'opening Profit split',investors:'opening the Investor statement',breport:'opening the Builder statement',budget:'opening the Job budget',tocheck:'opening Invoice review',payables:'opening Bills to pay',vendors:'opening Trades and suppliers',billing:'opening Client invoices'};
+/* simple line icons for the side menu (shown on wide screens; the only thing left when the menu is collapsed) */
+const HD_I={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',inputs:'M5 3h14v18H5z M9 8h6 M9 12h6 M9 16h3',builder:'M12 3a9 9 0 1 0 9 9h-9z M15 2.6A8 8 0 0 1 21.4 9H15z',investors:'M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5',breport:'M4 20h16 M7 16v-5 M12 16V7 M17 16v-8',budget:'M5 3h14v18H5z M8 7h8 M8 12h2 M14 12h2 M8 16h2 M14 16h2',tocheck:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M8 12l3 3 5-6',payables:'M3 6h18v12H3z M3 10h18 M7 15h4',vendors:'M3 18h18 M5 18a7 7 0 0 1 14 0 M12 6v5 M10 6h4',billing:'M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6'};
+/* collapsed side menu (wide screens only): remembered on this device */
+let HD_C=false;try{HD_C=localStorage.getItem('ec-sb')==='1';}catch(_){}
+function hdCollapse(c,focus){HD_C=!!c;try{localStorage.setItem('ec-sb',HD_C?'1':'0');}catch(_){}document.body.classList.toggle('sbc',HD_C);
+  const b=$('#sbtog');if(b){b.setAttribute('aria-expanded',HD_C?'false':'true');b.setAttribute('aria-label',HD_C?'Show the full menu':'Make the menu smaller');b.title=HD_C?'Show the full menu':'Make the menu smaller';const t=b.querySelector('.ntx');if(t)t.textContent='Collapse menu';if(focus)b.focus();}}
 const HD_MQ=window.matchMedia?window.matchMedia('(min-width:1100px)'):null;
 const hdSide=()=>!!(HD_MQ&&HD_MQ.matches);
 function hdNames(tabs){
   tabs.querySelectorAll('a').forEach(a=>{const n=HD_P[(a.getAttribute('href')||'').slice(1)];if(!n)return;
-    const tn=[...a.childNodes].find(x=>x.nodeType===3&&x.nodeValue.trim());if(tn)tn.nodeValue=n;else a.insertBefore(document.createTextNode(n),a.firstChild);});
+    const k=(a.getAttribute('href')||'').slice(1);let sp=a.querySelector('.ntx');
+    if(!sp){const tn=[...a.childNodes].find(x=>x.nodeType===3&&x.nodeValue.trim());sp=document.createElement('span');sp.className='ntx';if(tn)a.replaceChild(sp,tn);else a.insertBefore(sp,a.firstChild);}
+    sp.textContent=n;a.title=n;
+    if(!a.querySelector('.nic')&&HD_I[k]){const ic=document.createElement('span');ic.className='nic';ic.setAttribute('aria-hidden','true');ic.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+HD_I[k]+'"/></svg>';a.insertBefore(ic,a.firstChild);}});
   const G=[HD_N.project,HD_N.costs,HD_N.money];tabs.querySelectorAll('.navgrp').forEach((s,i)=>{if(G[i])s.textContent=G[i];});
   try{Object.keys(HD_T).forEach(k=>{TABNAME[k]=HD_T[k];});}catch(_){}
   const L={'#projbar':'Working on project','#budbar':'Working on budget','#cobar':'Showing'};
@@ -6632,6 +6731,9 @@ function hdBuild(){const top=document.querySelector('header.top');if(!top||top.c
   const mn=document.createElement('nav');mn.className='mainnav';mn.setAttribute('aria-label','Sections');
   mn.innerHTML=Object.keys(HD_G).map(g=>'<a href="#'+HD_G[g][0]+'" data-g="'+g+'" aria-label="'+HD_N[g]+'"><span class="mn-l">'+HD_N[g]+'</span><span class="mn-s" aria-hidden="true">'+HD_S[g]+'</span>'+(g==='costs'?'<span class="tc-cnt" id="hd-tccnt" hidden></span>':'')+'</a>').join('');
   hdNames(tabs);
+  const tg=document.createElement('button');tg.type='button';tg.id='sbtog';tg.className='sbtog';
+  tg.innerHTML='<span class="nic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span><span class="ntx">Collapse menu</span>';
+  tabs.appendChild(tg);hdCollapse(HD_C);
   top.insertBefore(bar,top.firstChild);top.insertBefore(menu,bar.nextSibling);top.insertBefore(mn,tabs);
   ['#projbar','#budbar','#cobar'].forEach(s=>{const e=$(s);if(e)top.appendChild(e);});
   top.classList.add('h2');document.body.classList.add('h2');
@@ -6644,11 +6746,31 @@ function hdBuild(){const top=document.querySelector('header.top');if(!top||top.c
   hdPlace();hdSync();}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
   if(t.closest('#hfind')){hdMenu(false);try{fdOpen();}catch(_){}return;}
+  if(t.closest('#sbtog')){hdCollapse(!HD_C,true);return;}
   if(t.closest('#hmorebtn')){hdMenu($('#hmenu').hidden,false);return;}
   const m=$('#hmenu');if(m&&!m.hidden){if(!t.closest('#hmenu'))hdMenu(false);else if(t.closest('[data-act="export"]'))hdMenu(false);}});
 document.addEventListener('keydown',e=>{const m=$('#hmenu');if(e.key==='Escape'&&m&&!m.hidden){e.stopPropagation();hdMenu(false,true);}});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='imp')hdMenu(false);if(e.target&&(e.target.id==='proj'||e.target.id==='bsel'))setTimeout(()=>{try{hdWork();}catch(_){}},0);});
 try{hdBuild();}catch(e){console.error(e);}
+/* Colours use the CSS light-dark() function. Browsers from before 2024 (Safari before 17.5, older Firefox) do not know it,
+   so the Dark button seemed to do nothing. For those browsers only, the colour rules are copied once with light-dark(a,b)
+   resolved to a or b, and the copy is swapped when the colour mode changes. Other browsers are untouched. */
+function thFix(force){const R0=document.documentElement;
+  if(!force&&window.CSS&&CSS.supports&&CSS.supports('color','light-dark(#000,#fff)'))return false;
+  const res=(v,dark)=>{let o='',i=0;for(;;){const k=v.indexOf('light-dark(',i);if(k<0){o+=v.slice(i);break;}o+=v.slice(i,k);let j=k+11,d=1,c=-1;
+    for(;j<v.length;j++){const ch=v[j];if(ch==='(')d++;else if(ch===')'){d--;if(!d)break;}else if(ch===','&&d===1&&c<0)c=j;}
+    if(c<0||j>=v.length){o+=v.slice(k);break;}o+=res((dark?v.slice(c+1,j):v.slice(k+11,c)).trim(),dark);i=j+1;}return o;};
+  const keep=css=>{let out='',i=0;const n=css.length;while(i<n){const b=css.indexOf('{',i);if(b<0)break;const pre=css.slice(i,b).trim();let d=1,j=b+1;
+      for(;j<n&&d;j++){if(css[j]==='{')d++;else if(css[j]==='}')d--;}const body=css.slice(b+1,j-1);
+      if(/^@media/i.test(pre)){const inner=keep(body);if(inner)out+=pre+'{'+inner+'}';}
+      else if(pre[0]!=='@'&&body.indexOf('light-dark(')>=0){const dec=body.split(';').filter(x=>x.indexOf('light-dark(')>=0).join(';');out+=pre+'{'+dec+'}';}
+      i=j;}return out;};
+  let src='';document.querySelectorAll('style').forEach(st=>{if(st.id!=='thfix')src+=st.textContent.replace(/\/\*[\s\S]*?\*\//g,'')+'\n';});
+  const kept=keep(src);if(!kept)return false;
+  let el=document.getElementById('thfix');if(!el){el=document.createElement('style');el.id='thfix';document.body.appendChild(el);}
+  const apply=()=>{el.textContent=res(kept,R0.getAttribute('data-theme')==='dark');};
+  apply();new MutationObserver(apply).observe(R0,{attributes:true,attributeFilter:['data-theme']});return true;}
+try{thFix(!!window.__thForce);}catch(e){console.error(e);}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}
