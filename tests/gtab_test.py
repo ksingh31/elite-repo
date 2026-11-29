@@ -94,6 +94,39 @@ with sync_playwright() as p:
     al = E(pg, """(()=>{const r=e=>e.getBoundingClientRect();const c=document.querySelector('#gt-t tr.cat'),l=document.querySelector('#gt-t tr.bitem');
       return [Math.abs(r(c.querySelector('td.c-act')).right-r(l.querySelector('td.c-act')).right),Math.abs(r(c.querySelector('td.c-paid')).right-r(l.querySelector('td.c-paid')).right),Math.abs(r(c.querySelector('td.c-ou')).right-r(l.querySelector('td.c-ou')).right)]})()""")
     ck(max(al) < 1, f'category totals aligned with the line columns {al}')
+    # category header: name + summary stay in the Item column, totals on the same top line under their column heads
+    ch = E(pg, """(()=>{const r=e=>e.getBoundingClientRect();const head=c=>r(document.querySelector('#gt-t thead th[data-gc='+c+']'));
+      const it=head('c-name');return [...document.querySelectorAll('#gt-t tr.cat')].map(c=>{const nm=c.querySelector('.gt-t'),sm=c.querySelector('.gt-s'),cn=c.querySelector('td.c-name');
+        const t=r(nm).top,q=s=>c.querySelector(s);const tots=['td.c-lt','td.c-act','td.c-paid','td.c-ou'].map(q).filter(e=>e&&r(e).width);
+        return {cat:nm.textContent,tops:Math.max(...tots.map(e=>Math.abs(r(e).top-t))),
+          inItem:Math.max(r(nm).right,r(sm).right)<=r(q('td.c-lt')).left-6&&r(cn).left>=it.left-12,
+          below:r(sm).top>=r(nm).bottom-1,
+          cols:[['td.c-act','c-act'],['td.c-paid','c-paid'],['td.c-ou','c-ou']].map(([s,h])=>Math.abs(r(q(s)).right-head(h).right)),
+          ai:getComputedStyle(c).alignItems}})})()""")
+    ck(ch and all(x['tops'] < 12 for x in ch), f'category totals sit on the same top line as the category name {[(x["cat"],round(x["tops"],1)) for x in ch]}')
+    ck(ch and all(x['inItem'] and x['below'] for x in ch), f'category name and summary wrap inside the name area (Item column plus the free left part of Plan, never under the Plan total) {[x["cat"] for x in ch if not (x["inItem"] and x["below"])]}')
+    ck(ch and all(max(x['cols']) < 1.5 and x['ai'] == 'start' for x in ch), f'category totals under their own column heads, top-aligned {[(x["cat"],x["cols"],x["ai"]) for x in ch][:2]}')
+
+    # header band, Done tick in front of the name, 3px line under each item row
+    hb = E(pg, """(()=>{const tr=document.querySelector('#gt-t thead tr'),cs=getComputedStyle(tr),tb=getComputedStyle(document.getElementById('gt-t')).backgroundColor;
+      const ths=[...tr.querySelectorAll('th')].filter(t=>t.getBoundingClientRect().width);
+      return {bg:cs.backgroundColor,tb,bb:parseFloat(cs.borderBottomWidth),fw:Math.min(...ths.map(t=>+getComputedStyle(t).fontWeight)),
+        hint:(document.querySelector('#gt-t th.doneh')||{}).textContent||'',info:(()=>{const i=document.querySelector('#gt-t th.doneh .info');if(!i)return 0;const r=i.getBoundingClientRect();return Math.min(r.width,r.height)})(),
+        itemTh:document.querySelector('#gt-t th[data-gc=c-name]').getBoundingClientRect(),doneTh:document.querySelector('#gt-t th.doneh').getBoundingClientRect()}})()""")
+    ck(hb['bg'] not in ('rgba(0, 0, 0, 0)', hb['tb']) and hb['bb'] >= 2 and hb['fw'] >= 700, f'header band: own background, bold labels, rule under it {hb["bg"]} {hb["bb"]} {hb["fw"]}')
+    ck('Done = work finished' in hb['hint'] and hb['info'] >= 44 and hb['doneTh']['top'] >= hb['itemTh']['bottom'] - 1 and abs(hb['doneTh']['left'] - hb['itemTh']['left']) < 2, f'Done hint under the Item label with the info button (44 px) {hb["hint"]!r}')
+    dt = E(pg, """[...document.querySelectorAll('#gt-t tr.bitem')].slice(0,10).map(tr=>{const r=e=>e.getBoundingClientRect();const b=tr.querySelector('input.donebox'),n=tr.querySelector('.gt-nm'),c=getComputedStyle(tr);
+      const nr=document.createRange();nr.selectNodeContents(n.firstElementChild||n);
+      return {before:r(b).right<=nr.getBoundingClientRect().left,top:Math.abs(r(b).top-r(tr.querySelector('td.c-name')).top),w:Math.round(r(b).width),h:Math.round(r(b).height),
+        bb:c.borderBottomWidth,same:c.borderBottomColor===c.borderTopColor||tr.nextElementSibling&&tr.nextElementSibling.classList.contains('uprow')}})""")
+    ck(dt and all(x['before'] and x['top'] < 2 and x['w'] >= 44 and x['h'] >= 44 for x in dt), f'Done tick sits in front of the item name, top-aligned, 44 px {dt[:1]}')
+    ck(dt and all(x['bb'] == '3px' and x['same'] for x in dt), f'3px line in the line colour under each item row {dt[:1]}')
+    iid0 = pg.locator('#gt-t tr.bitem').first.get_attribute('data-iid'); d0 = E(pg, f"!!{CUR}.items.find(i=>i.id==='{iid0}').done")
+    nb0 = pg.locator(f'#gt-t tr.bitem[data-iid="{iid0}"] td.c-name').bounding_box(); bx0 = pg.locator(f'#gt-t input[data-done="{iid0}"]').bounding_box()
+    pg.mouse.click(bx0['x'] + bx0['width'] + 3, bx0['y'] + bx0['height'] + 8); W(pg, 300)
+    ck(E(pg, f"!!{CUR}.items.find(i=>i.id==='{iid0}').done") == d0, 'clicking next to the Done tick does not tick it (only the box)')
+    if pg.locator('#imodal,#cmodal,.modal.open').count(): pg.keyboard.press('Escape'); W(pg)
+    open_all(pg)
 
     # ---------- 3. actions ----------
     before = E(pg, 'JSON.stringify(window.__co.store())')
@@ -195,10 +228,16 @@ with sync_playwright() as p:
     ck(pg.locator(f'#gt-t .catbtn[data-cat="{cname}"]').get_attribute('aria-expanded') == 'true', 'clicking anywhere on the category bar opens it')
     pg.locator('[data-act=b-catall]').click(); W(pg, 300)
     ck(pg.locator('#gt-t tr.bitem').count() == 0 and pg.locator('#gt-t tr.cat.gt-shut').count() == pg.locator('#gt-t tr.cat').count(), 'Close all categories closes every category')
-    hs = E(pg, "[...document.querySelectorAll('#gt-t tr.cat')].map(r=>Math.round(r.getBoundingClientRect().height))")
-    ck(max(hs) - min(hs) <= 40 and min(hs) >= 60, f'closed categories are tidy full rows {hs}')
+    bd = E(pg, "[...document.querySelectorAll('#gt-t tr.cat')].map(r=>{const c=getComputedStyle(r);return c.borderBottomWidth+' '+c.borderBottomStyle+' '+c.borderBottomColor})")
+    ck(bd and all(x == '3px solid rgb(255, 255, 255)' for x in bd), f'closed categories have a 3px white line under them {bd[:2]}')
+    # name + summary now wrap inside the Item column, so heights follow the text; no empty space under the content
+    hs = E(pg, """[...document.querySelectorAll('#gt-t tr.cat')].map(r=>{const b=r.getBoundingClientRect(),c=getComputedStyle(r);
+      const bot=Math.max(...[...r.children].map(e=>e.getBoundingClientRect()).filter(x=>x.height).map(x=>x.bottom));
+      return [Math.round(b.height),Math.round(b.bottom-parseFloat(c.paddingBottom)-parseFloat(c.borderBottomWidth)-bot)]})""")
+    ck(min(h for h, _ in hs) >= 60 and all(abs(g) <= 2 for _, g in hs), f'closed categories are tidy full rows (height, gap under content) {hs}')
     pg.locator('[data-act=b-catall]').click(); W(pg, 300)
     ck(pg.locator('#gt-t tr.bitem').count() == E(pg, f'{CUR}.items.length'), 'Open all categories opens them again')
+    ck(E(pg, "[...document.querySelectorAll('#gt-t tr.cat')].every(r=>parseFloat(getComputedStyle(r).borderBottomWidth)===0)"), 'open categories have no separator line')
     pg.locator('#gt-t').scroll_into_view_if_needed()
     pg.click('#bact'); W(pg, 400)
     ck('act' not in E(pg, "document.getElementById('gt-t').className") and pg.locator('#gt-t td.c-act').count() == 0 and pg.locator('#gt-t td.c-paid').count() == 0, 'Show invoices and payments off hides the Invoices, Done, Payments, Status groups')
@@ -208,6 +247,59 @@ with sync_playwright() as p:
     ck(pg.locator('#gt-t [data-act=b-ups]').count() == 0 and pg.locator('#gt-t tr.bitem input[data-b$=":amt"]').count() > 0, 'Show upgrades off hides the upgrade buttons, budget input stays')
     pg.click('#bups'); W(pg, 400)
     ck(pg.locator('#gt-t [data-act=b-ups]').count() > 0, 'Show upgrades on brings them back')
+    pg.close()
+
+    # category header room: the name and summary never touch the Plan total, at any table width in the rows layout,
+    # also with a long category name and $1,234,567.89 figures; rows only when the Item column has room
+    GAP = """[...document.querySelectorAll('#gt-t tr.cat')].map(c=>{const r=e=>e.getBoundingClientRect();
+      const R=Math.max(r(c.querySelector('.gt-t')).right,...[...c.querySelectorAll('.gt-sp')].map(x=>r(x).right));
+      const L=Math.min(...['td.c-lt','td.c-amt'].map(s=>c.querySelector(s)).filter(e=>e&&r(e).width).map(e=>{const g=document.createRange();g.selectNodeContents(e);return g.getBoundingClientRect().left}));
+      return Math.round(L-R)})"""
+    LONG = """(()=>{const v=__gt.cur(),c0=v.items[0].cat,L='Kitchen cabinets, counters and built-in storage';v.items.filter(i=>i.cat===c0).forEach(i=>i.cat=L);
+      if(Array.isArray(v.cats))v.cats=v.cats.map(c=>c===c0?L:c);v.items[0].amt=1234567.89;v.items[0].act=1234567.89;renderBudget();__gt.apply();})()"""
+    CUT = """[...document.querySelectorAll('#gt-t .gt-box,#gt-t td.c-lt b,#gt-t td.c-lt,#gt-t td.c-act,#gt-t td.c-paid,#gt-t td.c-amt,#gt-t td.c-ou,#gt-t td.c-cmp,#gt-t td.c-chg,#gt-t td.c-x')].filter(e=>{const r=e.getBoundingClientRect();if(!r.width)return false;
+      const tr=e.closest('tr').getBoundingClientRect();return e.scrollWidth>e.clientWidth+1||r.right>tr.right+0.5||r.left<tr.left-0.5}).map(e=>e.className+' '+e.textContent.trim().slice(0,20)).slice(0,5)"""
+    # 17 px = a classic Windows scrollbar: 1200, 1250 and 1288 wide windows with the side menu open must keep the rows
+    SB = {1200 - 17: 1200, 1250 - 17: 1250, 1288 - 17: 1288}
+    for w in sorted(set(range(1000, 1701, 50)) | set(SB)):
+        for lg in (False, True):
+            pg = page(w); open_all(pg)
+            if lg: E(pg, LONG); W(pg); open_all(pg)
+            cls = E(pg, "document.getElementById('gt-t').className")
+            if w in SB:
+                tg = f'[{SB[w]} with 17px scrollbar{" long" if lg else ""}]'
+                ck('gt-card' not in cls and E(pg, "document.documentElement.scrollWidth<=innerWidth"), f'{tg} rows layout, no sideways scroll ({cls})')
+                cut = E(pg, CUT); ck(not cut, f'{tg} no money cut off or outside its row {cut}')
+                sm = E(pg, "[...document.querySelectorAll('#gt-t button,#gt-t input.donebox,#gt-t input[data-b]')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height&&!e.classList.contains('gt-ni')&&(r.height<43.5||r.width<43.5)}).length")
+                ck(sm == 0, f'{tg} taps stay >= 44 px ({sm})')
+                sw = E(pg, """(()=>{const out=[];document.querySelectorAll('#gt-t .gt-nm>span:first-child,#gt-t tr.cat .gt-t').forEach(sp=>{const tn=sp.firstChild;if(!tn||tn.nodeType!==3)return;
+                  const re=/\\S+/g;let m;while((m=re.exec(tn.data))){const g=document.createRange();g.setStart(tn,m.index);g.setEnd(tn,m.index+m[0].length);
+                    const rs=[...g.getClientRects()].filter(r=>r.width);if(new Set(rs.map(r=>Math.round(r.top))).size>1)out.push(m[0]);}});return out.slice(0,5)})()""")
+                ck(not sw, f'{tg} item and category names wrap between words, never inside one {sw}')
+            if 'gt-card' in cls:
+                ck(E(pg, "document.documentElement.scrollWidth<=innerWidth"), f'[{w}{" long" if lg else ""}] cards, no sideways scroll'); pg.close(); continue
+            item = E(pg, "Math.round(document.querySelector('#gt-t thead th[data-gc=c-name]').getBoundingClientRect().width)")
+            g = E(pg, GAP)
+            ck(item >= 120 and g and min(g) >= 6, f'[{w}{" long" if lg else ""}] rows layout: Item column {item}px, category name/summary clear of the Plan total by {min(g) if g else None}px')
+            if w == 1600 and not lg:
+                cw = E(pg, "Object.fromEntries([...document.querySelectorAll('#gt-t thead th[data-gc]')].map(t=>[t.dataset.gc,Math.round(t.getBoundingClientRect().width)]))")
+                ck(190 <= cw['c-name'] <= 280 and cw['c-act'] > 125 and cw['c-paid'] > 130 and cw['c-ou'] > 134, f'[1600] Item column about half its old width (old 434 px), the others share the room {cw}')
+            if w == 1300 and not lg:
+                sp = E(pg, """(()=>{const c=[...document.querySelectorAll('#gt-t tr.cat')];const lh=e=>parseFloat(getComputedStyle(e).lineHeight);
+                  return {split:[...document.querySelectorAll('#gt-t tr.cat .gt-sp')].filter(x=>x.getClientRects().length>1||x.getBoundingClientRect().height>lh(x)*1.5).length,
+                    name1:c.filter(r=>{const t=r.querySelector('.gt-t');return t.getBoundingClientRect().height<lh(t)*1.5}).length,
+                    sum2:c.filter(r=>{const t=r.querySelector('.gt-s');return t.getBoundingClientRect().height<lh(t)*2.5}).length,n:c.length}})()""")
+                ck(sp['split'] == 0, f'[1300] each summary part stays on one line (breaks only at the dots) {sp}')
+                ck(sp['name1'] >= sp['n'] - 1 and sp['sum2'] >= sp['n'] - 2, f'[1300] category names on one line and summaries on 2 lines for most categories {sp}')
+            pg.close()
+
+    # closed category separator in dark: page colour, different from the category bar
+    pg = page(1300, True)
+    if E(pg, "[...document.querySelectorAll('#gt-t .catbtn')].some(b=>b.getAttribute('aria-expanded')==='true')"):
+        pg.locator('[data-act=b-catall]').click(); W(pg)
+        if E(pg, "[...document.querySelectorAll('#gt-t .catbtn')].some(b=>b.getAttribute('aria-expanded')==='true')"): pg.locator('[data-act=b-catall]').click(); W(pg)
+    dk = E(pg, "(()=>{const r=document.querySelector('#gt-t tr.cat.gt-shut');if(!r)return null;const c=getComputedStyle(r);return [c.borderBottomWidth,c.borderBottomColor,c.backgroundColor]})()")
+    ck(dk and dk[0] == '3px' and dk[1] != dk[2] and dk[1] != 'rgb(255, 255, 255)', f'[dark] closed category separator is 3px, page colour, differs from the bar {dk}')
     pg.close()
 
     # ---------- 5. compare and locked version ----------
