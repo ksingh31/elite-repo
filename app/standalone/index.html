@@ -2464,6 +2464,27 @@ html.fxtc-pb #v-tocheck .tc{scroll-margin-top:var(--fxtc-sp,0px)}
  #v-budget .bud2-tg{padding-left:0}
 }
 @media print{#v-budget .bud2-body[hidden]{display:block!important}#v-budget .bud2-chev{display:none}}
+/* ==== MODULE: wbill ==== */
+/* preview only: a note where a placeholder would be (the PDF prints nothing there) */
+.bil-paper .wb-pnote{display:inline-block;margin:0 0 4px;padding:4px 8px;border:1px dashed #b42318;border-radius:6px;background:#fff4f2;color:#b42318;font-weight:700;font-size:13px;line-height:1.35}
+/* phone list cards: Record payment next to the next step */
+.bil-r3 .wb-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-left:auto}
+/* ==== MODULE: wbud ==== */
+/* wbud: build options */
+#qmodal .wb-miss:empty{display:none}
+#qmodal .wb-newtot{font-weight:600}
+.dcard .wb-diff{display:block;color:var(--ink);font-size:13px;line-height:1.4;margin:2px 0 6px;overflow-wrap:anywhere}
+.dcard .wb-diff b{font-weight:700;white-space:nowrap}
+#v-budget .tile .wb-tdiff{display:block;color:var(--mute);font-size:12.5px;line-height:1.35;margin-top:4px;overflow-wrap:anywhere}
+.dcard .wb-why{flex:1 1 100%;min-height:0 !important;margin:0;color:var(--mute);font-size:13px;line-height:1.4}
+.dcard [data-act="b-ds-unbuild"].wb-off{opacity:.6;cursor:not-allowed}
+.dcard [data-act="b-ds-unbuild"].wb-off:hover{background:transparent}
+.dcard .wb-sell{background:none;border:0;padding:0 2px;margin:0;font:inherit;font-weight:700;color:var(--teal);text-decoration:underline;text-underline-offset:2px;cursor:pointer;min-height:44px;line-height:1.2}
+.dcard .wb-sell:hover{text-decoration-thickness:2px}
+.dcard .wb-sell:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:4px}
+.wb-unset{color:var(--mute);font-weight:400}
+.dtab .wb-iname{display:inline-block;padding:10px 4px;min-height:24px}
+.dcard .vkv>span:has(>.wb-sell){align-items:center}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -3082,7 +3103,7 @@ const dsOf=b=>Array.isArray(b&&b.designs)?b.designs:[];
 const hasActs=v=>v.items.some(i=>(i.invs&&i.invs.length)||(i.pays&&i.pays.length));
 let bdOpen={},bdEdit=null,bdCats=new Set(),bdDiff=false,bdAdd=false;
 function dEmpty(b){const L=b.versions[b.versions.length-1];return dsOf(b).length>0&&!b.built&&b.versions.length===1&&!hasActs(L)&&!L.items.some(i=>(+i.amt||0)||upsOf(i).length||i.done||(+i.act||0));}
-const dGross=(d,T)=>d.sell?+d.sell-(+d.lot||0)-T:null,dGL=ds=>ds.some(d=>+d.lot>0)?'Gross return':'Selling price − budget';
+const dGross=(d,T)=>d.sell?+d.sell-(+d.lot||0)-T:null,dGL=ds=>ds.some(d=>+d.lot>0)?'Gross profit if built':'Selling price − budget';
 function dPer(x){if(!vTotal(x))return null;const ab=+x.above||0,bc=(+x.base||0)*(+x.rate||0);return ab?(vTotal(x)-bc)/ab:null;}
 function dCopyItems(items){return items.map(i=>{const o={id:uid(),cat:i.cat,name:i.name,amt:+i.amt||0,act:0,note:i.note||'',pays:[],invs:[]};if(upsOf(i).length)o.ups=upsOf(i).map(u=>({...structuredClone(u),id:uid()}));return o;});}
 function dNew(name,src){const s=src||blankVersion();const d={_f:0,id:uid(),name,note:'',above:+s.above||0,base:+s.base||0,rate:s.rate==null?120:+s.rate,cats:[...(s.cats||[])],items:dCopyItems(s.items||[])};delete d._f;if(src&&src.sell)d.sell=+src.sell;if(src&&+src.lot>0)d.lot=+src.lot;return d;}
@@ -3117,16 +3138,16 @@ function dEditor(b,d){const cats=dCats(d),T=vTotal(d),id=esc(d.id);
   const fld=(lbl,k,num,ph,w)=>`<label class="f"${w?' style="grid-column:span 2"':''}><span>${lbl}</span><span class="in"><input data-d="${id}:${k}"${num?' inputmode="decimal"':''} value="${esc(num?(+d[k]?(+d[k]).toLocaleString('en-CA',{maximumFractionDigits:2}):(k==='rate'||k==='above'||k==='base'?'0':'')):(d[k]||''))}"${ph?` placeholder="${esc(ph)}"`:''}></span></label>`;
   const rows=cats.map(c=>{const its=d.items.filter(i=>i.cat===c),sub=its.reduce((t,i)=>t+lineTot(i),0);
     return `<tr class="dcat"><td colspan="3"><b>${esc(c)}</b> <span class="lbl">${its.length} item${its.length!==1?'s':''}</span></td><td class="num"><b>${m(sub)}</b></td><td colspan="2"></td></tr>`+its.map(i=>{const used=new Set(its.filter(x=>x!==i).map(x=>x.name)),opts=[...new Set([i.name,...catTypes(c).filter(t=>!used.has(t))].filter(Boolean))];
-      return `<tr class="fxu-li${bupOpen.has(i.id)?' upopen':''}"><td><span class="in"><select data-d="${id}:item:${esc(i.id)}:name" aria-label="Item type">${opts.map(o=>`<option${o===i.name?' selected':''}>${esc(o)}</option>`).join('')}</select></span></td><td class="num"><span class="in m"><input data-d="${id}:item:${esc(i.id)}:amt" inputmode="decimal" aria-label="Amount for ${esc(i.name)}" value="${esc((+i.amt||0).toLocaleString('en-CA',{maximumFractionDigits:2}))}"></span></td>${fxuCells(i)}<td><span class="in"><input data-d="${id}:item:${esc(i.id)}:note" aria-label="Notes for ${esc(i.name)}" placeholder="Notes" value="${esc(i.note||'')}"></span></td><td class="c-x"><button type="button" class="x" data-act="b-ds-delitem" data-d="${id}" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)} from this build option" title="Remove line">×</button></td></tr>`+fxuPanel(d,i);}).join('')
+      return `<tr class="fxu-li${bupOpen.has(i.id)?' upopen':''}"><td>${opts.length>1?`<span class="in"><select data-d="${id}:item:${esc(i.id)}:name" aria-label="Item type">${opts.map(o=>`<option${o===i.name?' selected':''}>${esc(o)}</option>`).join('')}</select></span>`:`<span class="wb-iname">${esc(i.name||'(no name)')}</span>`}</td><td class="num"><span class="in m"><input data-d="${id}:item:${esc(i.id)}:amt" inputmode="decimal" aria-label="Amount for ${esc(i.name)}" value="${esc((+i.amt||0).toLocaleString('en-CA',{maximumFractionDigits:2}))}"></span></td>${fxuCells(i)}<td><span class="in"><input data-d="${id}:item:${esc(i.id)}:note" aria-label="Notes for ${esc(i.name)}" placeholder="Notes" value="${esc(i.note||'')}"></span></td><td class="c-x"><button type="button" class="x" data-act="b-ds-delitem" data-d="${id}" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)} from this build option" title="Remove line">×</button></td></tr>`+fxuPanel(d,i);}).join('')
       +`<tr class="dadd"><td colspan="6"><button type="button" class="add" data-act="b-ds-additem" data-d="${id}" data-c="${esc(c)}">+ Add item to ${esc(c)}</button></td></tr>`;}).join('');
   return `<div class="ded" id="ded-${id}"><div class="ctrl vhead"><h3 style="margin:0">Editing build option: ${esc(d.name)}</h3><div class="ctrl vacts"><button type="button" class="btn pri" style="color:#06231f" data-act="b-ds-edit" data-d="${id}">Done</button></div></div>
     <p class="note">Changes are kept on this device as you type. Click Save for team to share them.${b.built===d.id?' This build option was already built: changing it here does not change the budget below.':''}</p>
     <div class="fields">${fld('Build option name','name',0,'e.g. Bungalow',1)}${fld('Selling price','sell',1)}${fld('Lot price','lot',1)}${fld('Above-grade sq ft','above',1)}${fld('Basement sq ft','base',1)}${fld('Basement rate ($ per sq ft)','rate',1)}${fld('Notes','note',0,'',1)}</div>
-    <div class="calc"><span>Gross return: selling price ${d.sell?m0(+d.sell):'(not set)'} − lot ${m0(+d.lot||0)} − budget ${m0(T)}</span><b>${d.sell?m0(dGross(d,T)):'Add selling price'}</b></div>
+    <div class="calc"><span>Gross profit if built: selling price ${d.sell?m0(+d.sell):'(not set)'} − lot ${m0(+d.lot||0)} − this option ${m0(T)}</span>${d.sell?'<b>'+m0(dGross(d,T))+'</b>':'<span class="wb-unset">Type a selling price above</span>'}</div>
     <div class="scroll"><table class="dtab fxu-dtab"><thead><tr><th>Item</th><th class="num">Amount</th><th>Upgrades</th><th class="num">Line total</th><th>Notes</th><th></th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="3">Total</td><td class="num"><b>${m(T)}</b></td><td colspan="2"></td></tr></tfoot></table></div><div class="ctrl" style="justify-content:space-between;margin-top:12px"><button type="button" class="ghost danger-t" data-act="b-ds-del" data-d="${id}">Delete this build option</button><button type="button" class="btn pri" style="color:#06231f" data-act="b-ds-edit" data-d="${id}">Done</button></div></div>`;}
 function dCard(b){const ds=dsOf(b),L=b.versions[b.versions.length-1];
   const add=bdAdd?`<div class="dnew"><label class="f"><span>New build option name</span><span class="in"><input id="dn-name" placeholder="e.g. 2 storey, back garage"></span></label><label class="f"><span>Start from</span><span class="in"><select id="dn-src"><option value="v">Current budget (${esc(L.label)})</option>${ds.map(d=>`<option value="${esc(d.id)}">Copy of ${esc(d.name)}</option>`).join('')}<option value="t">Empty template</option></select></span></label><div class="ctrl"><button type="button" class="btn pri" style="color:#06231f" data-act="b-ds-add">Add build option</button><button type="button" class="ghost" data-act="b-ds-addcancel">Cancel</button></div></div>`:'';
-  if(!ds.length)return `<div class="card dcardw dnone"><div class="ctrl vhead"><h2 style="margin:0">Build options</h2>${add?'':'<div class="ctrl vacts"><button type="button" class="ghost" data-act="b-ds-addopen">+ Add build option</button></div>'}</div><p class="lead" style="margin-bottom:0">No build options yet. Build options are the different homes you could build here, for example a bungalow or a 2 storey. Add two or more to compare cost and gross return side by side, then build one.</p>${add}</div>`;
+  if(!ds.length)return `<div class="card dcardw dnone"><div class="ctrl vhead"><h2 style="margin:0">Build options</h2>${add?'':'<div class="ctrl vacts"><button type="button" class="ghost" data-act="b-ds-addopen">+ Add build option</button></div>'}</div><p class="lead" style="margin-bottom:0">No build options yet. Build options are the different homes you could build here, for example a bungalow or a 2 storey. Add two or more to compare cost and gross profit side by side, then build one.</p>${add}</div>`;
   const bd=ds.find(d=>d.id===b.built),open=b.id in bdOpen?bdOpen[b.id]:true;
   const tots=ds.map(vTotal),low=Math.min(...tots),lowN=tots.filter(t=>Math.abs(t-low)<0.005).length;
   const head=`<div class="ctrl vhead"><h2 style="margin:0">Build options</h2><div class="ctrl vacts">${open?'<button type="button" class="ghost" data-act="b-ds-addopen">+ Add build option</button>':''}<button type="button" class="ghost" data-act="b-ds-toggle" aria-expanded="${open}">${open?'Hide build options':'Show build options ('+ds.length+')'}</button></div></div>`;
@@ -3134,14 +3155,14 @@ function dCard(b){const ds=dsOf(b),L=b.versions[b.versions.length-1];
     :`<p class="lead">Compare the homes you could build here. Edit a build option to change its amounts. When you decide, click <b>Build this option</b>: ${b.versions.length===1&&!hasActs(L)&&!L.items.some(i=>+i.amt||0)?'its lines become the budget below, and invoices and payments start there.':'a new budget version is made from it, and your invoices and payments carry over.'}</p>`;
   if(!open)return `<div class="card dcardw">${head}${lead}</div>`+(dEmpty(b)?'<div class="card dwait"><p class="lead" style="margin:0">No build option is built yet. Show the build options and click <b>Build this option</b> to start the budget.</p></div>':'');
   const cards=ds.map((d,k)=>{const T=tots[k],ps=dPer(d),isB=d.id===b.built,isE=bdEdit===d.id;
-    return `<div class="vcard dcard${isB?' win':''}${isE?' on':''}"><div class="dinfo"><b>${esc(d.name)}</b><small>${isB?'Building this option':'Build option'}${d.above?' · '+(+d.above).toLocaleString('en-CA')+' sq ft above grade':''}</small><span class="t">${m0(T)}${ds.length>1&&lowN===1&&Math.abs(T-low)<0.005?' <span class="vlow">lowest</span>':''}</span>${`<span class="vkv">${ps!==null?`<span>Per sq ft above grade <b>${m0(ps)}</b></span>`:''}${d.sell?`<span>${+d.lot>0?'Gross return':'Selling price − budget'} <b>${m0(dGross(d,T))}</b></span>`:`<span>Gross return <b>Add selling price</b></span>`}</span>`}</div>${isB?'<span class="vtags"><span class="vtag win">★ Building</span></span>':''}<div class="dbtns">${bd?'':`<button type="button" class="ghost" data-act="b-ds-edit" data-d="${esc(d.id)}" aria-expanded="${isE}">${isE?'Done':'Edit'}</button>`}${isB?`<button type="button" class="ghost" data-act="b-ds-golines" data-d="${esc(d.id)}">Go to budget lines</button><button type="button" class="ghost" data-act="b-ds-unbuild" data-d="${esc(d.id)}">Stop building</button>`:`<button type="button" class="btn pri" style="color:#06231f" data-act="b-ds-build" data-d="${esc(d.id)}">${bd?'Switch to this option':'Build this option'}</button>`}</div></div>`;}).join('');const edD=ds.find(d=>d.id===bdEdit);
+    return `<div class="vcard dcard${isB?' win':''}${isE?' on':''}"><div class="dinfo"><b>${esc(d.name)}</b><small>${isB?'Building this option':'Build option'}${d.above?' · '+(+d.above).toLocaleString('en-CA')+' sq ft above grade':''}</small><span class="t">${m0(T)}${ds.length>1&&lowN===1&&Math.abs(T-low)<0.005?' <span class="vlow">lowest</span>':''}</span>${`<span class="vkv">${ps!==null?`<span>Per sq ft above grade <b>${m0(ps)}</b></span>`:''}${d.sell?`<span>${+d.lot>0?'Gross profit if built':'Selling price − budget'} <b>${m0(dGross(d,T))}</b></span>`:wbSellCell(b,d)}</span>`}</div>${isB?'<span class="vtags"><span class="vtag win">★ Building</span></span>':''}<div class="dbtns">${bd?'':`<button type="button" class="ghost" data-act="b-ds-edit" data-d="${esc(d.id)}" aria-expanded="${isE}">${isE?'Done':'Edit'}</button>`}${isB?`<button type="button" class="ghost" data-act="b-ds-golines" data-d="${esc(d.id)}">Go to budget lines</button><button type="button" class="ghost" data-act="b-ds-unbuild" data-d="${esc(d.id)}">Stop building</button>`:`<button type="button" class="btn pri" style="color:#06231f" data-act="b-ds-build" data-d="${esc(d.id)}">${bd?'Switch to this option':'Build this option'}</button>`}</div></div>`;}).join('');const edD=ds.find(d=>d.id===bdEdit);
     return `<div class="card dcardw">${head}${lead}${add}<div class="vcards dcards">${cards}</div>${edD?dEditor(b,edD):''}${ds.length>1?dCmp(b,ds):''}</div>${dEmpty(b)?`<div class="card dwait"><h2>Budget</h2><p class="lead" style="margin:0">No build option is built yet, so there is no budget to track. Click <b>Build this option</b> on the home you choose: its lines become version v1 of this budget, and invoices, payments and upgrades start there.</p></div>`:''}`;}
 function dSet(path,val){const b=curBud();if(!b)return;const p=path.split(':'),d=dsOf(b).find(x=>x.id===p[0]);if(!d)return;
   if(p[1]==='item'){const it=d.items.find(x=>x.id===p[2]);if(!it)return;if(p[3]==='amt')it.amt=r2(numIn(val));else it[p[3]]=val;return;}
   const k=p[1];if(['sell','lot','above','base','rate'].includes(k)){const n=numIn(val);if((k==='sell'||k==='lot')&&!(n>0))delete d[k];else d[k]=n;}else if(k==='name'){d.name=String(val).trim()||d.name;}else d[k]=val;}
 function dBuild(b,id){const d=dsOf(b).find(x=>x.id===id);if(!d)return;const vs=b.versions,L=vs[vs.length-1];
   const empty=vs.length===1&&!hasActs(L)&&!L.items.some(i=>(+i.amt||0)||upsOf(i).length||i.done||(+i.act||0));
-  const carry=L.items.filter(i=>(i.invs||[]).length||(i.pays||[]).length||upsOf(i).length||i.done||(+i.act||0));
+  const carry=L.items.filter(i=>(i.invs||[]).length||(i.pays||[]).length||wbMine(b,i).length||i.done||(+i.act||0));
   const missU=new Set(),miss=carry.filter(i=>{const t=d.items.find(x=>!missU.has(x)&&x.cat===i.cat&&x.name===i.name);if(t){missU.add(t);return false;}return true;});
   const nI=carry.reduce((t,i)=>t+(i.invs||[]).length,0),nP=carry.reduce((t,i)=>t+(i.pays||[]).length,0);
   const go=()=>{const cp={above:+d.above||0,base:+d.base||0,rate:d.rate==null?120:+d.rate,cats:dCats(d),items:dCopyItems(d.items),design:d.id};
@@ -3157,8 +3178,8 @@ function dBuild(b,id){const d=dsOf(b).find(x=>x.id===id);if(!d)return;const vs=b
     status((empty?'Budget made from '+d.name+'.':tgt.label+' made from '+d.name+(nI||nP?', with your invoices and payments carried over.':'.'))+' Save for team to share it.');};
   const pj=store.projects.filter(p=>p.budget&&p.budget.use&&p.budget.id===b.id&&(p.budget.ver==='latest'||p.budget.design)).map(p=>esc(p.name)),pjN=pj.length?`<p>${pj.join(', ')} will use this budget as ${pj.length>1?'their':'its'} build cost.</p>`:'';
   const html=(empty?`<p>The lines of <b>${esc(d.name)}</b> (${m0(vTotal(d))}) become this budget's ${esc(L.label)}, which is empty now. Invoices, payments and upgrades are then added there, as usual.</p><p>Item types that are not in this build option are added at $0. The other build options stay on the page to compare.</p>`
-    :`<p>A new version <b>v${vs.length+1}</b> is made from <b>${esc(d.name)}</b> (${m0(vTotal(d))}) and becomes the current budget. Projects on the latest version use it.</p>${carry.length?`<p>${nI} invoice${nI!==1?'s':''}, ${nP} payment${nP!==1?'s':''} and any upgrades or finished ticks on ${esc(L.label)} are carried over to the matching lines (same category and item).${miss.length?` ${miss.length} line${miss.length>1?'s are':' is'} not in ${esc(d.name)} and will be added with a $0 budget: ${miss.slice(0,8).map(i=>esc(i.name||'(no name)')).join(', ')}${miss.length>8?' and '+(miss.length-8)+' more':''}.`:''}</p>`:''}<p>${esc(L.label)} stays as it is, so you can compare with it.</p>`)+pjN;
-  askQ((b.built?'Switch to ':'Build ')+d.name+'?',html,empty?'Build this option':'Switch to '+d.name+' (makes v'+(vs.length+1)+')',go);}
+    :`<p>A new version <b>v${vs.length+1}</b> is made from <b>${esc(d.name)}</b> (${m0(vTotal(d))}) and becomes the current budget. Projects on the latest version use it.</p>${wbSwitchNote(b,d,L,carry,nI,nP)}${carry.length?`<p class="wb-miss">${miss.length?` ${miss.length} line${miss.length>1?'s are':' is'} not in ${esc(d.name)} and will be added with a $0 budget: ${miss.slice(0,8).map(i=>esc(i.name||'(no name)')).join(', ')}${miss.length>8?' and '+(miss.length-8)+' more':''}.`:''}</p>`:''}<p>${esc(L.label)} stays as it is, so you can compare with it.</p>`)+pjN;
+  askQ((b.built?'Switch to ':'Build ')+d.name+'?',html,empty?'Build this option':(b.built?'Switch to ':'Build ')+d.name+' (makes v'+(vs.length+1)+')',go);}
 function dAct(a,el,b){const ds=dsOf(b);
   if(a==='addopen'){bdAdd=true;bdOpen[b.id]=true;renderBudget();const f=$('#dn-name');if(f)f.focus();return;}
   if(a==='addcancel'){bdAdd=false;renderBudget();return;}
@@ -7729,6 +7750,306 @@ document.addEventListener('focusin',e=>{bud2Reveal(e.target);},true);
 {const _rb=renderBudget;renderBudget=function(){const r=_rb.apply(this,arguments);try{bud2Apply();}catch(e){console.error(e);}return r;};}
 try{bud2Apply();}catch(_){}
 try{window.__bud2={state:()=>({...bud2St}),open:(k,o)=>bud2Toggle(k,o!==false),render:()=>renderBudget()};}catch(_){}
+/* ==================== MODULE: wbill ==================== */
+/* wbill: client invoice (#billing) walk-through fixes. Display and flow only: numbering, saving, totals and the PDF layout are unchanged.
+   1. A click on a billing button is not lost when the page moves under the pointer (typing, then a click: the field's
+      change event adds the unsaved-changes banner and pushes the button down before the mouse is released).
+   2. A name typed in "New client" is added as a client when the user moves on (another field), previews, finishes,
+      goes back or saves for the team. With the form open and no name, "Choose a client" points at the name box.
+   3. The preview and the PDF never print the placeholder "Company name": the preview shows a note instead.
+   4. Preview of a draft: one back button.
+   5. Home "New client invoice" opens a new draft.
+   6. Phone list cards: "Record payment" on every numbered invoice that still has money owing. */
+
+/* ---------- 1. click lost when the button moves between mouse down and up ---------- */
+let wbDown=null;
+document.addEventListener('mousedown',e=>{const b=e.button===0&&e.target.closest&&e.target.closest('#v-billing button[data-act^="bil-"]');
+  if(!b){wbDown=null;return;}const r=b.getBoundingClientRect();wbDown={b,act:b.dataset.act,id:b.dataset.id||'',top:r.top,left:r.left,clicked:false};},true);
+document.addEventListener('click',e=>{if(wbDown&&wbDown.b.contains(e.target))wbDown.clicked=true;},true);
+document.addEventListener('mouseup',e=>{const d=wbDown;if(!d||e.button!==0)return;
+  const r=d.b.isConnected?d.b.getBoundingClientRect():null,moved=!r||Math.abs(r.top-d.top)>2||Math.abs(r.left-d.left)>2;
+  if(!moved){wbDown=null;return;}
+  setTimeout(()=>{if(wbDown!==d)return;wbDown=null;if(d.clicked)return;
+    let b=d.b.isConnected?d.b:null;
+    if(!b){const L=[...document.querySelectorAll('#v-billing button[data-act="'+d.act+'"]')].filter(x=>(x.dataset.id||'')===d.id);b=L.length===1?L[0]:null;}
+    if(b&&!b.disabled&&b.getClientRects().length)b.click();},0);},true);
+
+/* ---------- 2. typed new client is not dropped ---------- */
+function wbNcName(){return bv&&bv.view==='edit'&&bv.nc?String(bv.nc.name||'').trim():'';}
+function wbAddNc(){const nm=wbNcName();if(!nm)return false;const iv=bilIv(bv.id);if(!iv||iv.no)return false;const n=bv.nc;
+  const c={id:uid(),name:nm,email:String(n.email||'').trim(),phone:String(n.phone||'').trim(),addr:String(n.addr||'').trim()};
+  bilTouch();bilB().customers.push(c);bilIv(bv.id).cust=c.id;bv.nc=null;bilSave(true);renderBilling();status('Client added: '+c.name+'.');return true;}
+// Preview, Finish, back to the list: add the client first, then do what was clicked
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v-billing [data-act="bil-pdf"],#v-billing [data-act="bil-issue"],#v-billing [data-act="bil-leave"]');
+  if(!b||b.disabled||!wbNcName())return;const act=b.dataset.act.slice(4);
+  if(wbAddNc()){e.stopPropagation();e.preventDefault();try{bilAct(act,b);}catch(err){console.error(err);}}},true);
+// moving on to another field of the invoice adds the client (the field keeps the focus)
+document.addEventListener('focusin',e=>{const t=e.target;if(!wbNcName()||!t||!t.closest)return;const V=t.closest('#v-billing');if(!V||t.closest('.bil-custform')||t.id==='bil-cust')return;
+  if(!t.matches('input,select,textarea'))return;
+  const k=t.dataset&&t.dataset.bilf,act=t.dataset&&t.dataset.act,tid=t.id;
+  setTimeout(()=>{if(!wbAddNc())return;let n=null;
+    if(tid)n=document.getElementById(tid);else if(k)n=document.querySelector('#v-billing [data-bilf="'+k+'"]');else if(act)n=document.querySelector('#v-billing [data-act="'+act+'"]');
+    if(n)try{n.focus({preventScroll:true});}catch(_){}},0);});
+// Save for team from the billing page adds it too
+{const wbSave0=saveTeam;saveTeam=function(){try{if(curView==='billing')wbAddNc();}catch(_){}return wbSave0.apply(this,arguments);};}
+// "Choose a client" points at the New client form when it is open
+if(typeof brqProblems==='function'){const wbProb0=brqProblems;
+  brqProblems=function(iv){const P=wbProb0.apply(this,arguments);
+    if(bv&&bv.nc&&bv.view==='edit')P.forEach(p=>{if(p.k==='cust'){p.sel='#bil-nc-name';p.msg='Type the new client’s name and click Add client, or choose a client from the list.';}});
+    return P;};}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-brq="cust"]');if(!b||!bv||!bv.nc)return;const f=$('#bil-nc-name');if(!f)return;
+  e.stopPropagation();try{f.scrollIntoView({block:'center'});}catch(_){}try{f.focus({preventScroll:true});}catch(_){}},true);
+
+/* ---------- 3. no "Company name" placeholder printed ---------- */
+const wbNoCo=md=>!String((md&&md.co&&md.co.name)||'').trim();
+{const wbPdf0=bilPdf;
+  // a single space draws nothing, so the heading line is left empty and the layout does not move
+  bilPdf=function(md){if(wbNoCo(md))md=Object.assign({},md,{co:Object.assign({},md.co,{name:' '})});return wbPdf0.call(this,md);};}
+{const wbPaper0=bilPaper;
+  bilPaper=function(md){let h=wbPaper0.apply(this,arguments);
+    if(wbNoCo(md))h=h.replace('<b>Company name</b>','<span class="wb-pnote" role="note">Add your company name in Invoice settings</span>');
+    if(md&&md.c&&!String(md.c.name||'').trim())h=h.replace('<div class="bil-cap">Bill to</div><b></b>','<div class="bil-cap">Bill to</div><span class="wb-pnote" role="note">No client chosen yet</span>');
+    return h;};}
+
+/* ---------- 4. preview of a draft: one back button ---------- */
+{const wbPv0=bilPdfView;
+  bilPdfView=function(iv){let h=wbPv0.apply(this,arguments);
+    if(iv&&!iv.no){const two='<button type="button" class="ghost bil-pri" data-act="bil-back">Back to editing</button>';
+      if(h.includes(two))h=h.replace(two,'').replace('<button type="button" class="bil-back" data-act="bil-back">← Back</button>','<button type="button" class="bil-back" data-act="bil-back">← Back to editing</button>');}
+    return h;};}
+
+/* ---------- 5. Home "New client invoice" opens a new draft ---------- */
+let wbNewAt=0;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v-home [data-act="hm-go"][data-hash="#billing"]');
+  if(!b||b.textContent.trim()!=='New client invoice')return;e.stopPropagation();e.preventDefault();
+  wbNewAt=Date.now();if(typeof hmGo==='function')hmGo('#billing');else location.hash='billing';},true);
+
+/* ---------- 6. phone cards: Record payment ---------- */
+function wbCards(){const V=$('#v-billing');if(!V||bv.view!=='list')return;
+  V.querySelectorAll('.bil-icard[data-id]').forEach(c=>{const iv=bilIv(c.dataset.id);if(!iv||!iv.no||iv.void)return;const r3=c.querySelector('.bil-r3');if(!r3||r3.querySelector('[data-act="bil-pay"],.wb-acts'))return;
+    if(!(bilTot(iv).owing>0.005))return;const nx=r3.querySelector('[data-act="bil-next"]');if(nx&&nx.textContent.trim()==='Record payment')return;
+    const g=document.createElement('span');g.className='wb-acts';
+    const pb=document.createElement('button');pb.type='button';pb.className='ghost bil-sm';pb.dataset.act='bil-pay';pb.dataset.id=iv.id;pb.textContent='Record payment';
+    g.appendChild(pb);if(nx)g.appendChild(nx);r3.appendChild(g);});}
+
+{const wbRender0=renderBilling;
+  renderBilling=function(el){
+    if(wbNewAt&&curView==='billing'){const fresh=Date.now()-wbNewAt<120000;wbNewAt=0;if(fresh){bilNew();return;}}
+    const r=wbRender0.apply(this,arguments);try{wbCards();}catch(e){console.error(e);}return r;};}
+addEventListener('hashchange',()=>{if(wbNewAt&&(location.hash||'').slice(1)!=='billing'&&Date.now()-wbNewAt>3000)wbNewAt=0;});
+try{window.__wb={addNc:wbAddNc};}catch(_){}
+/* ==================== MODULE: bkspeed ==================== */
+/* ---- bkspeed: faster Google Sheets backup (agent "bkspeed") ----
+   Changes HOW the backup runs, never WHAT is written: the same sheets, tabs, rows, values, restore points and checks.
+   1. Fewer calls per sheet: the formatting of every tab goes in one update_spreadsheet call (chunks of 400 requests)
+      after all values are written, instead of one call per tab. Each tab still gets its values before its formatting,
+      the "(updating)" tabs are still checked before the swap, and the swap and the final check are unchanged.
+   2. Budgets (and the company sheet) are backed up side by side, BKS_LANES at a time. Each sheet's own steps stay in order.
+      Finding/creating a sheet in Drive is done one at a time. A rate-limit answer from Google drops to one at a time.
+   3. Save for team skips a budget whose backup would be the same as the last one this browser wrote to that sheet:
+      same tabs, same values, same formatting and the same restore point (the WHOLE store, so billing, projects, vendors
+      etc. count), ignoring only the backup time and the store's savedAt stamp. It also checks that the sheet's last
+      Backup log row is still the one this browser wrote (nobody backed up after us). Any doubt: back up.
+      Back up now always backs up everything.
+   4. Progress: "Backing up 2 of 5…" in the header chip (background backup) and in the Backups window (Back up now). */
+const BKS_KEY='ec-bkspeed:';
+let BKS_LANES=2,bksRateHit=false,bksLockP=Promise.resolve(),bksOld=false;
+// the old functions, kept only so the test can compare old and new output on the same page (window.__bkspeed.old(true))
+const bksWP0=writePlan,bksWB0=writeBackup;
+// 2 x 53-bit string hashes + length
+function bksHash(s){const h=seed=>{let a=0xdeadbeef^seed,b=0x41c6ce57^seed;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}
+    a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36);};
+  return h(1)+'.'+h(7)+'.'+s.length;}
+// signature of exactly what a backup of budget b would write (backup time and savedAt left out)
+function bksSig(data,source,b){const W='\u0001WHEN\u0001';
+  const p=buildSheets({...data,savedAt:''},calc,source,W,[],{budget:b.id});
+  return bksHash(JSON.stringify([1,b.id,source,p.perTab.map(t=>[t.final||t.title,t.values,t.requests]),p.finalize,p.data,p.log]));}
+function bksGet(id){try{const m=JSON.parse(localStorage.getItem(BKS_KEY+id)||'null');return m&&typeof m==='object'?m:null;}catch(_){return null;}}
+function bksRemember(id,bid,h,log){if(!h)return;try{localStorage.setItem(BKS_KEY+id,JSON.stringify({b:bid,h,log}));}catch(_){}}
+function bksForget(id){try{localStorage.removeItem(BKS_KEY+id);}catch(_){}}
+// same as the last backup this browser wrote, and the sheet's last log row is still ours?
+async function bksUnchanged(id,b,sig){const m=bksGet(id);
+  if(!m||m.b!==b.id||m.h!==sig||!Array.isArray(m.log))return false;
+  let last=null;try{last=vals(await sheetsCall('get_values',{spreadsheetId:id,range:"'Backup log'!A1:G"})).filter(r=>/^\d{4}-\d{2}-\d{2}/.test(String((r||[])[0]||''))).pop()||null;}catch(_){return false;}
+  if(!last)return false;const nz=v=>String(v==null?'':v).trim();
+  return m.log.every((w0,k)=>{const a=nz(last[k]),w=nz(w0);if(a===w)return true;if(k===0)return !!w&&a.startsWith(w);
+    return w!==''&&!isNaN(w)&&a!==''&&Number(a.replace(/,/g,''))===Number(w);});}
+// one Drive lookup/creation at a time
+function bksLock(fn){const p=bksLockP.then(fn,fn);bksLockP=p.catch(()=>{});return p;}
+function bksProgress(source,done,total){if(total<2)return;const t='Backing up '+Math.min(done+1,total)+' of '+total+'…';
+  try{if(source==='Save for team'&&typeof fsRun!=='undefined'&&fsRun&&typeof fsChip==='function')fsChip('run',t);
+    if(source==='Back up now'){const m=$('#bkmsg');if(m&&/^Backing up/.test(m.textContent))m.textContent=t;}}catch(_){}}
+// Google says "too many requests": wait longer, and run the rest one sheet at a time
+{const _sc=sheetsCall;const isRate=e=>/429|rate.?limit|quota|resource.?exhausted|too many requests/i.test(errText(e)+' '+String(e&&e.code||''));
+  sheetsCall=async function(tool,input){try{return await _sc(tool,input);}catch(e){if(!isRate(e))throw e;bksRateHit=true;let last=e;
+    for(const w of [30000,60000]){await new Promise(r=>setTimeout(r,w));try{return await _sc(tool,input);}catch(e2){last=e2;if(!isRate(e2))throw e2;}}
+    throw last;}};}
+// write one sheet's plan: same requests as before, fewer calls
+writePlan=async function(id,plan){if(bksOld)return bksWP0(id,plan);
+  if(plan.structure.length)await step('preparing new tabs',()=>sheetsCall('update_spreadsheet',{spreadsheetId:id,requests:plan.structure}));
+  for(const t of plan.perTab){const w=t.values[0]?t.values[0].length:1,q="'"+t.title.replace(/'/g,"''")+"'!",nm=t.final||t.title;
+    for(let r=0;r<t.values.length;r+=250){const part=t.values.slice(r,r+250);await step('writing the '+nm+' tab',()=>sheetsCall('update_values',{spreadsheetId:id,range:q+'A'+(r+1)+':'+colL(w)+(r+part.length),values:part}));}}
+  // formatting of every tab, in order, after all values (each tab still: values first, then its formatting)
+  const fr=[];plan.perTab.forEach(t=>t.requests.forEach(r=>fr.push([r,t.final||t.title])));
+  for(let k=0;k<fr.length;k+=400){const part=fr.slice(k,k+400),nm=[...new Set(part.map(x=>x[1]))];
+    await step(nm.length===1?'formatting the '+nm[0]+' tab':'formatting the tabs',()=>sheetsCall('update_spreadsheet',{spreadsheetId:id,requests:part.map(x=>x[0])}));}
+  if(!plan.finalize)return;
+  // swap in the new tabs only now that every one of them is fully written
+  const st=plan.perTab.find(t=>t.final==='Summary');
+  if(st){const cv=vals(await step('checking the new tabs',()=>sheetsCall('get_values',{spreadsheetId:id,range:"'"+st.title+"'!A2"})));
+    if(!String((cv[0]||[])[0]||'').trim())throw {step:'checking the new tabs',message:'the new Summary tab came back empty, so the old tabs were kept'};}
+  const cur=tabsOf(await step('checking the new tabs',()=>sheetsCall('get_spreadsheet',{spreadsheetId:id,fields:['sheets.properties.sheetId','sheets.properties.title']})));
+  const staged=plan.perTab.filter(t=>t.final);
+  if(staged.some(t=>!cur.some(s=>s.title===t.title)))throw {step:'swapping in the new tabs',message:'another backup of this sheet ran at the same time. The sheet is fine; click Back up now again in a minute'};
+  const finals=new Set(staged.map(t=>t.final));
+  const reqs=cur.filter(s=>s.sheetId!==0&&finals.has(s.title)).map(s=>({deleteSheet:{sheetId:s.sheetId}})).concat(plan.finalize.filter(r=>!r.deleteSheet));
+  await step('swapping in the new tabs',()=>sheetsCall('update_spreadsheet',{spreadsheetId:id,requests:reqs}));};
+// one budget: the same steps as the old loop body
+async function bksOne(b,source,data,when,force,S){
+  const f=await bksLock(()=>step('finding the '+b.name+' sheet',()=>sheetFor(b)));if(f.isNew||b.sheetId!==f.id){b.sheetId=f.id;S.created++;}
+  try{
+    let sig=null;try{sig=bksSig(data,source,b);}catch(e){console.warn('backup check skipped',e);sig=null;}
+    if(!force&&sig&&!f.isNew&&await bksUnchanged(f.id,b,sig)){S.skipped++;return;}
+    const ex=tabsOf(await step('reading the sheet',()=>sheetsCall('get_spreadsheet',{spreadsheetId:f.id,fields:['sheets.properties.sheetId','sheets.properties.title']})));
+    const plan=buildSheets(data,calc,source,when,ex,{budget:b.id});
+    await writePlan(f.id,plan);
+    const cv=vals(await step('checking the result',()=>sheetsCall('get_values',{spreadsheetId:f.id,range:"'Summary'!A2"})));
+    if(!String((cv[0]||[])[0]||'').includes(when))throw {step:'checking the result',message:'the Summary tab doesn’t show this backup. Try Back up now again'};
+    await step('saving the restore point',()=>sheetsCall('append_values',{spreadsheetId:f.id,range:"'Backup data'!A1",values:plan.data}));
+    await step('saving the backup log',()=>sheetsCall('append_values',{spreadsheetId:f.id,range:"'Backup log'!A1",values:plan.log}));S.head=plan.head;S.done.push(b.id);
+    bksRemember(f.id,b.id,sig,plan.log[0]);
+  }catch(e){bksForget(f.id);if(e&&typeof e==='object')e.budget=b.name;throw e;}}
+writeBackup=async function(source,data){if(bksOld)return bksWB0(source,data);
+  const when=edmNow();
+  const list=(data.budgets||[]).filter(b=>b.versions&&b.versions.length);
+  if(!list.length)throw {code:'There is no budget to back up yet'};
+  if(bkBusy)throw {step:'starting',message:'a backup is already running in this window. Wait for it to finish'};
+  const force=source!=='Save for team';
+  bkBusy=true;const S={created:0,skipped:0,head:'',done:[]};let bErr=null,coMsg='';bkIdsChanged=false;try{await bkEnsureFolders(data);
+    let hasCo=false;try{hasCo=!!coBackupInfo(data).has;}catch(_){hasCo=true;}
+    const tasks=list.map(b=>({b}));tasks.push({co:true});
+    const total=list.length+(hasCo?1:0);let next=0,fin=0,stop=false;bksProgress(source,0,total);
+    const lane=async k=>{for(;;){
+      if(k>0&&bksRateHit)return;
+      if(stop)while(next<tasks.length&&!tasks[next].co)next++;   // a budget failed: no new budgets (as before), the company sheet still runs
+      if(next>=tasks.length)return;const t=tasks[next++];
+      if(t.co){coMsg=await bkCompany(source,data,when);if(hasCo)fin++;}
+      else{try{await bksOne(t.b,source,data,when,force,S);}catch(e){if(!bErr)bErr=e;stop=true;}fin++;}
+      bksProgress(source,fin,total);}};
+    const n=bksRateHit?1:Math.max(1,Math.min(BKS_LANES,tasks.length));
+    await Promise.all(Array.from({length:n},(_,k)=>lane(k)));
+  }finally{bkBusy=false;}
+  if((S.created||bkIdsChanged)&&data===store)persist();
+  if(bErr){if(typeof bErr==='object'&&coMsg)bErr.coMsg=coMsg;throw bErr;}
+  const head=S.head||(S.skipped?'Nothing changed since the last backup':'');
+  return head+(S.created?'. A new sheet was made for '+S.created+' budget'+(S.created>1?'s':'')+'; click Save for team so the calculator remembers it':'')+coMsg;};
+try{window.__bkspeed={sig:(id,src)=>{const b=(store.budgets||[]).find(x=>x.id===id);return b?bksSig(store,src||'Save for team',b):null;},
+  run:src=>writeBackup(src||'Back up now',store),lanes:n=>{if(n)BKS_LANES=n;return BKS_LANES;},rate:()=>bksRateHit,old:on=>{bksOld=!!on;return bksOld;},key:id=>bksGet(id)};}catch(_){}
+/* ==================== MODULE: wbud ==================== */
+// wbud: build options on the Job budget page.
+// 1. Switching options: upgrades that came FROM the option being built stay with that option; only the upgrades the
+//    user added on the budget lines move to the new option (the switch question lists them, the card and the
+//    Budget total tile show the difference).
+// 2. Stop building: shown disabled with the reason when it can't work; the "can't" popup has a single OK.
+// 3. Small wording: "Gross profit if built", a real "Add selling price" button, Build/Switch words match.
+// No data shape change; totals still come from vTotal / lineTot.
+
+// ---------- which upgrades on a budget line came from the option being built ----------
+// An upgrade came from the option when the option's line (same category and item) has one with the same name and
+// amount. Each option upgrade matches once, so a second copy the user added on the budget counts as theirs.
+function wbBuiltOpt(b){return b&&b.built?dsOf(b).find(x=>x.id===b.built)||null:null;}
+function wbSplit(b,i){const ups=upsOf(i),d=wbBuiltOpt(b);if(!d)return {opt:[],mine:ups.slice()};
+  const pool=(d.items||[]).filter(x=>x.cat===i.cat&&x.name===i.name).flatMap(upsOf).slice(),opt=[],mine=[];
+  ups.forEach(u=>{const k=pool.findIndex(o=>fxuSame(o,u));if(k>=0){pool.splice(k,1);opt.push(u);}else mine.push(u);});
+  return {opt,mine};}
+function wbMine(b,i){return wbSplit(b,i).mine;}
+const wbYes=a=>a.reduce((t,u)=>t+(u&&u.yes?(+u.amt||0):0),0);
+
+// switch: keep the new option's upgrades and add only the ones the user added (no doubles).
+// Called inside dBuild's go(), before b.built changes, so wbBuiltOpt is still the option we leave.
+fxuMergeUps=function(t,i){const b=curBud(),car=structuredClone(wbMine(b,i));
+  return [...upsOf(t).filter(o=>!car.some(c=>fxuSame(c,o))),...car];};
+
+// ---------- the switch question: what moves, what stays, and the new total ----------
+function wbList(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
+function wbPl(n,w){return n+' '+w+(n===1?'':'s');}
+function wbSwitchNote(b,d,L,carry,nI,nP){
+  const prev=wbBuiltOpt(b),mine=[],left=[];
+  L.items.forEach(i=>{const s=wbSplit(b,i);s.mine.forEach(u=>mine.push([i,u]));s.opt.forEach(u=>left.push([i,u]));});
+  // predicted total: the new option, plus the carried upgrades set to Yes that the option does not already have
+  const used=new Set();let add=0;
+  carry.forEach(i=>{const t=d.items.find(x=>!used.has(x)&&x.cat===i.cat&&x.name===i.name);if(t)used.add(t);
+    const me=wbMine(b,i),tu=t?upsOf(t):[];add+=wbYes(me)-wbYes(tu.filter(o=>me.some(c=>fxuSame(c,o))));});
+  const one=([i,u])=>esc(u.name||'(no name)')+' ('+(u.yes?'+':'')+m0(+u.amt||0)+(u.yes?'':', not chosen')+', '+esc(i.name||'(no name)')+')';
+  const nD=carry.filter(i=>i.done).length;
+  const what=[nI?wbPl(nI,'invoice'):'',nP?wbPl(nP,'payment'):'',nD?wbPl(nD,'finished tick'):''].filter(Boolean);
+  let h='';
+  if(what.length)h+=`<p>${wbList(what)} on ${esc(L.label)} move to the matching lines (same category and item).</p>`;
+  if(mine.length)h+=`<p>These upgrades you added will move with you: ${mine.slice(0,8).map(one).join(', ')}${mine.length>8?' and '+(mine.length-8)+' more':''}.</p>`;
+  if(left.length&&prev)h+=`<p>Upgrades that came with ${esc(prev.name)} stay with that option: ${left.slice(0,8).map(one).join(', ')}${left.length>8?' and '+(left.length-8)+' more':''}.</p>`;
+  const T=vTotal(d);
+  h+=`<p class="wb-newtot">New budget total: <b>${m0(T+add)}</b>`+(Math.abs(add)>=0.5?` (${esc(d.name)} ${m0(T)} ${add>0?'+':'−'} ${m0(Math.abs(add))} upgrades you added)`:` (same as the ${esc(d.name)} card)`)+`.</p>`;
+  return h;}
+
+// ---------- difference between the built option's card and the budget ----------
+// Only for the latest version made from the option being built.
+function wbDiff(b){const d=wbBuiltOpt(b);if(!d)return null;const L=b.versions[b.versions.length-1];if(L.design&&L.design!==d.id)return null;
+  const bt=vTotal(L),ot=vTotal(d),diff=bt-ot;if(Math.abs(diff)<0.5)return {d,L,bt,ot,diff:0,ups:0,other:0};
+  const ups=L.items.reduce((t,i)=>t+wbYes(wbMine(b,i)),0);return {d,L,bt,ot,diff,ups,other:diff-ups};}
+function wbDiffText(x){const p=[];
+  if(Math.abs(x.ups)>=0.5)p.push((x.ups>0?'+ ':'− ')+m0(Math.abs(x.ups))+' upgrades you added');
+  if(Math.abs(x.other)>=0.5)p.push((x.other>0?'+ ':'− ')+m0(Math.abs(x.other))+' changes on the budget lines');
+  return p.join(', ');}
+function wbMarkDiff(){const b=curBud();if(!b)return;const x=wbDiff(b);
+  const card=document.querySelector('#v-budget .dcard.win .dinfo');
+  if(card&&x&&x.diff&&!card.querySelector('.wb-diff')){const t=card.querySelector('.t');const s=document.createElement('small');s.className='wb-diff';
+    s.innerHTML=esc(wbDiffText(x))+'. Budget now <b>'+esc(m0(x.bt))+'</b>';(t||card).insertAdjacentElement('afterend',s);}
+  const tile=[...document.querySelectorAll('#v-budget .tiles .tile')].find(e=>/^Budget total \(/.test(((e.querySelector('.lbl')||{}).textContent||'').trim()));
+  if(tile&&x&&x.diff&&!tile.querySelector('.wb-tdiff')){const lab=((tile.querySelector('.lbl')||{}).textContent||'').match(/\(([^)]+)\)/);
+    if(lab&&lab[1]===x.L.label){const s=document.createElement('small');s.className='wb-tdiff';
+      s.textContent=x.d.name+' '+m0(x.ot)+' '+wbDiffText(x);const u=tile.querySelector('.upsub');if(u)u.hidden=true;tile.appendChild(s);}}}
+
+// ---------- Stop building: when it can't work, say why on the card ----------
+function wbBlock(b,id){const d=dsOf(b).find(x=>x.id===id);if(!d||b.built!==id)return null;const L=b.versions[b.versions.length-1];
+  let nI=0,nP=0,nU=0,nD=0,nA=0;
+  L.items.forEach(i=>{const ni=(i.invs||[]).length;nI+=ni;nP+=(i.pays||[]).length;nU+=wbMine(b,i).length;if(i.done)nD++;if(!ni&&(+i.act||0))nA++;});
+  const parts=[nI?wbPl(nI,'invoice'):'',nP?wbPl(nP,'payment'):'',nU?wbPl(nU,'upgrade')+' you added':'',nD?wbPl(nD,'finished line'):'',nA?wbPl(nA,'invoiced amount'):''].filter(Boolean);
+  if(!parts.length)return null;const single=parts.length===1&&/^1 /.test(parts[0]);
+  const other=dsOf(b).length>1?'Use Switch to this option on another option instead.':'Add another build option and switch to it instead.';
+  return {d,text:'Can’t stop: '+wbList(parts)+(single?' is':' are')+' on these lines. '+other};}
+function wbMarkStop(){const b=curBud();if(!b)return;
+  document.querySelectorAll('#v-budget [data-act="b-ds-unbuild"]').forEach(btn=>{const k=wbBlock(b,btn.dataset.d),card=btn.closest('.dcard');
+    const old=card&&card.querySelector('.wb-why');if(old)old.remove();btn.removeAttribute('aria-describedby');btn.classList.remove('wb-off');
+    if(!k||!card)return;const id='wb-why-'+String(btn.dataset.d).replace(/[^\w-]/g,'_');
+    btn.setAttribute('aria-describedby',id);btn.classList.add('wb-off');
+    const p=document.createElement('p');p.className='wb-why';p.id=id;p.textContent=k.text;(btn.parentElement||card).appendChild(p);});}
+
+// one-button message (no Cancel that does the same as OK)
+function wbInfo(title,html){askQ(title,html,'OK',()=>{});const c=document.querySelector('#qmodal [data-act="q-cancel"]');if(c)c.hidden=true;}
+{const _aq=askQ;askQ=function(){const c=document.querySelector('#qmodal [data-act="q-cancel"]');if(c)c.hidden=false;return _aq.apply(this,arguments);};}
+
+if(typeof fxUnbuild==='function'){const wbUnb0=fxUnbuild;
+  fxUnbuild=function(b,id){const k=wbBlock(b,id);
+    if(k){wbInfo('Can’t stop building '+k.d.name,'<p>'+esc(k.text)+'</p><p>Invoices and payments move with you when you switch. The build options stay on the page.</p>');return;}
+    // not blocked: upgrades that came from the option are not "work done" (they stay on the option)
+    const L=b&&b.versions[b.versions.length-1],hid=[];
+    if(L&&b.built===id)L.items.forEach(i=>{if(upsOf(i).length&&!wbMine(b,i).length){hid.push([i,i.ups]);delete i.ups;}});
+    try{return wbUnb0(b,id);}finally{hid.forEach(([i,u])=>{if(!('ups' in i))i.ups=u;});}};}
+
+// ---------- "Add selling price": a real button that opens the option and goes to the field ----------
+function wbSellCell(b,d){
+  if(b.built)return `<span>Gross profit if built <span class="wb-unset">No selling price</span></span>`;
+  return `<span>Gross profit if built <button type="button" class="wb-sell" data-act="wb-sell" data-d="${esc(d.id)}">Add selling price</button></span>`;}
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-act="wb-sell"]');if(!el)return;
+  const b=curBud();if(!b)return;const id=el.dataset.d;bdEdit=id;bdOpen[b.id]=true;renderBudget();
+  const f=document.querySelector('#ded-'+CSS.escape(id)+' input[data-d$=":sell"]');
+  if(f){if(f.scrollIntoView)f.scrollIntoView({block:'center'});f.focus({preventScroll:true});}});
+
+{const _rb=renderBudget;renderBudget=function(){const r=_rb.apply(this,arguments);try{wbMarkStop();wbMarkDiff();}catch(_){}return r;};}
+try{wbMarkStop();wbMarkDiff();}catch(_){}
+try{window.__wbud={split:(bid,iid)=>{const b=store.budgets.find(x=>x.id===bid),L=b.versions[b.versions.length-1],i=L.items.find(x=>x.id===iid);return wbSplit(b,i);},
+  diff:bid=>{const x=wbDiff(store.budgets.find(y=>y.id===bid));return x?{bt:x.bt,ot:x.ot,diff:x.diff,ups:x.ups,other:x.other}:null;},
+  block:(bid)=>{const b=store.budgets.find(y=>y.id===bid);const k=b&&wbBlock(b,b.built);return k?k.text:null;}};}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}

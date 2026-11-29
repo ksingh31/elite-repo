@@ -68,7 +68,7 @@ with sync_playwright() as p:
         ck(money0(sell - lot - T1) in card, f'{tag} card gross return uses the new total')
         ab, base, rate = S(pg, "[+D('Bungalow').above||0,+D('Bungalow').base||0,+D('Bungalow').rate||0]")
         if ab: ck(money0((T1 - base * rate) / ab) in card, f'{tag} per sq ft uses the new total')
-        ed = pg.inner_text('.ded .calc'); ck(('budget ' + money0(T1)) in ed, f'{tag} editor header line uses the new total: {ed!r}')
+        ed = pg.inner_text('.ded .calc'); ck(('this option ' + money0(T1)) in ed, f'{tag} editor header line uses the new total: {ed!r}')
         ck(money2(T1) in pg.inner_text('.ded tfoot'), f'{tag} editor Total row')
         cmp = pg.inner_text('.cmptab tfoot') if w > 640 else pg.inner_text('.cmpm')
         ck(money0(T1) in cmp, f'{tag} compare table total updated')
