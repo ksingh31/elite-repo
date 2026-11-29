@@ -2411,9 +2411,9 @@ html.fxtc-pb #v-tocheck .tc{scroll-margin-top:var(--fxtc-sp,0px)}
 #v-inputs .p2-ver{margin-top:2px}
 /* P5: flag under "Profit after financing" */
 #live .p2-zl{margin:2px 0 6px;font-size:13px;font-weight:700;line-height:1.35;color:var(--red)}
-/* P2: when the panel is taller than the window it scrolls with the page instead of inside itself */
+/* P2: the results panel always scrolls with the page (no inner scroll, not pinned) */
 @media(min-width:901px){#live{align-self:start}
- #live.p2-flow,body:has(#nbar:not([hidden])) #live.p2-flow{position:relative;top:auto;max-height:none;overflow:visible}}
+ #live,#live.p2-flow,body:has(#nbar:not([hidden])) #live{position:relative;top:auto;max-height:none;overflow:visible}}
 /* P11: pinned bar shows the profit after loans: small label above the figure */
 #mlive .p2-mll{display:flex;flex-direction:column;justify-content:center;line-height:1.2;overflow:hidden}
 #mlive .p2-mll .p2-mlt{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

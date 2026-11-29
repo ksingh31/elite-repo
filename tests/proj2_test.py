@@ -86,7 +86,7 @@ with sync_playwright() as p:
         pg = page(w, h)
         m = pg.evaluate("""(()=>{const l=document.querySelector('#live'),cs=getComputedStyle(l);return {pos:cs.position,sh:l.scrollHeight,ch:l.clientHeight,ih:innerHeight,top:parseFloat(cs.top)||16}})()""")
         fits = m['sh'] <= m['ih'] - m['top'] - 16 + 1
-        if fits: ok(m['pos'] == 'sticky', '%dx%d: panel fits, stays sticky (%s)' % (w, h, m))
+        if fits: ok(m['pos'] != 'sticky' and m['sh'] <= m['ch'] + 1, '%dx%d: panel scrolls with the page even when it fits (%s)' % (w, h, m))
         else: ok(m['pos'] != 'sticky' and m['sh'] <= m['ch'] + 1, '%dx%d: panel taller than window scrolls with the page, no inner scroll (%s)' % (w, h, m))
         if w == 1300 and h == 900:
             pg.evaluate("document.querySelector('#live .cmp').scrollIntoView({block:'center'})"); pg.wait_for_timeout(100)
