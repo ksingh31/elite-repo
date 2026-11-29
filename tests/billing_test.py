@@ -297,7 +297,7 @@ with sync_playwright() as p:
     V.locator('[data-act="bil-leave"]').click()
     if dmodal(pg): pg.locator('#d-discard').click()
     pg.evaluate("location.hash='#budget'"); pg.wait_for_timeout(300)
-    if pg.locator('#modal').is_visible(): pg.locator('#modal [data-act="m-save"]').click(); pg.wait_for_timeout(1200)
+    if pg.evaluate('window.__co.isDirty()'): pg.locator('header [data-act="save"]').first.click(); pg.wait_for_timeout(1200)  # wnav: no popup on page change, save as the old popup did
     openUps(pg); pg.wait_for_timeout(200)
     check('In draft invoice' in ' '.join(pg.locator('#v-budget .bil-uphook').all_inner_texts()), 'budget shows In draft invoice')
     pg.locator('#v-budget [data-act="bil-upopen"]').first.click(); pg.wait_for_timeout(300)

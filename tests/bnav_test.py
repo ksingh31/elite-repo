@@ -72,10 +72,9 @@ with sync_playwright() as p:
     pg.wait_for_timeout(300)
     check(pg.evaluate('window.__co.isDirty()'), 'test made an unsaved change')
     pg.click('#bnav .bnav-tabs a[data-bn="vendors"]'); pg.wait_for_timeout(400)
-    check(pg.locator('#modal').is_visible() and pg.evaluate('location.hash') == '#payables', 'unsaved change: sub-tab asks Save / Discard first')
-    pg.click('#modal [data-act="m-cancel"]') if pg.locator('#modal [data-act="m-cancel"]').count() else pg.keyboard.press('Escape')
-    pg.wait_for_timeout(300)
-    check(pg.evaluate('location.hash') == '#payables', 'cancel keeps the page')
+    # wnav: unsaved changes stay on this device, so the sub-tab just goes (no popup) and the changes are kept
+    check(not pg.locator('#modal').is_visible() and pg.evaluate('location.hash') == '#vendors', 'unsaved change: sub-tab goes without a popup')
+    check(pg.evaluate('window.__co.isDirty()') and pg.locator('#nbar').is_visible(), 'unsaved change kept, yellow bar stays')
     pg.close(); c.close()
     # ---- hidden on sub-views ----
     c, pg = newpage(1300, h='#billing')

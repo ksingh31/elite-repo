@@ -2492,6 +2492,20 @@ html.fxtc-pb #v-tocheck .tc{scroll-margin-top:var(--fxtc-sp,0px)}
 .ven-tiles .tile.wm-overt .v,.ven-tiles .tile.wm-overt .lbl{color:var(--red)}
 .hm-tiles .tile .upsub{display:block;font-size:12px;color:var(--mute);margin-top:2px;line-height:1.35}
 .ven-t .wm-neg{color:var(--red)}
+/* ==== MODULE: wnav ==== */
+/* one look for every unsaved-change popup: same width, buttons in one row (Save, Discard, Go back) */
+#tcleave .mbox{max-width:420px}
+#tcleave .ctrl{flex-direction:row;flex-wrap:wrap;align-items:center}
+#tcleave .ctrl button{width:auto}
+#dmodal .ctrl,#tcleave .ctrl,#modal .ctrl,#qmodal .ctrl{display:flex;flex-wrap:wrap;gap:8px}
+#dmodal .ctrl button,#tcleave .ctrl button,#modal .ctrl button,#qmodal .ctrl button{min-height:44px}
+#dmodal .ghost,#tcleave .ghost,#modal .ghost,#qmodal .ghost{color:var(--ink)}
+/* yellow bar: one line of buttons from 1100px wide; the text wraps inside its own space if it must */
+@media screen and (min-width:1100px){ /* "screen": the side-menu media shift (hdr) leaves this one as is: real window width */
+  #nbar.nbar{flex-wrap:nowrap}
+  #nbar.nbar .sp{min-width:0;flex:1 1 auto}
+  #nbar.nbar button{flex:0 0 auto;white-space:nowrap}
+}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -2544,7 +2558,7 @@ html.fxtc-pb #v-tocheck .tc{scroll-margin-top:var(--fxtc-sp,0px)}
 <div class="tcbulk tcv" id="tcbulk" role="region" aria-label="Selected rows"></div>
 <div id="tcdlg" class="modal tcv" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="tcdlgt" id="tcdlgb"></div></div>
 <div id="tcleave" class="modal" hidden><div class="mbox" role="alertdialog" aria-modal="true" aria-labelledby="tclvt" aria-describedby="tclvx"><h2 id="tclvt">Save your answers?</h2><p id="tclvx"></p><p class="lbl" id="tclvy" style="margin-top:-8px"></p>
-  <div class="ctrl"><button class="btn pri" data-act="tc-lvsave" id="tclvsave">Save answers and continue</button><button class="ghost" data-act="tc-lvdiscard" id="tclvdis">Discard and continue</button><button class="ghost" data-act="tc-lvback" id="tclvback">Go back</button></div></div></div>
+  <div class="ctrl"><button class="btn pri" data-act="tc-lvsave" id="tclvsave">Save</button><button class="ghost" data-act="tc-lvdiscard" id="tclvdis">Discard</button><button class="ghost" data-act="tc-lvback" id="tclvback">Go back</button></div></div></div>
 <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
 <div id="qmodal" class="modal" hidden><div class="mbox" role="alertdialog" aria-modal="true" aria-labelledby="qmt"><h2 id="qmt"></h2><div id="qmx"></div>
   <div class="ctrl" style="margin-top:14px"><button class="btn pri" data-act="q-ok" id="qmok">OK</button><button class="ghost" data-act="q-cancel">Cancel</button></div></div></div>
@@ -2573,8 +2587,8 @@ html.fxtc-pb #v-tocheck .tc{scroll-margin-top:var(--fxtc-sp,0px)}
   <div class="ctrl"><button class="btn" data-act="sync-go" id="syncgo">Check for changes</button></div><div id="syncres"></div></div>
   <a class="bkfolder" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/YOUR_BACKUP_FOLDER_ID">Open the backup folder ↗</a><section class="bksec bk-where" id="bkwhere"></section></div></div>
 <div id="dmodal" class="modal" hidden><div class="mbox" role="alertdialog" aria-modal="true" aria-labelledby="dmt"><h2 id="dmt">Discard what you typed?</h2><p id="dmx">You started filling in a form in this window. If you close it now, what you typed there is lost. Changes you already made are kept.</p><div class="ctrl"><button class="btn pri" data-act="d-discard" id="d-discard">Discard and close</button><button class="ghost" data-act="d-undo" id="d-undo" hidden>Undo my changes and close</button><button class="ghost" data-act="d-keep" id="d-keep">Keep editing</button></div></div></div>
-<div id="modal" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle"><h2 id="mtitle">Save or discard your changes first</h2><p id="mtext"></p>
-  <div class="ctrl"><button class="btn pri" data-act="m-save">Save for team</button><button class="ghost" data-act="m-discard">Discard changes</button><button class="ghost" data-act="m-cancel">Cancel</button></div></div></div>
+<div id="modal" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle"><h2 id="mtitle">Save your changes?</h2><p id="mtext"></p>
+  <div class="ctrl"><button class="btn pri" data-act="m-save">Save for team</button><button class="ghost" data-act="m-discard">Discard</button><button class="ghost" data-act="m-cancel">Go back</button></div></div></div>
 <script id="store" type="application/json">{}</script>
 <script type="text/x-elite-app" id="elite-app">
 {
@@ -4361,7 +4375,7 @@ document.addEventListener('click',e=>{const m=e.target;if(m&&m.classList&&m.clas
 function closeConfirm(){$('#cmodal').hidden=true;cfn=null;}
 function guard(fn,o={}){if(dirty&&!restoreMark){let same=false;try{same=JSON.stringify({...store,savedAt:0,cur:0,curBudget:0})===JSON.stringify({...migrate(JSON.parse(PRISTINE)),savedAt:0,cur:0,curBudget:0});}catch(_){}if(same){dirty=false;try{localStorage.removeItem('ec-calc5');}catch(_){}markDirty();}}
   if(!dirty){fn();return;}pending={fn,...o};
-  $('#mtext').textContent=`You have unsaved changes to projects or budgets. Save them for the team or discard them before ${o.what||'moving on'}. Discard undoes everything since the last team save.`;$('#modal').hidden=false;$('#modal [data-act="m-save"]').focus();}
+  $('#mtext').textContent=`You have unsaved changes. Save them for the team or discard them before ${o.what||'moving on'}. Discard undoes everything since the last team save.`;$('#modal').hidden=false;$('#modal [data-act="m-save"]').focus();}
 function closeModal(){$('#modal').hidden=true;}
 function discard(){restoreMark=null;try{localStorage.removeItem('ec-calc5-undo');}catch(_){}const cur=store.cur,cb=store.curBudget;store=migrate(JSON.parse(PRISTINE));if(store.projects.some(x=>x.id===cur))store.cur=cur;if(store.budgets.some(x=>x.id===cb))store.curBudget=cb;bview=null;bcmp=undefined;bdOpen={};bdEdit=null;bdAdd=false;dirty=false;try{localStorage.removeItem('ec-calc5');}catch(_){}buildForm();renderBudget();markDirty();status('Changes discarded.');}
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const id of ['qmodal','chmodal','dmodal','cmodal','modal','comodal','vmodal','tmodal','bkmodal','mvmodal','pmodal']){const el=$('#'+id);if(el&&!el.hidden){if(id==='pmodal'&&pEdit){e.preventDefault();pEditCancel();return;}requestClose(id);return;}}});
@@ -4761,7 +4775,7 @@ function tcGuard(what,fn){if(curView!=='tocheck'||!tcPendingN()){fn();return;}tc
 function tcRenderLeave(){const el=$('#tcleave');if(!el)return;if(!tcS.leave){el.hidden=true;return;}const n=tcPendingN(),busy=tcS.saving.size>0;
   $('#tclvx').innerHTML=`${n} answer${n>1?'s':''} ${n>1?'aren’t':'isn’t'} saved. If you leave, ${n>1?'they’ll':'it’ll'} be discarded.`;
   $('#tclvy').textContent=`Saving marks ${n>1?'them':'it'} as answered in the backup sheet’s To check tab and puts any budget change into the calculator as unsaved changes (Save for team shares them). You were about to ${String(tcS.leave.what||'leave').replace(/^opening/,'open')}.`;
-  const s=$('#tclvsave');s.disabled=busy;s.textContent=busy?'Saving…':'Save answers and continue';$('#tclvdis').disabled=busy;$('#tclvback').disabled=busy;
+  const s=$('#tclvsave');s.disabled=busy;s.textContent=busy?'Saving…':'Save';$('#tclvdis').disabled=busy;$('#tclvback').disabled=busy;
   if(el.hidden){el.hidden=false;s.focus();}}
 // ----- Budget page: banner + chips -----
 function tcBanner(b){if(!b||TC.bid!==b.id||TC.st!=='ok'||!TC.items.length)return '<div id="tcban"></div>';const o=TC.items.filter(tcOpen),n=TC.items.length,r=n-o.length;
@@ -8172,6 +8186,83 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
     if(!L.length)return;pFocusInv=L[0].id;renderPay();const f=$('#pn-inv');if(f)f.focus();}catch(_){}});
 
 try{window.__wm={co:b=>wmCo(b),noName:b=>wmNoName(b),payModel:()=>wmPayAll(),venData:()=>venData(),store:()=>store,resolveBudget:p=>resolveBudget(p),renderHome:()=>renderHome()};}catch(_){}
+/* ==================== MODULE: wnav ==================== */
+// wnav: move between pages freely. Unsaved changes are already kept on this device (draft + yellow bar), so a page
+// change never needs a Save / Discard question. We only ask when something would really be lost: text typed into a
+// form that is not added yet (an open "add" form on the page, or a dialog with typed text).
+// Every unsaved-change popup uses one look (#dmodal) and the words Save (or Save for team) / Discard / Go back.
+
+// ---------- what would be lost if the page changed now ----------
+let wnCoTyped=false;
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.closest&&t.closest('#comodal'))wnCoTyped=true;},true);
+try{const co=$('#comodal');if(co&&window.MutationObserver)new MutationObserver(()=>{if(!co.hidden)return;wnCoTyped=false;}).observe(co,{attributes:true,attributeFilter:['hidden']});}catch(_){}
+const WN_PAGE='#dn-name,#bnewcat,#nt-input';
+function wnOpen(id){const el=document.getElementById(id);return !!(el&&!el.hidden);}
+function wnCoHasText(){return [...document.querySelectorAll('#cobody input:not([type=checkbox]):not([type=radio]):not([type=date]):not([type=hidden]),#cobody textarea')].some(x=>String(x.value||'').trim()!=='');}
+function wnLost(){
+  try{if(wnOpen('pmodal')&&payPending())return {dlg:'pmodal'};}catch(_){}
+  try{if(wnOpen('tmodal')&&typesPending())return {dlg:'tmodal'};}catch(_){}
+  try{if(wnOpen('vmodal')&&verPending())return {dlg:'vmodal'};}catch(_){}
+  if(wnOpen('comodal')&&wnCoTyped&&wnCoHasText())return {dlg:'comodal'};
+  const v=document.querySelector('.view.on');
+  if(v&&[...v.querySelectorAll(WN_PAGE)].some(x=>String(x.value||'').trim()!==''))return {page:true};
+  return null;}
+function wnCloseDlg(id){try{
+  if(id==='pmodal'){pSnap=null;closePay();}
+  else if(id==='tmodal'){$('#tmodal').hidden=true;tSnap=null;try{sessionStorage.removeItem(T_RE);}catch(_){}renderBudget();}
+  else if(id==='vmodal')$('#vmodal').hidden=true;
+  else if(id==='comodal')coClose();}catch(e){console.error(e);}}
+// run fn now, or first ask when typed text would be lost
+function wnLeave(fn){const L=wnLost();if(!L){fn();return;}
+  wnAsk({title:'Discard what you typed?',text:L.page?'You typed in a form on this page that is not added yet. If you leave now, what you typed is lost. Your other changes are kept.':'You typed in a form in this window that is not added yet. If you leave now, what you typed is lost. Your other changes are kept.',
+    onDiscard:()=>{if(L.dlg)wnCloseDlg(L.dlg);fn();}});}
+
+// ---------- the one unsaved-change popup ----------
+// Save mode: [Save] [Discard] [Go back]  (#d-discard runs onSave, #d-undo runs onDiscard: the ids keep their old meaning
+// "close and keep" / "undo", so every existing caller works unchanged). Typed mode: [Discard] [Go back].
+function wnAsk(o){const sv=$('#d-discard'),un=$('#d-undo'),bk=$('#d-keep');
+  $('#dmt').textContent=o.title;$('#dmx').textContent=o.text;
+  if(o.save){dFn=o.onSave||null;dUndo=o.onDiscard||null;sv.textContent=o.save;sv.className='btn pri';un.textContent='Discard';un.hidden=false;}
+  else{dFn=o.onDiscard||null;dUndo=null;sv.textContent='Discard';sv.className='ghost';un.hidden=true;}
+  bk.textContent='Go back';$('#dmodal').hidden=false;try{bk.focus();}catch(_){}}
+askDiscard=function(fn,undo){
+  if(undo)wnAsk({title:'Keep your changes?',text:'You changed things in this window. Save keeps them on this device as unsaved changes until someone clicks Save for team. Discard undoes them.'+(typedAny()?' Anything typed in an unfinished form is dropped either way.':''),save:'Save',onSave:fn,onDiscard:undo});
+  else wnAsk({title:'Discard what you typed?',text:'You started filling in a form in this window. If you close it now, what you typed there is lost. Changes you already made are kept.',onDiscard:fn});};
+// "Discard" on the yellow bar: the shared question window (#qmodal), laid out the same way: Save for team / Discard / Go back
+const wnAskQ0=askQ;
+askQ=function(){const r=wnAskQ0.apply(this,arguments);const s=$('#wn-qsave');if(s)s.hidden=true;$('#qmok').className='btn pri';
+  const c=$('#qmodal [data-act="q-cancel"]');if(c)c.textContent='Cancel';return r;};
+askDiscardAll=function(){const n=curDiff().list.length;
+  wnAskQ0('Discard your unsaved changes?','<p>Discard throws away '+(n||'all')+' unsaved change'+(n===1?'':'s')+' and goes back to the last team save. It can’t be undone.</p>','Discard',()=>{discard();});
+  const ok=$('#qmok');let s=$('#wn-qsave');
+  if(!s){s=document.createElement('button');s.type='button';s.id='wn-qsave';s.className='btn pri';s.textContent='Save for team';ok.parentNode.insertBefore(s,ok);
+    s.addEventListener('click',()=>{$('#qmodal').hidden=true;qFn=null;saveTeam();});}
+  s.hidden=false;ok.className='ghost';const c=$('#qmodal [data-act="q-cancel"]');if(c)c.textContent='Go back';try{s.focus();}catch(_){}};
+
+// ---------- page changes: no popup unless typed text would be lost ----------
+guard=function(fn){wnLeave(fn);};
+const wnRoute0=route;
+route=function(){const v=viewOf((location.hash||'#home').slice(1));
+  if(curView&&v!==curView&&!navOK&&!(curView==='tocheck'&&tcPendingN())){
+    if(!wnLost())navOK=true;
+    else{try{history.replaceState(null,'','#'+curView);}catch(_){}wnLeave(()=>{navOK=true;if(location.hash==='#'+v)wnRoute0();else location.hash=v;});return;}}
+  return wnRoute0.apply(this,arguments);};
+
+// ---------- Esc on an open suggestion list (vendor names etc.) only closes the list ----------
+// The browser closes a datalist's list on Esc; the first Esc after typing in such a field stops there.
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('input[list]'))t._wnEsc=true;},true);
+window.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const t=e.target;
+  if(t&&t.matches&&t.matches('input[list]')&&t._wnEsc){t._wnEsc=false;e.stopImmediatePropagation();}},true);
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.matches&&t.matches('input[list]'))t._wnEsc=false;},true);
+
+// ---------- yellow bar: shorter text so the buttons stay on one line ----------
+const wnNbar0=renderNbar;
+renderNbar=function(){const r=wnNbar0.apply(this,arguments);try{const el=$('#nbar'),sp=el&&!el.hidden&&el.querySelector('.sp'),b=sp&&sp.querySelector('b');
+  if(b&&!restoreMark&&/^\d+ unsaved change/.test(b.textContent)&&!sp.dataset.wn){const n=parseInt(b.textContent,10),at=/ from (.+?), kept on this device/.exec(sp.textContent);
+    sp.innerHTML='<b title="'+(at?'Changes from '+esc(at[1])+'. ':'')+'Counts each thing that is different from the last team save. Changing the same thing again does not add to the count.">'+esc(b.textContent)+'</b>, kept on this device. Only you see '+(n>1?'them':'it')+' until you save.';
+    sp.dataset.wn='1';}}catch(e){console.error(e);}return r;};
+try{renderNbar();}catch(_){}
+try{window.__wn={lost:wnLost,ask:wnAsk,askDiscard:(f,u)=>askDiscard(f,u)};}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}

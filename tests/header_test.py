@@ -1,6 +1,5 @@
 from playwright.sync_api import sync_playwright
-import os
-INIT=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'mock_init.js')).read()
+INIT=open('/home/claude/elite-repo/tests/mock_init.js').read()
 ok=0;bad=[]
 def ck(c,n):
     global ok
@@ -11,7 +10,7 @@ with sync_playwright() as p:
   for w,dark in ((1300,0),(768,1),(390,0),(375,1)):
     T=f'{w}{"d" if dark else "l"} '
     pg=b.new_page(viewport={'width':w,'height':800},color_scheme='dark' if dark else 'light');pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:m.type=='error' and errs.append(m.text));pg.add_init_script(INIT)
-    pg.goto('file://'+os.path.abspath(os.environ.get('APP_HTML','/home/claude/w30/out/ALL-test.html'))+'#home');pg.wait_for_timeout(900)
+    pg.goto('file:///home/claude/w30/out/ALL-test.html#home');pg.wait_for_timeout(900)
     H=lambda:pg.evaluate("location.hash");HS=lambda:pg.evaluate('document.documentElement.scrollWidth>innerWidth')
     vis=lambda:pg.evaluate("[...document.querySelectorAll('.tabs a')].filter(a=>a.offsetParent).map(a=>a.getAttribute('href')).join(',')")
     ck(pg.locator('.top.h2').count()==1,T+'new header built')
@@ -104,14 +103,12 @@ with sync_playwright() as p:
     # unsaved: state pill, save
     go('project');pg.click('.tabs a[href="#inputs"]');pg.wait_for_timeout(300);i=pg.locator('input[data-p="sell"]');i.fill('2,555,000');i.press('Tab');pg.wait_for_timeout(300)
     ck('dirty' in pg.get_attribute('#savestate','class'),T+'state pill shows unsaved');pg.click('#savestate');pg.wait_for_timeout(200);ck(pg.locator('#chmodal').is_visible(),T+'pill opens changes');pg.click('#chmodal [data-act=ch-close]')
-    go('costs');ck(pg.locator('.modal:not([hidden])').count()>=1 and H()=='#inputs',T+'leaving with unsaved asks first');ck(any(x in pg.inner_text('.modal:not([hidden])') for x in ('opening the Job budget','opening Invoice review')),T+'unsaved question uses the new page name')
-    print(T,'guard text:',pg.inner_text('.modal:not([hidden])')[:160].replace('\n',' / '))
-    lab=pg.evaluate("[...document.querySelectorAll('.modal:not([hidden]) button')].map(b=>b.textContent.trim())");print(T,'guard buttons',lab)
-    pg.evaluate("(()=>{const B=[...document.querySelectorAll('.modal:not([hidden]) button')];(B.find(b=>/back|stay|cancel|keep editing/i.test(b.textContent))||B[B.length-1]).click()})()");pg.wait_for_timeout(200)
+    # wnav: unsaved changes stay on this device, so changing page goes straight through (no popup), changes kept
+    go('costs');ck(pg.locator('.modal:not([hidden])').count()==0 and H()!='#inputs',T+'leaving with unsaved goes without a popup '+H());ck('dirty' in pg.get_attribute('#savestate','class'),T+'changes kept after leaving')
     pg.click('header [data-act=save]');pg.wait_for_timeout(900);ck('clean' in pg.get_attribute('#savestate','class'),T+'Save for team saves')
     ck(pg.evaluate("Math.min(...[...document.querySelectorAll('header.top a,header.top button,header.top select,header.top label.btn')].filter(e=>e.offsetParent).map(e=>Math.round(e.getBoundingClientRect().height)))")>=44,T+'taps >=44');ck(not HS(),T+'no hscroll end')
     # the band that says what you are working on: picker is the main control, the four actions stay clickable
-    pg.click('.tabs a[href="#inputs"]');pg.wait_for_timeout(300)
+    go('project');pg.click('.tabs a[href="#inputs"]');pg.wait_for_timeout(300)
     ck(pg.evaluate("(()=>{const s=getComputedStyle(document.querySelector('#proj')),b=getComputedStyle(document.querySelector('#projbar'));return parseFloat(s.fontSize)>=17&&+s.fontWeight>=700&&parseFloat(s.borderTopWidth)>=2&&parseFloat(b.borderLeftWidth)===4&&b.backgroundColor!=='rgba(0, 0, 0, 0)'})()"),T+'project band: big bold picker, accent')
     ck(pg.evaluate("['rename','new','dup','del'].every(a=>{const e=document.querySelector('#projbar [data-act='+a+']'),b=e.getBoundingClientRect();return e.offsetParent&&b.height>=44&&document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)===e})"),T+'project actions visible, >=44, clickable')
     pg.click('#projbar [data-act=rename]');pg.wait_for_timeout(200);ck(pg.locator('#ren').is_visible(),T+'Rename project still works');pg.keyboard.press('Escape');pg.wait_for_timeout(200)

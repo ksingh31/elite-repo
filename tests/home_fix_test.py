@@ -78,6 +78,9 @@ with sync_playwright() as p:
         chk(f'{t} form taps >= 44px', pg.evaluate("[...document.querySelectorAll('.hm-add button,.hm-add .in')].filter(b=>b.offsetParent&&b.getBoundingClientRect().height<43.5).length") == 0)
         chk(f'{t} no horizontal scroll with form open', not pg.evaluate('document.documentElement.scrollWidth>innerWidth'))
         pg.fill('#hm-vendor', 'X'); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+        # wnav: the first Esc after typing in the vendor field only closes its suggestion list
+        chk(f'{t} first Esc in vendor field only closes the suggestions', pg.evaluate("document.querySelector('#dmodal').hidden") and pg.locator('#comodal').is_visible())
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
         chk(f'{t} Esc with typed text asks first', pg.evaluate("!document.querySelector('#dmodal').hidden"))
         pg.close()
     # phone 390x800: Save reachable without scrolling the dialog
