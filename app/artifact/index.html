@@ -1240,7 +1240,7 @@ label:has(>input[type=checkbox]){cursor:default;pointer-events:auto}label:has(>i
 /* Payables page (#v-payables) and its dialogs (#comodal .pay-dlg) */
 #v-payables,.pay-dlg{--pay-due-bd:light-dark(#f1c796,#6b4a17);--pay-pur-bd:light-dark(#cfc3f5,#4a3a7a);--pay-red-bd:light-dark(#f3bcb7,#6b2a2a);--pay-chgbg:light-dark(#fff1d6,#3d2c0c);--pay-chgfg:light-dark(#7a4b00,#ffd27a)}
 #v-payables .num,.pay-dlg .num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.pay-tiles{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pay-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
 .pay-tiles .tile .upsub{display:block;font-size:12px;color:var(--mute);margin-top:2px;line-height:1.35}
 .pay-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pay-linkb{background:none;border:0;padding:0 2px;color:var(--teal);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:2px;min-height:36px;display:inline-flex;align-items:center;font-size:inherit}
@@ -1381,7 +1381,6 @@ table.pay-it{width:100%;border-collapse:separate;border-spacing:0;font-size:14px
 .pay-mf{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--line);margin:14px -22px -22px;padding:12px 22px 16px;position:sticky;bottom:-22px;background:var(--card);z-index:2}
 .pay-mf .btn.pri{color:#06231f}.pay-mf .btn:disabled{opacity:.5;cursor:not-allowed}
 .pay-dlg.pay-sm{max-width:460px}
-@media(max-width:1180px){.pay-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1040px){
   .pay-colh,.pay-vtog{grid-template-columns:28px minmax(0,1fr) 62px 96px 140px;gap:0 10px}
   .pay-colh{padding-right:156px}.pay-vact{width:130px}.pay-vact .ghost{padding:0 8px;font-size:14px}
@@ -1405,7 +1404,7 @@ table.pay-it{width:100%;border-collapse:separate;border-spacing:0;font-size:14px
 }
 @media(max-width:760px){
   .pay-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
-  .pay-tiles .tile:last-child{grid-column:1/-1}
+  .pay-tiles .tile:first-child{grid-column:1/-1}
   .pay-tiles .tile{padding:10px 12px}
   .pay-flt{padding:10px 12px;margin-bottom:12px}
   .pay-flt .pay-fbud,.pay-flt .pay-dl,.pay-flt .pay-fl2{display:none!important}
@@ -1414,12 +1413,12 @@ table.pay-it{width:100%;border-collapse:separate;border-spacing:0;font-size:14px
   .pay-flt .pay-fq{flex:1 1 0}
   .pay-fmore{display:inline-flex!important}
   .pay-grp{width:100%}
-  .pay-look{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 12px;padding:0 12px;scrollbar-width:none}
-  .pay-look::-webkit-scrollbar{display:none}.pay-lk{flex:none}.pay-look .pay-gl{flex:none;white-space:nowrap}
-  .pay-lbar{padding:8px 12px;gap:0 12px}
-  .pay-lbar .sub{font-size:12.5px;flex:1 1 100%;order:5}
-  .pay-lbar .pay-seg button{padding:0 8px;font-size:13.5px}
-  .pay-lbar .sp{display:none}.pay-lbar .pay-seg{margin-left:auto}.pay-lbar b{font-size:16px}
+  .pay-look .pay-gl{flex:1 1 100%}
+  .pay-lbar{padding:6px 10px 6px 12px;gap:0 8px;flex-wrap:nowrap}
+  .pay-lbar .sub{display:none}
+  .pay-lbar .pay-lt{min-width:0;font-size:13.5px}
+  .pay-lbar .pay-seg button{padding:0 8px;font-size:13.5px;white-space:nowrap}
+  .pay-lbar .sp{display:none}.pay-lbar .pay-seg{margin-left:auto;flex:none}.pay-lbar b{font-size:16px}
   .pay-colh{display:none}
   .pay-vrow{display:block;padding:0 12px}
   .pay-vtog{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:2px 8px;padding:12px 0;width:100%;align-items:start}
@@ -1461,6 +1460,41 @@ table.pay-it{width:100%;border-collapse:separate;border-spacing:0;font-size:14px
 .pay-stbox.s-over{border-left-color:var(--red)}.pay-stbox.s-owed{border-left-color:#e0a100}.pay-stbox.s-ok{border-left-color:var(--teal)}
 .pay-stbox .nums{font-variant-numeric:tabular-nums}
 @media(max-width:900px){.pay-srow{grid-template-columns:1fr 1fr}.pay-srow .w,.pay-srow .sx,.pay-srow .ghost{grid-column:1/-1}.pay-srow .n{text-align:left}}
+
+/* fix pass: long pills and notes wrap (no sideways scroll on phones) */
+.pay-pill{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.pay-it .pay-pill,.pay-vowed .pay-pill{white-space:nowrap}
+.pay-pill.pay-pwrap{display:inline;padding:1px 8px;line-height:1.7;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pay-ulist li>span{min-width:0;overflow-wrap:anywhere}
+.pay-flag .tx{overflow-wrap:anywhere}
+.pay-flag .ghost{white-space:normal!important;text-align:center}
+/* list bar: the counts and the "why it differs" line sit under the bar, outside the sticky part */
+.pay-lt{white-space:nowrap}
+.pay-lnote{display:none;flex-direction:column;gap:2px;padding:8px 16px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+.pay-lnote.d{display:flex}.pay-lnote .pay-lsub{display:none}
+.pay-ldiff{color:var(--ink)}
+/* company payments: this month's total in the card heading */
+.pay-comon{display:inline-block;font-size:15px;font-weight:600;color:var(--ink);margin-left:6px}
+.pay-comon b{font-weight:800}.pay-comon .s{color:var(--mute);font-weight:500;font-size:13.5px}
+/* record payment: suggested amount helper */
+.pay-sug{display:block;margin-top:4px;line-height:1.35;color:var(--ink)}
+/* phones: actions at the top of an opened vendor */
+.pay-vtop{margin:10px 0 2px}
+@media(max-width:767px){
+  .pay-look{flex-wrap:wrap;overflow:visible;margin:0 0 12px;padding:0}
+  .pay-lk{flex:0 1 auto;white-space:normal}
+  .pay-lt{flex:0 1 auto}
+  .pay-lbar .pay-seg button{padding:0 8px;text-transform:capitalize}
+  .pay-lbar{gap:0 6px;padding:6px 8px 6px 10px}.pay-lbar .pay-by{display:none}
+  /* vendor row: pills get the full width under the name, so they do not squeeze into a narrow column */
+  .pay-vtog .pay-c-n{display:contents}
+  .pay-vtog .pay-vn{grid-column:2;grid-row:1}.pay-vtog .pay-vmeta{grid-column:2;grid-row:2}
+  .pay-vtog .pay-vowed{grid-row:1/3}
+  .pay-vtog .pay-vpills{grid-column:2/4;grid-row:3}
+  .pay-comon{display:block;margin:4px 0 0}
+  .pay-lnote{display:flex;padding:8px 12px}.pay-lnote .pay-lsub{display:block}
+}
+@media(max-width:400px){.pay-lbar .pay-lt{font-size:13px}.pay-lbar b{font-size:15.5px}}
 /* ==== MODULE: vendors ==== */
 /* Vendors directory (agent "vendors"); uses the app's own variables so light + dark both work */
 #v-vendors .ven-owed,.ven-owed{color:var(--tc-up);font-weight:700}
@@ -1722,9 +1756,6 @@ details.ven-d>.bd{padding:0 16px 14px}
 /* list */
 .bil-pagehead{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
 .bil-right{display:flex;gap:8px;flex-wrap:wrap}
-.bil-nextno{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--card);cursor:pointer;white-space:nowrap}
-.bil-nextno b{color:var(--ink);font-variant-numeric:tabular-nums;font-size:14px}
-.bil-nextno:hover{border-color:var(--teal)}
 .bil-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
 .bil-tile{border:1px solid transparent;text-align:left;cursor:pointer;display:block;width:100%;font:inherit;color:var(--ink);container-type:inline-size}
 .bil-tile:hover,.bil-tile[aria-pressed=true]{border-color:var(--teal)}
@@ -1915,7 +1946,7 @@ body:has(#v-billing.on .bil-actbar):not(:has(#comodal:not([hidden]) .bil-m)) .to
 @media(max-width:1000px){.bil-dgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.bil .linkbtn,.bil-m .linkbtn{padding:12px 0;margin:-12px 0;min-height:44px}.bil-tl .linkbtn{display:inline-block}.bil .ghost.bil-sm,.bil-m .ghost.bil-sm,.bil-uphook .ghost.bil-sm{min-height:44px}table.bil-itab{display:none}.bil-icards{display:block}.bil-tiles,.bil-dtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.bil-g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bil-g3>:first-child{grid-column:1/-1}}
 @media(max-width:640px){
- .bil-right{width:100%;display:flex;flex-direction:column-reverse;gap:8px}.bil-right>*{width:100%}.bil-nextno{justify-content:center}
+ .bil-right{width:100%;display:flex;flex-direction:column-reverse;gap:8px}.bil-right>*{width:100%}
  .bil-srch{max-width:none;flex-basis:100%;margin-left:0}
  .bil-flt{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px 12px;padding:0 14px 2px;scrollbar-width:none}.bil-flt::-webkit-scrollbar{display:none}.bil-chip{flex:none}
  .bil-listcard .bil-flt{flex-wrap:wrap;margin:0 0 12px;padding:0}
@@ -1953,6 +1984,37 @@ body:has(#v-billing.on .bil-actbar):not(:has(#comodal:not([hidden]) .bil-m)) .to
 .bil-filebtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .bil-filebtn:focus-within{outline:2px solid var(--teal);outline-offset:2px}
 .bil-note.bil-err{color:var(--bad,#b42318);font-weight:600}
+/* ---- display fixes: settings button, next number line, first-time steps, More menu, short phone labels ---- */
+.bil-nxline{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.bil-nxline b{color:var(--ink);font-weight:700}
+.bil .ghost.bil-setbtn{gap:8px}
+.bil-gear{flex:none;color:var(--teal)}
+.bil-first{padding:18px 20px}
+.bil-firststeps{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:14px}
+.bil-firststeps li{display:flex;gap:4px;align-items:flex-start}
+.bil-firststeps li .bil-step{margin-top:1px;flex:none}
+.bil-firststeps li>div{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;min-width:0}
+.bil-firststeps p{margin:0;font-size:15px}
+.bil-done{color:var(--bil-okfg);font-weight:700;white-space:nowrap}
+.bil-caret{font-size:12px}
+.bil-morepop{margin:10px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--alt);padding:4px 14px}
+.bil-morepop[hidden]{display:none}
+.bil-mi{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:10px 0}
+.bil-mi+.bil-mi{border-top:1px solid var(--line)}
+.bil-mi p{margin:0;flex:1 1 240px;font-size:13.5px;color:var(--mute)}
+.bil-mi .ghost{background:var(--card);flex:none}
+.bil-ls{display:none}
+details.bil-moredet{margin-top:6px}
+details.bil-moredet summary{min-height:44px;display:inline-flex;align-items:center;color:var(--teal);font-weight:600;cursor:pointer}
+details.bil-moredet .bil-note{margin-top:0}
+@media(max-width:640px){.bil .ghost.bil-setbtn{justify-content:center}.bil-acts .ghost.bil-morebtn{flex:1 1 calc(50% - 4px)}.bil-mi .ghost{flex:1 1 100%}}
+@media(max-width:559.98px){.bil-actbar .bil-lf{display:none}.bil-actbar .bil-ls{display:inline}.bil-actbar .ghost{white-space:nowrap}}
+.bil-tile .v.bil-vs{white-space:normal}
+.bil-actbar .bil-grow{flex:1 1 160px;min-width:0}
+@media(max-width:900px){.bil-actbar .bil-grow{display:none}}
+.bil .bil-first .ghost.bil-sm{min-height:44px}
+/* the header back/forward box (z-index 19) showed through full-screen Billing dialogs on phones */
+body:has(#comodal:not([hidden]) .bil-m) #nhbox{z-index:auto}
 /* ==== MODULE: backup ==== */
 #bkmodal a.bkfolder{display:none}
 #bkmodal .bk-where h3{margin:0 0 8px;font-size:16px}
@@ -2166,6 +2228,79 @@ body.h2 .fd.open{left:auto;right:max(2.5vw,16px);top:62px;bottom:auto;z-index:26
 }
 /* project length figure keeps its own width so it stays inside its box */
 @media screen and (min-width:1100px){body.h2 #form .calc b{flex:none}}
+
+/* back / forward sit under open windows */
+.nh{z-index:6}
+body:has(.modal:not([hidden])) .hbar .nh{visibility:hidden}
+.thsw button{user-select:none;-webkit-user-select:none}
+/* ==== MODULE: fixcore ==== */
+/* $0 build cost warning */
+.fxc-zero{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;border:1px solid var(--pay-due-bd,#e9c48f);background:var(--tc-duebg,#fff4e5);color:var(--ink);border-left:5px solid #b45309;border-radius:10px;padding:12px 14px;margin:0 0 14px;font-size:14.5px;line-height:1.4}
+:root[data-theme=dark] .fxc-zero{border-left-color:#ffc27a}
+.fxc-zero .fxc-ztx{flex:1 1 260px;min-width:0}
+.fxc-zero .fxc-zbtn{min-height:44px;flex:none;white-space:normal;text-align:center;background:var(--card);color:var(--ink);border:1px solid var(--ink);border-radius:8px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.fxc-zero .fxc-zbtn:hover{background:var(--alt)}
+#live>.fxc-zero{flex-direction:column;align-items:stretch}#live>.fxc-zero .fxc-ztx{flex:none}
+@media print{.fxc-zero{display:none!important}}
+
+/* invoices and payments window: note at the top */
+.fxc-pnote{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;border:1px solid var(--pay-due-bd,#e9c48f);background:var(--tc-duebg,#fff4e5);color:var(--ink);border-radius:10px;padding:10px 14px;margin:10px 0 4px;font-size:14px;line-height:1.4}
+.fxc-pnote>div{flex:1 1 260px;min-width:0}
+.fxc-pnote .fxc-pgo{min-height:44px;padding:6px 4px;flex:none;color:var(--ink);font-weight:700;text-decoration:underline}
+
+/* Job budget: open icon on the invoiced / paid buttons */
+.btable .actbtn[title^="Open invoices"],.btable .paybtn[title^="Open invoices"]{position:relative}
+.btable .actbtn[title^="Open invoices"]::after,.btable .paybtn[title^="Open invoices"]::after{content:"";position:absolute;left:9px;bottom:9px;width:13px;height:13px;background:currentColor;opacity:.75;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* Job budget: tiles in three labelled groups */
+#v-budget>.tiles.fxc-tgs{display:flex;flex-direction:column;gap:14px;grid-template-columns:none}
+.fxc-tg{min-width:0}
+.fxc-tgh{margin:0 0 6px;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.fxc-tgt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+@media(min-width:900px){.fxc-tgt{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.fxc-tgt>.tile:last-child:nth-child(odd){grid-column:1/-1}}
+.fxc-tg .pjnote.fxc-tgnote{margin:10px 0 0}
+.fxc-tgt>.tile.warn{margin-top:0;padding:14px 16px}
+
+/* phone: compact pinned summary on Inputs */
+.fxc-mlrow{display:none}
+@media(max-width:900px){
+ #mlive .fxc-mlrow{display:flex;align-items:center;gap:8px;min-height:48px;padding:2px 4px 2px 14px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:12px 12px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.12)}
+ #mlive .fxc-mll{flex:1 1 auto;min-width:0;font-size:14px;color:var(--mute);white-space:nowrap}
+ #mlive .fxc-mll b{font-size:17px;color:var(--teal);font-variant-numeric:tabular-nums;margin-left:4px}#mlive .fxc-mll b.neg{color:var(--red)}
+ #mlive .fxc-mlx{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:44px;min-width:44px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--teal);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+ #mlive:not(.fxc-open)>.hm-gbar,#mlive:not(.fxc-open)>.mlbtn{display:none!important}
+ #mlive.fxc-open>.hm-gbar{margin:0;border-radius:0;border-top:0}
+ #mlive.fxc-open>.mlbtn{border-radius:0;border-top:1px solid var(--line);box-shadow:none}
+ #v-inputs.on{padding-bottom:var(--fxc-mlh,0px)}
+ html:has(#v-inputs.on){scroll-padding-bottom:calc(var(--fxc-mlh,0px) + 12px)}
+}
+
+/* toasts: above an open dialog, at the top of the screen on phones, at most two */
+@media(max-width:767.98px){
+ body.fxc-mopen .toasts{top:8px;bottom:auto;margin-bottom:0!important}
+ body.fxc-mopen .toasts .toast:nth-last-child(n+3){display:none}
+}
+
+/* budget picker on Inputs: room for "Longmoor Budget · 3 build options" on small phones */
+@media(max-width:420px){#v-inputs .bcpanel{padding-left:12px;padding-right:12px}#v-inputs .bcpanel .in:has(>select[data-bl]){padding-left:8px;padding-right:8px}}
+/* ==== MODULE: fixtc ==== */
+/* fixtc: Invoice review display fixes */
+#v-tocheck .fxtc-steps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--ink);font-size:14.5px}
+#v-tocheck .fxtc-steps li{display:flex;align-items:center;gap:8px;min-width:0}
+#v-tocheck .fxtc-steps .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--tealbg);color:var(--ink);border:1px solid var(--teal);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+#v-tocheck .sumgrid.fxtc-tiles{grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px}
+#v-tocheck .fxtc-more{margin:8px 0 0;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+#v-tocheck .tc-empty.fxtc-none p{margin:0;color:var(--ink);font-size:15.5px;max-width:560px;margin-inline:auto}
+#v-tocheck .fxtc-tech{margin:8px auto 0;font-size:13px;display:block;max-width:100%}
+#v-tocheck .fxtc-tech summary{cursor:pointer;line-height:44px;color:var(--ink)}
+#v-tocheck .fxtc-tech span{display:block;overflow-wrap:anywhere;color:var(--mute)}
+/* sticky "not saved" bar: nothing hides under it */
+html{scroll-padding-top:var(--fxtc-sp,0px);scroll-padding-bottom:var(--fxtc-bot,0px)}
+html.fxtc-pb #v-tocheck .filters{position:sticky;top:var(--fxtc-top,0px);z-index:7;background:var(--bg);margin-inline:-6px;padding:8px 6px;box-shadow:0 6px 8px -8px rgba(0,0,0,.25)}
+html.fxtc-pb #v-tocheck .tc{scroll-margin-top:var(--fxtc-sp,0px)}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -2202,7 +2337,7 @@ body.h2 .fd.open{left:auto;right:max(2.5vw,16px);top:62px;bottom:auto;z-index:26
 </header>
 <div id="busy" class="busy" hidden role="alertdialog" aria-modal="true" aria-live="assertive"><div class="busybox"><span class="spin" aria-hidden="true"></span><div><b id="busyt">Saving for the team…</b><small id="busys">Please wait. Don’t close or refresh this page.</small></div></div></div>
 <div id="nbar" class="nbar" hidden role="region" aria-label="Unsaved changes"></div>
-<div id="tcpbar" class="tcpbar tcv" hidden role="region" aria-label="Unsaved resolutions"></div>
+<div id="tcpbar" class="tcpbar tcv" hidden role="region" aria-label="Unsaved answers"></div>
 <main>
   <section class="view" id="v-inputs"><div class="grid"><div id="form"></div><div id="mlive" class="mlive" role="region" aria-label="Results summary"></div><aside class="live card" id="live" aria-live="polite"></aside></div></section>
   <section class="view" id="v-builder"></section>
@@ -2217,8 +2352,8 @@ body.h2 .fd.open{left:auto;right:max(2.5vw,16px);top:62px;bottom:auto;z-index:26
 </main>
 <div class="tcbulk tcv" id="tcbulk" role="region" aria-label="Selected rows"></div>
 <div id="tcdlg" class="modal tcv" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="tcdlgt" id="tcdlgb"></div></div>
-<div id="tcleave" class="modal" hidden><div class="mbox" role="alertdialog" aria-modal="true" aria-labelledby="tclvt" aria-describedby="tclvx"><h2 id="tclvt">Save your resolutions?</h2><p id="tclvx"></p><p class="lbl" id="tclvy" style="margin-top:-8px"></p>
-  <div class="ctrl"><button class="btn pri" data-act="tc-lvsave" id="tclvsave">Save all and continue</button><button class="ghost" data-act="tc-lvdiscard" id="tclvdis">Discard and continue</button><button class="ghost" data-act="tc-lvback" id="tclvback">Go back</button></div></div></div>
+<div id="tcleave" class="modal" hidden><div class="mbox" role="alertdialog" aria-modal="true" aria-labelledby="tclvt" aria-describedby="tclvx"><h2 id="tclvt">Save your answers?</h2><p id="tclvx"></p><p class="lbl" id="tclvy" style="margin-top:-8px"></p>
+  <div class="ctrl"><button class="btn pri" data-act="tc-lvsave" id="tclvsave">Save answers and continue</button><button class="ghost" data-act="tc-lvdiscard" id="tclvdis">Discard and continue</button><button class="ghost" data-act="tc-lvback" id="tclvback">Go back</button></div></div></div>
 <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
 <div id="qmodal" class="modal" hidden><div class="mbox" role="alertdialog" aria-modal="true" aria-labelledby="qmt"><h2 id="qmt"></h2><div id="qmx"></div>
   <div class="ctrl" style="margin-top:14px"><button class="btn pri" data-act="q-ok" id="qmok">OK</button><button class="ghost" data-act="q-cancel">Cancel</button></div></div></div>
@@ -2832,11 +2967,11 @@ function dCard(b){const ds=dsOf(b),L=b.versions[b.versions.length-1];
   const bd=ds.find(d=>d.id===b.built),open=b.id in bdOpen?bdOpen[b.id]:true;
   const tots=ds.map(vTotal),low=Math.min(...tots),lowN=tots.filter(t=>Math.abs(t-low)<0.005).length;
   const head=`<div class="ctrl vhead"><h2 style="margin:0">Build options</h2><div class="ctrl vacts">${open?'<button type="button" class="ghost" data-act="b-ds-addopen">+ Add build option</button>':''}<button type="button" class="ghost" data-act="b-ds-toggle" aria-expanded="${open}">${open?'Hide build options':'Show build options ('+ds.length+')'}</button></div></div>`;
-  const lead=bd?`<p class="lead"><b>Building: ${esc(bd.name)}.</b>${ds.length>1?' You can still switch: your invoices and payments carry over.':''}</p>`
+  const lead=bd?`<p class="lead"><b>You are building ${esc(bd.name)}.</b> Its lines are now the budget below: change amounts, add upgrades, invoices and payments there.${ds.length>1?' To build a different home instead, click <b>Switch to this option</b> on it; your invoices and payments move with you.':''} <b>Stop building</b> goes back to choosing.</p>`
     :`<p class="lead">Compare the homes you could build here. Edit a build option to change its amounts. When you decide, click <b>Build this option</b>: ${b.versions.length===1&&!hasActs(L)&&!L.items.some(i=>+i.amt||0)?'its lines become the budget below, and invoices and payments start there.':'a new budget version is made from it, and your invoices and payments carry over.'}</p>`;
   if(!open)return `<div class="card dcardw">${head}${lead}</div>`+(dEmpty(b)?'<div class="card dwait"><p class="lead" style="margin:0">No build option is built yet. Show the build options and click <b>Build this option</b> to start the budget.</p></div>':'');
   const cards=ds.map((d,k)=>{const T=tots[k],ps=dPer(d),isB=d.id===b.built,isE=bdEdit===d.id;
-    return `<div class="vcard dcard${isB?' win':''}${isE?' on':''}"><div class="dinfo"><b>${esc(d.name)}</b><small>${isB?'Building this option':'Build option'}${d.above?' · '+(+d.above).toLocaleString('en-CA')+' sq ft above grade':''}</small><span class="t">${m0(T)}${ds.length>1&&lowN===1&&Math.abs(T-low)<0.005?' <span class="vlow">lowest</span>':''}</span>${`<span class="vkv">${ps!==null?`<span>Per sq ft above grade <b>${m0(ps)}</b></span>`:''}${d.sell?`<span>${+d.lot>0?'Gross return':'Selling price − budget'} <b>${m0(dGross(d,T))}</b></span>`:`<span>Gross return <b>Add selling price</b></span>`}</span>`}</div>${isB?'<span class="vtags"><span class="vtag win">★ Building</span></span>':''}<div class="dbtns"><button type="button" class="ghost" data-act="b-ds-edit" data-d="${esc(d.id)}" aria-expanded="${isE}">${isE?'Done':'Edit'}</button>${isB?'':`<button type="button" class="btn pri" style="color:#06231f" data-act="b-ds-build" data-d="${esc(d.id)}">${bd?'Switch to this':'Build this option'}</button>`}</div></div>`;}).join('');const edD=ds.find(d=>d.id===bdEdit);
+    return `<div class="vcard dcard${isB?' win':''}${isE?' on':''}"><div class="dinfo"><b>${esc(d.name)}</b><small>${isB?'Building this option':'Build option'}${d.above?' · '+(+d.above).toLocaleString('en-CA')+' sq ft above grade':''}</small><span class="t">${m0(T)}${ds.length>1&&lowN===1&&Math.abs(T-low)<0.005?' <span class="vlow">lowest</span>':''}</span>${`<span class="vkv">${ps!==null?`<span>Per sq ft above grade <b>${m0(ps)}</b></span>`:''}${d.sell?`<span>${+d.lot>0?'Gross return':'Selling price − budget'} <b>${m0(dGross(d,T))}</b></span>`:`<span>Gross return <b>Add selling price</b></span>`}</span>`}</div>${isB?'<span class="vtags"><span class="vtag win">★ Building</span></span>':''}<div class="dbtns">${bd?'':`<button type="button" class="ghost" data-act="b-ds-edit" data-d="${esc(d.id)}" aria-expanded="${isE}">${isE?'Done':'Edit'}</button>`}${isB?`<button type="button" class="ghost" data-act="b-ds-golines" data-d="${esc(d.id)}">Go to budget lines</button><button type="button" class="ghost" data-act="b-ds-unbuild" data-d="${esc(d.id)}">Stop building</button>`:`<button type="button" class="btn pri" style="color:#06231f" data-act="b-ds-build" data-d="${esc(d.id)}">${bd?'Switch to this option':'Build this option'}</button>`}</div></div>`;}).join('');const edD=ds.find(d=>d.id===bdEdit);
     return `<div class="card dcardw">${head}${lead}${add}<div class="vcards dcards">${cards}</div>${edD?dEditor(b,edD):''}${ds.length>1?dCmp(b,ds):''}</div>${dEmpty(b)?`<div class="card dwait"><h2>Budget</h2><p class="lead" style="margin:0">No build option is built yet, so there is no budget to track. Click <b>Build this option</b> on the home you choose: its lines become version v1 of this budget, and invoices, payments and upgrades start there.</p></div>`:''}`;}
 function dSet(path,val){const b=curBud();if(!b)return;const p=path.split(':'),d=dsOf(b).find(x=>x.id===p[0]);if(!d)return;
   if(p[1]==='item'){const it=d.items.find(x=>x.id===p[2]);if(!it)return;if(p[3]==='amt')it.amt=r2(numIn(val));else it[p[3]]=val;return;}
@@ -2869,6 +3004,8 @@ function dAct(a,el,b){const ds=dsOf(b);
   if(a==='toggle'){bdOpen[b.id]=!(b.id in bdOpen?bdOpen[b.id]:true);renderBudget();return;}
   if(a==='edit'){const was=el.dataset.d;bdEdit=bdEdit===was?null:was;bdOpen[b.id]=true;renderBudget();if(bdEdit){const e=document.getElementById('ded-'+bdEdit);if(e&&e.scrollIntoView)e.scrollIntoView({block:'nearest'});const f=e&&e.querySelector('input');if(f)f.focus({preventScroll:true});}else{const f=document.querySelector('.dcard [data-act="b-ds-edit"][data-d="'+CSS.escape(was)+'"]');if(f)f.focus();}return;}
   if(a==='build'){dBuild(b,el.dataset.d);return;}
+  if(a==='unbuild'){fxUnbuild(b,el.dataset.d);return;}
+  if(a==='golines'){fxGoLines();return;}
   const d=ds.find(x=>x.id===el.dataset.d);
   if(a==='additem'&&d){const c=el.dataset.c,used=new Set(d.items.filter(x=>x.cat===c).map(x=>x.name)),free=catTypes(c).find(t=>!used.has(t));if(!free){status('Every item type in '+c+' is already in this build option. Add a new item type with Manage item types.','warn');return;}d.items.push({id:uid(),cat:c,name:free,amt:0,act:0,note:'',pays:[],invs:[]});persist();renderBudget();return;}
   if(a==='delitem'&&d){d.items=d.items.filter(x=>x.id!==el.dataset.id);persist();renderBudget();return;}
@@ -2880,7 +3017,7 @@ function dAct(a,el,b){const ds=dsOf(b);
 /* project picker: designs can be chosen while nothing is built yet */
 function dOpts(bud,bl){const ds=dsOf(bud);if(!ds.length||bud.built)return '';return `<optgroup label="Build options (before building)">${ds.map(d=>`<option value="d:${esc(d.id)}"${bl.design===d.id?' selected':''}>Build option: ${esc(d.name)} · ${m0(vTotal(d))}</option>`).join('')}</optgroup>`;}
 // a budget with build options (designs) and none built yet: its v1 is empty, so say what it offers instead of "$0"
-function blLab(x){const ds=dsOf(x);if(ds.length&&!x.built){const t=ds.map(d=>vTotal(d));return ds.length+' build option'+(ds.length===1?'':'s')+' from '+m0(Math.min(...t));}return m0(vTotal(x.versions[x.versions.length-1]));}
+function blLab(x){const ds=dsOf(x);if(ds.length&&!x.built){const t=ds.map(d=>vTotal(d));return ds.length+' build option'+(ds.length===1?'':'s');}return '';}
 function dPickBlock(bud,bl){const ds=dsOf(bud);if(!ds.length||bud.built)return '';const cur=bl.design&&ds.some(d=>d.id===bl.design)?bl.design:'';
   return `<div class="dpick${cur?'':' need'}" role="group" aria-label="Build option for this project"><div><b>${cur?'Build option used for this project':'Pick a build option'}</b><span>${cur?'This budget has no option built yet, so the project uses the estimated cost of the one you pick.':`This budget has ${ds.length} build option${ds.length===1?'':'s'} and none is built yet, so its build cost is $0 until you pick one.`}</span></div>
     <div class="ctrl">${ds.map(d=>`<button type="button" class="ghost${cur===d.id?' on':''}" aria-pressed="${cur===d.id}" data-dpick="d:${esc(d.id)}"><b>${esc(d.name)}</b><span>${m0(vTotal(d))}</span></button>`).join('')}${cur?`<button type="button" class="ghost" aria-pressed="false" data-dpick="latest"><b>None</b><span>use the budget as is</span></button>`:''}</div></div>`;}
@@ -2968,8 +3105,8 @@ function buildField(){const p=P(),bl=p.budget,r=resolveBudget(p);
     ${f.inv>f.est+0.5?`<div class="warn" style="margin-top:10px">Invoices (${m0(f.inv)}) are already ${m0(f.inv-f.est)} over the budget estimate (${m0(f.est)}). ${f.overN} line${f.overN===1?' is':'s are'} over budget.${src==='budget'?' Consider Projected so the build cost reflects this.':''}</div>`:''}
     <p class="note" style="margin-top:8px">To change the numbers, edit the budget or mark lines finished on the Budget page (<a href="#budget" data-act="b-open">open budget</a>), or untick the box to type a build cost.</p></div>`;}
 function budPick(p,none){const bl=p.budget,bud=none?null:(store.budgets.find(x=>x.id===bl.id)||store.budgets[0]);
-  if(none)return `<div class="fields" style="margin-top:6px"><label class="f"><span>Budget</span><span class="in"><select data-bl="id"><option value="" selected>Choose a budget</option>${store.budgets.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} · ${blLab(x)}</option>`).join('')}</select></span></label></div>`;
-  return `<div class="fields" style="margin-top:6px"><label class="f wide"><span>Budget</span><span class="in"><select data-bl="id">${store.budgets.map(x=>`<option value="${esc(x.id)}"${x.id===bud.id?' selected':''}>${esc(x.name)} · ${blLab(x)}</option>`).join('')}</select></span></label>
+  if(none)return `<div class="fields" style="margin-top:6px"><label class="f"><span>Budget</span><span class="in"><select data-bl="id"><option value="" selected>Choose a budget</option>${store.budgets.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}${blLab(x)?' · '+blLab(x):''}</option>`).join('')}</select></span></label></div>`;
+  return `<div class="fields" style="margin-top:6px"><label class="f wide"><span>Budget</span><span class="in"><select data-bl="id">${store.budgets.map(x=>`<option value="${esc(x.id)}"${x.id===bud.id?' selected':''}>${esc(x.name)}${blLab(x)?' · '+blLab(x):''}</option>`).join('')}</select></span></label>
     <label class="f"><span>Version</span><span class="in"><select data-bl="ver"><option value="latest"${bl.ver==='latest'&&!(bl.design&&!bud.built&&dsOf(bud).some(d=>d.id===bl.design))?' selected':''}>Latest (${esc(bud.versions[bud.versions.length-1].label)})</option>${bud.versions.map(v=>`<option value="${esc(v.id)}"${bl.ver===v.id?' selected':''}>${esc(v.label)} · ${esc(v.date)} (stays on this one)</option>`).join('')}${dOpts(bud,bl)}</select></span></label></div>${dPickBlock(bud,bl)}`;}
 function buildForm(){
   const p=P(), coOpen=!!document.getElementById('codet')?.open;
@@ -3309,7 +3446,7 @@ function renderBudget(){const CHG=(typeof curDiff==='function'&&dirty)?curDiff()
   const due=(ac,pd)=>{const d=ac-pd;return Math.abs(d)<0.005?(ac?'<span class="paidok">Paid in full</span>':''):d>0?'<span class="owed">'+m(d)+' owed</span>':'<span class="owed">'+m(-d)+' overpaid</span>';};
   const ab=+v.above||0,bs=+v.base||0,rt=+v.rate||0,bc=bs*rt;
   const sg=x=>Math.abs(x)<0.005?'—':(x>0?'+':'−')+m(Math.abs(x));
-  const ou=(d,base)=>Math.abs(d)<0.005?'—':sg(d)+(base?` (${d>0?'+':'−'}${Math.abs(d/base*100).toFixed(1)}%)`:'');const cl=x=>Math.abs(x)<0.005?'':x>0?'up':'down';
+  const ou=(d,base)=>Math.abs(d)<0.005?'—':m(Math.abs(d))+(d>0?' over':' under')+(base?` (${Math.abs(d/base*100).toFixed(1)}%)`:'');const cl=x=>Math.abs(x)<0.005?'':x>0?'up':'down';
   const nameCell=(i,c)=>{if(!ed)return esc(i.name);
     if(bNewType===i.id)return `<span class="ntype"><span class="in"><input id="nt-input" data-nt="${esc(i.id)}" placeholder="New item type in ${esc(c)}" aria-label="New item type name"></span><button class="ghost" style="min-height:38px" data-act="b-ntadd" data-id="${esc(i.id)}">Add</button><button class="ghost" style="min-height:38px" data-act="b-ntcancel" data-id="${esc(i.id)}">Cancel</button></span>`;
     const used=new Set(v.items.filter(x=>x.cat===c&&x!==i).map(x=>x.name));const ts=catTypes(c).filter(t=>t===i.name||!used.has(t));if(i.name&&!ts.includes(i.name))ts.unshift(i.name);
@@ -3321,9 +3458,9 @@ function renderBudget(){const CHG=(typeof curDiff==='function'&&dirty)?curDiff()
   const BF={over:i=>(+i.act||0)>lineTot(i)+0.005,owed:i=>(+i.act||0)-paid(i)>0.005,open:i=>!i.done};if(!BF[bflt])bflt='';
   const rows=catList.map((c,ci)=>{const its=v.items.filter(i=>i.cat===c),sub=its.reduce((t,i)=>t+lineTot(i),0),subC=cmp?its.reduce((t,i)=>t+(cmpMap[i.id]||0),0):0,subA=its.reduce((t,i)=>t+(+i.act||0),0),subP=its.reduce((t,i)=>t+paid(i),0),shown=bflt?its.filter(BF[bflt]):its,open=bflt?true:(c in bopen?bopen[c]!==false:catDef()),subB=its.reduce((t,i)=>t+(+i.amt||0),0),subU=its.reduce((t,i)=>t+upYes(i),0),subN=its.reduce((t,i)=>t+upsOf(i).length,0);
     if(bflt&&!shown.length)return '';
-    return `<tr class="cat"><td class="c-name"><button class="catbtn" data-act="b-toggle" data-cat="${esc(c)}" aria-expanded="${open}">${open?'▾':'▸'} ${esc(c)} <span class="lbl">${its.length} items</span></button></td>${cmp?`<td class="c-cmp" data-l="${esc(cmp.label)}">${m(subC)}</td>`:''}${su?upCatCells(subB,subU,subN,sub,cmp):`<td class="c-amt" data-l="Budget">${m(sub)}${subU?`<small class="upcap">incl. +${m0(subU)} upgrades</small>`:''}</td>`}${cmp?`<td class="c-chg ${cl(sub-subC)}" data-l="Change">${sg(sub-subC)}</td>`:''}${bshowAct?`<td class="c-act" data-l="Invoiced">${m(subA)}</td><td class="c-done"></td><td class="c-ou ${subA?cl(subA-sub):''}" data-l="Over / under">${subA?ou(subA-sub,sub):'—'}</td><td class="paycell c-paid" data-l="Paid">${m(subP)}<small>${due(subA,subP)}</small></td>`:''}<td class="lbl c-note">${T?(sub/T*100).toFixed(1)+'% of budget':''}</td>${ed?'<td class="c-x"></td>':''}</tr>`+
+    return `<tr class="cat"><td class="c-name"><button class="catbtn" data-act="b-toggle" data-cat="${esc(c)}" aria-expanded="${open}">${open?'▾':'▸'} ${esc(c)} <span class="lbl">${its.length} items</span></button></td>${cmp?`<td class="c-cmp" data-l="${esc(cmp.label)}">${m(subC)}</td>`:''}${su?upCatCells(subB,subU,subN,sub,cmp):`<td class="c-amt" data-l="Budget">${m(sub)}${subU?`<small class="upcap">incl. +${m0(subU)} upgrades</small>`:''}</td>`}${cmp?`<td class="c-chg ${cl(sub-subC)}" data-l="Change">${sg(sub-subC)}</td>`:''}${bshowAct?`<td class="c-act" data-l="Invoiced">${m(subA)}</td><td class="c-done"></td><td class="c-ou ${subA?cl(subA-sub):''}" data-l="Invoiced vs budget">${subA?ou(subA-sub,sub):'—'}</td><td class="paycell c-paid" data-l="Paid">${m(subP)}<small>${due(subA,subP)}</small></td>`:''}<td class="lbl c-note">${T?(sub/T*100).toFixed(1)+'% of budget':''}</td>${ed?'<td class="c-x"></td>':''}</tr>`+
     (open?shown.map(i=>{const a=lineTot(i),ac=+i.act||0,inC=cmp&&(i.id in cmpMap),c0=cmpMap[i.id]||0,uo=su&&bupOpen.has(i.id);
-      return `<tr class="bitem${CHG.has(i.id)?' chg':''}${i.done?' isdone':''}${uo?' upopen':''}" data-iid="${esc(i.id)}"><td class="c-name">${nameCell(i,c)}<span class="tcchipw" data-id="${esc(i.id)}">${tcChip(i)}</span>${CHG.has(i.id)?'<span class="tag chgtag">Edited</span>':''}${cmp&&!inC?'<span class="tag">New in '+esc(v.label)+'</span>':''}</td>${cmp?`<td class="c-cmp" data-l="${esc(cmp.label)}">${inC?m(c0):'—'}</td>`:''}${upItemCells(i,v,ed,su,inp,cmp)}${cmp?`<td class="c-chg ${inC?cl(a-c0):''}" data-l="Change">${inC?sg(a-c0):'new'}${inC?upCmpCap(cmpIt[i.id],i):''}</td>`:''}${bshowAct?`<td class="num c-act" data-l="Actual invoiced">${(i.invs&&i.invs.length)?`<button class="actbtn" data-act="b-pay" data-id="${esc(i.id)}" aria-label="Invoices for ${esc(i.name)}">${m(ac)}<small>${i.invs.length} invoice${i.invs.length>1?'s':''}</small></button>`:`<button class="actbtn" data-act="b-payinv" data-id="${esc(i.id)}" aria-label="${esc(i.name)}: invoiced ${m(ac)}. ${ed?'Add an invoice':'No invoices'}">${m(ac)}<small>${ed?'Add invoice':'No invoices'}</small></button>`}</td><td class="c-done" data-l="Finished">${ed?`<input type="checkbox" class="donebox" data-done="${esc(i.id)}"${i.done?' checked':''} aria-label="Finished: ${esc(i.name||'this line')}" title="Finished: Projected uses this line's invoiced amount"><small class="donehint">Projected uses invoiced</small>`:(i.done?'<span class="donetag">✓ Finished</span>':'<span class="lbl" aria-label="Not finished">—</span>')}</td><td class="c-ou ${ac?cl(ac-a):''}" data-l="Over / under">${ac?ou(ac-a,a):'—'}</td><td class="paycell c-paid" data-l="Paid"><button class="paybtn" data-act="b-pay" data-id="${esc(i.id)}" aria-label="Payments for ${esc(i.name)}">${m(paid(i))}<small>${(i.pays||[]).length?(i.pays.length+' payment'+(i.pays.length>1?'s':'')+'<span class="psep"> · </span>'):''}${ac||paid(i)?due(ac,paid(i)):(ed?'Add payment':'No payments')}</small></button></td>`:''}<td class="c-note" data-l="Notes" style="white-space:normal">${inp('item:'+i.id+':note',i.note||'')}</td>${ed?`<td class="c-x"><span class="lacts"><button class="x lmv" data-act="b-moveline" data-id="${esc(i.id)}" aria-label="Move ${esc(i.name)} to another category or item type" title="Move line…"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="x" data-act="b-delitem" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">×</button></span></td>`:''}</tr>${uo?`<tr class="uprow" data-iid="${esc(i.id)}"><td colspan="${cols}">${upPanel(i,v,ed)}</td></tr>`:''}`;}).join('')+
+      return `<tr class="bitem${CHG.has(i.id)?' chg':''}${i.done?' isdone':''}${uo?' upopen':''}" data-iid="${esc(i.id)}"><td class="c-name">${nameCell(i,c)}<span class="tcchipw" data-id="${esc(i.id)}">${tcChip(i)}</span>${CHG.has(i.id)?'<span class="tag chgtag">Edited</span>':''}${cmp&&!inC?'<span class="tag">New in '+esc(v.label)+'</span>':''}</td>${cmp?`<td class="c-cmp" data-l="${esc(cmp.label)}">${inC?m(c0):'—'}</td>`:''}${upItemCells(i,v,ed,su,inp,cmp)}${cmp?`<td class="c-chg ${inC?cl(a-c0):''}" data-l="Change">${inC?sg(a-c0):'new'}${inC?upCmpCap(cmpIt[i.id],i):''}</td>`:''}${bshowAct?`<td class="num c-act" data-l="Invoiced">${(i.invs&&i.invs.length)?`<button class="actbtn" data-act="b-pay" data-id="${esc(i.id)}" aria-label="Open invoices and payments for ${esc(i.name)}" title="Open invoices and payments for ${esc(i.name)}">${m(ac)}<small>${i.invs.length} invoice${i.invs.length>1?'s':''}</small></button>`:`<button class="actbtn" data-act="b-payinv" data-id="${esc(i.id)}" aria-label="${esc(i.name)}: invoiced ${m(ac)}. ${ed?'Add an invoice':'No invoices'}">${m(ac)}<small>${ed?'Add invoice':'No invoices'}</small></button>`}</td><td class="c-done" data-l="Finished">${ed?`<input type="checkbox" class="donebox" data-done="${esc(i.id)}"${i.done?' checked':''} aria-label="Finished: ${esc(i.name||'this line')}" title="Finished: Projected uses this line's invoiced amount"><small class="donehint">Projected uses invoiced</small>`:(i.done?'<span class="donetag">✓ Finished</span>':'<span class="lbl" aria-label="Not finished">—</span>')}</td><td class="c-ou ${ac?cl(ac-a):''}" data-l="Invoiced vs budget">${ac?ou(ac-a,a):'—'}</td><td class="paycell c-paid" data-l="Paid"><button class="paybtn" data-act="b-pay" data-id="${esc(i.id)}" aria-label="Open invoices and payments for ${esc(i.name)}" title="Open invoices and payments for ${esc(i.name)}">${m(paid(i))}<small>${(i.pays||[]).length?(i.pays.length+' payment'+(i.pays.length>1?'s':'')+'<span class="psep"> · </span>'):''}${ac||paid(i)?due(ac,paid(i)):(ed?'Add payment':'No payments')}</small></button></td>`:''}<td class="c-note" data-l="Notes" style="white-space:normal">${inp('item:'+i.id+':note',i.note||'')}</td>${ed?`<td class="c-x"><span class="lacts"><button class="x lmv" data-act="b-moveline" data-id="${esc(i.id)}" aria-label="Move ${esc(i.name)} to another category or item type" title="Move line…"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="x" data-act="b-delitem" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">×</button></span></td>`:''}</tr>${uo?`<tr class="uprow" data-iid="${esc(i.id)}"><td colspan="${cols}">${upPanel(i,v,ed)}</td></tr>`:''}`;}).join('')+
       (ed?`<tr class="baddrow"><td colspan="${cols}"><button class="add" style="margin:2px 0" data-act="b-additem" data-cat="${esc(c)}">+ Add item to ${esc(c)}</button></td></tr>`:''):'');}).join('');
   const unlinked=store.projects.filter(p=>!used.includes(p));
   const PJ=budFigs(v,0).proj,LOOSE=v.items.reduce((t,i)=>t+(i.pays||[]).reduce((q,y)=>q+(!y.inv&&(i.invs||[]).length?(+y.amt||0):0),0),0);
@@ -3354,20 +3491,20 @@ function renderBudget(){const CHG=(typeof curDiff==='function'&&dirty)?curDiff()
     <div class="calc"><span>Basement: ${bs.toLocaleString('en-CA')} sq ft × $${rt}</span><b>${m(bc)}</b></div>
     <div class="calc"><span>Above grade: (total − basement) ÷ ${ab.toLocaleString('en-CA')} sq ft</span><b>${ab?m((T-bc)/ab)+' / sq ft':'Enter sq ft'}</b></div>
     <div class="calc"><span>All floors: total ÷ ${(ab+bs).toLocaleString('en-CA')} sq ft</span><b>${ab+bs?m(T/(ab+bs))+' / sq ft':'Enter sq ft'}</b></div></div>
-  ${upSummary(v)}<div class="card"><h2>Items</h2>${`<div class="bflt" role="group" aria-label="Show lines">${!(bshowAct&&TA>0)?'':[['','All lines',v.items.length],['over','Over budget',v.items.filter(BF.over).length],['owed','Still owed',v.items.filter(BF.owed).length],['open','Not finished',v.items.filter(BF.open).length]].map(([k,l,n])=>`<button type="button" class="ghost" data-act="b-flt" data-f="${k}" aria-pressed="${bflt===k}">${l} <b>${n}</b></button>`).join('')}${bflt?'':`<button type="button" class="ghost bcall" data-act="b-catall">${catList.every(c=>c in bopen?bopen[c]!==false:catDef())?'Close all categories':'Open all categories'}</button>`}</div>`}${bflt&&!rows?'<p class="note">No lines match this filter.</p>':''}<div class="scroll"><table class="btable${cmp?' cmp':''}${su?' ups':''}${bshowAct?' act':''}"><thead><tr><th>Item</th>${cmp?`<th>${esc(cmp.label)}${su?' total':''}</th>`:''}<th>${su?'Base ('+esc(v.label)+')':esc(v.label)}</th>${su?(cmp?'<th>Line total</th>':'<th class="uph">Upgrades</th><th>Line total</th>'):''}${cmp?'<th>Change</th>':''}${bshowAct?'<th>Actual invoiced</th><th class="doneh">Finished<button type="button" class="info" data-act="b-info" title="Tick when the work on a line is finished: the Projected final cost then uses that line\'s invoiced amount instead of its budget." aria-label="What Finished means">ⓘ</button></th><th>Over / under</th><th>Paid</th>':''}<th class="noteh" style="text-align:left">Notes</th>${ed?'<th class="xh"></th>':''}</tr></thead>
-    <tbody>${rows}<tr class="tot"><td class="c-name">Total build cost</td>${cmp?`<td class="c-cmp" data-l="${esc(cmp.label)}">${m(TC)}</td>`:''}${su?upCatCells(TB,TU,v.items.reduce((t,i)=>t+upsOf(i).length,0),T,cmp):`<td class="c-amt" data-l="Budget">${m(T)}${TU?`<small class="upcap">incl. +${m0(TU)} upgrades</small>`:''}</td>`}${cmp?`<td class="c-chg" data-l="Change">${sg(T-TC)}</td>`:''}${bshowAct?`<td class="c-act" data-l="Invoiced">${m(TA)}</td><td class="c-done"></td><td class="c-ou" data-l="Over / under">${TA?ou(TA-T,T):'—'}</td><td class="paycell c-paid" data-l="Paid">${m(TP)}<small>${due(TA,TP)}</small></td>`:''}<td class="c-note"></td>${ed?'<td class="c-x"></td>':''}</tr></tbody></table></div>
+  ${upSummary(v)}<div class="card"><h2>Items</h2>${`<div class="bflt" role="group" aria-label="Show lines">${!(bshowAct&&TA>0)?'':[['','All lines',v.items.length],['over','Over budget',v.items.filter(BF.over).length],['owed','Still owed',v.items.filter(BF.owed).length],['open','Not finished',v.items.filter(BF.open).length]].map(([k,l,n])=>`<button type="button" class="ghost" data-act="b-flt" data-f="${k}" aria-pressed="${bflt===k}">${l} <b>${n}</b></button>`).join('')}${bflt?'':`<button type="button" class="ghost bcall" data-act="b-catall">${catList.every(c=>c in bopen?bopen[c]!==false:catDef())?'Close all categories':'Open all categories'}</button>`}</div>`}${bflt&&!rows?'<p class="note">No lines match this filter.</p>':''}<div class="scroll"><table class="btable${cmp?' cmp':''}${su?' ups':''}${bshowAct?' act':''}"><thead><tr><th>Item</th>${cmp?`<th>${esc(cmp.label)}${su?' total':''}</th>`:''}<th>${cmp?(su?'Budget ('+esc(v.label)+')':esc(v.label)):'Budget'}</th>${su?(cmp?'<th>Line total</th>':'<th class="uph">Upgrades</th><th>Line total</th>'):''}${cmp?'<th>Change</th>':''}${bshowAct?'<th>Invoiced</th><th class="doneh">Finished<button type="button" class="info" data-act="b-info" title="Tick when the work on a line is finished: the Projected final cost then uses that line\'s invoiced amount instead of its budget." aria-label="What Finished means">ⓘ</button></th><th>Invoiced vs budget</th><th>Paid</th>':''}<th class="noteh" style="text-align:left">Notes</th>${ed?'<th class="xh"></th>':''}</tr></thead>
+    <tbody>${rows}<tr class="tot"><td class="c-name">Total build cost</td>${cmp?`<td class="c-cmp" data-l="${esc(cmp.label)}">${m(TC)}</td>`:''}${su?upCatCells(TB,TU,v.items.reduce((t,i)=>t+upsOf(i).length,0),T,cmp):`<td class="c-amt" data-l="Budget">${m(T)}${TU?`<small class="upcap">incl. +${m0(TU)} upgrades</small>`:''}</td>`}${cmp?`<td class="c-chg" data-l="Change">${sg(T-TC)}</td>`:''}${bshowAct?`<td class="c-act" data-l="Invoiced">${m(TA)}</td><td class="c-done"></td><td class="c-ou" data-l="Invoiced vs budget">${TA?ou(TA-T,T):'—'}</td><td class="paycell c-paid" data-l="Paid">${m(TP)}<small>${due(TA,TP)}</small></td>`:''}<td class="c-note"></td>${ed?'<td class="c-x"></td>':''}</tr></tbody></table></div>
     ${ed?`<div class="ctrl" style="margin-top:12px"><label class="f" style="min-width:240px"><span>New category</span><span class="in"><input id="bnewcat" list="bcatlist" placeholder="e.g. Upgrades"></span><datalist id="bcatlist">${store.catalog.filter(x=>!catList.includes(x.cat)).map(x=>`<option value="${esc(x.cat)}">`).join('')}</datalist></label><button class="add" data-act="b-addcat">+ Add category</button></div>`:''}</div>`;}
 /* Upgrades (Pattern A: inline rows under the budget line) */
 const UPST=['Quoted','Approved','Declined'];
-function upCatCells(base,up,n,lt,cmp){if(cmp)return `<td class="c-amt" data-l="Base">${m(base)}</td><td class="c-lt" data-l="Line total">${m(lt)}${n?`<small class="upcap">incl. +${m0(up)} upgrades</small>`:''}</td>`;
-  return `<td class="c-amt" data-l="Base">${m(base)}</td><td class="c-ups" data-l="Upgrades">${up||n?`<span class="${up?'down':'lbl'}">+${m(up)}</span><small class="upcap">${n} upgrade${n===1?'':'s'}</small>`:'<span class="lbl">—</span>'}</td><td class="c-lt" data-l="Line total">${m(lt)}</td>`;}
+function upCatCells(base,up,n,lt,cmp){if(cmp)return `<td class="c-amt" data-l="Budget">${m(base)}</td><td class="c-lt" data-l="Line total">${m(lt)}${n?`<small class="upcap">incl. +${m0(up)} upgrades</small>`:''}</td>`;
+  return `<td class="c-amt" data-l="Budget">${m(base)}</td><td class="c-ups" data-l="Upgrades">${up||n?`<span class="${up?'down':'lbl'}">+${m(up)}</span><small class="upcap">${n} upgrade${n===1?'':'s'}</small>`:'<span class="lbl">—</span>'}</td><td class="c-lt" data-l="Line total">${m(lt)}</td>`;}
 function upChip(i){const n=upsOf(i).length,y=upsOf(i).filter(u=>u.yes).length,u=upYes(i),ex=bupOpen.has(i.id);
   return n?`<button type="button" class="uchip has" data-act="b-ups" data-id="${esc(i.id)}" aria-expanded="${ex}" aria-label="Upgrades on ${esc(i.name)}: ${n}, ${y} set to Yes, +${m0(u)}"><span class="chev" aria-hidden="true">▸</span><span class="n">${n}</span><span class="t">upgrade${n===1?'':'s'}<small>${y} of ${n} Yes</small></span><span class="v">${u?'+'+m0(u):'+$0'}</span></button>`
     :`<button type="button" class="uchip none" data-act="b-ups" data-id="${esc(i.id)}" aria-expanded="${ex}" aria-label="Add an upgrade to ${esc(i.name)}"><span class="t">+ Upgrade</span></button>`;}
 function upItemCells(i,v,ed,su,inp,cmp){const a=+i.amt||0,u=upYes(i),lt=a+u;
   if(!su)return `<td class="num c-amt" data-l="Budget (${esc(v.label)})">${u?`<b class="upfig">${m(lt)}</b><small class="upcap">incl. +${m0(u)} upgrades</small>`:inp('item:'+i.id+':amt',a,1)}</td>`;
-  if(cmp)return `<td class="num c-amt" data-l="Base (${esc(v.label)})">${inp('item:'+i.id+':amt',a,1)}</td><td class="num c-lt c-ltups" data-l="Line total"><b>${m(lt)}</b><span class="c-ups">${upChip(i)}</span></td>`;
-  return `<td class="num c-amt" data-l="Base (${esc(v.label)})">${inp('item:'+i.id+':amt',a,1)}</td><td class="c-ups">${upChip(i)}</td><td class="num c-lt" data-l="Line total"><b>${m(lt)}</b>${u?`<small class="upcap">${m0(a)} + ${m0(u)}</small>`:''}</td>`;}
+  if(cmp)return `<td class="num c-amt" data-l="Budget (${esc(v.label)})">${inp('item:'+i.id+':amt',a,1)}</td><td class="num c-lt c-ltups" data-l="Line total"><b>${m(lt)}</b><span class="c-ups">${upChip(i)}</span></td>`;
+  return `<td class="num c-amt" data-l="Budget">${inp('item:'+i.id+':amt',a,1)}</td><td class="c-ups">${upChip(i)}</td><td class="num c-lt" data-l="Line total"><b>${m(lt)}</b>${u?`<small class="upcap">${m0(a)} + ${m0(u)}</small>`:''}</td>`;}
 function upCmpCap(o,i){const A=new Map(upsOf(o).map(u=>[u.id,u])),B=new Set(upsOf(i).map(u=>u.id));let ad=0,rm=0,ch=0;
   upsOf(i).forEach(u=>{const x=A.get(u.id);if(!x)ad++;else if(JSON.stringify(x)!==JSON.stringify(u))ch++;});upsOf(o).forEach(u=>{if(!B.has(u.id))rm++;});
   const d=upYes(i)-upYes(o),parts=[ad&&ad+' added',rm&&rm+' removed',ch&&ch+' changed'].filter(Boolean);
@@ -3966,7 +4103,7 @@ function renderPay(){const {b,v,ed,it}=payCtx();if(!it){closePay();return;}
       <div class="ctrl" style="margin-top:12px"><button class="btn pri" style="color:#06231f" data-act="p-add">Add payment</button><button class="ghost" data-act="p-rest" id="pn-rest"${selRem>0.004?'':' hidden'}>Pay remaining ${m(Math.max(0,selRem))}</button><button class="ghost" data-act="p-formclose">Cancel</button></div></div>`;
   $('#pbody').innerHTML=`<div class="ctrl" style="justify-content:space-between;align-items:flex-start"><div><h2 id="pmt" style="margin:0">${esc(it.name)}</h2><p class="note" style="margin:2px 0 0">${esc(it.cat)} · ${esc(b.name)} · ${esc(v.label)}${ed?'':' (read only: older version)'}</p></div><button class="ghost" data-act="p-close">Close</button></div>
     <div class="tiles" style="margin:14px 0 4px"><div class="tile"><div class="lbl">Invoiced</div><div class="v">${m(ac)}</div></div><div class="tile"><div class="lbl">Paid</div><div class="v">${m(pd)}</div></div><div class="tile"><div class="lbl">${rem<-0.004?'Overpaid':'Still owed'}</div><div class="v">${m(Math.abs(rem))}</div></div></div>
-    <div class="pbar" aria-hidden="true"><div style="width:${pct}%"></div></div>
+    <div class="pbar" aria-hidden="true"><div style="width:${pct}%"></div></div>${typeof fxcLooseNote==='function'?fxcLooseNote(hasInv,loose):''}
     ${byK.length>1?`<div class="kchips">${byK.map(x=>`<div class="kchip"><b>${esc(x.k)}</b><span>${m(x.a)} invoiced</span><span>${m(x.p)} paid</span>${Math.abs(x.a-x.p)<0.005?'<span class="okt">paid in full</span>':`<span class="duet">${m(x.a-x.p)} due</span>`}</div>`).join('')}</div>`:''}
     ${!hasInv&&(+it.act||0)>0.005?`<div class="pact-old" role="note"><div><b>${m(+it.act||0)} was typed here as “invoiced”, with no invoice behind it.</b> It counts in Still owed, but it has no vendor, date or number, so it can’t show in Payables or Vendors and can’t be paid against.</div>${ed?`<div class="ctrl"><button type="button" class="btn pri" style="color:#06231f" data-act="p-actinv">Turn it into an invoice</button><button type="button" class="ghost" data-act="p-actclear">Remove it</button></div><small>No invoice yet? Add it anyway and type “estimate” as the invoice no.; it is then marked as an estimate until the real invoice arrives.</small>`:''}</div>`:''}
     ${ed?`<div class="ctrl pbtns"><button class="btn${pForm==='inv'?' on':''}" data-act="p-showinv">+ Add invoice</button><button class="btn${pForm==='pay'?' on':''}" data-act="p-showpay">+ Add payment</button></div>${pForm==='inv'?invForm:pForm==='pay'?payForm:''}`:''}
@@ -4348,12 +4485,12 @@ function tcDetailOps(x,f){const e=tcS.edits[x.key]||{},ops=[];if(!f||!f.iv)retur
 function tcSugDate(x,f){const d=(f&&f.iv&&f.iv.date)||x.date;if(!d||!/^\d{4}-\d\d-\d\d$/.test(d))return d||'';let [y,mo,da]=d.split('-').map(Number);mo-=1;if(mo<1){mo=12;y-=1;}return `${y}-${String(mo).padStart(2,'0')}-${String(da).padStart(2,'0')}`;}
 function tcMoveOps(f,toId){return [{op:'move',iv:f.iv.id,from:f.it.id,to:toId}];}
 function tcActs(x){const f=tcFind(x),A=[];const v=tcVer();
-  if(!f||(!f.iv&&!f.py&&x.type!=='ownline')){A.push({k:'mark',label:'Mark as resolved',cls:'pri',ops:[],res:'Marked resolved (no change in the calculator)',sub:'This row isn’t in the calculator’s budget, so nothing changes there'});A.forEach(a=>a.nf=true);return {A,f};}
+  if(!f||(!f.iv&&!f.py&&x.type!=='ownline')){A.push({k:'mark',label:'Mark as answered',cls:'pri',ops:[],res:'Marked resolved (no change in the calculator)',sub:'This row isn’t in the calculator’s budget, so nothing changes there'});A.forEach(a=>a.nf=true);return {A,f};}
   if(x.type==='dup'){const set0=tcDupSet(x,f),gone=tcDupGone(x),set=set0.filter(iv=>!gone.has(iv.id)),oth=tcDupSiblings(x,f);
     if(set.length>=2){let del=set.find(iv=>iv.id===(tcS.keep[x.key]||f.iv.id))||(gone.has(f.iv.id)?null:f.iv)||set[set.length-1];
       A.push({k:'deldup',label:'Delete the copy',cls:'pri',ops:[{op:'del',dup:true,item:f.it.id,iv:del.id}],res:`Deleted the duplicate (${del.vendor}${del.no?' #'+del.no:''}, ${tcFdn(del.date)})`,subX:oth.length?' · row '+oth.join(', ')+' is about the same invoice':''});}
     else if(set0.length>=2&&gone.size){A.push({k:'deldup',label:'Delete the copy',dis:true,sub:'Another row for this invoice already deletes a copy; deleting again would leave none'});
-      A.push({k:'samegrp',label:'Mark resolved: same invoice as row '+(oth.join(', ')||'above'),cls:'pri',ops:[],res:'Same invoice as row '+(oth.join(', ')||'above')+'; that answer deletes the copy'});}
+      A.push({k:'samegrp',label:'Mark answered: same invoice as row '+(oth.join(', ')||'above'),cls:'pri',ops:[],res:'Same invoice as row '+(oth.join(', ')||'above')+'; that answer deletes the copy'});}
     else A.push({k:'deldup',label:'Delete the copy',dis:true,sub:'Only one copy is left in the calculator'});
     A.push({k:'keepboth',label:'Both are real, keep both',ops:[],res:'Kept both: two real charges'});}
   if(x.type==='cat'||x.type==='other'){const s=tcSugLine(x,f);
@@ -4392,7 +4529,7 @@ function tcSheetVals(x,f){const t=x.text;const mi=t.match(/shows invoice (?:no\.
 // ----- stage / save / discard -----
 function tcStage(x,ops,res,note,quiet){x.pending={kind:'resolve',ops:structuredClone(ops),res,note:(note??tcS.notes[x.key])||''};tcS.sel.delete(x.key);tcS.noteOpen.delete(x.key);tcS.flash=x.key;if(!quiet){tcPaint();status(x.vendor+': '+res.charAt(0).toLowerCase()+res.slice(1)+'. Not saved yet.');}}
 function tcStageReopen(x){x.pending={kind:'reopen',note:''};tcS.flash=x.key;tcPaint();status('Reopen '+x.vendor+' staged. Not saved yet.');}
-function tcDiscard(keys,quiet){keys.forEach(k=>{const x=tcById(k);if(x)x.pending=null;});tcPaint();if(!quiet)status(keys.length>1?'Discarded '+keys.length+' unsaved resolutions.':'Discarded. Nothing changed.');}
+function tcDiscard(keys,quiet){keys.forEach(k=>{const x=tcById(k);if(x)x.pending=null;});tcPaint();if(!quiet)status(keys.length>1?'Discarded '+keys.length+' unsaved answers.':'Discarded. Nothing changed.');}
 function tcLine(kind,label,note,eff){const who=tcName().trim()||'someone';return `[${edmNow()}] ${kind} by ${who}: ${label}${eff&&!/^No change/.test(eff)?' · Budget: '+eff:''}${note?' · Note: '+note:''}`;}
 async function tcSave(keys){
   keys=keys.filter(k=>{const x=tcById(k);return x&&x.pending&&!tcS.saving.has(k);});if(!keys.length)return true;
@@ -4418,7 +4555,7 @@ async function tcSave(keys){
   if(changed){persist();try{refresh();}catch(_){}setTimeout(()=>{try{tcAutoDup();}catch(_){}},50);}
   tcPaint();
   if(err){status((done?'Saved '+done+', then stopped: ':'Not saved: ')+(e2=>e2&&e2.code==='blocked'?e2.message:bkErr(e2).replace(/ Your sheet still has the previous backup\.?/,''))(err)+' The rest stay unsaved; try again.','warn');return false;}
-  status(`Saved ${done} resolution${done===1?'':'s'}. Backup sheet’s To check tab updated.${changed?' Budget changes are now unsaved changes: click Save for team to share them.':''}`);
+  status(`Saved ${done} answer${done===1?'':'s'}. Backup sheet’s To check tab updated.${changed?' Budget changes are now unsaved changes: click Save for team to share them.':''}`);
   return true;}
 // discarding the calculator's unsaved changes also takes back the sheet rows those changes belonged to
 async function tcOnDiscard(){const list=tcWrites.splice(0);if(!list.length)return;let ok=0;
@@ -4430,14 +4567,14 @@ async function tcOnDiscard(){const list=tcWrites.splice(0);if(!list.length)retur
 // ----- leave guard -----
 function tcGuard(what,fn){if(curView!=='tocheck'||!tcPendingN()){fn();return;}tcS.leave={what,fn};tcRenderLeave();}
 function tcRenderLeave(){const el=$('#tcleave');if(!el)return;if(!tcS.leave){el.hidden=true;return;}const n=tcPendingN(),busy=tcS.saving.size>0;
-  $('#tclvx').innerHTML=`${n} resolution${n>1?'s':''} ${n>1?'aren’t':'isn’t'} saved. If you leave, ${n>1?'they’ll':'it’ll'} be discarded.`;
-  $('#tclvy').textContent=`Saving marks ${n>1?'them':'it'} Resolved in the backup sheet’s To check tab and puts any budget change into the calculator as unsaved changes (Save for team shares them). You were about to ${String(tcS.leave.what||'leave').replace(/^opening/,'open')}.`;
-  const s=$('#tclvsave');s.disabled=busy;s.textContent=busy?'Saving…':'Save all and continue';$('#tclvdis').disabled=busy;$('#tclvback').disabled=busy;
+  $('#tclvx').innerHTML=`${n} answer${n>1?'s':''} ${n>1?'aren’t':'isn’t'} saved. If you leave, ${n>1?'they’ll':'it’ll'} be discarded.`;
+  $('#tclvy').textContent=`Saving marks ${n>1?'them':'it'} as answered in the backup sheet’s To check tab and puts any budget change into the calculator as unsaved changes (Save for team shares them). You were about to ${String(tcS.leave.what||'leave').replace(/^opening/,'open')}.`;
+  const s=$('#tclvsave');s.disabled=busy;s.textContent=busy?'Saving…':'Save answers and continue';$('#tclvdis').disabled=busy;$('#tclvback').disabled=busy;
   if(el.hidden){el.hidden=false;s.focus();}}
 // ----- Budget page: banner + chips -----
 function tcBanner(b){if(!b||TC.bid!==b.id||TC.st!=='ok'||!TC.items.length)return '<div id="tcban"></div>';const o=TC.items.filter(tcOpen),n=TC.items.length,r=n-o.length;
   const amt=tcSum(o);
-  return `<div id="tcban"><div class="tcbanner${o.length?'':' done'}"><div class="t"><span class="big">${o.length||'✓'}</span><div><b>${o.length?`${o.length} invoice row${o.length>1?'s':''} to check`:'Nothing left to check'}</b><span class="lbl">${o.length?`${tcMN(tcM(amt))} on rows the invoice check couldn’t settle · ${r} of ${n} resolved`:`All ${n} rows resolved.`}</span></div></div><a class="btn pri tcgo" href="#tocheck">${o.length?'Review now':'See what was decided'}</a></div></div>`;}
+  return `<div id="tcban"><div class="tcbanner${o.length?'':' done'}"><div class="t"><span class="big">${o.length||'✓'}</span><div><b>${o.length?`${o.length} invoice row${o.length>1?'s':''} to check`:'Nothing left to check'}</b><span class="lbl">${o.length?`${tcMN(tcM(amt))} on rows the invoice check couldn’t settle · ${r} of ${n} answered`:`All ${n} rows answered.`}</span></div></div><a class="btn pri tcgo" href="#tocheck">${o.length?'Review now':'See the answers'}</a></div></div>`;}
 function tcChip(i){if(!i||TC.st!=='ok')return '';const b=curBud();if(!b||TC.bid!==b.id)return '';const n=TC.items.filter(x=>tcOpen(x)&&tcNorm(x.line)&&tcLineItem({items:[i]},x.line)===i).length;
   return n?`<a class="tcchip" href="#tocheck" data-tcline="${esc(i.name)}" aria-label="${n} to check on ${esc(i.name)}"><span class="n">${n}</span>to check</a>`:'';}
 function tcPaintBudget(){if(curView!=='budget')return;const b=curBud();const ban=$('#tcban');if(ban)ban.outerHTML=tcBanner(b);
@@ -4453,28 +4590,27 @@ function tcPaint(){try{tcPaintBudget();}catch(_){}const n=TC.items.filter(tcOpen
 const tcInF=x=>(tcS.grp==='all'||TC_TYPES[x.type].grp===tcS.grp)&&(!tcS.line||tcNorm(x.line)===tcNorm(tcS.line));
 const tcSelectable=()=>TC.items.filter(x=>tcOpen(x)&&!x.pending&&tcInF(x));
 function tcPage(){const b=curBud();
-  const head=`<div class="tchead"><div><h2>To check${b?' · '+esc(b.name):''}</h2><p>The invoice check found these rows in the invoice sheet and couldn’t decide on its own. Pick an answer for each; every answer shows what it will change.</p><p class="explain"><b>Resolve</b> = decide. <b>Save</b> = mark the row Resolved in the backup sheet’s To check tab and apply the change to the budget as an unsaved change. <b>Save for team</b> then shares the budget change, like any other edit.</p></div>
-    <div class="tcside"><label class="tcname" for="tcname"><span>Your name (saved with each answer)</span><input id="tcname" value="${esc(tcName())}" placeholder="e.g. Alex" autocomplete="name"></label><div class="ctrl">${b&&b.sheetId?`<a class="ghost tclink" href="${esc(sheetUrl(b.sheetId))}" target="_blank" rel="noopener">Open backup sheet ↗</a>`:''}<button class="ghost" data-act="tc-reload" ${TC.st==='loading'?'disabled':''}>${TC.st==='loading'?'Loading…':'Refresh'}</button></div></div></div>`;
-  if(TC.st!=='ok'){const msg={loading:['Reading the To check tab…','Getting the rows from this budget’s backup sheet.'],nobud:['No budget yet','Make a budget first.'],nosheet:['This budget has no backup sheet yet','The To check list lives in the budget’s backup Google Sheet. Click Backups, then Back up now to make one.'],nomcp:['Google Sheets isn’t connected here','The To check list is read from this budget’s backup Google Sheet. Open the calculator in Claude with the Google Sheets connector on, then click Refresh.'],err:['Couldn’t read the To check list',TC.err||'Something went wrong.'],idle:['Reading the To check tab…','']}[TC.st]||['',''];
-    return `<div class="card">${head}<div class="tc-empty${TC.st==='err'||TC.st==='nomcp'?' warn':''}" role="status"><b>${esc(msg[0])}</b>${esc(msg[1])}</div></div>`;}
+  const head=`<div class="tchead"><div><h2>To check${b?' · '+esc(b.name):''}</h2>${fxtcHasRows()?`<p>These rows from the team’s invoice sheet need an answer. Each answer shows what it will change.</p>${fxtcSteps()}`:''}</div>
+    <div class="tcside">${fxtcHasRows()?`<label class="tcname" for="tcname"><span>Your name (saved with each answer)</span><input id="tcname" value="${esc(tcName())}" placeholder="e.g. Alex" autocomplete="name"></label>`:''}<div class="ctrl">${b&&b.sheetId?`<a class="ghost tclink" href="${esc(sheetUrl(b.sheetId))}" target="_blank" rel="noopener">Open backup sheet ↗</a>`:''}<button class="ghost" data-act="tc-reload" ${TC.st==='loading'?'disabled':''}>${TC.st==='loading'?'Loading…':fxtcIsReadErr()?'Try again':'Refresh'}</button></div></div></div>`;
+  if(TC.st!=='ok'){const msg={loading:['Reading the To check tab…','Getting the rows from this budget’s backup sheet.'],nobud:['No budget yet','Make a budget first.'],nosheet:['This budget has no backup sheet yet','The To check list lives in the budget’s backup Google Sheet. Click Backups, then Back up now to make one.'],nomcp:['Google Sheets isn’t connected here','The To check list is read from this budget’s backup Google Sheet. Open the calculator in Claude with the Google Sheets connector on, then click Refresh.'],err:fxtcErrMsg(),idle:['Reading the To check tab…','']}[TC.st]||['',''];
+    return `<div class="card">${head}<div class="tc-empty${TC.st==='err'||TC.st==='nomcp'?' warn':''}" role="status"><b>${esc(msg[0])}</b>${esc(msg[1])}${fxtcIsReadErr()&&TC.err?`<details class="fxtc-tech"><summary>Details for support</summary><span>${esc(TC.err)}</span></details>`:''}</div></div>`;}
   const it=TC.items,n=it.length,o=it.filter(tcOpen),r=n-o.length,pr=it.filter(x=>x.pending&&x.pending.kind==='resolve').length,pn=tcPendingN();
   const amt=tcSum(o),ramt=tcSum(it.filter(x=>!tcOpen(x)));
   const fc=g=>it.filter(x=>tcOpen(x)&&(g==='all'||TC_TYPES[x.type].grp===g)&&(!tcS.line||tcNorm(x.line)===tcNorm(tcS.line))).length;
   const open=o.filter(tcInF),done=it.filter(x=>!tcOpen(x)&&tcInF(x)),sel=tcSelectable(),allSel=sel.length&&sel.every(x=>tcS.sel.has(x.key));
   let pd=0;tcPending().forEach(x=>{const rec=tcRec(x);const ops=x.pending.kind==='resolve'?x.pending.ops:rec?rec.ops:[];if(ops.length){const s=tcSim(ops,x.pending.kind==='resolve'?1:-1);if(s)pd+=s.dProj;}});
-  if(!n)return `<div class="card">${head}<div class="tc-empty" role="status"><b>Nothing to check</b>The To check tab of this budget’s backup sheet has no rows.</div></div>`;
+  if(!n)return `<div class="card">${head}<div class="tc-empty fxtc-none" role="status"><p>Nothing to review. When the team’s invoice sheet has rows that do not match the budget, they show up here.</p></div></div>`;
   return `<section class="card">${head}
-    <div class="prog"><div class="pl"><span><b>${r} of ${n} resolved</b>${pn?` · <span class="pend">${pn} not saved</span>`:''}</span><span class="lbl">${o.length-pr} still to do</span></div>
-      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${r}" aria-label="Resolved"><i style="width:${r/n*100}%"></i><i class="p" style="width:${pr/n*100}%"></i></div></div>
-    <div class="sumgrid"><div><span class="lbl">Still to check</span><span class="v o">${tcM(amt)}</span><span class="s">${o.length} row${o.length===1?'':'s'}</span></div>
-      <div><span class="lbl">Resolved</span><span class="v t">${r}</span><span class="s">${tcM(ramt)} of invoices</span></div>
-      <div><span class="lbl">Not saved yet</span><span class="v ${pn?'o':''}">${pn}</span><span class="s">${pn?'Save to apply them':'nothing pending'}</span></div>
-      <div><span class="lbl">Projected cost when saved</span><span class="v">${tcSg(pd)}</span><span class="s">${Math.abs(pd)>0.004?'from unsaved answers':'no change pending'}</span></div></div></section>
+    <div class="prog"><div class="pl"><span><b>${r} of ${n} answered and saved</b>${pn?` · <span class="pend">${pn} not saved</span>`:''}</span><span class="lbl">${o.length-pr} still to answer</span></div>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${r}" aria-label="Answered and saved"><i style="width:${r/n*100}%"></i><i class="p" style="width:${pr/n*100}%"></i></div></div>
+    <div class="sumgrid fxtc-tiles"><div><span class="lbl">Still to answer</span><span class="v ${o.length-pr?'o':'t'}">${o.length-pr}</span><span class="s">row${o.length-pr===1?'':'s'} with no answer yet</span></div>
+      <div><span class="lbl">Answered, not saved</span><span class="v ${pn?'o':''}">${pn}</span><span class="s">${pn?'Click Save answers to keep them':'nothing waiting'}</span></div></div>
+    <p class="fxtc-more">${o.length} open row${o.length===1?'':'s'} (${tcM(amt)}) · ${r} answer${r===1?'':'s'} saved (${tcM(ramt)}) · Change to projected final cost when saved: ${tcSg(pd)}</p></section>
   <div class="filters" role="group" aria-label="Filter by kind">${TC_GROUPS.map(([g,t])=>`<button class="fchip" data-act="tc-grp" data-g="${g}" aria-pressed="${tcS.grp===g}">${t} <span class="c">${fc(g)}</span></button>`).join('')}
     ${tcS.line?`<span class="linefilter">Line: ${esc(tcS.line)}<button data-act="tc-clearline" aria-label="Show all lines">✕</button></span>`:''}</div>
-  <div class="listhead"><h3>To do <span class="lbl">(${open.length})</span></h3>${sel.length>1?`<span class="selall"><input type="checkbox" class="cb" id="tcselall" ${allSel?'checked':''} aria-label="Select all shown"><span class="cbtxt lbl" aria-hidden="true">Select all shown</span></span>`:''}</div>
+  <div class="listhead"><h3>To answer <span class="lbl">(${open.length} row${open.length===1?'':'s'} shown)</span></h3>${sel.length>1?`<span class="selall"><input type="checkbox" class="cb" id="tcselall" ${allSel?'checked':''} aria-label="Select all shown"><span class="cbtxt lbl" aria-hidden="true">Select all shown</span></span>`:''}</div>
   ${open.length?open.map(tcCard).join(''):`<div class="tc-empty"><b>${o.length?'Nothing here with this filter':'All done here'}</b>${o.length?'Try “All”.':'Every row has a saved answer.'}</div>`}
-  <div class="listhead"><h3>Resolved <span class="lbl">(${done.length})</span></h3>${done.length?`<button class="ghost sm" data-act="tc-togres" aria-expanded="${tcS.showRes}">${tcS.showRes?'Hide':'Show'}</button>`:''}</div>
+  <div class="listhead"><h3>Answered <span class="lbl">(${done.length})</span></h3>${done.length?`<button class="ghost sm" data-act="tc-togres" aria-expanded="${tcS.showRes}">${tcS.showRes?'Hide':'Show'}</button>`:''}</div>
   ${done.length?(tcS.showRes?done.map(tcResCard).join(''):''):`<div class="tc-empty">Answers you save show up here, with who, when and what changed. You can reopen any of them.</div>`}`;}
 function tcHist(x){const ls=String(x.L||'').split('\n').map(s=>s.trim()).filter(Boolean);if(!ls.length)return '';
   return `<details class="hist"><summary>History (${ls.length})</summary><ol>${ls.slice().reverse().map(l=>`<li>${esc(l)}</li>`).join('')}</ol></details>`;}
@@ -4516,24 +4652,24 @@ function tcCard(x){if(x.pending)return tcStaged(x);const {A,f}=tcActs(x),T=TC_TY
     ${A.map(a=>`<button class="act ${a.cls||''}" data-act="tc-do" data-id="${x.key}" data-k="${a.k}" ${a.dis?'disabled':''}><b>${esc(a.label)}${a.sug?'<span class="sug">SUGGESTED</span>':''}</b>${a.sub?`<small>${a.sub}</small>`:''}</button>`).join('')}
     <div class="sec"><button data-act="tc-note" data-id="${x.key}" aria-expanded="${no}">${tcS.notes[x.key]?'Note ✓':'Add note'}</button></div>
     <div class="notebox${no?' open':''}"><label class="lbl" for="tcn-${x.key}">Note (saved with your answer)</label><textarea id="tcn-${x.key}" data-tcnote="${x.key}" placeholder="e.g. Checked with Jordan, it’s the rear deck">${esc(tcS.notes[x.key]||'')}</textarea></div></div></article>`;}
-function tcResCard(x){if(x.pending)return tcStaged(x);const ls=String(x.L||'').split('\n').filter(s=>s.trim());const last=ls[ls.length-1]||'Marked Resolved in the backup sheet.';const rec=tcRec(x);
+function tcResCard(x){if(x.pending)return tcStaged(x);const ls=String(x.L||'').split('\n').filter(s=>s.trim());const last=ls[ls.length-1]||'Marked as answered in the backup sheet.';const rec=tcRec(x);
   return `<div class="rs" id="tc-${x.key}"><span class="ok" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
    <div><div class="t1">${esc(x.vendor)} <span class="lbl">· ${esc(x.tab)} · ${esc(tcRL(x))} ·</span> ${tcMN(tcM(x.type==='nopay'?x.paid:x.total))}</div>
-    <div class="t2"><span class="pill p-${x.type}">${TC_TYPES[x.type].pill}</span> <b>${esc(rec?rec.label:'Resolved')}</b></div>
+    <div class="t2"><span class="pill p-${x.type}">${TC_TYPES[x.type].pill}</span> <b>${esc(rec?rec.label:'Answered')}</b></div>
     <div class="eff">${esc(last)}</div>
-    <div class="by"><span class="synced">✓ Backup sheet: ${esc(x.tab)} ${esc(tcRL(x))} marked Resolved</span>${rec?'':' · reopening changes nothing in the budget'}</div>${ls.length>1?tcHist({L:ls.slice(0,-1).join('\n')}):''}</div>
+    <div class="by"><span class="synced">✓ Backup sheet: ${esc(x.tab)} ${esc(tcRL(x))} marked as answered</span>${rec?'':' · reopening changes nothing in the budget'}</div>${ls.length>1?tcHist({L:ls.slice(0,-1).join('\n')}):''}</div>
    <button class="ghost sm rb" data-act="tc-reopen" data-id="${x.key}">Reopen</button></div>`;}
 function tcStaged(x){const p=x.pending,re=p.kind==='reopen',busy=tcS.saving.has(x.key),rec=tcRec(x);
   const eff=re?(rec?tcEffect(rec.ops,-1):'No change to the budget (nothing to undo there)'):tcEffect(p.ops);const f=tcFind(x);const [,tot]=tcAmt(x,f);
   return `<article class="tc staged${busy?' tcbusy':''}" id="tc-${x.key}" data-id="${x.key}"><div class="ck"><span class="stdot" aria-hidden="true">●</span></div>
-   <div class="bd"><div class="hd"><div class="who"><div><div class="pills"><span class="pill p-st">${re?'Reopen — not saved':'Resolved — not saved'}</span><span class="pill p-${x.type}">${TC_TYPES[x.type].pill}</span></div><div class="vend">${esc(x.vendor)}</div></div></div><div class="amt"><small>${esc(x.tab)} · ${esc(tcRL(x))}</small><span>${tcM(tot)}</span></div></div>
+   <div class="bd"><div class="hd"><div class="who"><div><div class="pills"><span class="pill p-st">${re?'Reopened, not saved':'Answered, not saved'}</span><span class="pill p-${x.type}">${TC_TYPES[x.type].pill}</span></div><div class="vend">${esc(x.vendor)}</div></div></div><div class="amt"><small>${esc(x.tab)} · ${esc(tcRL(x))}</small><span>${tcM(tot)}</span></div></div>
     <div class="stbox"><div class="st1">${re?`Reopen: take back “${esc(rec?rec.label:'the saved answer')}”`:esc(p.res)}</div><div class="st2"><b>When saved:</b> ${eff}</div>
-     <div class="st3"><span aria-hidden="true">⇄</span><span>Marks the row <b>${re?'Open':'Resolved'}</b> in the backup sheet’s To check tab (with your note, name and date)${(re?rec:p.ops.length)?' and makes the budget change as an unsaved change. Save for team shares it.':'.'}${re?' The earlier answer stays in the history.':''}</span></div>
+     <div class="st3"><span aria-hidden="true">⇄</span><span>Also marks this row as <b>${re?'open again':'answered'}</b> in the backup sheet (with your note, name and date)${(re?rec:p.ops.length)?' and makes the budget change as an unsaved change. Save for team shares it.':'.'}${re?' The earlier answer stays in the history.':''}</span></div>
      ${p.note?`<div class="st4">Note: “${esc(p.note)}”</div>`:''}</div>${tcHist(x)}</div>
-   <div class="ac"><div class="h">${busy?'Saving…':'Not saved yet'}</div><button class="pribtn full" data-act="tc-saveone" data-id="${x.key}" ${busy?'disabled':''}>${busy?'Saving…':'Save'}</button><button class="ghost full" data-act="tc-discardone" data-id="${x.key}" ${busy?'disabled':''}>Undo</button><p class="lbl stnote">Undo throws this decision away. Nothing has changed yet.</p></div></article>`;}
+   <div class="ac"><div class="h">${busy?'Saving…':'Your answer is not saved yet'}</div><button class="pribtn full" data-act="tc-saveone" data-id="${x.key}" ${busy?'disabled':''}>${busy?'Saving…':'Save answer'}</button><button class="ghost full" data-act="tc-discardone" data-id="${x.key}" ${busy?'disabled':''}>Undo</button><p class="lbl stnote">Undo throws this answer away. Nothing has changed yet.</p></div></article>`;}
 function tcRenderPbar(){const el=$('#tcpbar');if(!el)return;const n=tcPendingN(),busy=tcS.saving.size>0;
   if(!n||curView!=='tocheck'){el.hidden=true;el.innerHTML='';document.documentElement.style.setProperty('--tcpbh','0px');return;}
-  el.hidden=false;el.innerHTML=`<div class="pin"><span class="sp"><b>${n} resolution${n>1?'s':''} not saved.</b> <span class="hide-xs">Saving updates the backup sheet’s To check tab and applies budget changes as unsaved changes.</span></span><button class="pbtn" data-act="tc-discardall" ${busy?'disabled':''}>Discard all</button><button class="pbtn p" data-act="tc-saveall" ${busy?'disabled':''}>${busy?'Saving…':`Save all (${n})`}</button></div>`;
+  el.hidden=false;el.innerHTML=`<div class="pin"><span class="sp"><b>${n} answer${n>1?'s':''} not saved.</b> <span class="hide-xs">Saving updates the backup sheet’s To check tab and applies budget changes as unsaved changes.</span></span><button class="pbtn" data-act="tc-discardall" ${busy?'disabled':''}>Discard all</button><button class="pbtn p" data-act="tc-saveall" ${busy?'disabled':''}>${busy?'Saving…':`Save answers (${n})`}</button></div>`;
   requestAnimationFrame(()=>document.documentElement.style.setProperty('--tcpbh',(innerWidth<=640?el.offsetHeight:0)+'px'));}
 // ----- bulk -----
 // bulk delete: one copy per invoice group at most, and never the last copy
@@ -4835,7 +4971,7 @@ function payStmtText(r){
 function payStmtPill(r){return r.st==='ok'?'<span class="pay-pill p-ok">Matched</span>':r.st==='owed'?'<span class="pay-pill p-due">Still owed '+m(-r.diff)+'</span>':'<span class="pay-pill p-red">Paid '+m(r.diff)+' more than invoiced</span>';}
 function payStmtCard(){const S=payStatements(payS.bud).filter(r=>!payS.q.trim()||r.vendor.toLowerCase().includes(payS.q.trim().toLowerCase()));if(!S.length)return '';
   const bad=S.filter(r=>r.st==='over').length;
-  return `<div class="card pay-stmt" id="pay-stmt"><h2>Bulk payments checked against invoices</h2><p class="lead">When one cheque pays several invoices, the payment is not tied to an invoice number. So for each vendor on a budget line we compare the <b>total of its invoices</b> with the <b>total paid</b>. ${bad?`<b>${pPlural(bad,'vendor')} to check.</b>`:'Everything adds up or is simply still owed.'}</p>
+  return `<div class="card pay-stmt" id="pay-stmt"><h2>Cheques that paid several invoices at once</h2><p class="lead">When one cheque pays several invoices, the payment is not tied to an invoice number. So for each vendor on a budget line we compare the <b>total of its invoices</b> with the <b>total paid</b>. ${bad?`<b>${pPlural(bad,'vendor')} to check.</b>`:'Everything adds up or is simply still owed.'}</p>
     <div class="pay-sl">${S.map(r=>`<div class="pay-srow s-${r.st}"><div class="w"><b>${esc(r.vendor)}</b><span class="s">${esc(payProj(r.b))} › ${esc(r.it.name)}</span></div>
       <div class="n"><span class="l">${pPlural(r.n,'invoice')}</span><b>${m(r.inv)}</b></div><div class="n"><span class="l">Paid (${pPlural(r.nl,'bulk payment')})</span><b>${m(r.paid)}</b></div>
       <div class="sx">${payStmtPill(r)}<span class="st">${esc(payStmtText(r))}</span></div>
@@ -4903,11 +5039,9 @@ function renderPayables(el){el=el||$('#v-payables');if(!el)return;
   const M=payModel(),rows=payView(M),bud=(store.budgets||[]).find(b=>b.id===payS.bud);
   const scope=bud?payProj(bud):'all projects';payCobar(bud);
   const tiles=`<div class="tiles pay-tiles">
-    <div class="tile${M.total>0.5?' warn':''}"><div class="lbl">We owe in total</div><div class="v">${pm0(M.total)}</div><small class="upsub">${M.Y>0.005?`${m0(M.X)} on open invoices − ${m0(M.Y)} paid but not matched to an invoice`:esc(scope)}${M.over.length?` · ${pPlural(M.over.length,'vendor')} overpaid by ${m0(-M.over.reduce((t,o)=>t+o.owed,0))} (shown in red)`:''}</small></div>
-    <div class="tile${M.older>0.5?' warn':''}"><div class="lbl">Older than 30 days</div><div class="v">${m0(M.older)}</div><small class="upsub">${M.nodateAmt>0.5?'plus '+m0(M.nodateAmt)+' on invoices with no date':'by invoice date'}</small></div>
-    <div class="tile"><div class="lbl">Vendors we owe</div><div class="v">${M.owing}</div><small class="upsub">${esc(scope)}</small></div>
-    <div class="tile"><div class="lbl">Paid this month</div><div class="v">${m0(M.paidMon)}</div><small class="upsub">${pPlural(M.paidMonN,'payment')} in ${PAY_MON[+M.mon.slice(5)-1]} · on projects</small></div>
-    <div class="tile"><div class="lbl">Company payments this month</div><div class="v">${m0(M.coMon)}</div><small class="upsub">${pPlural(M.coMonN,'payment')} · not tied to a project</small></div></div>`;
+    <div class="tile${M.total>0.5?' warn':''}"><div class="lbl">We owe vendors</div><div class="v">${pm0(M.total)}</div><small class="upsub">${M.Y>0.005?`${m0(M.X)} on unpaid invoices, less ${m0(M.Y)} already paid without an invoice number.`:esc(scope)}${M.over.length?` ${pPlural(M.over.length,'vendor')} paid too much: ${m0(-M.over.reduce((t,o)=>t+o.owed,0))} (in red below).`:''}</small></div>
+    <div class="tile${M.older>0.5?' warn':''}"><div class="lbl">Unpaid more than 30 days</div><div class="v">${m0(M.older)}</div><small class="upsub">${M.nodateAmt>0.5?'plus '+m0(M.nodateAmt)+' on invoices with no date':'by invoice date'}</small></div>
+    <div class="tile"><div class="lbl">Paid to vendors this month</div><div class="v">${m0(M.paidMon)}</div><small class="upsub">${pPlural(M.paidMonN,'payment')} in ${PAY_MON[+M.mon.slice(5)-1]} · on projects</small></div></div>`;
   const nF=(payS.bud?1:0)+(payS.age?1:0)+(payS.type?1:0);
   const chip=(grp,v,l)=>`<button type="button" class="pay-chip" data-act="pay-${grp}" data-v="${v}" aria-pressed="${payS[grp]===v}">${l}</button>`;
   const filters=`<div class="card pay-flt${payS.showF?' openf':''}"><div class="pay-fl1">
@@ -4920,15 +5054,22 @@ function renderPayables(el){el=el||$('#v-payables');if(!el)return;
   const lk=(k,dot,txt)=>`<button type="button" class="pay-lk" data-act="pay-look" data-v="${k}" aria-pressed="${payS.look===k}"><i style="background:${dot}" aria-hidden="true"></i>${txt}</button>`;
   const nLoose=M.vend.reduce((t,o)=>t+o.loose.length,0),nNod=M.vend.reduce((t,o)=>t+o.nodate,0),nEst=M.vend.reduce((t,o)=>t+o.est,0),nSp=new Set(M.vend.filter(o=>o.spell.length).map(o=>vKey(o.key))).size;
   const looks=[M.Y>0.005?lk('loose','#e0a100',`<span class="n">${m(M.Y)}</span> paid but not matched to an invoice`):'',nNod?lk('nodate','#7c5ce0',`<span class="n">${nNod}</span> with no date`):'',nEst?lk('est','#7c5ce0',`<span class="n">${nEst}</span> estimated`):'',
-    nSp?lk('spell','#d4520f',`<span class="n">${nSp}</span> vendor${nSp>1?'s':''} spelled two ways`):'',M.over.length?lk('over','#c0362c',`<span class="n">${M.over.length}</span> overpaid`):'',(nSt=>nSt?`<button type="button" class="pay-lk" data-act="pay-stmt"><i style="background:#c0362c" aria-hidden="true"></i><span class="n">${nSt}</span> bulk payment${nSt>1?'s':''} that don’t match invoices</button>`:'')(payStatements(payS.bud).filter(r=>r.st==='over').length)].filter(Boolean);
+    nSp?lk('spell','#d4520f',`<span class="n">${nSp}</span> vendor${nSp>1?'s':''} spelled two ways`):'',M.over.length?lk('over','#c0362c',`<span class="n">${M.over.length}</span> overpaid`):'',(nSt=>nSt?`<button type="button" class="pay-lk" data-act="pay-stmt"><i style="background:#c0362c" aria-hidden="true"></i><span class="n">${nSt}</span> ${nSt>1?'cheques do not match their invoices':'cheque does not match its invoices'}</button>`:'')(payStatements(payS.bud).filter(r=>r.st==='over').length)].filter(Boolean);
   const lookBar=looks.length?`<div class="pay-look" role="group" aria-label="Needs a look"><span class="pay-gl">Needs a look</span>${looks.join('')}</div>`:'';
-  const spellNote=payS.look==='spell'?`<div class="pay-flag f-red pay-spnote"><div class="tx">These look like the same vendor written in different ways. Merging them is done on the Vendors page; amounts do not change.</div><button type="button" class="ghost" data-act="pay-vendors" data-v="clean">Review on the Vendors page →</button></div>`:'';
+  const spellNote=payS.look==='spell'?`<div class="pay-flag f-red pay-spnote"><div class="tx">These look like the same vendor written in different ways. Merging them is done on the Trades and suppliers page; amounts do not change.</div><button type="button" class="ghost" data-act="pay-vendors" data-v="clean">Review on the Trades and suppliers page →</button></div>`:'';
   const bk=payS.back,bkV=bk&&bk.to==='vendors'&&payS.q?payS.q:'';
-  const banner=bk?`<div class="pay-scope"><span class="sp">${bud?`Showing only <b>${esc(bud.name)}</b>`:bkV?`Showing <b>${esc(bkV)}</b>`:'Showing all projects'}${bud&&bkV?` · <b>${esc(bkV)}</b>`:''}, opened from ${bk.to==='budget'?'its Budget page':'the Vendors page'}.</span><button type="button" class="ghost" data-act="pay-back">← Back to ${esc(bk.label)}</button>${bud||payS.q?`<button type="button" class="ghost" data-act="pay-all">${bud?'Show all projects':'Show all vendors'}</button>`:''}</div>`:'';
+  const banner=bk?`<div class="pay-scope"><span class="sp">${bud?`Showing only <b>${esc(bud.name)}</b>`:bkV?`Showing <b>${esc(bkV)}</b>`:'Showing all projects'}${bud&&bkV?` · <b>${esc(bkV)}</b>`:''}, opened from ${bk.to==='budget'?'its Budget page':'the Trades and suppliers page'}.</span><button type="button" class="ghost" data-act="pay-back">← Back to ${esc(bk.label)}</button>${bud||payS.q?`<button type="button" class="ghost" data-act="pay-all">${bud?'Show all projects':'Show all vendors'}</button>`:''}</div>`:'';
   const shownOwed=rows.reduce((t,r)=>t+Math.max(0,r.owed),0),nOpen=rows.reduce((t,r)=>t+r.sh.filter(x=>x.owed>0.005).length,0);
-  const seg=`<div class="pay-seg" role="group" aria-label="Group the list"><button type="button" data-act="pay-group" data-v="vendor" aria-pressed="${payS.group==='vendor'}">By vendor</button><button type="button" data-act="pay-group" data-v="project" aria-pressed="${payS.group==='project'}">By project</button></div>`;
-  const lbar=`<div class="pay-lbar"><span>We owe <b>${m(shownOwed)}</b></span><span class="sub">${pPlural(rows.filter(r=>r.owed>0.005).length,'vendor')} · ${pPlural(nOpen,'open invoice')}${rows.some(r=>r.owed<-0.005)?' · overpaid vendors not counted':''}</span><span class="sp"></span>${seg}</div>`;
-  const list=payS.group==='project'?payByProject(M,rows):payByVendor(rows);
+  const seg=`<div class="pay-seg" role="group" aria-label="Group the list"><button type="button" data-act="pay-group" data-v="vendor" aria-pressed="${payS.group==='vendor'}"><span class="pay-by">By </span>vendor</button><button type="button" data-act="pay-group" data-v="project" aria-pressed="${payS.group==='project'}"><span class="pay-by">By </span>project</button></div>`;
+  const lsub=`${pPlural(rows.filter(r=>r.owed>0.005).length,'vendor')} · ${pPlural(nOpen,'open invoice')}`;
+  const lbar=`<div class="pay-lbar"><span class="pay-lt">Listed below: <b>${m(shownOwed)}</b></span><span class="sub">${lsub}</span><span class="sp"></span>${seg}</div>`;
+  // why the list total can be higher than the "We owe vendors" tile (only when no filter hides rows)
+  const lDiff=pr2(shownOwed-M.total),why=[];
+  if(!payS.q.trim()&&!payS.age&&!payS.type&&!payS.look&&lDiff>0.5){
+    if(M.over.length)why.push(`${pPlural(M.over.length,'vendor')} ${M.over.length===1?'was':'were'} paid too much and ${M.over.length===1?'owes':'owe'} us that back`);
+    const uA=pr2(M.unattr.reduce((t,r)=>t+r.amt,0));if(uA>0.005)why.push(`${m0(uA)} was paid without a vendor name we could find`);}
+  const lnote=`<div class="pay-lnote${why.length?' d':''}"><span class="pay-lsub">${lsub}</span>${why.length?`<span class="pay-ldiff">This is ${m0(lDiff)} more than We owe vendors because ${why.join(' and ')}.</span>`:''}</div>`;
+  const list=(payS.group==='project'?payByProject(M,rows):payByVendor(rows)).replace('<div class="pay-list">','<div class="pay-list">'+lnote);
   const un=M.unattr.length?`<div class="card pay-unattr"><h2>Payments not matched to a vendor</h2><p class="lead">Recorded in a budget without an invoice and without a vendor name we could find in the reference or note. Open the line to tie them to an invoice.</p>
     <div class="pay-ul">${M.unattr.map(r=>`<div class="pay-urow"><span class="num"><b>${pm(r.amt)}</b></span><span>${esc(pDate(r.p.date)||'No date')} · ${esc(r.p.method||'')}${r.p.ref?' · '+esc(r.p.ref):''}<span class="s">${esc(payProj(r.b))} › ${esc(r.it.name)}</span></span><button type="button" class="ghost" data-act="pay-openb" data-b="${esc(r.b.id)}" data-i="${esc(r.it.id)}">Open in budget ↗</button></div>`).join('')}</div></div>`:'';
   el.innerHTML=`<div class="pay-page">${banner}<div class="pay-head"><h2 id="pay-h" tabindex="-1">Who we owe</h2><p class="lead">Every supplier and trade invoice we still owe on, across all projects. Pay it here; the payment is written onto its budget line.</p></div>${tiles}${filters}${lookBar}${spellNote}${lbar}${list}${un}${payStmtCard()}
@@ -4940,7 +5081,7 @@ function renderPayables(el){el=el||$('#v-payables');if(!el)return;
 
 function payPills(o){const P=[];
   if(o.lump>0.005)P.push(`<span class="pay-pill p-due">${m(o.lump)} not matched to invoices</span>`);
-  if(o.guess)P.push('<span class="pay-pill p-no">matched by note</span>');
+  if(o.guess)P.push('<span class="pay-pill p-no">found by its note</span>');
   if(o.spell.length)P.push(`<span class="pay-pill p-red">Same vendor, ${o.spell.length+1} spellings?</span>`);
   if(o.est)P.push('<span class="pay-pill p-pur">Estimated amount</span>');
   if(o.nodate)P.push(`<span class="pay-pill p-pur">${pPlural(o.nodate,'invoice')} with no date</span>`);
@@ -4972,14 +5113,20 @@ function payByVendor(rows){
         ${open?payVBody(o,R):''}</div>`;}).join('')}</div>`;}
 function payVBody(o,R){const k=esc(o.key),F=[];
   if(o.loose.length){const can=o.loose.some(l=>(l.it.invs||[]).some(iv=>vCanon(iv.vendor)===o.key&&o.open.some(r=>r.iv===iv&&r.owed>0.005)));
-    F.push(`<div class="pay-flag f-due"><div class="tx"><b>Unapplied payments: <span class="m">${m(o.lump)}</span></b> — money already paid to this vendor that is not matched to any invoice. Open invoices <span class="m">${pm(o.invOwed)}</span> − these payments = <b class="m">${pm(o.owed)}</b> really owed.
-      <ul class="pay-ulist">${o.loose.map(l=>`<li><span class="num">${pm(l.amt)}</span><span>${esc(pDate(l.p.date)||'No date')} · ${esc(l.p.method||'')} · ${esc(payProj(l.b))} › ${esc(l.it.name)}${l.guess?` · <span class="pay-pill p-no">matched by note “${esc(l.p.ref||l.p.note||'')}”</span>`:''}</span></li>`).join('')}</ul></div>
-      ${can?`<button type="button" class="ghost pri" data-act="pay-apply" data-k="${k}">Apply to invoices</button>`:'<span class="pay-s">No open invoices of this vendor on the same budget line to apply them to.</span>'}</div>`);}
-  if(o.spell.length)F.push(`<div class="pay-flag f-red"><div class="tx"><b>Looks like the same vendor written ${o.spell.length+1} ways:</b> “${esc(o.key)}” and ${o.spell.map(x=>`“${esc(x.key)}” (${pm(x.owed)}, ${pPlural(x.open.length,'invoice')})`).join(', ')}. Merge them so the total is right.</div><button type="button" class="ghost" data-act="pay-vendors" data-v="clean" data-k="${k}">Review on the Vendors page →</button></div>`);
+    F.push(`<div class="pay-flag f-due"><div class="tx"><b>Already paid, not yet tied to an invoice: <span class="m">${m(o.lump)}</span>.</b> Unpaid invoices <span class="m">${pm(o.invOwed)}</span>, less this <span class="m">${m(o.lump)}</span>, ${o.owed<-0.005?`leaves nothing to pay: they owe us <b class="m">${m(-o.owed)}</b> back.`:`leaves <b class="m">${pm(o.owed)}</b> to pay.`}
+      <ul class="pay-ulist">${o.loose.map(l=>`<li><span class="num">${pm(l.amt)}</span><span>${esc(pDate(l.p.date)||'No date')} · ${esc(l.p.method||'')} · ${esc(payProj(l.b))} › ${esc(l.it.name)}${l.guess?` · <span class="pay-pill p-no pay-pwrap">found by its note: ${esc(l.p.ref||l.p.note||'')}</span>`:''}</span></li>`).join('')}</ul></div>
+      ${can?`<button type="button" class="ghost pri" data-act="pay-apply" data-k="${k}">Tie this payment to invoices</button>`:'<span class="pay-s">No open invoices of this vendor on the same budget line to apply them to.</span>'}</div>`);}
+  if(o.spell.length)F.push(`<div class="pay-flag f-red"><div class="tx"><b>Looks like the same vendor written ${o.spell.length+1} ways:</b> “${esc(o.key)}” and ${o.spell.map(x=>`“${esc(x.key)}” (${pm(x.owed)}, ${pPlural(x.open.length,'invoice')})`).join(', ')}. Merge them so the total is right.</div><button type="button" class="ghost" data-act="pay-vendors" data-v="clean" data-k="${k}">Review on the Trades and suppliers page →</button></div>`);
   if(o.est)F.push('<div class="pay-flag f-pur"><div class="tx"><b>Estimated amount.</b> Somebody typed a guess because the real invoice has not arrived. Replace it with the real invoice before paying.</div></div>');
-  if(o.owed<-0.005)F.push(`<div class="pay-flag f-red"><div class="tx"><b>Overpaid by ${m(-o.owed)}.</b> We paid more than the invoices we have. An invoice may be missing, or ask the vendor for a refund or credit. Not taken off “We owe”.</div></div>`);
-  return `<div class="pay-vbody">${F.join('')}${R.sh.length?payTable(R.sh,false):''}
-    <div class="pay-vfoot">${o.open.some(r=>r.owed>0.005)?`<button type="button" class="ghost pri" data-act="pay-rec" data-k="${k}">Record payment (one or several invoices)</button>`:''}${typeof renderVendors==='function'?`<button type="button" class="ghost" data-act="pay-vendors" data-v="card" data-k="${k}">Vendor details</button>`:''}</div></div>`;}
+  if(o.owed<-0.005)F.push(`<div class="pay-flag f-red"><div class="tx"><b>Overpaid by ${m(-o.owed)}.</b> We paid more than the invoices we have. An invoice may be missing, or ask the vendor for a refund or credit. Not taken off the “Listed below” total.</div></div>`);
+  const acts=`${o.open.some(r=>r.owed>0.005)?`<button type="button" class="ghost pri" data-act="pay-rec" data-k="${k}">Record payment (one or several invoices)</button>`:''}${typeof renderVendors==='function'?`<button type="button" class="ghost" data-act="pay-vendors" data-v="card" data-k="${k}">Vendor details</button>`:''}`;
+  // phones: the actions come first, above the invoice cards (same buttons, only the position changes)
+  const top=payPhone();
+  return `<div class="pay-vbody">${top&&acts?`<div class="pay-vfoot pay-vtop">${acts}</div>`:''}${F.join('')}${R.sh.length?payTable(R.sh,false):''}
+    ${!top&&acts?`<div class="pay-vfoot">${acts}</div>`:''}</div>`;}
+const PAY_PHONE='(max-width:767px)';
+function payPhone(){try{return matchMedia(PAY_PHONE).matches;}catch(_){return false;}}
+try{matchMedia(PAY_PHONE).addEventListener('change',()=>{const v=$('#v-payables');if(v&&v.offsetParent!==null&&(payS.open.size))renderPayables();});}catch(_){}
 function payByProject(M,rows){const byB=new Map();
   rows.forEach(R=>{R.sh.forEach(r=>{if(!byB.has(r.b.id))byB.set(r.b.id,{b:r.b,invs:[],lo:[]});byB.get(r.b.id).invs.push(r);});R.lo.forEach(l=>{if(!byB.has(l.b.id))byB.set(l.b.id,{b:l.b,invs:[],lo:[]});byB.get(l.b.id).lo.push(l);});});
   if(!byB.size)return `<div class="pay-list"><div class="pay-empty">Nothing matches these filters.</div></div>`;
@@ -4996,7 +5143,8 @@ function payCoCard(){const q=payS.cq.trim().toLowerCase(),all=(store.coPays||[])
   const L=all.filter(c=>(!payS.ccat||c.cat===payS.ccat)&&(!q||[c.vendor,c.ref,c.note,c.cat,c.method].some(s=>String(s||'').toLowerCase().includes(q)))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   const by=new Map();L.forEach(c=>{const k=String(c.date||'').slice(0,7)||'none';if(!by.has(k))by.set(k,[]);by.get(k).push(c);});
   const ml=k=>k==='none'?'No date':PAY_MON[+k.slice(5)-1]+' '+k.slice(0,4);
-  return `<div class="card pay-co" id="pay-co"><div class="pay-cohead"><div><h2>Company payments (not tied to a project)</h2><p class="lead">Office rent, insurance, phone, vehicle and other company spending. These are already paid, so they are not part of “We owe”.</p></div><button type="button" class="btn pri" data-act="pay-coadd">+ Add company payment</button></div>
+  const mon=today().slice(0,7),cm=all.filter(c=>String(c.date||'').slice(0,7)===mon),cmT=cm.reduce((t,c)=>t+(+c.amt||0),0);
+  return `<div class="card pay-co" id="pay-co"><div class="pay-cohead"><div><h2>Company payments (not tied to a project) <span class="pay-comon">This month: <b class="num" id="pay-comon">${m0(cmT)}</b> <span class="s">· ${pPlural(cm.length,'payment')} in ${PAY_MON[+mon.slice(5)-1]}</span></span></h2><p class="lead">Office rent, insurance, phone, vehicle and other company spending. These are already paid, so they are not part of “We owe vendors”.</p></div><button type="button" class="btn pri" data-act="pay-coadd">+ Add company payment</button></div>
     ${all.length?`<div class="pay-fl1"><label class="f pay-fq"><span>Search company payments</span><span class="in"><input id="pay-cq" type="search" autocomplete="off" placeholder="Paid to, reference or note" value="${esc(payS.cq)}"></span></label>
       <label class="f pay-fbud"><span>Category</span><span class="in"><select id="pay-ccat"><option value="">All categories</option>${cats.map(c=>`<option${c===payS.ccat?' selected':''}>${esc(c)}</option>`).join('')}</select></span></label></div>`:''}
     ${!all.length?'<div class="pay-empty">No company payments yet. Add rent, insurance, software and other costs that are not part of a project.</div>':!L.length?'<div class="pay-empty">Nothing matches.</div>':[...by.entries()].map(([k,G])=>{const t=G.reduce((s,c)=>s+(+c.amt||0),0),g=G.reduce((s,c)=>s+(+c.gst||0),0);
@@ -5038,14 +5186,17 @@ function payRecOpen(key,onlyIv){const M=payModel(),o=M.vend.find(x=>x.key===key)
   const L=o.open.filter(r=>r.owed>0.005);if(!L.length)return;
   payD={kind:'pay',key,over:false,rows:L.map(r=>({bid:r.b.id,itId:r.it.id,ivId:r.iv.id,owed:r.owed,on:!onlyIv||r.iv.id===onlyIv,amt:0,
     lbl:(r.iv.no?esc(r.iv.no):'No invoice no.')+' · '+(r.iv.date?pDate(r.iv.date):'no date')+(r.est?' <span class="pay-pill p-pur">Estimated</span>':''),where:esc(payProj(r.b))+' › '+esc(r.it.name),bname:r.b.name,iname:r.it.name}))};
-  payD.total=pr2(payD.rows.reduce((t,x)=>t+(x.on?x.owed:0),0));paySplit();
+  // prefill with what is really owed: open invoices less the payments not tied to an invoice (empty if nothing is left)
+  const full=pr2(payD.rows.reduce((t,x)=>t+(x.on?x.owed:0),0)),sug=o.lump>0.005?pr2(Math.min(full,o.owed)):full;
+  payD.total=sug>0.004?sug:0;paySplit();
+  const hint=Math.abs(sug-full)<0.005?'':sug>0.004?`Suggested: ${m(sug)} still owed after ${m(o.lump)} already paid without an invoice number.`:`Nothing suggested: the ${m(o.lump)} already paid without an invoice number covers what is owed.`;
   coOpen(`<div class="pay-dlg" data-pay-dlg="pay"><div class="pay-mh"><h2 id="comt">Record payment<span class="s">${esc(key)}</span></h2><button type="button" class="pay-mx" data-act="pay-dclose" aria-label="Close">×</button></div>
-    ${o.lump>0.005?`<div class="pay-flag f-due" style="margin-top:0"><div class="tx"><b>${m(o.lump)} is already paid to this vendor but not matched to an invoice.</b> Apply it first so you do not pay twice.</div>${o.loose.some(l=>(l.it.invs||[]).some(iv=>vCanon(iv.vendor)===key))?`<button type="button" class="ghost" data-act="pay-apply" data-k="${esc(key)}">Apply to invoices</button>`:''}</div>`:''}
+    ${o.lump>0.005?`<div class="pay-flag f-due" style="margin-top:0"><div class="tx"><b>${m(o.lump)} is already paid to this vendor, not yet tied to an invoice.</b> Tie it to invoices first so you do not pay twice.</div>${o.loose.some(l=>(l.it.invs||[]).some(iv=>vCanon(iv.vendor)===key))?`<button type="button" class="ghost" data-act="pay-apply" data-k="${esc(key)}">Tie this payment to invoices</button>`:''}</div>`:''}
     <div class="pay-fields">
       <label class="f"><span>Date paid</span><span class="in"><input type="date" id="pay-p-date" value="${today()}"></span></label>
       <label class="f"><span>How</span><span class="in"><select id="pay-p-method">${METHODS.filter(x=>x!=='Not recorded').map(x=>`<option${x==='Cheque'?' selected':''}>${esc(x)}</option>`).join('')}</select></span></label>
       <label class="f"><span>Cheque no. / reference</span><span class="in"><input id="pay-p-ref" autocomplete="off"></span></label>
-      <label class="f pay-amtf"><span>Amount paid</span><span class="in"><span class="pay-pre">$</span><input id="pay-p-amt" class="pay-big" inputmode="decimal" autocomplete="off" value="${pIn(payD.total)}"></span></label></div>
+      <label class="f pay-amtf"><span>Amount paid</span><span class="in"><span class="pay-pre">$</span><input id="pay-p-amt" class="pay-big" inputmode="decimal" autocomplete="off" value="${payD.total>0.004?pIn(payD.total):''}"${hint?' aria-describedby="pay-p-sug"':''}></span>${hint?`<small class="pay-hint pay-sug" id="pay-p-sug">${esc(hint)}</small>`:''}</label></div>
     <div class="pay-sech"><span>Which invoices is it for?</span><button type="button" class="pay-linkb" data-act="pay-dall">Tick all, pay in full</button></div>
     <div class="pay-prow hd"><span></span><span>Invoice</span><span class="r pay-ho">Owed</span><span class="r">Pay now</span></div>
     ${payD.rows.map((x,k)=>`<div class="pay-prow"><label class="pay-chk"><input type="checkbox" data-pf="on" data-i="${k}"${x.on?' checked':''} aria-label="Pay invoice ${x.lbl.replace(/<[^>]+>/g,'')}"></label><div class="d">${x.lbl}<span class="s">${x.where}</span></div><div class="r pay-ow">${m(x.owed)}</div>
@@ -5204,7 +5355,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 
 /* ---------- coming in from other pages / going back ----------
    payOpenFor({vendor?:name, budgetId?, back?:'vendors'|'budget', backLabel?}) — used by the Budget tile ("See who we owe →")
-   and by the Vendors page ("See in Payables →"): clears the filters, filters to that budget / vendor, opens the vendor's row,
+   and by the Trades and suppliers page ("See in Payables →"): clears the filters, filters to that budget / vendor, opens the vendor's row,
    scrolls to the top and shows "← Back to <label>". */
 function payAfterRoute(fn){let done=false;const go=()=>{if(done)return;done=true;removeEventListener('hashchange',h);setTimeout(fn,0);},h=()=>go();addEventListener('hashchange',h);setTimeout(go,120);}
 function payOpenFor(o){o=o||{};
@@ -5221,7 +5372,7 @@ function payGoBack(){const bk=payS.back;payS.back=null;payS.bud='';payS.q='';pay
     payAfterRoute(()=>{const t=document.querySelector('#v-budget [data-act="pay-frombud"]'),tile=t&&t.closest('.tile');if(!tile)return;tile.scrollIntoView({block:'center'});try{t.focus({preventScroll:true});}catch(_){}});return;}
   if(bk.to==='vendors'&&bk.vendor&&typeof venOpenFromElsewhere==='function'){venOpenFromElsewhere(bk.vendor);return;}
   location.hash=bk.to==='vendors'?'#vendors':'#budget';payAfterRoute(()=>window.scrollTo(0,0));}
-// "Review on the Vendors page →" (kind 'clean': the name clean-up view) and "Vendor details" (kind 'card': that vendor's card)
+// "Review on the Trades and suppliers page →" (kind 'clean': the name clean-up view) and "Vendor details" (kind 'card': that vendor's card)
 function payToVendors(kind,name){
   if(kind==='clean'&&typeof venGo==='function'){const go=()=>{try{venGo('clean',name||null);}catch(e){console.error(e);}window.scrollTo(0,0);};
     if(location.hash!=='#vendors'){location.hash='#vendors';payAfterRoute(go);}else go();return;}
@@ -5737,7 +5888,7 @@ const BIL_TPL={
   reminder:{subject:'Friendly reminder: invoice {no} is now {days} days overdue',body:'Hi {name},\n\nA friendly reminder that invoice {no} for {job} was due {due} and is now {days} days overdue.\n\nStill owing: {amount}\n\nHow to pay:\n{howtopay}\n\nIf you have already paid, thank you, and please ignore this email.\n\n{company}'},
   receipt:{subject:'Receipt for invoice {no} — {job}',body:'Hi {name},\n\nThank you! We received your payment for invoice {no} ({job}).\n\nStill owing: {amount}\n\nAttached is the invoice showing the payment.\n\n{company}'}};
 const BIL_TPLN={invoice:'New invoice',resend:'Resend',reminder:'Reminder',receipt:'Receipt'};
-const BIL_WORDS=[['{name}','customer first name'],['{no}','invoice number'],['{amount}','amount owing'],['{due}','due date'],['{job}','job title'],['{company}','your company'],['{howtopay}','how to pay'],['{days}','days overdue']];
+const BIL_WORDS=[['{name}','client first name'],['{no}','invoice number'],['{amount}','amount owing'],['{due}','due date'],['{job}','job title'],['{company}','your company'],['{howtopay}','how to pay'],['{days}','days overdue']];
 const BIL_PL={draft:'Draft',notsent:'Not sent yet',sent:'Sent',partly:'Partly paid',paid:'Paid',overdue:'Overdue',void:'VOID'};
 const BIL_METH=['E-transfer','Cheque','Cash','Card','Bank transfer','Other'];
 let bv={view:'list',id:null,flt:'all',q:'',snap:undefined,tmp:null,nc:null,ce:false,from:null,hist:null};
@@ -5791,7 +5942,7 @@ function bilTouch(){if(bv.tmp){bilB().invoices.push(bv.tmp);bv.tmp=null;}}
 function bilSave(now){clearTimeout(bilTm);bilTm=null;if(now)persist();else bilTm=setTimeout(()=>{bilTm=null;persist();},500);}
 
 /* ---------- navigation ---------- */
-function bilGo(view,id,o){Object.assign(bv,{view,id:id||null},o||{});renderBilling();try{window.scrollTo(0,0);}catch(_){}}
+function bilGo(view,id,o){Object.assign(bv,{view,id:id||null,more:false},o||{});renderBilling();try{window.scrollTo(0,0);}catch(_){}}
 function bilOpen(id){const iv=bilIv(id);if(!iv)return;if(iv.no)bilGo('detail',id);else bilEdit(id);}
 function bilEdit(id){const iv=bilIv(id);bilGo('edit',id,{snap:JSON.stringify(iv),nc:null,ce:false});}
 function bilNew(o){const iv=bilBlank(o);bv.tmp=iv;bilGo('edit',iv.id,{snap:null,nc:null,ce:false,fc:true});}
@@ -5821,7 +5972,10 @@ function renderBilling(el){el=el||$('#v-billing');if(!el)return;
   if(bv.fc&&bv.view==='edit'){bv.fc=false;const go=()=>{try{window.scrollTo(0,0);}catch(_){}const c=$('#bil-cust');if(c&&document.activeElement!==c)try{c.focus({preventScroll:true});}catch(_){}};go();setTimeout(go,0);setTimeout(go,120);}}
 /* "issued / voided but not saved for the team" banner (stays until the team save works) */
 function bilUnsBan(ids){if(!dirty){bilUns.clear();return '';}let h='';bilUns.forEach((u,id)=>{if(ids&&!ids.includes(id)&&!ids.includes(u.copy))return;if(!bilB().invoices.some(x=>x.id===id&&x.no===u.no&&(u.kind!=='fix'||x.void)))return;
-  h+=`<div class="bil-banner red bil-unsaved" role="alert"><b>${esc(u.no)} is ${u.kind==='fix'?'void':'issued'} but NOT saved for the team yet — click Save for team now.</b> ${u.kind==='fix'?'Until it is saved, someone else could still see it as not void.':'Don’t send it until it is saved.'} <button type="button" class="ghost bil-pri bil-sm" data-act="bil-teamsave" data-id="${id}">Save for team</button></div>`;});return h;}
+  h+=`<div class="bil-banner red bil-unsaved" role="alert"><b>${esc(u.no)} is ${u.kind==='fix'?'void':'numbered'} but NOT saved for the team yet — click Save for team now.</b> ${u.kind==='fix'?'Until it is saved, someone else could still see it as not void.':'Don’t send it until it is saved.'} <button type="button" class="ghost bil-pri bil-sm" data-act="bil-teamsave" data-id="${id}">Save for team</button></div>`;});return h;}
+/* run fn (a team save) and drop the plain "ok" messages it shows, so the caller can show one combined message
+   (warnings and errors are kept). Billing only: the app's message code is not changed. */
+async function bilQuiet(fn){const box=$('#toasts'),had=new Set(box?[...box.children]:[]);let r;try{r=await fn();}finally{if(box)[...box.children].forEach(e=>{if(!had.has(e)&&e.className==='toast')e.remove();});}return r;}
 async function bilTeamSave(){let ok=false;try{ok=(await saveTeam())===true;}catch(e){ok=false;}return ok;}
 function bilScale(root){(root||document).querySelectorAll('.bil-paperwrap').forEach(w=>{const s=w.querySelector('.bil-paperscale');if(!s)return;const k=Math.min(1,w.clientWidth/816)||1;s.style.transform=k<1?`scale(${k})`:'';w.style.height=(s.firstElementChild?s.firstElementChild.offsetHeight*k:1056*k)+'px';});}
 function bilAbh(){const a=document.querySelector('#v-billing .bil-actbar');if(a)document.body.style.setProperty('--bil-abh',a.offsetHeight+'px');}
@@ -5848,27 +6002,33 @@ function bilList(){const B=bilB(),L=B.invoices,nx=bilNext(),mo=today().slice(0,7
     if(s==='notsent'||bilUnsent(iv))return `<button type="button" class="ghost bil-pri bil-sm" data-act="bil-next" data-id="${iv.id}">Send</button>`;
     if(s==='sent'||s==='partly')return `<button type="button" class="ghost bil-sm" data-act="bil-next" data-id="${iv.id}">Record payment</button>`;
     if(s==='overdue')return `<button type="button" class="ghost bil-sm" data-act="bil-next" data-id="${iv.id}">Remind</button>`;return '';};
-  const last=iv=>{const h=bilSends(iv).pop();if(iv.no&&!h&&!iv.void)return '<span class="bil-ns">Not sent yet</span>';return h?bilDs(h.at)+(h.t==='reminder'?'<span class="bil-s">reminder</span>':''):'—';};
+  const last=iv=>{const h=bilSends(iv).pop();return h?bilDs(h.at)+(h.t==='reminder'?'<span class="bil-s">reminder</span>':''):'';};
   const dueCell=iv=>{if(!iv.no)return '—';const s=bilSt(iv),d=bilDue(iv),late=bilLate(iv),dt=bilDaysTo(d);
     return bilDs(d)+(s==='overdue'?`<span class="bil-s bil-late">${late} day${late===1?'':'s'} late</span>`:(s==='sent'||s==='notsent'||s==='partly')&&dt>0?`<span class="bil-s">in ${dt} day${dt===1?'':'s'}</span>`:'');};
   const totCell=iv=>{const T=bilTot(iv),s=bilSt(iv);return `<span class="bil-tot">${m(T.total)}</span>${(s==='overdue'||s==='partly')&&T.paid>0.005?`<span class="bil-s">${m(T.owing)} left</span>`:''}`;};
   const tr=iv=>{const c=bilCustOf(iv)||{},pj=bilProj(iv),v=iv.void?' bil-isvoid':'';
-    return `<tr class="bil-row${v}" data-act="bil-open" data-id="${iv.id}" tabindex="0"><td class="bil-no">${iv.no?esc(iv.no):'<span class="bil-nono">No number yet</span>'}</td><td>${esc(c.name||'No customer yet')}</td>
+    return `<tr class="bil-row${v}" data-act="bil-open" data-id="${iv.id}" tabindex="0"><td class="bil-no">${iv.no?esc(iv.no):'<span class="bil-nono">No number yet</span>'}</td><td>${esc(c.name||'No client yet')}</td>
       <td><b>${esc(iv.job||'Untitled')}</b>${pj?`<span class="bil-s">${esc(pj)}</span>`:''}</td><td class="bil-nw">${iv.no?bilDs(iv.date):'—'}</td><td class="bil-nw">${dueCell(iv)}</td><td class="r bil-nw">${totCell(iv)}</td><td>${bilPills(iv)}</td><td class="bil-nw">${last(iv)}</td><td class="r">${next(iv)}</td></tr>`;};
   const card=iv=>{const c=bilCustOf(iv)||{},s=bilSt(iv),late=bilLate(iv),h=bilSends(iv).pop(),T=bilTot(iv);
     const meta=iv.no?[`<span class="bil-no">${esc(iv.no)}</span>`,bilDs(iv.date),'due '+bilDs(bilDue(iv))+(s==='overdue'?` · <span class="bil-late">${late} days late</span>`:''),h?'last sent '+bilDs(h.at):''].filter(Boolean).join(' · '):'No number yet';
-    return `<div class="bil-icard${iv.void?' bil-isvoid':''}" data-act="bil-open" data-id="${iv.id}" role="button" tabindex="0"><div class="bil-r1"><b>${esc(c.name||'No customer yet')}</b><span class="bil-tot num">${m(T.total)}</span></div>
+    return `<div class="bil-icard${iv.void?' bil-isvoid':''}" data-act="bil-open" data-id="${iv.id}" role="button" tabindex="0"><div class="bil-r1"><b>${esc(c.name||'No client yet')}</b><span class="bil-tot num">${m(T.total)}</span></div>
       <div class="bil-r2"><span>${esc(iv.job||'Untitled')}</span>${(s==='overdue'||s==='partly')&&T.paid>0.005?`<span class="bil-s num">${m(T.owing)} left</span>`:''}</div><div class="bil-s">${meta}</div>
       <div class="bil-r3"><span>${bilPills(iv)}</span>${next(iv)}</div></div>`;};
-  return `${bilUnsBan()}<div class="bil-pagehead"><div><h2 class="bil-h cotitle">Customer invoices</h2><p class="lead">Invoices <b>we send to customers</b> for small jobs and after-sale upgrades. Supplier invoices stay inside each budget.</p></div>
-    <div class="bil-right"><button type="button" class="bil-nextno" data-act="bil-settings" aria-label="Billing settings. Next number ${nx.no}">Next number <b>${nx.no}</b> <span aria-hidden="true">⚙</span></button><button type="button" class="ghost bil-pri" data-act="bil-new">+ New invoice</button></div></div>
-  <div class="tiles bil-tiles">${tile('owing','','Outstanding (not paid yet)',m(out),outN+' invoice'+(outN===1?'':'s'))}${tile('overdue',' bil-warn','Overdue',m(od),odN?odN+' invoice'+(odN===1?'':'s')+' past their due date':'Nothing past due')}
-    ${tile('paid','','Paid this month',m(pm),pmN+' payment'+(pmN===1?'':'s')+' in '+monthName)}${tile('tosend','','To send',String(dr+ns),dr+' draft'+(dr===1?'':'s')+' · '+ns+' issued, not sent yet')}</div>
+  const co=bilSe().company||{},coOk=!!(String(co.name||'').trim()&&String(co.addr||'').trim());
+  const head=`${bilUnsBan()}<div class="bil-pagehead"><div><h2 class="bil-h cotitle">Client invoices</h2><p class="bil-nxline">Next invoice number: <b class="bil-mono">${nx.no}</b></p><p class="lead">Invoices <b>we send to clients</b> for small jobs and after-sale upgrades. Supplier invoices stay inside each budget.</p></div>
+    <div class="bil-right"><button type="button" class="ghost bil-setbtn" data-act="bil-settings"><svg class="bil-gear" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg><span>Invoice settings</span></button><button type="button" class="ghost bil-pri" data-act="bil-new">+ New invoice</button></div></div>`;
+  if(!L.length)return head+`<div class="card bil-first"><h3 class="bil-h3">Your first client invoice in three steps</h3><ol class="bil-firststeps">
+    <li><span class="bil-step" aria-hidden="true">1</span><div><p>Add your company name, address and GST number.${coOk?' <span class="bil-done">✓ Done</span>':''}</p><button type="button" class="ghost bil-sm${coOk?'':' bil-pri'}" data-act="bil-settings">Invoice settings</button></div></li>
+    <li><span class="bil-step" aria-hidden="true">2</span><div><p>Click <b>+ New invoice</b>.</p><button type="button" class="ghost bil-sm${coOk?' bil-pri':''}" data-act="bil-new">+ New invoice</button></div></li>
+    <li><span class="bil-step" aria-hidden="true">3</span><div><p>Send it, and record the payment when it comes in.</p></div></li></ol>
+    <p class="bil-note">You can also start an invoice from an approved buyer upgrade in a budget, with <b>Bill this upgrade</b>.</p></div>`;
+  return head+`<div class="tiles bil-tiles">${tile('owing','','Outstanding (not paid yet)',m(out),outN+' invoice'+(outN===1?'':'s'))}${tile('overdue',' bil-warn','Overdue',m(od),odN?odN+' invoice'+(odN===1?'':'s')+' past their due date':'Nothing past due')}
+    ${tile('paid','','Paid this month',m(pm),pmN+' payment'+(pmN===1?'':'s')+' in '+monthName)}${tile('tosend','','To send',String(dr+ns),dr+' draft'+(dr===1?'':'s')+' · '+ns+' numbered, not sent yet')}</div>
   <div class="card bil-listcard"><div class="bil-flt">${chip('all','All')}${chip('tosend','To send')}${chip('sent','Sent')}${chip('overdue','Overdue')}${chip('paid','Paid')}${chip('void','Void')}
-    <input type="search" class="bil-srch" id="bil-q" placeholder="Search number, customer or job" aria-label="Search number, customer or job" value="${esc(bv.q)}"></div>
+    <input type="search" class="bil-srch" id="bil-q" placeholder="Search number, client or job" aria-label="Search number, client or job" value="${esc(bv.q)}"></div>
     ${fl==='owing'?`<p class="bil-note">Showing invoices not paid yet. <button type="button" class="linkbtn" data-act="bil-flt" data-f="all">Show all</button></p>`:''}
-    ${rows.length?`<table class="bil-itab"><thead><tr><th>Invoice no.</th><th>Customer</th><th>Job / project</th><th>Date</th><th>Due</th><th class="r">Total</th><th>Status</th><th>Last sent</th><th><span class="sr-only">Next step</span></th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table>
-    <div class="bil-icards">${rows.map(card).join('')}</div>`:`<div class="bil-empty">${L.length?'No invoices match.':'No customer invoices yet. Click <b>+ New invoice</b>, or use <b>Bill this upgrade</b> on an approved buyer upgrade in a budget.'}</div>`}</div>`;}
+    ${rows.length?`<table class="bil-itab"><thead><tr><th>Invoice no.</th><th>Client</th><th>Job / project</th><th>Date</th><th>Due</th><th class="r">Total</th><th>Status</th><th>Last sent</th><th><span class="sr-only">Next step</span></th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table>
+    <div class="bil-icards">${rows.map(card).join('')}</div>`:`<div class="bil-empty">${L.length?'No invoices match.':'No client invoices yet. Click <b>+ New invoice</b>, or use <b>Bill this upgrade</b> on an approved buyer upgrade in a budget.'}</div>`}</div>`;}
 
 /* ---------- editor (drafts only) ---------- */
 const bilFld=(lbl,key,val,o)=>{o=o||{};return `<label class="bil-f${o.cls?' '+o.cls:''}${o.miss?' bil-miss':''}"><span>${lbl}</span>${o.ta?`<textarea class="bil-ta" data-bilf="${key}" rows="${o.rows||3}"${o.ph?` placeholder="${esc(o.ph)}"`:''}>${esc(val)}</textarea>`:`<span class="in${o.ro?' ro':''}"><input data-bilf="${key}" value="${esc(val)}"${o.ro?' readonly':''}${o.ph?` placeholder="${esc(o.ph)}"`:''}${o.type?` type="${o.type}"`:''}${o.im?` inputmode="${o.im}"`:''}${o.id?` id="${o.id}"`:''}></span>`}</label>`;};
@@ -5876,9 +6036,9 @@ function bilEditor(iv){const T=bilTot(iv),nx=bilNext(),se=bilSe(),co=se.company,
   const custs=B.customers.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))),c=B.customers.find(x=>x.id===iv.cust),rep=iv.replaces&&bilIv(iv.replaces);
   const nc=bv.nc,P=store.projects||[];
   let who;
-  if(nc)who=`<div class="bil-custform"><b>New customer</b><div class="fields bil-fields">${bilFld('Name','nc.name',nc.name,{ph:'e.g. Megan Kowalski',id:'bil-nc-name'})}${bilFld('Email','nc.email',nc.email,{type:'email',ph:'name@example.com'})}${bilFld('Phone','nc.phone',nc.phone,{type:'tel'})}${bilFld('Address','nc.addr',nc.addr,{ta:1,rows:2,cls:'bil-wide'})}</div>
-    <div class="ctrl"><button type="button" class="ghost bil-pri" data-act="bil-nc-add">Add customer</button><button type="button" class="ghost" data-act="bil-nc-cancel">Cancel</button></div></div>`;
-  else if(c&&bv.ce)who=`<div class="bil-custform"><b>Customer details</b> <span class="bil-s">Changes apply to this customer's drafts and future invoices. Issued invoices keep what they were issued with.</span><div class="fields bil-fields">${bilFld('Name','cu.name',c.name)}${bilFld('Email','cu.email',c.email||'',{type:'email'})}${bilFld('Phone','cu.phone',c.phone||'',{type:'tel'})}${bilFld('Address','cu.addr',c.addr||'',{ta:1,rows:2,cls:'bil-wide'})}</div><button type="button" class="ghost" data-act="bil-ce">Done</button></div>`;
+  if(nc)who=`<div class="bil-custform"><b>New client</b><div class="fields bil-fields">${bilFld('Name','nc.name',nc.name,{ph:'e.g. Megan Kowalski',id:'bil-nc-name'})}${bilFld('Email','nc.email',nc.email,{type:'email',ph:'name@example.com'})}${bilFld('Phone','nc.phone',nc.phone,{type:'tel'})}${bilFld('Address','nc.addr',nc.addr,{ta:1,rows:2,cls:'bil-wide'})}</div>
+    <div class="ctrl"><button type="button" class="ghost bil-pri" data-act="bil-nc-add">Add client</button><button type="button" class="ghost" data-act="bil-nc-cancel">Cancel</button></div></div>`;
+  else if(c&&bv.ce)who=`<div class="bil-custform"><b>Client details</b> <span class="bil-s">Changes apply to this client's drafts and future invoices. Issued invoices keep what they were issued with.</span><div class="fields bil-fields">${bilFld('Name','cu.name',c.name)}${bilFld('Email','cu.email',c.email||'',{type:'email'})}${bilFld('Phone','cu.phone',c.phone||'',{type:'tel'})}${bilFld('Address','cu.addr',c.addr||'',{ta:1,rows:2,cls:'bil-wide'})}</div><button type="button" class="ghost" data-act="bil-ce">Done</button></div>`;
   else if(c)who=`<div class="bil-custbox"><div><b>${esc(c.name)}</b><br>${esc([c.email,c.phone].filter(Boolean).join(' · ')||'No email or phone yet')}${c.addr?'<br>'+esc(c.addr).replace(/\n/g,'<br>'):''}</div><button type="button" class="linkbtn" data-act="bil-ce">Edit details</button></div>${c.email?'':'<p class="bil-note bil-warnt">No email address yet: add one to send the invoice by email.</p>'}`;
   else who='';
   const lines=iv.lines.map((l,i)=>{const up=l.src&&bilUpFind(l.src);const amt=bilLineAmt(l);
@@ -5887,17 +6047,17 @@ function bilEditor(iv){const T=bilTot(iv),nx=bilNext(),se=bilSe(),co=se.company,
       <label><span class="bil-lbl2">Unit price</span><span class="in bil-r"><span class="bil-cur" aria-hidden="true">$</span><input data-bilf="l.${i}.p" inputmode="decimal" value="${+l.p?bil2(l.p):''}" placeholder="0.00" aria-label="Unit price line ${i+1}"></span></label>
       <span class="bil-amt num" id="bil-la-${i}">${m(amt)}</span><button type="button" class="x" data-act="bil-lrm" data-i="${i}" aria-label="Remove line ${i+1}">×</button>
       ${l.src?`<div class="bil-srcnote">From approved buyer upgrade${up?': '+esc(up.it.cat||'')+' · '+esc(up.it.name||''):' (no longer in the budget)'}${up&&iv.gst?` · ${m(+up.u.amt||0)} with GST in the budget, so ${m(r2((+up.u.amt||0)/1.05))} before GST`:''}</div>`:''}</div>`;}).join('');
-  const gstNote=!iv.gst?'GST not charged. The invoice says “GST not charged”.':co.gstNo?`GST no. ${esc(co.gstNo)} is printed on the invoice.`:`No GST number yet. <button type="button" class="linkbtn" data-act="bil-settings">Add it in Billing settings</button> before you issue.`;
-  return `<button type="button" class="bil-back" data-act="bil-leave">← All customer invoices</button>
-  ${bilUnsBan([iv.id])}<div class="bil-edhead"><h2 class="bil-h cotitle">Customer invoice</h2><span class="bil-pill draft">Draft</span></div>
-  <p class="bil-sub2">No number yet. It gets <b class="bil-mono">${nx.no}</b> (the next number) when you issue it.</p>
+  const gstNote=!iv.gst?'GST not charged. The invoice says “GST not charged”.':co.gstNo?`GST no. ${esc(co.gstNo)} is printed on the invoice.`:`No GST number yet. <button type="button" class="linkbtn" data-act="bil-settings">Add it in Invoice settings</button> before you finish the invoice.`;
+  return `<button type="button" class="bil-back" data-act="bil-leave">← All client invoices</button>
+  ${bilUnsBan([iv.id])}<div class="bil-edhead"><h2 class="bil-h cotitle">Client invoice</h2><span class="bil-pill draft">Draft</span></div>
+  <p class="bil-sub2">No number yet. It gets <b class="bil-mono">${nx.no}</b> (the next number) when you finish it.</p>
   ${rep?`<div class="bil-banner">Corrected copy of <b>${esc(rep.no||'')}</b>, which is now void. <button type="button" class="linkbtn" data-act="bil-open" data-id="${rep.id}">Open ${esc(rep.no||'')}</button></div>`:''}
   <div class="card"><h3 class="bil-h3"><span class="bil-step">1</span>Who is it for?</h3>
-    <label class="bil-f bil-half"><span>Customer</span><span class="in"><select data-bilf="iv.cust" id="bil-cust"><option value="">Choose a customer…</option>${custs.map(x=>`<option value="${x.id}"${x.id===iv.cust?' selected':''}>${esc(x.name)}</option>`).join('')}<option value="__new"${nc?' selected':''}>+ Add a new customer</option></select></span></label>${who}</div>
+    <label class="bil-f bil-half"><span>Client</span><span class="in"><select data-bilf="iv.cust" id="bil-cust"><option value="">Choose a client…</option>${custs.map(x=>`<option value="${x.id}"${x.id===iv.cust?' selected':''}>${esc(x.name)}</option>`).join('')}<option value="__new"${nc?' selected':''}>+ Add a new client</option></select></span></label>${who}</div>
   <div class="card"><h3 class="bil-h3"><span class="bil-step">2</span>What is the job?</h3>
     ${bilFld('Job title (shown on the invoice and in the email subject)','iv.job',iv.job,{ph:'e.g. Extra pot lights (6) — basement',id:'bil-job'})}
     <div class="bil-g3"><label class="bil-f"><span>Project / home (optional)</span><span class="in"><select data-bilf="iv.proj"><option value="">No project</option>${P.map(p=>`<option value="${p.id}"${p.id===iv.proj?' selected':''}>${esc(p.name)}</option>`).join('')}</select></span></label>
-      <label class="bil-f"><span>Payment terms</span><span class="in"><select data-bilf="iv.terms">${[[0,'Due on receipt'],[15,'Due in 15 days (Net 15)'],[30,'Due in 30 days (Net 30)']].map(([v,l])=>`<option value="${v}"${+iv.terms===v?' selected':''}>${l}</option>`).join('')}</select></span></label>
+      <label class="bil-f"><span>Payment terms</span><span class="in"><select data-bilf="iv.terms">${[[0,'Due on receipt'],[15,'Due in 15 days'],[30,'Due in 30 days']].map(([v,l])=>`<option value="${v}"${+iv.terms===v?' selected':''}>${l}</option>`).join('')}</select></span></label>
       <label class="bil-f"><span>Invoice date</span><span class="in"><input type="date" data-bilf="iv.date" value="${esc(iv.date||'')}"></span></label></div>
     <label class="bil-f bil-duef"><span>Due date</span><span class="in ro"><input readonly tabindex="-1" id="bil-due" value="${esc(+iv.terms?bilD(bilDue(iv)):'On receipt')}"></span></label></div>
   <div class="card"><h3 class="bil-h3"><span class="bil-step">3</span>What are we billing?</h3><p class="bil-sub2">Prices before GST. GST is added at the bottom.</p>
@@ -5907,11 +6067,11 @@ function bilEditor(iv){const T=bilTot(iv),nx=bilNext(),se=bilSe(),co=se.company,
       <div class="bil-tr"><label class="chk"><input type="checkbox" data-bilf="iv.gst" id="bil-gstchk"${iv.gst?' checked':''}> Charge GST (5%)</label><b class="num" id="bil-gst">${iv.gst?m(T.gst):'—'}</b></div>
       <p class="bil-note">${gstNote}</p><div class="bil-tr bil-big"><span>Total</span><span class="num" id="bil-tot">${m(T.total)}</span></div></div></div>
   <div class="card"><h3 class="bil-h3"><span class="bil-step">4</span>Notes and how to pay</h3>
-    ${bilFld('Note to the customer (optional, printed on the invoice)','iv.notes',iv.notes,{ta:1,ph:'e.g. Thank you for your business.'})}
+    ${bilFld('Note to the client (optional, printed on the invoice)','iv.notes',iv.notes,{ta:1,ph:'e.g. Thank you for your business.'})}
     <div class="bil-g2">${bilFld('E-transfer to','iv.etransfer',h.et,{ph:'e.g. pay@yourcompany.ca'})}${bilFld('Cheque payable to','iv.chequeTo',h.ch,{ph:'Company name'})}</div>
     <p class="bil-note">Filled in from the company details. <button type="button" class="linkbtn" data-act="bil-settings">Change the defaults</button></p></div>
   <div class="bil-actbar"><span class="bil-grow">Drafts are kept as unsaved changes until you click <b>Save for team</b>.</span>
-    <button type="button" class="ghost bil-danger" data-act="bil-deldraft">Delete draft</button><button type="button" class="ghost" data-act="bil-pdf">Preview PDF</button><button type="button" class="ghost bil-pri" data-act="bil-issue">Issue as ${nx.no}…</button></div>`;}
+    <button type="button" class="ghost bil-danger" data-act="bil-deldraft" aria-label="Delete draft"><span class="bil-lf">Delete draft</span><span class="bil-ls" aria-hidden="true">Delete</span></button><button type="button" class="ghost" data-act="bil-pdf" aria-label="Preview PDF"><span class="bil-lf">Preview PDF</span><span class="bil-ls" aria-hidden="true">Preview</span></button><button type="button" class="ghost bil-pri" data-act="bil-issue" aria-label="Finish and number it (${nx.no})…"><span class="bil-lf">Finish and number it (${nx.no})…</span><span class="bil-ls" aria-hidden="true">Finish…</span></button></div>`;}
 function bilEdRefresh(iv){const T=bilTot(iv),set=(id,t)=>{const e=$('#'+id);if(e)e.textContent=t;};
   iv.lines.forEach((l,i)=>set('bil-la-'+i,m(bilLineAmt(l))));set('bil-sub',m(T.sub));set('bil-gst',iv.gst?m(T.gst):'—');set('bil-tot',m(T.total));
   const d=$('#bil-due');if(d)d.value=+iv.terms?bilD(bilDue(iv)):'On receipt';}
@@ -5941,7 +6101,7 @@ function bilSetSe(p,val,t,commit){const se=bilSe();
 /* ---------- detail (issued / void) ---------- */
 function bilHistItem(h,i,iv){const at=bilD(h.at);let cls='',x='';
   if(h.t==='created'){cls='cr';x=`<b>Draft created</b>${h.note?`<span class="bil-s">${esc(h.note)}</span>`:''}`;}
-  else if(h.t==='issued')x=`<b>Issued as ${esc(h.no||iv.no)}</b><span class="bil-s">Number is permanent from here.</span>`;
+  else if(h.t==='issued')x=`<b>Numbered as ${esc(h.no||iv.no)}</b><span class="bil-s">Number is permanent from here.</span>`;
   else if(h.t==='sent'||h.t==='resent'||h.t==='reminder'||h.t==='receipt'){const w={sent:'Sent',resent:'Sent again',reminder:'Reminder sent',receipt:'Receipt sent'}[h.t];
     x=`<b>${w}</b> to ${esc(h.to||'(no address)')}${h.cc?' · cc '+esc(h.cc):''}<span class="bil-s">Subject: “${esc(h.subject||'')}”</span>`;}
   else if(h.t==='payment'){cls='pay';x=`<b>Payment recorded: ${m(+h.amt||0)}</b><span class="bil-s">${esc([h.method,h.ref?'ref '+h.ref:'',h.date?'received '+bilD(h.date):''].filter(Boolean).join(' · '))}</span>`;}
@@ -5954,7 +6114,7 @@ function bilHistItem(h,i,iv){const at=bilD(h.at);let cls='',x='';
 function bilDefMode(iv){const s=bilSt(iv);return bilUnsent(iv)?'invoice':s==='overdue'?'reminder':'resend';}
 function bilDetail(iv){const T=bilTot(iv),s=bilSt(iv),c=bilCustOf(iv)||{},pj=bilProj(iv),d=bilDue(iv),late=bilLate(iv),dt=bilDaysTo(d);
   let ban='';
-  if(bilUnsent(iv))ban=`<div class="bil-banner"><b>Issued but not sent yet.</b> The customer hasn't got it. Send it from here.</div>`;
+  if(bilUnsent(iv))ban=`<div class="bil-banner"><b>Numbered, not sent yet.</b> The client hasn't got it. Send it from here.</div>`;
   if(iv.void){const nx=iv.replacedBy&&bilIv(iv.replacedBy);ban=`<div class="bil-banner red"><b>Void</b> since ${bilD(iv.void.date)}${iv.void.reason?': '+esc(iv.void.reason):''}. The number ${esc(iv.no)} stays used and is never given again.${nx?` Corrected copy: <button type="button" class="linkbtn" data-act="bil-open" data-id="${nx.id}">${nx.no?esc(nx.no):'draft (not issued yet)'}</button>`:''}</div>`;}
   if(iv.replaces){const o=bilIv(iv.replaces);if(o)ban+=`<div class="bil-banner">Corrected copy of <button type="button" class="linkbtn" data-act="bil-open" data-id="${o.id}">${esc(o.no||'')}</button> (void).</div>`;}
   const dueS=s==='paid'?'Paid':s==='void'?'Void':late>0?`<span class="bil-late">${late} day${late===1?'':'s'} late</span>`:+iv.terms?(dt===0?'Due today':'Due in '+dt+' day'+(dt===1?'':'s')):'On receipt';
@@ -5964,17 +6124,20 @@ function bilDetail(iv){const T=bilTot(iv),s=bilSt(iv),c=bilCustOf(iv)||{},pj=bil
      ${T.owing>0.005?`<button type="button" class="ghost${s==='sent'||s==='partly'?' bil-pri':''}" data-act="bil-pay" data-id="${iv.id}">Record payment…</button>`:''}
      <button type="button" class="ghost" data-act="bil-pdf">View PDF</button>
      ${T.paid>0.005?`<button type="button" class="ghost" data-act="bil-send" data-id="${iv.id}" data-m="receipt">Send a receipt…</button>`:''}
-     ${iv.payments.length?'':`<button type="button" class="ghost" data-act="bil-fix">Fix a mistake…</button><button type="button" class="ghost bil-danger" data-act="bil-void">Void…</button>`}`;
+     ${iv.payments.length?'':`<button type="button" class="ghost bil-morebtn" data-act="bil-more" aria-expanded="${bv.more?'true':'false'}" aria-controls="bil-morepop">More <span class="bil-caret" aria-hidden="true">▾</span></button>`}`;
+  const more=iv.void||iv.payments.length?'':`<div class="bil-morepop" id="bil-morepop"${bv.more?'':' hidden'}>
+      <div class="bil-mi"><button type="button" class="ghost" data-act="bil-fix">Fix a mistake…</button><p>A numbered invoice can’t be edited. This voids it and starts a corrected copy, which gets a new number.</p></div>
+      <div class="bil-mi"><button type="button" class="ghost bil-danger" data-act="bil-void">Void…</button><p>Cancels the invoice with nothing to replace it. It stays in the list and its number is never used again.</p></div></div>`;
   const lines=iv.lines.map(l=>`<div class="bil-dl"><div>${esc(l.d||'')}<span class="bil-s">${esc(fmtN(+l.q||0))} × ${m(+l.p||0)}</span></div><b class="num">${m(bilLineAmt(l))}</b></div>`).join('');
   const pays=iv.payments.length?iv.payments.map(p=>`<div class="bil-dl"><div><b>${m(+p.amt||0)}</b><span class="bil-s">${esc([bilD(p.date),p.method,p.ref?'ref '+p.ref:''].filter(Boolean).join(' · '))}</span></div><button type="button" class="x" data-act="bil-paydel" data-id="${iv.id}" data-p="${p.id}" aria-label="Remove payment of ${m(+p.amt||0)}">×</button></div>`).join(''):'<p class="bil-note">No payments recorded yet.</p>';
   const hist=iv.hist.map((h,i)=>[h,i]).reverse().map(([h,i])=>bilHistItem(h,i,iv)).join('');
-  return `<button type="button" class="bil-back" data-act="bil-back">← All customer invoices</button>${bilUnsBan([iv.id])}${ban}
+  return `<button type="button" class="bil-back" data-act="bil-back">← All client invoices</button>${bilUnsBan([iv.id])}${ban}
   <div class="bil-dgrid"><div><div class="card"><div class="bil-dhead"><span class="bil-bigno${iv.void?' bil-strike':''}">${esc(iv.no)}</span>${bilPills(iv)}<span class="bil-lock">🔒 Number can't be changed or reused</span></div>
       <h3 class="bil-h3 bil-job">${esc(iv.job||'Untitled')}</h3><div>${esc(c.name||'')}${pj?' · '+esc(pj):''}</div>
       <div class="tiles bil-dtiles"><div class="tile bil-tile plain"><span class="lbl">Total</span><span class="v">${m(T.total)}</span></div><div class="tile bil-tile plain"><span class="lbl">Paid</span><span class="v">${m(T.paid)}</span></div>
         <div class="tile bil-tile plain${s==='overdue'?' bil-warn':''}"><span class="lbl">Still owing</span><span class="v">${m(Math.max(0,T.owing))}</span></div><div class="tile bil-tile plain${s==='overdue'?' bil-warn':''}"><span class="lbl">Due</span><span class="v bil-vs">${+iv.terms?bilD(d):'On receipt'}</span><span class="s">${dueS}</span></div></div>
-      <div class="bil-acts">${acts}</div>
-      <p class="bil-note">${iv.void?'A void invoice stays in the list so its number is never used again.':iv.payments.length?'An issued invoice can’t be edited. It has payments, so it can’t be voided: bill anything extra on a new invoice, or remove the payment first.':'An issued invoice can’t be edited. To change it, use <b>Fix a mistake</b>: it voids this one and starts a corrected copy with a new number.'}</p></div>
+      <div class="bil-acts">${acts}</div>${more}
+      <p class="bil-note">${iv.void?'A void invoice stays in the list so its number is never used again.':iv.payments.length?'A numbered invoice can’t be edited. It has payments, so it can’t be voided: bill anything extra on a new invoice, or remove the payment first.':'A numbered invoice can’t be edited. To change it, open <b>More</b>.'}</p></div>
     <div class="card"><h3 class="bil-h3">What was billed</h3>${lines}
       <div class="bil-totbox"><div class="bil-tr"><span>Subtotal</span><b class="num">${m(T.sub)}</b></div><div class="bil-tr"><span>${iv.gst?'GST '+Math.round(T.rate*100)+'%':'GST not charged'}</span><b class="num">${iv.gst?m(T.gst):'—'}</b></div><div class="bil-tr bil-big"><span>Total</span><span class="num">${m(T.total)}</span></div></div>
       <div class="bil-kv"><div><span>Bill to</span>${esc(c.name||'')}${c.email?'<br>'+esc(c.email):''}${c.phone?'<br>'+esc(c.phone):''}${c.addr?'<br>'+esc(c.addr).replace(/\n/g,'<br>'):''}</div><div><span>Invoice date</span>${bilD(iv.date)}</div><div><span>Terms</span>${bilTerms(iv.terms)}</div></div></div>
@@ -6099,26 +6262,27 @@ function bilPdfView(iv){const h=bv.hist!=null?iv.hist[bv.hist]:null,md=bilModel(
   const msg=h?`<div class="card bil-sentmsg"><h3 class="bil-h3">What was sent on ${bilD(h.at)}</h3><div class="bil-kv"><div><span>To</span>${esc(h.to||'')}</div>${h.cc?`<div><span>CC</span>${esc(h.cc)}</div>`:''}<div><span>Subject</span>${esc(h.subject||'')}</div></div><pre class="bil-body">${esc(h.body||'')}</pre><p class="bil-note">The invoice below is drawn again from what was frozen at issue, with ${m(h.paidThen||0)} paid at that time.</p></div>`:'';
   const s=bilSt(iv);
   return `<div class="bil-pdfbar"><button type="button" class="bil-back" data-act="bil-back">← Back</button><span class="bil-grow"></span><button type="button" class="ghost" data-act="bil-dl" data-id="${iv.id}">Download PDF</button>${!iv.no?`<button type="button" class="ghost bil-pri" data-act="bil-back">Back to editing</button>`:iv.void||h?'':`<button type="button" class="ghost bil-pri" data-act="bil-send" data-id="${iv.id}" data-m="${bilDefMode(iv)}">${s==='notsent'?'Send…':s==='overdue'?'Send a reminder…':'Resend…'}</button>`}</div>
-  ${msg}<div class="bil-paperwrap"><div class="bil-paperscale">${bilPaper(md)}</div></div><p class="bil-note bil-center">US Letter, 8.5 × 11 in. “Download PDF” makes this page as a PDF file${md.stamp==='draft'?' (marked DRAFT until it is issued)':''}.</p>`;}
+  ${msg}<div class="bil-paperwrap"><div class="bil-paperscale">${bilPaper(md)}</div></div><p class="bil-note bil-center">“Download PDF” makes this page as a PDF file${md.stamp==='draft'?' (marked DRAFT until it is finished)':''}.</p>`;}
 async function bilDownload(iv,h){const md=bilModel(iv,h?{paidThen:h.paidThen||0,hist:true}:{});let b;try{b=bilPdf(md);}catch(e){status('Could not make the PDF: '+(e&&e.message||e),'warn');return false;}window.__bilLast=b;return coSave(bilFile(iv),b);}
 
 /* ---------- dialogs ---------- */
 function bilDlg(title,sub,body,foot,o){o=o||{};coOpen(`<div class="bil-m${o.sm?' sm':''}" id="${o.id||'bil-dlg'}"><div class="bil-mh"><div><h2 id="comt">${title}</h2>${sub?`<p class="bil-s">${sub}</p>`:''}</div><button type="button" class="bil-mx" data-act="bil-x" aria-label="Close">×</button></div><div class="bil-mb">${body}</div>${foot?`<div class="bil-mf">${foot}</div>`:''}</div>`,{guard:o.guard,onClose:o.onClose});
   const fc=$('#cobody').querySelector(o.focus||'.bil-mb input:not([readonly]):not([type=checkbox]),.bil-mb select,.bil-mb textarea,.bil-mf .bil-pri');if(fc)setTimeout(()=>{try{fc.focus({preventScroll:true});}catch(_){}},0);}
-function bilSettings(miss){miss=miss||[];bv.setDone=false;const se=bilSe(),co=se.company,nx=bilNext(),lk=bilLocked(),y=bilYear(),open=bv.setOpen||(bv.setOpen={nums:1});
+function bilSettings(miss){miss=miss||[];bv.setDone=false;const se=bilSe(),co=se.company,nx=bilNext(),lk=bilLocked(),y=bilYear(),open=bv.setOpen||{co:String((co||{}).name||'').trim()?0:1};
   const yrs=Object.keys(se.counters||{}).sort().reverse().filter(k=>+se.counters[k]>0);
   const ML={name:'company name',addr:'address',gstNo:'GST number'};
   const tpl=k=>{const t=bilTpl(k),ch=!!(se.templates||{})[k];return `<div class="bil-tplbox"><b>${BIL_TPLN[k]}</b>${ch?` <button type="button" class="linkbtn" data-act="bil-tplreset" data-k="${k}">Reset to the standard wording</button>`:''}${bilFld('Subject','tpl.'+k+'.subject',t.subject)}${bilFld('Message','tpl.'+k+'.body',t.body,{ta:1,rows:8})}</div>`;};
-  bilDlg('Billing settings','',`${miss.length?`<div class="bil-banner red">Before you can issue, fill in the ${miss.map(k=>ML[k]).join(', ')}. They are printed on the invoice.</div>`:''}
-    <details class="bil-set" data-k="nums"${open.nums?' open':''}><summary>Invoice numbers</summary><div class="bil-nextbox"><span>Next invoice will be</span><b class="bil-bigprev" id="bil-se-next">${nx.no}</b></div>
-      <div class="bil-g3">${bilFld('Prefix','se.prefix',se.prefix,{ro:lk})}<label class="bil-f"><span>Year</span><span class="in ro"><input readonly value="${y}"></span></label><label class="bil-f"><span>Issued so far</span><span class="in ro"><input readonly value="${+se.counters[y]||0}"></span></label></div>
-      <p class="bil-note">${lk?'🔒 Locked since the first invoice was issued. ':'You can change the prefix until the first invoice is issued. '}Numbers go up by one each time an invoice is issued and never repeat (if a save fails and is discarded, that number is skipped, never reused). A voided invoice keeps its number. The count starts again at 0001 each January with the new year in the number.</p>
-      ${yrs.length?`<p class="bil-note">${yrs.map(k=>`${k}: ${+se.counters[k]} issued, next ${k===y?nx.no:bilFmtNo(se.prefix,k,+se.counters[k]+1)}`).join(' · ')}</p>`:''}</details>
-    <details class="bil-set" data-k="co"${open.co||miss.length?' open':''}><summary>Company details printed on the invoice</summary><p class="bil-note">Issued invoices keep the details they were issued with, so changing these never changes an old invoice.</p>
+  bilDlg('Invoice settings','',`${miss.length?`<div class="bil-banner red">Before you can finish the invoice, fill in the ${miss.map(k=>ML[k]).join(', ')}. They are printed on the invoice.</div>`:''}
+    <details class="bil-set" data-k="co"${open.co||miss.length?' open':''}><summary>Company details printed on the invoice</summary><p class="bil-note">Numbered invoices keep the details they were issued with, so changing these never changes an old invoice.</p>
       <div class="fields bil-fields">${bilFld('Company name','co.name',co.name||'',{miss:miss.includes('name'),cls:'bil-wide'})}${bilFld('Address','co.addr',co.addr||'',{ta:1,rows:2,miss:miss.includes('addr'),cls:'bil-wide'})}${bilFld('Phone','co.phone',co.phone||'',{type:'tel'})}${bilFld('Email','co.email',co.email||'',{type:'email'})}${bilFld('GST number','co.gstNo',co.gstNo||'',{miss:miss.includes('gstNo'),ph:'e.g. 12345 6789 RT0001'})}</div>
       <div id="bil-logobox">${bilLogoBox()}</div>
       <b class="bil-subh">How to pay (defaults for new invoices)</b><div class="fields bil-fields">${bilFld('E-transfer to','co.etransfer',co.etransfer||'',{type:'email'})}${bilFld('Cheque payable to','co.chequeTo',co.chequeTo||'')}</div></details>
-    <details class="bil-set" data-k="tpl"${open.tpl?' open':''}><summary>Email wording (templates)</summary><p class="bil-note">Fill-in words are replaced when you send:</p><div class="bil-vars">${BIL_WORDS.map(([w,d])=>`<code title="${d}">${w}</code>`).join('')}</div>${['invoice','resend','reminder','receipt'].map(tpl).join('')}</details>`,
+    <details class="bil-set" data-k="nums"${open.nums?' open':''}><summary>Invoice numbers</summary><div class="bil-nextbox"><span>Next invoice will be</span><b class="bil-bigprev" id="bil-se-next">${nx.no}</b></div>
+      <div class="bil-g3">${bilFld('Prefix','se.prefix',se.prefix,{ro:lk})}<label class="bil-f"><span>Year</span><span class="in ro"><input readonly value="${y}"></span></label><label class="bil-f"><span>Numbered so far</span><span class="in ro"><input readonly value="${+se.counters[y]||0}"></span></label></div>
+      <p class="bil-note">Numbers go up by one and are never reused. They restart at 0001 each January.</p>
+      <details class="bil-moredet"><summary>More detail</summary><p class="bil-note">${lk?'🔒 The prefix is locked since the first invoice was numbered. ':'You can change the prefix until the first invoice is numbered. '}A number is given only when you finish an invoice. If a save fails and is discarded, that number is skipped, never reused. A voided invoice keeps its number. The new year goes in the number from January.</p></details>
+      ${yrs.length?`<p class="bil-note">${yrs.map(k=>`${k}: ${+se.counters[k]} numbered, next ${k===y?nx.no:bilFmtNo(se.prefix,k,+se.counters[k]+1)}`).join(' · ')}</p>`:''}</details>
+    <details class="bil-set" data-k="tpl"${open.tpl?' open':''}><summary>Email wording</summary><p class="bil-note">Fill-in words are replaced when you send:</p><div class="bil-vars">${BIL_WORDS.map(([w,d])=>`<code title="${d}">${w}</code>`).join('')}</div>${['invoice','resend','reminder','receipt'].map(tpl).join('')}</details>`,
     `<button type="button" class="ghost bil-pri" data-act="bil-setdone">Done</button>`,{id:'bil-settings',onClose:()=>{const done=bv.setDone;bv.setDone=false;if(curView!=='billing')return;renderBilling();
       if(miss.length&&done&&bv.view==='edit'){const iv=bilIv(bv.id);if(iv&&!iv.no&&!bilMissing(iv).length)bilIssueAsk();}},focus:miss.length?'.bil-miss input,.bil-miss textarea':'.bil-mf .bil-pri'});}
 function bilPicker(all){const iv=bilIv(bv.id);if(!iv)return;bpk=bpk&&bpk.id===iv.id?bpk:{id:iv.id,tick:new Set()};const pb=iv.proj&&bilBudOfProj(iv.proj);if(all==null)all=!pb;bpk.all=all;
@@ -6146,18 +6310,18 @@ function bilIssueAsk(){const iv=bilIv(bv.id);if(!iv||iv.no)return;const T=bilTot
   if(!(T.total>0)){status('Add at least one line with a price before you issue.','warn');return;}
   const miss=bilMissing(iv);if(miss.length){bilSettings(miss);return;}
   const nx=bilNext();
-  bilDlg(`Issue this invoice as ${nx.no}?`,'',`<p><b>${esc(c.name)}</b> · ${esc(iv.job)} · <b>${m(T.total)}</b></p><ul class="bil-ul"><li>It gets the number <b>${nx.no}</b>. That number is permanent and is never used again.</li><li>After this it <b>can't be edited</b>. To change it you void it and issue a corrected one.</li>
-    <li>Issuing <b>saves all unsaved changes for the team now</b>${dirty?' (your other unsaved changes too)':''}, so nobody else can get the same number.${artifact?'':' Team save isn’t available in this view, so it stays on this device until you click Save for team.'}</li></ul>`,
-    `<button type="button" class="ghost" data-act="bil-x">Go back</button><button type="button" class="ghost bil-pri" data-act="bil-issuego">Issue as ${nx.no}</button>`,{sm:1,id:'bil-issue'});}
+  bilDlg(`Finish this invoice as ${nx.no}?`,'',`<p><b>${esc(c.name)}</b> · ${esc(iv.job)} · <b>${m(T.total)}</b></p><ul class="bil-ul"><li>After this it <b>can't be edited</b>. To change it you void it and make a corrected copy.</li><li>It gets the number <b>${nx.no}</b>. That number is permanent and is never used again.</li>
+    <li>This <b>saves all unsaved changes for the team now</b>${dirty?' (your other unsaved changes too)':''}, so nobody else can get the same number.${artifact?'':' Team save isn’t available in this view, so it stays on this device until you click Save for team.'}</li></ul>`,
+    `<button type="button" class="ghost" data-act="bil-x">Go back</button><button type="button" class="ghost bil-pri" data-act="bil-issuego">Finish as ${nx.no}</button>`,{sm:1,id:'bil-issue'});}
 async function bilIssueGo(){const iv=bilIv(bv.id);if(!iv||iv.no)return;bilTouch();const se=bilSe(),nx=bilNext(),c=bilB().customers.find(x=>x.id===iv.cust),h=bilHowOf(iv);
   se.counters[nx.y]=nx.n;bilHwSet(nx.y,nx.n);iv.no=nx.no;iv.issuedAt=new Date().toISOString();iv.etransfer=h.et;iv.chequeTo=h.ch;
   iv.issuedWith={company:JSON.parse(JSON.stringify(se.company||{})),customer:c?JSON.parse(JSON.stringify(c)):{}};iv.hist.push({t:'issued',at:iv.issuedAt,no:iv.no});
   clearTimeout(bilTm);bilTm=null;persist();coClose();bv.snap=undefined;bv.nc=null;bv.view='detail';renderBilling();
   const no=iv.no,id=iv.id;
-  if(artifact){bilUns.set(id,{no,kind:'issue'});const ok=await bilTeamSave();
-    if(!ok){if(curView==='billing'){renderBilling();try{window.scrollTo(0,0);}catch(_){}}status(`${no} is issued but NOT saved for the team yet. Click Save for team now, and don’t send it until it is saved.`,'warn');return;}
-    bilUns.delete(id);status(`Issued ${no} and saved for the team.`,'ok');}
-  else status(`Issued ${no}. Saved on this device only; click Save for team.`,'warn');
+  if(artifact){bilUns.set(id,{no,kind:'issue'});const ok=await bilQuiet(bilTeamSave);
+    if(!ok){if(curView==='billing'){renderBilling();try{window.scrollTo(0,0);}catch(_){}}status(`${no} is numbered but NOT saved for the team yet. Click Save for team now, and don’t send it until it is saved.`,'warn');return;}
+    bilUns.delete(id);status(`${no} numbered and saved for the team.`,'ok');}
+  else status(`${no} numbered. Saved on this device only; click Save for team.`,'warn');
   if(curView==='billing'){renderBilling();if(bilIv(id))bilSend(id,'invoice');}}
 async function bilRetrySave(id){const u=bilUns.get(id);const ok=await bilTeamSave();if(curView==='billing')renderBilling();
   if(!ok){status('The team save still didn’t work. Your changes are on this device only. Try Save for team again.','warn');return;}
@@ -6172,12 +6336,12 @@ function bilSendDraw(){const iv=bilIv(bs.id),T=bilTot(iv),c=bilCustOf(iv)||{};
   const title={invoice:'Send invoice ',resend:'Resend invoice ',reminder:'Send a reminder for ',receipt:'Send a receipt for '}[bs.mode]+esc(iv.no);
   const sub=esc(c.name||'')+' · '+(T.owing>0.005?m(T.owing)+' owing':'paid in full'),guard=()=>{if(bs&&bs.step===1){bilSendRead();if(bs.typed){askDiscard(()=>{bs=null;coClose();});return true;}}bs=null;return false;};
   if(bs.step===1){const md=bilModel(iv),pdf=bilPdf(md),fn=bilFile(iv);
-    const body=`<label class="bil-f"><span>To</span><span class="in"><input type="email" id="bil-s-to" value="${esc(bs.to)}" placeholder="customer@example.com" autocomplete="off"></span></label>
+    const body=`<label class="bil-f"><span>To</span><span class="in"><input type="email" id="bil-s-to" value="${esc(bs.to)}" placeholder="client@example.com" autocomplete="off"></span></label>
       ${bs.showCc?`<label class="bil-f"><span>CC</span><span class="in"><input type="email" id="bil-s-cc" value="${esc(bs.cc)}" placeholder="another@example.com"></span></label>`:`<button type="button" class="linkbtn bil-mt" data-act="bil-sndcc">+ Add CC</button>`}
       <label class="bil-f"><span>Subject</span><span class="in"><input id="bil-s-subj" value="${esc(bs.subject)}"></span></label>
       <label class="bil-f"><span>Message (you can change anything)</span><textarea class="bil-ta" id="bil-s-body" rows="9">${esc(bs.body)}</textarea></label>
       <p class="bil-note" style="margin-top:4px">Filled in from the “${BIL_TPLN[bs.mode]}” template. <button type="button" class="linkbtn" data-act="bil-sndwords">${bs.words?'Hide':'See'} the fill-in words</button></p>
-      ${bs.words?`<div class="bil-vars">${BIL_WORDS.map(([w,d])=>`<code>${w}</code> <span class="bil-s" style="display:inline">${d}</span>`).join(' ')}</div><p class="bil-note">To change the standard wording, open <b>Billing settings</b> (the Next number button) → Email wording.</p>`:''}
+      ${bs.words?`<div class="bil-vars">${BIL_WORDS.map(([w,d])=>`<code>${w}</code> <span class="bil-s" style="display:inline">${d}</span>`).join(' ')}</div><p class="bil-note">To change the standard wording, open <b>Invoice settings</b> → Email wording.</p>`:''}
       <div class="bil-attach"><span class="bil-ic" aria-hidden="true">PDF</span><span class="bil-anm">${esc(fn)}<span class="bil-s">${pdf.pages} page${pdf.pages===1?'':'s'} · amount due ${m(Math.max(0,T.owing))}</span></span><button type="button" class="ghost bil-sm" data-act="bil-sndprev">${bs.prev?'Hide preview':'Preview'}</button></div>
       ${bs.prev?`<div class="bil-paperwrap bil-mini"><div class="bil-paperscale">${bilPaper(md)}</div></div>`:''}
       <h3 class="bil-h3 bil-mt">How do you want to send it?</h3>
@@ -6189,11 +6353,11 @@ function bilSendDraw(){const iv=bilIv(bs.id),T=bilTot(iv),c=bilCustOf(iv)||{};
   const body=`<ul class="bil-steps2"><li><span class="bil-tick${bs.saved?'':' todo'}">${bs.saved?'✓':'!'}</span><div><b>${bs.saved?'PDF downloaded':'PDF not downloaded'}</b><span class="bil-s">${bs.saved?'Look in your Downloads folder: '+esc(fn):'Downloads are not available here. '}<button type="button" class="linkbtn" data-act="bil-snddl">Download it again</button></span></div></li>
     ${em?`<li><span class="bil-tick">✓</span><div><b>Email opened in your email app</b><span class="bil-s">To ${esc(bs.to||'(no address)')} · “${esc(bs.subject)}”. Nothing opened? <button type="button" class="linkbtn" data-act="bil-sndmail">Open it again</button></span></div></li>
     <li><span class="bil-tick todo">3</span><div><b>Your turn: attach the PDF and press Send</b><span class="bil-s">The planner can't attach files or send email by itself. <button type="button" class="linkbtn" data-act="bil-sndcopy">Copy the message instead</button></span></div></li>`:
-    `<li><span class="bil-tick todo">2</span><div><b>Your turn: send or hand it to the customer</b><span class="bil-s">Email it, text it or print it. <button type="button" class="linkbtn" data-act="bil-sndcopy">Copy the message</button></span></div></li>`}</ul>
-    <div class="bil-banner"><b>${em?'Did the email go out?':'Did the customer get it?'}</b> Say yes and the invoice is marked <b>${bs.mode==='receipt'?'receipt sent':'Sent'}</b> with today's date in its history.</div>`;
+    `<li><span class="bil-tick todo">2</span><div><b>Your turn: send or hand it to the client</b><span class="bil-s">Email it, text it or print it. <button type="button" class="linkbtn" data-act="bil-sndcopy">Copy the message</button></span></div></li>`}</ul>
+    <div class="bil-banner"><b>${em?'Did the email go out?':'Did the client get it?'}</b> Say yes and the invoice is marked <b>${bs.mode==='receipt'?'receipt sent':'Sent'}</b> with today's date in its history.</div>`;
   bilDlg(title,sub,body,`<button type="button" class="ghost" data-act="bil-sndno">Not yet</button><button type="button" class="ghost bil-pri" data-act="bil-sndyes">Yes, mark as sent</button>`,{id:'bil-send',guard});}
 async function bilSendGo(){bilSendRead();const iv=bilIv(bs.id);
-  if(bs.how==='email'&&!/\S+@\S+/.test(bs.to)){status('Type the customer’s email address in To.','warn');const e=$('#bil-s-to');if(e)e.focus();return;}
+  if(bs.how==='email'&&!/\S+@\S+/.test(bs.to)){status('Type the client’s email address in To.','warn');const e=$('#bil-s-to');if(e)e.focus();return;}
   if(!bs.subject.trim()){status('The subject is empty.','warn');return;}
   bs.saved=!!(await bilDownload(iv));if(bs.how==='email')bilOpenMail();bs.step=2;bilSendDraw();}
 function bilSendYes(){const iv=bilIv(bs.id);if(!iv)return;const T=bilTot(iv);let t={invoice:'sent',resend:'resent',reminder:'reminder',receipt:'receipt'}[bs.mode];if(t==='sent'&&bilSends(iv).length)t='resent';
@@ -6205,7 +6369,7 @@ function bilPay(id){const iv=bilIv(id),T=bilTot(iv),c=bilCustOf(iv)||{};
   bilDlg('Record a payment',esc(iv.no)+' · '+esc(c.name||''),`<div class="bil-banner">Still owing: <b>${m(T.owing)}</b> of ${m(T.total)}</div>
     <div class="bil-g2"><label class="bil-f"><span>Amount received</span><span class="in"><span class="bil-cur" aria-hidden="true">$</span><input id="bil-p-amt" inputmode="decimal" value="${bil2(T.owing)}" data-v="${bil2(T.owing)}"></span></label><label class="bil-f"><span>Date received</span><span class="in"><input type="date" id="bil-p-date" value="${today()}"></span></label>
     <label class="bil-f"><span>How they paid</span><span class="in"><select id="bil-p-meth">${BIL_METH.map(x=>`<option>${x}</option>`).join('')}</select></span></label><label class="bil-f"><span>Reference (optional)</span><span class="in"><input id="bil-p-ref" placeholder="e-transfer or cheque no."></span></label></div>
-    <p class="bil-after" id="bil-p-after">After this: paid in full.</p><label class="chk"><input type="checkbox" id="bil-p-rcpt"> Then send the customer a receipt</label>`,
+    <p class="bil-after" id="bil-p-after">After this: paid in full.</p><label class="chk"><input type="checkbox" id="bil-p-rcpt"> Then send the client a receipt</label>`,
     `<button type="button" class="ghost" data-act="bil-x">Go back</button><button type="button" class="ghost bil-pri" data-act="bil-paygo" data-id="${id}">Record payment</button>`,{sm:1,id:'bil-pay',focus:'#bil-p-amt',
     guard:()=>{const a=$('#bil-p-amt'),r=$('#bil-p-ref');if((a&&a.value!==a.dataset.v)||(r&&r.value.trim())){askDiscard(()=>coClose());return true;}return false;}});}
 function bilPayAfter(){const e=$('#bil-p-after'),a=$('#bil-p-amt'),b=document.querySelector('[data-act="bil-paygo"]');if(!e||!a||!b)return null;const iv=bilIv(b.dataset.id),T=bilTot(iv),v=r2(numIn(a.value));
@@ -6215,10 +6379,10 @@ function bilPayGo(id){const v=bilPayAfter();if(v==null){const a=$('#bil-p-amt');
   iv.payments.push(p);iv.hist.push({t:'payment',at:new Date().toISOString(),amt:v,method:p.method,ref:p.ref,date:p.date});persist();coClose();renderBilling();
   status(`Payment of ${m(v)} recorded on ${iv.no}.`);if(rc)bilSend(id,'receipt');}
 function bilVoidDlg(fix){const iv=bilIv(bv.id);if(!iv||!iv.no||iv.void)return;if(iv.payments.length){status('This invoice has payments, so it can’t be voided. Remove the payment first.','warn');return;}
-  const nx=bilNext(),sent=bilSends(iv).length,R=fix?['Wrong amount','Wrong customer','Wrong job or description','Wrong date or terms','Other']:['Job cancelled','Sent by mistake','Duplicate invoice','Other'];
+  const nx=bilNext(),sent=bilSends(iv).length,R=fix?['Wrong amount','Wrong client','Wrong job or description','Wrong date or terms','Other']:['Job cancelled','Sent by mistake','Duplicate invoice','Other'];
   const body=fix?`<p>An issued invoice can't be edited, so this does two things:</p><ol class="bil-ul"><li><b>${esc(iv.no)}</b> is marked <b>VOID</b>. It stays in the list and its number is never used again.</li><li>A <b>draft copy</b> opens for you to correct. It gets the next number (${nx.no}) when you issue it.</li><li>This <b>saves all unsaved changes for the team now</b>${dirty?' (your other unsaved changes too)':''}, so everyone sees ${esc(iv.no)} as void.${artifact?'':' Team save isn’t available in this view, so it stays on this device until you click Save for team.'}</li></ol>`
     :`<p><b>${esc(iv.no)}</b> stays in the list marked <b>VOID</b>, and its number is never used again. Nothing replaces it.</p>`;
-  bilDlg((fix?'Fix a mistake on ':'Void ')+esc(iv.no)+(fix?'':'?'),'',body+`<label class="bil-f"><span>Why? (kept in the history)</span><span class="in"><select id="bil-v-why">${R.map(x=>`<option>${x}</option>`).join('')}</select></span></label><label class="bil-f"><span>More detail (optional)</span><span class="in"><input id="bil-v-more"></span></label>${sent?'<p class="bil-note">This invoice was already sent to the customer. Let them know to ignore it.</p>':''}`,
+  bilDlg((fix?'Fix a mistake on ':'Void ')+esc(iv.no)+(fix?'':'?'),'',body+`<label class="bil-f"><span>Why? (kept in the history)</span><span class="in"><select id="bil-v-why">${R.map(x=>`<option>${x}</option>`).join('')}</select></span></label><label class="bil-f"><span>More detail (optional)</span><span class="in"><input id="bil-v-more"></span></label>${sent?'<p class="bil-note">This invoice was already sent to the client. Let them know to ignore it.</p>':''}`,
     `<button type="button" class="ghost" data-act="bil-x">Go back</button><button type="button" class="ghost bil-danger" data-act="bil-voidgo" data-fix="${fix?1:0}">${fix?'Void and start corrected copy':'Void invoice'}</button>`,{sm:1,id:'bil-void',focus:'#bil-v-why',
     guard:()=>{const e=$('#bil-v-more');if(e&&e.value.trim()){askDiscard(()=>coClose());return true;}return false;}});}
 async function bilVoidGo(fix){const iv=bilIv(bv.id);if(!iv||iv.void||iv.payments.length)return;const why=$('#bil-v-why').value,more=$('#bil-v-more').value.trim(),reason=why+(more?': '+more:''),at=new Date().toISOString();
@@ -6227,7 +6391,7 @@ async function bilVoidGo(fix){const iv=bilIv(bv.id);if(!iv||iv.void||iv.payments
     if(!bilB().customers.some(c=>c.id===n.cust)&&iv.issuedWith&&iv.issuedWith.customer&&iv.issuedWith.customer.id){bilB().customers.push(JSON.parse(JSON.stringify(iv.issuedWith.customer)));}
     iv.replacedBy=n.id;iv.hist.push({t:'fixed',at,note:'Corrected copy started as a draft'});bilB().invoices.push(n);persist();coClose();bilGo('edit',n.id,{snap:JSON.stringify(n),nc:null,ce:false});
     const no=iv.no,id=iv.id;
-    if(artifact){bilUns.set(id,{no,kind:'fix',copy:n.id});const ok=await bilTeamSave();
+    if(artifact){bilUns.set(id,{no,kind:'fix',copy:n.id});const ok=await bilQuiet(bilTeamSave);
       if(!ok){if(curView==='billing'){renderBilling();try{window.scrollTo(0,0);}catch(_){}}status(`${no} is void but NOT saved for the team yet. Click Save for team now.`,'warn');return;}
       bilUns.delete(id);if(bv.view==='edit'&&bv.id===n.id)bv.snap=JSON.stringify(bilIv(n.id));if(curView==='billing')renderBilling();status(no+' is void and saved for the team. Correct the copy, then issue it.','ok');}
     else status(no+' is void. Correct the copy, then issue it. Saved on this device only; click Save for team.','warn');
@@ -6244,7 +6408,7 @@ function bilToBilling(fn){const go=()=>{fn();navOK=true;if(location.hash==='#bil
 function bilBillUp(bid,lid,upid){const f=bilUpFind({budgetId:bid,lineId:lid,upgradeId:upid});if(!f)return;const a=+f.u.amt||0;
   bilToBilling(()=>{if(bilUpUse(bid,lid,upid)){bilOpen(bilUpUse(bid,lid,upid).id);return;}
     const iv=bilBlank({job:f.u.name||'',proj:bilProjOfBud(bid),lines:[{d:f.u.name||'Upgrade',q:1,p:r2(a/1.05),src:{budgetId:bid,lineId:lid,upgradeId:upid}}]});
-    bilB().invoices.push(iv);persist();bv.tmp=null;Object.assign(bv,{view:'edit',id:iv.id,snap:null,nc:null,ce:false,fc:true});status('Draft invoice started from the upgrade. Choose the customer.');});}
+    bilB().invoices.push(iv);persist();bv.tmp=null;Object.assign(bv,{view:'edit',id:iv.id,snap:null,nc:null,ce:false,fc:true});status('Draft invoice started from the upgrade. Choose the client.');});}
 
 /* ---------- events (one delegated listener per type) ---------- */
 function bilScope(t){return t&&t.closest&&t.closest('#v-billing,#comodal,#v-budget');}
@@ -6263,8 +6427,8 @@ function bilAct(a,b){const id=b.dataset.id;
   case 'pick':bpk=null;bilPicker();return;
   case 'pickall':bilPicker(b.dataset.all==='1');return;
   case 'pickadd':bilPickAdd();return;
-  case 'nc-add':{const n=bv.nc;if(!n||!String(n.name||'').trim()){status('Type the customer’s name.','warn');const e=$('#bil-nc-name');if(e)e.focus();return;}
-    const c={id:uid(),name:n.name.trim(),email:(n.email||'').trim(),phone:(n.phone||'').trim(),addr:(n.addr||'').trim()};bilTouch();bilB().customers.push(c);bilIv(bv.id).cust=c.id;bv.nc=null;bilSave(true);renderBilling();status('Customer added: '+c.name+'.');return;}
+  case 'nc-add':{const n=bv.nc;if(!n||!String(n.name||'').trim()){status('Type the client’s name.','warn');const e=$('#bil-nc-name');if(e)e.focus();return;}
+    const c={id:uid(),name:n.name.trim(),email:(n.email||'').trim(),phone:(n.phone||'').trim(),addr:(n.addr||'').trim()};bilTouch();bilB().customers.push(c);bilIv(bv.id).cust=c.id;bv.nc=null;bilSave(true);renderBilling();status('Client added: '+c.name+'.');return;}
   case 'nc-cancel':bv.nc=null;renderBilling();return;
   case 'ce':bv.ce=!bv.ce;renderBilling();return;
   case 'deldraft':{const iv=bilIv(bv.id);if(!iv||iv.no)return;askQ('Delete this draft?','<p>The draft “'+esc(iv.job||'Untitled')+'” is removed. It has no number, so no number is used up. You can still undo this with Discard until you click Save for team.</p>','Delete draft',()=>{
@@ -6291,8 +6455,9 @@ function bilAct(a,b){const id=b.dataset.id;
   case 'paygo':bilPayGo(id);return;
   case 'paydel':{const iv=bilIv(id),p=iv&&iv.payments.find(x=>x.id===b.dataset.p);if(!p)return;askQ('Remove this payment?',`<p>${m(+p.amt||0)} received ${bilD(p.date)}${p.method?' by '+esc(p.method):''} is removed from ${esc(iv.no)}, and the amount goes back to owing. The removal is kept in the history.</p>`,'Remove payment',()=>{
       iv.payments=iv.payments.filter(x=>x.id!==p.id);iv.hist.push({t:'paydel',at:new Date().toISOString(),amt:p.amt,method:p.method,date:p.date});persist();renderBilling();status('Payment removed.');});return;}
-  case 'fix':bilVoidDlg(true);return;
-  case 'void':bilVoidDlg(false);return;
+  case 'more':bilMore(!bv.more);return;
+  case 'fix':bilMore(false);bilVoidDlg(true);return;
+  case 'void':bilMore(false);bilVoidDlg(false);return;
   case 'voidgo':bilVoidGo(b.dataset.fix==='1');return;
   case 'settings':bilSettings();return;
   case 'tplreset':{const se=bilSe();delete se.templates[b.dataset.k];persist();bv.setOpen=Object.assign(bv.setOpen||{},{tpl:1});bilSettings();return;}
@@ -6302,6 +6467,12 @@ function bilAct(a,b){const id=b.dataset.id;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act^="bil-"]');if(!b||!bilScope(b)||b.disabled)return;
   if(b.tagName==='TR'||b.classList.contains('bil-icard')){if(e.target.closest('button,a,input,select,textarea')&&e.target.closest('button,a,input,select,textarea')!==b)return;}
   try{bilAct(b.dataset.act.slice(4),b);}catch(err){console.error(err);status('Something went wrong: '+(err&&err.message||err),'warn');}});
+/* "More" on an invoice: Fix a mistake / Void. Closes on Esc or a click outside. */
+function bilMore(on,focusBtn){const b=document.querySelector('#v-billing [data-act="bil-more"]'),pop=$('#bil-morepop');bv.more=!!on&&!!b;if(!b||!pop)return;
+  b.setAttribute('aria-expanded',bv.more?'true':'false');pop.hidden=!bv.more;
+  if(bv.more){const f=pop.querySelector('button');if(f)try{f.focus({preventScroll:true});}catch(_){}}else if(focusBtn)try{b.focus();}catch(_){}}
+document.addEventListener('click',e=>{if(!bv.more)return;const t=e.target;if(t.closest&&t.closest('#bil-morepop,[data-act="bil-more"]'))return;bilMore(false);},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bv.more&&$('#comodal').hidden&&curView==='billing'){e.preventDefault();e.stopPropagation();bilMore(false,true);}},true);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target;if(!t||!t.matches||!t.matches('.bil-row,.bil-icard'))return;e.preventDefault();bilOpen(t.dataset.id);});
 document.addEventListener('input',e=>{const t=e.target;if(!bilScope(t))return;
   if(t.id==='bil-q'){bv.q=t.value;const pos=t.selectionStart;renderBilling();const n=$('#bil-q');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(_){}}return;}
@@ -6318,7 +6489,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.cla
 /* ---------- "See what changed" lines ---------- */
 function billDiff(A,B,add,J){const S='Billing',a=(A&&A.billing)||{},b=(B&&B.billing)||{},sa=a.settings||{},sb=b.settings||{};
   const tot=iv=>{const sub=(iv.lines||[]).reduce((t,l)=>t+Math.round((+l.q||0)*(+l.p||0)*100)/100,0);return sub+(iv.gst?Math.round(sub*(iv.gstRate==null?0.05:+iv.gstRate)*100)/100:0);};
-  const cn=(st,iv)=>{const c=(iv.issuedWith&&iv.issuedWith.customer)||(st.customers||[]).find(x=>x.id===iv.cust);return c&&c.name?c.name:'no customer yet';};
+  const cn=(st,iv)=>{const c=(iv.issuedWith&&iv.issuedWith.customer)||(st.customers||[]).find(x=>x.id===iv.cust);return c&&c.name?c.name:'no client yet';};
   const nm=(st,iv)=>'“'+(iv.job||'Untitled')+'” ('+cn(st,iv)+', '+m(tot(iv))+')';
   if((sa.prefix||'EC')!==(sb.prefix||'EC'))add(S,'Invoice number prefix: '+(sa.prefix||'EC')+' → '+(sb.prefix||'EC'),'');
   const ca=sa.company||{},cb=sb.company||{},CN={name:'name',addr:'address',phone:'phone',email:'email',gstNo:'GST number',etransfer:'e-transfer address',chequeTo:'cheque payable to'};
@@ -6327,12 +6498,12 @@ function billDiff(A,B,add,J){const S='Billing',a=(A&&A.billing)||{},b=(B&&B.bill
   const ta=sa.templates||{},tb=sb.templates||{},TN={invoice:'new invoice',resend:'resend',reminder:'reminder',receipt:'receipt'},tc=Object.keys(TN).filter(k=>J(ta[k]||null)!==J(tb[k]||null));
   if(tc.length)add(S,'Email wording changed: '+tc.map(k=>TN[k]).join(', '),'');
   const CA=new Map((a.customers||[]).map(c=>[c.id,c])),CB=new Map((b.customers||[]).map(c=>[c.id,c]));
-  CB.forEach((c,id)=>{const o=CA.get(id);if(!o)add(S,'New customer: '+(c.name||''),'add');else if(J(o)!==J(c))add(S,'Customer details changed: '+(c.name||''),'');});
-  CA.forEach((c,id)=>{if(!CB.has(id))add(S,'Removed customer: '+(c.name||''),'del');});
+  CB.forEach((c,id)=>{const o=CA.get(id);if(!o)add(S,'New client: '+(c.name||''),'add');else if(J(o)!==J(c))add(S,'Client details changed: '+(c.name||''),'');});
+  CA.forEach((c,id)=>{if(!CB.has(id))add(S,'Removed client: '+(c.name||''),'del');});
   const IA=new Map((a.invoices||[]).map(x=>[x.id,x]));const SENT={sent:'sent to',resent:'sent again to',reminder:'reminder sent to',receipt:'receipt sent to'};
   (b.invoices||[]).forEach(y=>{const x=IA.get(y.id);
-    if(!x)add(S,y.no?'Issued '+y.no+': '+nm(b,y):'New draft invoice: '+nm(b,y),'add');
-    else if(!x.no&&y.no)add(S,'Issued '+y.no+': '+nm(b,y),'add');
+    if(!x)add(S,y.no?'Numbered '+y.no+': '+nm(b,y):'New draft invoice: '+nm(b,y),'add');
+    else if(!x.no&&y.no)add(S,'Numbered '+y.no+': '+nm(b,y),'add');
     else if(!y.no&&J(x)!==J(y))add(S,'Edited draft invoice: '+nm(b,y),'');
     if(y.void&&!(x&&x.void))add(S,'Voided '+y.no+(y.void.reason?' ('+y.void.reason+')':''),'del');
     const pa=new Set(((x&&x.payments)||[]).map(p=>p.id)),pb=new Set((y.payments||[]).map(p=>p.id));
@@ -6771,6 +6942,148 @@ function thFix(force){const R0=document.documentElement;
   const apply=()=>{el.textContent=res(kept,R0.getAttribute('data-theme')==='dark');};
   apply();new MutationObserver(apply).observe(R0,{attributes:true,attributeFilter:['data-theme']});return true;}
 try{thFix(!!window.__thForce);}catch(e){console.error(e);}
+/* Light / Dark buttons: handled here as well, so the switch works even where the separate end-of-page script is missing
+   (it was missing on the published page, so the Dark button did nothing). Device-only choice, never in the team store. */
+function thSync(){const t=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';document.querySelectorAll('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',b.getAttribute('data-theme-set')===t?'true':'false'));}
+if(!window.__thClick){window.__thClick=1;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-theme-set]');if(!b)return;e.preventDefault();
+  const t=b.getAttribute('data-theme-set')==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('ec-theme',t);}catch(_){}thSync();});}
+try{thSync();}catch(_){}
+/* ==================== MODULE: fixcore ==================== */
+// fixcore: display-only fixes (no change to calculations, data or saving)
+// - $0 build cost warning (Inputs results panel, Builder + investor page, both statements; never in the PDF)
+// - invoices and payments window: note at the top about payments not tied to an invoice
+// - phone: compact pinned "Gross profit" bar on Inputs
+// - toasts stay clear of dialogs and their close buttons
+// - Job budget: tiles grouped into "The plan / So far / Where it is heading"
+
+// ---------- 1. $0 build cost warning ----------
+// true when the project takes its build cost from a budget that has build options, none is picked, and the cost is $0
+function fxcZeroBuild(p){try{p=p||P();const r=resolveBudget(p);if(!r||r.missing||!r.bud)return false;
+  return dsOf(r.bud).length>0&&!r.bud.built&&!r.design&&Math.abs(+r.total||0)<0.5;}catch(_){return false;}}
+const FXC_ZTXT='<div class="fxc-ztx"><b>Build cost is $0 because no build option is picked yet.</b> Pick one in the budget link above, or these numbers are not real.</div><button type="button" class="fxc-zbtn" data-act="fxc-pick">Pick a build option</button>';
+function fxcZeroPut(host,before){if(!host)return;let el=host.querySelector(':scope > .fxc-zero');const on=fxcZeroBuild();
+  if(!on){if(el)el.remove();return;}
+  if(!el){el=document.createElement('div');el.className='fxc-zero';el.setAttribute('role','note');el.innerHTML=FXC_ZTXT;}
+  const ref=before?host.querySelector(':scope > '+before):host.firstElementChild;
+  if(ref&&ref!==el)host.insertBefore(el,ref);else if(!ref)host.prepend(el);}
+function fxcZeroAll(){fxcZeroPut($('#live'));fxcZeroPut($('#v-builder'));
+  // statements: above the report header, outside .rephead / .rep, so the PDF (built from those two) never has it
+  fxcZeroPut($('#v-investors'),'.rephead');fxcZeroPut($('#v-breport'),'.rephead');}
+function fxcPick(){const go=()=>{const d=document.querySelector('#v-inputs .dpick');if(!d)return false;
+    const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;d.scrollIntoView({block:'center',behavior:rm?'auto':'smooth'});
+    const b=d.querySelector('button[aria-pressed="true"]')||d.querySelector('button');if(b)b.focus({preventScroll:true});return true;};
+  if(curView!=='inputs'){location.hash='#inputs';let n=0;const t=setInterval(()=>{if(go()||++n>20)clearInterval(t);},50);}else go();}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="fxc-pick"]');if(b){e.preventDefault();fxcPick();}});
+
+// ---------- 4. phone: compact pinned summary on Inputs ----------
+let fxcMlOpen=false;
+function fxcMini(){const ml=$('#mlive');if(!ml)return;let row=ml.querySelector(':scope > .fxc-mlrow');
+  if(!row){row=document.createElement('div');row.className='fxc-mlrow';ml.prepend(row);}else if(ml.firstElementChild!==row)ml.prepend(row);
+  let g=null;try{if(typeof hmGross==='function'&&P())g=hmGross(P()).gross;}catch(_){}
+  const lbl=g==null?'':`<span class="fxc-mll">Gross profit <b class="${g<0?'neg':''}">${m0(g)}</b></span>`;
+  const h=`${lbl}<button type="button" class="fxc-mlx" data-act="fxc-mlx" aria-expanded="${fxcMlOpen}" aria-label="${fxcMlOpen?'Show less of the summary':'Show the full summary'}"><span>${fxcMlOpen?'Less':'More'}</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="${fxcMlOpen?'M6 9l6 6 6-6':'M6 15l6-6 6 6'}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+  if(row._h!==h){row._h=h;row.innerHTML=h;}
+  ml.classList.toggle('fxc-open',fxcMlOpen);fxcMlSize();}
+function fxcMlSize(){const ml=$('#mlive');const h=ml&&ml.offsetParent?ml.offsetHeight:0;document.documentElement.style.setProperty('--fxc-mlh',h+'px');}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="fxc-mlx"]');if(!b)return;
+  fxcMlOpen=!fxcMlOpen;fxcMini();const n=document.querySelector('#mlive [data-act="fxc-mlx"]');if(n)n.focus({preventScroll:true});});
+try{const ml=$('#mlive');if(ml&&window.ResizeObserver)new ResizeObserver(fxcMlSize).observe(ml);addEventListener('resize',fxcMlSize);}catch(_){}
+
+// ---------- 3. invoices and payments window: note at the top ----------
+// called from the window's own template (see fixcore.edits.py) with the list it already computed for its bottom section
+function fxcLooseNote(hasInv,loose){if(!hasInv||!Array.isArray(loose)||!loose.length)return '';
+  const t=loose.reduce((s,x)=>s+(+x.amt||0),0);if(t<0.005)return '';
+  return `<div class="fxc-pnote" role="note"><div><b>${m(t)} was paid on this line without an invoice number,</b> so some invoices marked DUE may already be paid. Check before paying.</div><button type="button" class="lnk fxc-pgo" data-act="fxc-ploose">See these payments</button></div>`;}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="fxc-ploose"]');if(!b)return;
+  const c=document.querySelector('#pbody .icard.loose');if(!c)return;c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  const f=c.querySelector('button,[tabindex]');if(f)f.focus({preventScroll:true});});
+
+// ---------- 7. Job budget tiles in three labelled groups ----------
+function fxcTiles(){const t=document.querySelector('#v-budget > .tiles');if(!t||t.classList.contains('fxc-tgs'))return;
+  const tiles=[...t.querySelectorAll(':scope > .tile')];if(!tiles.length)return;
+  const lb=x=>((x.querySelector('.lbl')||{}).textContent||'').trim();
+  const G=[['The plan',x=>/^(Budget total|Change from|Per sq ft)/.test(lb(x))],['So far',x=>/^(Invoiced so far|Paid so far|Still owed)/.test(lb(x))],['Where it is heading',x=>/^Projected/.test(lb(x))]];
+  const used=new Set(),note=t.nextElementSibling&&t.nextElementSibling.classList.contains('pjnote')?t.nextElementSibling:null;
+  const groups=G.map(([name,f],k)=>{const L=tiles.filter(x=>!used.has(x)&&f(x));L.forEach(x=>used.add(x));return {name,L,k};});
+  const rest=tiles.filter(x=>!used.has(x));if(rest.length)groups[0].L.push(...rest);
+  t.classList.add('fxc-tgs');t.innerHTML='';
+  groups.forEach(g=>{if(!g.L.length)return;const s=document.createElement('section');s.className='fxc-tg fxc-tg'+g.k;s.setAttribute('aria-label',g.name);
+    s.innerHTML=`<h3 class="fxc-tgh">${esc(g.name)}</h3><div class="fxc-tgt"></div>`;const box=s.querySelector('.fxc-tgt');g.L.forEach(x=>box.appendChild(x));
+    if(g.k===2&&note){note.classList.add('fxc-tgnote');s.appendChild(note);}t.appendChild(s);});}
+
+// ---------- 5. toasts: above dialogs on phones, never over a dialog's close button ----------
+const FXC_CLOSE='[aria-label="Close"],[aria-label^="Close "],[data-act="p-close"],[data-act="t-close"],[data-act="co-close"],[data-act$="dlgclose"],[data-act$="dclose"],.mbox > .x,.sh-h .x';
+function fxcOpenModals(){return [...document.querySelectorAll('.modal:not([hidden])')].filter(x=>x.offsetParent!==null||getComputedStyle(x).position==='fixed'&&getComputedStyle(x).display!=='none');}
+let fxcTQ=0;
+function fxcToasts(){fxcTQ=0;const box=$('#toasts');if(!box)return;const open=fxcOpenModals();
+  document.body.classList.toggle('fxc-mopen',open.length>0);box.style.top='';box.style.bottom='';
+  if(!open.length||!box.children.length)return;
+  const r=box.getBoundingClientRect();if(!r.height)return;
+  const hit=[];open.forEach(md=>md.querySelectorAll(FXC_CLOSE).forEach(b=>{const q=b.getBoundingClientRect();if(q.width&&q.height&&q.bottom>0&&q.top<innerHeight&&q.left<r.right&&q.right>r.left&&q.top<r.bottom&&q.bottom>r.top)hit.push(q);}));
+  if(!hit.length)return;
+  const atTop=r.top<innerHeight/2;
+  if(atTop)box.style.top=Math.round(Math.max(...hit.map(q=>q.bottom))+8)+'px';
+  else box.style.bottom=Math.round(innerHeight-Math.min(...hit.map(q=>q.top))+8)+'px';}
+function fxcToastsSoon(){if(!fxcTQ)fxcTQ=requestAnimationFrame(fxcToasts);}
+try{const box=$('#toasts');if(box)new MutationObserver(fxcToastsSoon).observe(box,{childList:true});
+  const mo=new MutationObserver(fxcToastsSoon);document.querySelectorAll('.modal').forEach(md=>mo.observe(md,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true}));
+  addEventListener('resize',fxcToastsSoon);addEventListener('scroll',fxcToastsSoon,true);}catch(_){}
+
+// ---------- hooks: re-apply after the app re-renders ----------
+{const _rf=refresh;refresh=function(){const r=_rf.apply(this,arguments);try{fxcZeroAll();fxcMini();}catch(_){}return r;};}
+{const _ri=renderInvestor;renderInvestor=function(){const r=_ri.apply(this,arguments);try{fxcZeroPut($('#v-investors'),'.rephead');}catch(_){}return r;};}
+{const _rr=renderBuilderReport;renderBuilderReport=function(){const r=_rr.apply(this,arguments);try{fxcZeroPut($('#v-breport'),'.rephead');}catch(_){}return r;};}
+{const _rb=renderBuilder;renderBuilder=function(){const r=_rb.apply(this,arguments);try{fxcZeroPut($('#v-builder'));}catch(_){}return r;};}
+{const _rl=renderLive;renderLive=function(){const r=_rl.apply(this,arguments);try{fxcZeroPut($('#live'));}catch(_){}return r;};}
+{const _rm=renderMini;renderMini=function(){const r=_rm.apply(this,arguments);try{fxcMini();}catch(_){}return r;};}
+{const _bd=renderBudget;renderBudget=function(){const r=_bd.apply(this,arguments);try{fxcTiles();}catch(_){}return r;};}
+try{if(R){fxcZeroAll();fxcMini();}fxcTiles();}catch(_){}
+
+/* Stop building a build option: only while the budget has no invoices, payments, upgrades or finished lines.
+   v1 made from the option goes back to $0 lines; a later version made from it is removed. The options stay. */
+function fxUnbuild(b,id){const d=dsOf(b).find(x=>x.id===id);if(!d||b.built!==id)return;const vs=b.versions,L=vs[vs.length-1];
+  const busy=L.items.some(i=>(i.invs||[]).length||(i.pays||[]).length||upsOf(i).length||i.done||(+i.act||0));
+  if(busy){askQ('Can\u2019t stop building '+d.name,'<p>This budget already has invoices, payments, upgrades or finished lines on it, so it can\u2019t go back to having no build option.</p><p>You can build a different home instead: click <b>Switch to this option</b> on another option. Invoices and payments move with you.</p>','OK',()=>{});return;}
+  const pop=vs.length>1&&L.design===id;
+  askQ('Stop building '+d.name+'?','<p>The budget goes back to having no build option picked. The build options are kept, so you can pick one again at any time.</p>'+(pop?'<p>'+esc(L.label)+', made from this option, is removed.</p>':'<p>The budget lines go back to $0.</p>')+'<p>You can undo this with <b>Discard</b> until you click <b>Save for team</b>.</p>','Stop building',()=>{
+    if(pop)vs.pop();else{L.items.forEach(i=>{i.amt=0;delete i.ups;delete i.done;});delete L.design;L.note='';}
+    delete b.built;bview=null;bcmp=undefined;try{bflt='';}catch(_){}persist();renderBudget();refresh();buildForm();
+    status('No build option is being built now. Pick one when you are ready.');});}
+/* Job budget line filter: a filter picked on one budget (e.g. "Over budget") must not hide every line of another budget,
+   or of this budget once its filter buttons are gone (no invoices yet). Reset it in both cases. */
+let FXC_LB=null;
+{const _rb=renderBudget;renderBudget=function(){let r;try{const b=curBud();if(b&&b.id!==FXC_LB){FXC_LB=b.id;bflt='';}}catch(_){}
+  r=_rb.apply(this,arguments);
+  try{if(bflt&&!document.querySelector('#v-budget [data-act="b-flt"]')){bflt='';r=_rb.apply(this,arguments);}}catch(_){}return r;};}
+try{window.__fxb={flt:()=>bflt,render:()=>renderBudget()};}catch(_){}
+
+/* "Go to budget lines": scroll to the Items table of the budget (the built option's lines live there) */
+function fxGoLines(){const t=document.querySelector('#v-budget .btable');const c=t&&(t.closest('.card')||t);if(!c)return;
+  c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  const h=c.querySelector('h2');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}}
+/* ==================== MODULE: fixtc ==================== */
+// fixtc: Invoice review (#tocheck) display fixes. Display only: no change to reads, writes, ops or saving.
+const FXTC_NOTAB=/has no “To check” tab/;
+function fxtcHasRows(){return TC.st==='ok'&&TC.items.length>0;}
+// a real read failure (not "the tab is missing", which keeps its own message)
+function fxtcIsReadErr(){return TC.st==='err'&&!FXTC_NOTAB.test(TC.err||'');}
+function fxtcErrMsg(){return fxtcIsReadErr()?['Could not read the invoice sheet.','Check your connection and click Try again.']:['Nothing to review yet',TC.err||''];}
+function fxtcSteps(){return `<ol class="fxtc-steps" aria-label="How to answer">
+  <li><span class="n" aria-hidden="true">1</span><span>Pick an answer for each row.</span></li>
+  <li><span class="n" aria-hidden="true">2</span><span>Check your answers in the list.</span></li>
+  <li><span class="n" aria-hidden="true">3</span><span>Click <b>Save answers</b> to write them to the sheet.</span></li></ol>`;}
+// Sticky "not saved" bar: keep the filter chips and anything scrolled or focused out from under it.
+// Wide screens: the bar sticks at the top; the filter chips stick just under it and scroll targets leave room for both.
+// Phones (<=640): the bar is fixed at the bottom; the page already pads its bottom (--tcpbh); focus targets leave room too.
+function fxtcPbarSpace(){const el=$('#tcpbar'),de=document.documentElement;
+  const on=!!(el&&!el.hidden&&curView==='tocheck'),wide=innerWidth>640;
+  de.classList.toggle('fxtc-pb',on&&wide);
+  const h=on&&wide?el.offsetHeight:0;de.style.setProperty('--fxtc-top',h+'px');
+  const f=on&&wide?document.querySelector('#v-tocheck .filters'):null;
+  de.style.setProperty('--fxtc-sp',(h+(f?f.offsetHeight:0)+8)+'px');
+  de.style.setProperty('--fxtc-bot',on&&!wide?(el.offsetHeight+8)+'px':'0px');}
+{const _rp=tcRenderPbar;tcRenderPbar=function(){_rp.apply(this,arguments);try{fxtcPbarSpace();requestAnimationFrame(()=>{try{fxtcPbarSpace();}catch(_){}});}catch(e){console.error(e);}};}
+addEventListener('resize',()=>{try{fxtcPbarSpace();}catch(_){}});
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}
@@ -6780,9 +7093,5 @@ try{const s=JSON.parse(sessionStorage.getItem(T_RE)||'null');if(s&&s.reopen==='t
 addEventListener('hashchange',route);route();buildForm();markDirty();tReopen();
 if(window.claude&&claude.use){claude.use('artifact').then(x=>{artifact=x;}).catch(()=>{});claude.use('downloads').then(x=>{downloads=x;pdfBtns();}).catch(()=>{});claude.use('mcp').then(x=>{mcp=x;}).catch(()=>{});}
 }
-</script>
-<script>/* colour mode switch: device-only preference (localStorage 'ec-theme'); not part of the team store */
-(function(){var R=document.documentElement;function sync(){var t=R.getAttribute('data-theme')==='dark'?'dark':'light';document.querySelectorAll('[data-theme-set]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-theme-set')===t?'true':'false')})}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-theme-set]');if(!b)return;var t=b.getAttribute('data-theme-set')==='dark'?'dark':'light';R.setAttribute('data-theme',t);try{localStorage.setItem('ec-theme',t)}catch(_){}sync()});sync()})();
 </script>
 </body></html>
