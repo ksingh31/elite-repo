@@ -6,7 +6,7 @@ def ok(n,c,d=''):res.append(c);print(('PASS ' if c else 'FAIL ')+n,'' if c else 
 G="(()=>{const p=__dbg.P();return __dbg.effP(p).build})()"
 with sync_playwright() as p:
   b=p.chromium.launch();pg=b.new_page(viewport={'width':1300,'height':1300});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-  pg.add_init_script(INIT);pg.goto(APP_URL);pg.wait_for_timeout(700)
+  pg.add_init_script(INIT);pg.goto(APP_URL+'#inputs');pg.wait_for_timeout(700)
   t0=pg.evaluate("__dbg.calc(__dbg.effP(__dbg.P()),__dbg.P().co).sel.profit")
   pg.locator('input[data-bl="use"]').first.check();pg.wait_for_timeout(400)
   ok('new link defaults to Projected',pg.is_checked('input[data-radio="budget.src"][value="proj"]'))

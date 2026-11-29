@@ -1229,6 +1229,8 @@ label:has(>input[type=checkbox]){cursor:default;pointer-events:auto}label:has(>i
 @media(max-width:480px){.bkpts li{flex-wrap:wrap}.bkpts .bkgo{flex:1 1 100%}}
 #pay-h,#ven-h{color:var(--teal,#0d7a75);font-size:18px;font-weight:700}
 .pact-old{border:1px solid var(--pay-due-bd,#e9c48f);background:var(--tc-duebg);border-radius:10px;padding:12px 14px;margin:10px 0 6px;display:flex;flex-direction:column;gap:8px;font-size:14px}.pact-old small{color:var(--mute)}.pact-old .btn,.pact-old .ghost{min-height:44px}
+.pjnote{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 16px;margin:0 0 14px;font-size:14px;display:flex;flex-direction:column;gap:8px}.pjnote .ctrl{display:flex;flex-wrap:wrap;gap:8px}.pjnote .ghost{min-height:44px}
+.tabs .navgrp{flex:none;align-self:center;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9fb3c8;padding:0 2px 0 14px;border-left:1px solid #2c4666;margin-left:8px;line-height:1.2}
 .toast.warn,.toast.err{background:#14263d;color:#fff;margin-top:0;font-size:15px;padding:14px 14px 14px 16px;border-radius:12px}
 .cochip{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:8px;background:#1d3350;border:1px solid #3a5272;color:#fff;font-weight:700;font-size:14px}
 .cosub{color:#b9c9d8;font-size:13px}
@@ -1927,6 +1929,30 @@ body:has(#v-billing.on .bil-actbar):not(:has(#comodal:not([hidden]) .bil-m)) .to
 #bkmodal .bk-colast{margin:10px 0 0}#bkmodal .bk-colast:empty{display:none}
 #bkmodal .bk-coerr{margin:6px 0 0;color:#a24a07}
 :root[data-theme=dark] #bkmodal .bk-coerr{color:#f0a868}
+/* ==== MODULE: home ==== */
+/* ==== MODULE: home ==== */
+.hm{display:flex;flex-direction:column;gap:18px}
+.hm .hm-h2{font-size:17px;margin:0 0 10px}
+.hm-todo{list-style:none;margin:8px 0 0;padding:0}
+.hm-todo li{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 0;border-top:1px solid var(--line)}
+.hm-todo .w{flex:1 1 260px;min-width:0;display:flex;flex-direction:column}.hm-todo .w span{color:var(--mute);font-size:14px}
+.hm-todo .ghost,.hm .ctrl .ghost,.hm .ctrl .btn,.hm-add .ghost,.hm-add .btn{min-height:44px}
+.hm .ctrl,.hm-add .ctrl{display:flex;flex-wrap:wrap;gap:10px}
+.hm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.hm-proj{display:flex;flex-direction:column;gap:12px;margin:0}
+.hm-ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}.hm-ph h3{margin:0;font-size:17px}
+.hm-gp,.hm-gbar{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--tealbg)}
+.hm-gp b,.hm-gbar b{font-size:22px;font-variant-numeric:tabular-nums}.hm-gp.neg b,.hm-gbar b.neg{color:var(--red)}
+.hm-gp small,.hm-gbar small{color:var(--mute);font-size:12.5px}
+.hm-gbar{margin-bottom:12px}
+.hm-n3{display:flex;flex-direction:column;gap:4px}.hm-n3>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.hm-n3 b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hm .lbl,.hm-gbar .lbl{font-size:12.5px;color:var(--mute)}
+.hm-tiles{margin:0}
+.hm-add .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:10px 0}
+.hm-add select,.hm-add input{min-height:44px}
+#hm-err{color:var(--red);min-height:1.2em}
+.hm .pay-pill.p-age{background:var(--tealbg)}
+.tabs{flex-wrap:wrap;overflow:visible;row-gap:0}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -1958,7 +1984,7 @@ body:has(#v-billing.on .bil-actbar):not(:has(#comodal:not([hidden]) .bil-m)) .to
   </div>
   <div class="ctxbar" id="cobar" hidden><span class="ctxlbl">Showing</span><span class="cochip">Whole company · all projects</span><span class="cosub" id="cosub"></span></div>
   <nav class="tabs" aria-label="Pages">
-    <a href="#inputs">Inputs</a><a href="#builder">Builder + investor</a><a href="#investors">Investor report</a><a href="#breport">Builder report</a><a href="#budget">Budget</a><a href="#payables">Payables</a><a href="#vendors">Vendors</a><a href="#tocheck">To check<span class="tc-cnt" id="tccnt" hidden></span></a><a href="#billing">Billing</a>
+    <a href="#home">Home</a><span class="navgrp">Project</span><a href="#inputs">Inputs</a><a href="#builder">Builder + investor</a><a href="#investors">Investor report</a><a href="#breport">Builder report</a><span class="navgrp">Costs</span><a href="#budget">Budget</a><a href="#tocheck">To check<span class="tc-cnt" id="tccnt" hidden></span></a><span class="navgrp">Money</span><a href="#payables">Payables</a><a href="#vendors">Vendors</a><a href="#billing">Billing</a>
   </nav>
 </header>
 <div id="busy" class="busy" hidden role="alertdialog" aria-modal="true" aria-live="assertive"><div class="busybox"><span class="spin" aria-hidden="true"></span><div><b id="busyt">Saving for the team…</b><small id="busys">Please wait. Don’t close or refresh this page.</small></div></div></div>
@@ -1971,6 +1997,7 @@ body:has(#v-billing.on .bil-actbar):not(:has(#comodal:not([hidden]) .bil-m)) .to
   <section class="view" id="v-breport"></section>
   <section class="view" id="v-budget"></section>
   <section class="view tcv" id="v-tocheck"></section>
+  <section class="view" id="v-home"></section>
   <section class="view" id="v-payables"></section>
   <section class="view" id="v-vendors"></section>
   <section class="view" id="v-billing"></section>
@@ -3088,7 +3115,11 @@ function renderBudget(){const CHG=(typeof curDiff==='function'&&dirty)?curDiff()
     <div class="tile"><div class="lbl">Invoiced so far</div><div class="v">${m0(TA)}</div></div>
     <div class="tile"><div class="lbl">Paid so far</div><div class="v">${m0(TP)}</div></div>
     <div class="tile${TA-TP>0.5?' warn':''}"><div class="lbl">Still owed on invoices</div><div class="v">${m0(Math.max(0,TA-TP))}</div>${LOOSE>0.5?`<small class="upsub">${m0(LOOSE)} of payments are not tied to an invoice</small>`:''}${TA>0.5?`<button type="button" class="pay-blink" data-act="pay-frombud" data-bid="${esc(b.id)}">See who we owe →</button>`:''}</div>
-    ${TA>0.5?`<div class="tile${PJ-T>0.5?' warn':''}"><div class="lbl">Projected vs budget</div><div class="v">${Math.abs(PJ-T)<0.5?'On budget':(PJ>T?m0(PJ-T)+' over':m0(T-PJ)+' under')}</div></div>`:''}<div class="tile"><div class="lbl">Projected final cost <button type="button" class="info" data-act="b-info" title="Each line: budget (plus upgrades set to Yes), or invoices if higher. Finished lines use invoices." aria-label="How projected final cost is worked out">ⓘ</button></div><div class="v">${m0(PJ)}</div></div></div>`}
+    ${TA>0.5?`<div class="tile${PJ-T>0.5?' warn':''}"><div class="lbl">Projected vs budget</div><div class="v">${Math.abs(PJ-T)<0.5?'On budget':(PJ>T?m0(PJ-T)+' over':m0(T-PJ)+' under')}</div></div>`:''}<div class="tile"><div class="lbl">Projected final cost <button type="button" class="info" data-act="b-info" title="Each line: budget (plus upgrades set to Yes), or invoices if higher. Finished lines use invoices." aria-label="How projected final cost is worked out">ⓘ</button></div><div class="v">${m0(PJ)}</div></div></div>${(()=>{if(!(TA>0.5))return '';
+      const op=v.items.filter(i=>!i.done&&lineTot(i)-(+i.act||0)>0.005),left=op.reduce((t,i)=>t+lineTot(i)-(+i.act||0),0);if(left<0.5)return '';
+      const paidUp=op.filter(i=>(+i.act||0)>0.005&&(+i.act||0)-paid(i)<0.005),withInv=op.filter(i=>(+i.act||0)>0.005),none=op.length-withInv.length;
+      return `<div class="pjnote" role="note"><div><b>Projected final cost ${m0(PJ)}</b> = ${m0(TA)} invoiced so far + <b>${m0(left)}</b> of budget not used yet on ${op.length} line${op.length===1?'':'s'} that ${op.length===1?'is':'are'} not marked finished${none?` (${none} with no invoice yet)`:''}. A line that is not finished is expected to reach its budget. If a line is done, mark it finished and the projection uses what was invoiced.</div>
+        ${ed?`<div class="ctrl">${paidUp.length?`<button type="button" class="ghost" data-act="b-finpaid">Mark the ${paidUp.length} fully paid line${paidUp.length===1?'':'s'} finished</button>`:''}${withInv.length>paidUp.length?`<button type="button" class="ghost" data-act="b-fininv">Mark all ${withInv.length} lines with invoices finished</button>`:''}<button type="button" class="ghost" data-act="b-finshow">Show these lines</button></div>`:''}</div>`;})()}`}
   <div class="card"><h2>${esc(b.name)}</h2><p class="lead">A budget is shared: any number of projects can use it as their build cost. Amounts include GST.</p>
     <h3>Used by</h3>${used.length?`<div class="scroll"><table class="usedby"><thead><tr><th>Project</th><th style="text-align:left">Uses version</th><th>Build cost it gets</th><th></th></tr></thead><tbody>${used.map(p=>{const r=resolveBudget(p);return `<tr><td>${esc(p.name)}</td><td style="text-align:left"><span class="in" style="max-width:260px"><select data-uv="${esc(p.id)}" aria-label="Version for ${esc(p.name)}"><option value="latest"${p.budget.ver==='latest'&&!(p.budget.design&&!b.built&&dsOf(b).some(d=>d.id===p.budget.design))?' selected':''}>Latest (${esc(latest.label)})</option>${vs.map(x=>`<option value="${esc(x.id)}"${p.budget.ver===x.id?' selected':''}>${esc(x.label)} · ${esc(x.date)} (stays)</option>`).join('')}${dOpts(b,p.budget)}</select></span></td><td>${m(r.total)}<small style="display:block;color:var(--mute)">${esc(SRCNAME[r.src])}</small></td><td><button class="ghost" style="min-height:36px" data-act="b-unlink" data-p="${esc(p.id)}">Unlink</button></td></tr>`;}).join('')}</tbody></table></div>`:'<div class="empty">No project uses this budget yet.</div>'}
     ${unlinked.length?`<div class="ctrl blinkrow" style="margin-top:12px"><label class="f" style="min-width:260px"><span>Use this budget for another project</span><span class="in"><select id="blink"><option value="">Choose a project</option>${unlinked.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.budget&&p.budget.use?' (now on '+esc((store.budgets.find(x=>x.id===p.budget.id)||{}).name||'another budget')+')':' (typed build cost)'}</option>`).join('')}</select></span></label><button class="add" data-act="b-link">Link project</button></div>`:''}
@@ -3484,6 +3515,11 @@ function budgetAct(a,b){const bud=curBud();
   if(a==='b-link'){const pid=$('#blink').value,p=store.projects.find(x=>x.id===pid);if(!p){status('Choose a project to link.');return;}p.budget={use:true,id:bud.id,ver:'latest',src:'proj'};persist();renderBudget();refresh();buildForm();status(p.name+' now uses '+bud.name+' (latest version) as its build cost.');return;}
   if(a==='b-unlink'){const p=store.projects.find(x=>x.id===b.dataset.p);if(!p)return;const r=resolveBudget(p);if(r&&!r.missing)p.build=Math.round(r.total*100)/100;p.budget.use=false;persist();renderBudget();refresh();buildForm();status(p.name+' unlinked. Its build cost is now typed: '+m(p.build)+'.');return;}
   if(a==='b-new'){const nb={id:uid(),name:'New budget',versions:[blankVersion()]};store.budgets.push(nb);store.curBudget=nb.id;bview=null;bcmp=undefined;persist();renderBudget();buildForm();status('New budget made from the template. Rename it and enter amounts.');return;}
+  if(a==='b-finshow'){bflt='open';renderBudget();const c=document.querySelector('.bflt');if(c)c.scrollIntoView({block:'center'});return;}
+  if(a==='b-finpaid'||a==='b-fininv'){const v0=bud&&(bud.versions.find(x=>x.id===bview)||bud.versions[bud.versions.length-1]);if(!v0)return;
+    const L=v0.items.filter(i=>!i.done&&(+i.act||0)>0.005&&lineTot(i)-(+i.act||0)>0.005&&(a==='b-fininv'||(+i.act||0)-paid(i)<0.005));if(!L.length)return;
+    L.forEach(i=>{i.done=true;});persist();renderBudget();try{refresh();}catch(_){}
+    status(L.length+' line'+(L.length===1?'':'s')+' marked finished. Projected final cost now uses their invoices. Untick Finished on a line to undo.');return;}
   if(a==='b-info'){status('Projected final cost: each line uses its budget, or its invoices if they are higher. Lines marked finished use their invoices.');return;}
   if(a==='b-open'){const r=resolveBudget(P());if(r&&!r.missing){store.curBudget=r.bud.id;bview=r.v.id;bcmp=undefined;renderBudget();}return;}
   if(!bud)return;const vs=bud.versions,latest=vs[vs.length-1],v=vs.find(x=>x.id===bview)||latest;
@@ -3798,8 +3834,8 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const id 
     const a=document.activeElement,i=L.indexOf(a);
     if(!md.contains(a)||i<0){if(!md.contains(a)){e.preventDefault();(e.shiftKey?L[L.length-1]:L[0]).focus();}return;}
     if(e.shiftKey&&i===0){e.preventDefault();L[L.length-1].focus();}else if(!e.shiftKey&&i===L.length-1){e.preventDefault();L[0].focus();}},true);}
-const VIEWS=['inputs','builder','investors','breport','budget','tocheck','payables','vendors','billing'],viewOf=h=>VIEWS.includes(h)?h:'inputs';let curView=null,navOK=false;
-const TABNAME={inputs:'opening Inputs',builder:'opening Builder + investor',investors:'opening the Investor report',breport:'opening the Builder report',budget:'opening Budget',tocheck:'opening To check',payables:'opening Payables',vendors:'opening Vendors',billing:'opening Billing'};
+const VIEWS=['inputs','builder','investors','breport','budget','tocheck','payables','vendors','billing','home'],viewOf=h=>VIEWS.includes(h)?h:'inputs';let curView=null,navOK=false;
+const TABNAME={inputs:'opening Inputs',builder:'opening Builder + investor',investors:'opening the Investor report',breport:'opening the Builder report',budget:'opening Budget',tocheck:'opening To check',payables:'opening Payables',vendors:'opening Vendors',billing:'opening Billing',home:'opening Home'};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const to=viewOf(a.getAttribute('href').slice(1));
   const extra=a.dataset.act==='b-open'?()=>{const r=resolveBudget(P());if(r&&!r.missing){store.curBudget=r.bud.id;bview=r.v.id;bcmp=undefined;}}:null;
   if(to===curView&&!extra)return;e.preventDefault();e.stopPropagation();tcGuard(TABNAME[to],()=>guard(()=>{if(extra)extra();navOK=true;if(location.hash==='#'+to)route();else location.hash=to;},{what:TABNAME[to],hash:'#'+to}));},true);
@@ -3815,10 +3851,10 @@ $('#bren').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault()
 $('#bren').addEventListener('blur',e=>{if(e.relatedTarget&&e.relatedTarget.id==='brenbtn')return;finishBRename(true);});
 $('#ren').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();finishRename(true);}if(e.key==='Escape')finishRename(false);});
 $('#ren').addEventListener('blur',e=>{if(e.relatedTarget&&e.relatedTarget.id==='renbtn')return;finishRename(true);});
-function route(){const v=viewOf((location.hash||'#inputs').slice(1));
+function route(){const v=viewOf((location.hash||'#home').slice(1));
   if(curView==='tocheck'&&v!==curView&&!navOK&&tcPendingN()){try{history.replaceState(null,'','#'+curView);}catch(_){}tcGuard(TABNAME[v],()=>{if(dirty)guard(()=>{navOK=true;location.hash=v;},{what:TABNAME[v],hash:'#'+v});else{navOK=true;location.hash=v;}});return;}
   if(curView&&v!==curView&&dirty&&!navOK){try{history.replaceState(null,'','#'+curView);}catch(_){}guard(()=>{navOK=true;location.hash=v;},{what:TABNAME[v],hash:'#'+v});return;}
-  navOK=false;curView=v;if(v==='budget')renderBudget();const bv=v==='budget'||v==='tocheck',cv=v==='payables'||v==='vendors'||v==='billing';$('#projbar').hidden=bv||cv;$('#budbar').hidden=!bv;$('#cobar').hidden=!cv;if(cv){try{coRender(v);}catch(e){console.error(e);}}if(v==='tocheck'){tcLoad();}try{tcPaint();}catch(_){}
+  navOK=false;curView=v;if(v==='budget')renderBudget();const bv=v==='budget'||v==='tocheck',cv=v==='payables'||v==='vendors'||v==='billing'||v==='home';$('#projbar').hidden=bv||cv;$('#budbar').hidden=!bv;$('#cobar').hidden=!cv;if(cv){try{coRender(v);}catch(e){console.error(e);}}if(v==='tocheck'){tcLoad();}try{tcPaint();}catch(_){}
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   {const t=document.querySelector('.tabs'),c=t&&t.querySelector('[aria-current=page]');if(c&&t.scrollWidth>t.clientWidth)t.scrollLeft=Math.max(0,c.offsetLeft-t.offsetLeft-(t.clientWidth-c.offsetWidth)/2);}}
@@ -4459,10 +4495,10 @@ function modDiff(A,B,add,J){
   if(typeof payDiff==='function')payDiff(A,B,add,J);
   if(typeof vendDiff==='function')vendDiff(A,B,add,J);
   if(typeof billDiff==='function')billDiff(A,B,add,J);}
-function coRender(v){const f={payables:typeof renderPayables==='function'?renderPayables:null,vendors:typeof renderVendors==='function'?renderVendors:null,billing:typeof renderBilling==='function'?renderBilling:null}[v];
+function coRender(v){const f={payables:typeof renderPayables==='function'?renderPayables:null,vendors:typeof renderVendors==='function'?renderVendors:null,billing:typeof renderBilling==='function'?renderBilling:null,home:typeof renderHome==='function'?renderHome:null}[v];
   const el=$('#v-'+v);if(!el)return;if(f)f(el);else el.innerHTML='<div class="card"><h2>Coming soon</h2></div>';}
 // re-draw an open company page whenever the budget page is re-drawn (save, discard, draft restore, imports)
-{const _rbc=renderBudget;renderBudget=function(){_rbc.apply(this,arguments);try{if(['payables','vendors','billing'].includes(curView))coRender(curView);}catch(e){console.error(e);}};}
+{const _rbc=renderBudget;renderBudget=function(){_rbc.apply(this,arguments);try{if(['payables','vendors','billing','home'].includes(curView))coRender(curView);}catch(e){console.error(e);}};}
 // shared company dialog (#comodal): coOpen(html,{onClose,guard}); guard() returning true means "I handled the close" (e.g. asked to discard typed text)
 let coOnClose=null,coGuard=null;
 function coOpen(html,o){o=o||{};coOnClose=o.onClose||null;coGuard=o.guard||null;$('#cobody').innerHTML=html;$('#comodal').hidden=false;}
@@ -6104,6 +6140,89 @@ async function bkCoRead(){const id=store.coSheet,seq=++bkWhereSeq;if(!mcp||!id)r
 {const _bu=bkUpdate;bkUpdate=function(){_bu.apply(this,arguments);try{bkWhere();}catch(e){console.error(e);}};}
 try{window.__bk={coBackupInfo:s=>coBackupInfo(s||store),buildCompanySheets:(w,ex)=>buildCompanySheets(store,'Test',w||edmNow(),ex||[]),snapshotName,snapshotsToTrash,
   folder:(k,make)=>bkFolder(k,store,make),last:()=>bkCoLast,err:()=>bkCoErr};}catch(_){}
+/* ==================== MODULE: home ==================== */
+/* ==== MODULE: home ==== Home page: what needs doing, quick actions, every project at a glance. Reads only; the only
+   write is the quick "Add invoice" form, which adds an invoice (and optionally its payment) exactly like the Budget page does. */
+const hmEsc=s=>esc(s==null?'':String(s));
+function hmBudFig(b){const v=curVerOf(b);if(!v)return null;let inv=0,pd=0;v.items.forEach(i=>{inv+=+i.act||0;pd+=paid(i);});return {v,bud:vTotal(v),inv,pd,owed:inv-pd};}
+function hmGross(p){const e=effP(p),sell=+e.sell||0,lot=+e.lot||0,build=+e.build||0;return {sell,lot,build,gross:sell-lot-build,fromBudget:e.build!==p.build};}
+function hmBillOut(){const B=store.billing||{},r={out:0,drafts:0};(B.invoices||[]).forEach(iv=>{if(iv.void)return;if(!iv.no){r.drafts++;return;}
+  const sub=(iv.lines||[]).reduce((t,l)=>t+(+l.q||0)*(+l.p||0),0),tot=sub*(1+(iv.gst?(+iv.gstRate||0.05):0)),pd=(iv.payments||[]).reduce((t,p)=>t+(+p.amt||0),0);r.out+=Math.max(0,tot-pd);});return r;}
+function hmTodo(){const T=[];
+  try{if(typeof TC==='object'&&TC&&TC.st==='ok'){const n=TC.items.filter(x=>x.status==='open').length,b=store.budgets.find(x=>x.id===TC.bid);if(n&&b)T.push({pill:'Check',tone:'warn',t:n+' invoice row'+(n===1?'':'s')+' need'+(n===1?'s':'')+' an answer',d:b.name+'. The invoice check could not settle '+(n===1?'it':'them')+' on its own.',btn:'Review rows',act:'hm-go',hash:'#tocheck',bud:b.id});}}catch(_){}
+  let owed=0,nb=0;store.budgets.forEach(b=>{const f=hmBudFig(b);if(f&&f.owed>0.5){owed+=f.owed;nb++;}});
+  if(owed>0.5)T.push({pill:'Pay',tone:'bad',t:m0(owed)+' owed on invoices',d:'Across '+nb+' budget'+(nb===1?'':'s')+'. See who is owed and record payments.',btn:'See bills',act:'hm-go',hash:'#payables'});
+  try{if(typeof payStatements==='function'){const n=payStatements().filter(r=>r.st==='over').length;if(n)T.push({pill:'Check',tone:'warn',t:n+' bulk payment'+(n===1?'':'s')+' larger than the invoices on file',d:'A vendor was paid more than its invoices add up to, so invoices are missing.',btn:'See which',act:'hm-go',hash:'#payables'});}}catch(_){}
+  store.budgets.forEach(b=>{const D=dsOf(b);if(D.length&&!b.built){const tt=D.map(d=>d.items.reduce((t,i)=>t+(+i.amt||0),0)),lo=Math.min(...tt),hi=Math.max(...tt);
+    T.push({pill:'Decide',tone:'info',t:b.name+': choose a design',d:D.length+' design'+(D.length===1?'':'s')+(D.length>1?' compared, from '+m0(lo)+' to '+m0(hi)+'.':', '+m0(lo)+'.'),btn:'Compare designs',act:'hm-go',hash:'#budget',bud:b.id});}});
+  const bo=hmBillOut();if(bo.drafts)T.push({pill:'Send',tone:'info',t:bo.drafts+' customer invoice'+(bo.drafts===1?'':'s')+' not issued yet',d:'Drafts have no number until they are issued.',btn:'Open Billing',act:'hm-go',hash:'#billing'});
+  return T;}
+function renderHome(el){el=el||$('#v-home');if(!el)return;const T=hmTodo(),bo=hmBillOut();let owed=0,pd=0;const used=new Set();
+  const pcards=store.projects.map(p=>{const g=hmGross(p),bl=p.budget&&p.budget.id?store.budgets.find(b=>b.id===p.budget.id):null,f=bl?hmBudFig(bl):null;if(bl)used.add(bl.id);
+    return `<article class="card hm-proj"><div class="hm-ph"><h3>${hmEsc(p.name)}</h3>${bl?`<span class="pay-pill p-age">Budget: ${hmEsc(bl.name)}</span>`:'<span class="pay-pill p-age">No budget linked</span>'}</div>
+      <div class="hm-gp${g.gross<0?' neg':''}"><span class="lbl">Gross profit</span><b>${m0(g.gross)}</b><small>Sell ${m0(g.sell)} − lot ${m0(g.lot)} − build ${m0(g.build)}${g.fromBudget?' (build from its budget)':''}. Before financing, fees, tax and overhead.${g.fromBudget&&g.build<0.5?' <b>Its budget is $0 so far: choose a design or add budget lines.</b>':''}</small></div>
+      ${f?`<div class="hm-n3"><div><span class="lbl">Budget</span><b>${m0(f.bud)}</b></div><div><span class="lbl">Invoiced</span><b>${m0(f.inv)}</b></div><div><span class="lbl">Still owed</span><b>${m0(f.owed)}</b></div></div>`:''}
+      <div class="ctrl"><button type="button" class="ghost" data-act="hm-go" data-hash="#inputs" data-proj="${hmEsc(p.id)}">Open project</button>${bl?`<button type="button" class="ghost" data-act="hm-go" data-hash="#budget" data-bud="${hmEsc(bl.id)}">Open budget</button>`:''}</div></article>`;}).join('');
+  const bcards=store.budgets.map(b=>{const f=hmBudFig(b);if(f){owed+=Math.max(0,f.owed);pd+=f.pd;}if(used.has(b.id)||!f)return '';const D=dsOf(b),pick=D.length&&!b.built;
+    return `<article class="card hm-proj"><div class="hm-ph"><h3>${hmEsc(b.name)}</h3><span class="pay-pill p-age">${pick?'Choosing a design':'Budget'}</span></div>
+      <div class="hm-n3"><div><span class="lbl">Budget</span><b>${m0(f.bud)}</b></div><div><span class="lbl">Invoiced</span><b>${m0(f.inv)}</b></div><div><span class="lbl">Still owed</span><b>${m0(f.owed)}</b></div></div>
+      <div class="ctrl"><button type="button" class="ghost" data-act="hm-go" data-hash="#budget" data-bud="${hmEsc(b.id)}">Open budget</button></div></article>`;}).join('');
+  el.innerHTML=`<div class="hm">
+    <div class="pay-head"><h2 class="cotitle" id="hm-h">Home</h2><p class="lead" style="margin:2px 0 0">What needs doing, and where every project stands.</p></div>
+    <section class="card" aria-labelledby="hm-t"><h2 id="hm-t">Needs you today</h2>${T.length?`<ul class="hm-todo">${T.map(x=>`<li><span class="pay-pill ${x.tone==='bad'?'p-red':x.tone==='warn'?'p-due':'p-age'}">${x.pill}</span><div class="w"><b>${hmEsc(x.t)}</b><span>${hmEsc(x.d)}</span></div><button type="button" class="ghost" data-act="${x.act}" data-hash="${x.hash}"${x.bud?` data-bud="${hmEsc(x.bud)}"`:''}>${x.btn}</button></li>`).join('')}</ul>`:'<p class="note">Nothing needs you right now.</p>'}</section>
+    <section aria-labelledby="hm-q"><h2 id="hm-q" class="hm-h2">Quick actions</h2><div class="ctrl"><button type="button" class="btn pri" style="color:#06231f" data-act="hm-addinv">+ Add invoice</button><button type="button" class="ghost" data-act="hm-go" data-hash="#payables">Record a payment</button><button type="button" class="ghost" data-act="hm-go" data-hash="#billing">New customer invoice</button><button type="button" class="ghost" data-act="hm-go" data-hash="#inputs">Projects and plans</button></div></section>
+    <section aria-labelledby="hm-p"><h2 id="hm-p" class="hm-h2">Your projects</h2><div class="hm-grid">${pcards||'<p class="note">No projects yet.</p>'}</div></section>
+    ${bcards?`<section aria-labelledby="hm-b"><h2 id="hm-b" class="hm-h2">Budgets not linked to a project</h2><div class="hm-grid">${bcards}</div></section>`:''}
+    <section aria-labelledby="hm-m"><h2 id="hm-m" class="hm-h2">Money at a glance</h2><div class="tiles hm-tiles"><div class="tile${owed>0.5?' warn':''}"><div class="lbl">We owe vendors</div><div class="v">${m0(owed)}</div></div><div class="tile"><div class="lbl">Paid to vendors so far</div><div class="v">${m0(pd)}</div></div><div class="tile"><div class="lbl">Customers owe us</div><div class="v">${m0(bo.out)}</div></div></div></section></div>`;}
+function hmGo(hash,bud,proj){
+  if(bud&&bud!==store.curBudget&&store.budgets.some(b=>b.id===bud)){store.curBudget=bud;try{bview=null;bcmp=undefined;}catch(_){}try{fillBar();}catch(_){}}
+  if(proj&&proj!==store.cur&&store.projects.some(p=>p.id===proj)){store.cur=proj;try{buildForm();}catch(_){}try{refresh();}catch(_){}}
+  if(location.hash===hash)route();else location.hash=hash;window.scrollTo(0,0);}
+/* quick Add invoice: one form from anywhere */
+let hmD=null;
+function hmAddOpen(){const b0=curBud()||store.budgets[0];if(!b0){status('Make a budget first, then add invoices to its lines.','warn');return;}hmD={bud:b0.id,init:''};hmAddDraw();hmD.init=hmAddSnap();const f=$('#hm-line');if(f)f.focus();}
+function hmAddSnap(){return ['hm-line','hm-vendor','hm-amt','hm-no'].map(i=>($('#'+i)||{}).value||'').join('|');}
+function hmAddDraw(keep){const b=store.budgets.find(x=>x.id===hmD.bud),v=curVerOf(b),k=keep||{};
+  const names=[...new Set(allInvs().map(r=>r.vendor).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  coOpen(`<div class="hm-add"><div class="bkhead"><h2 id="hm-at">Add invoice</h2><button type="button" class="ghost" data-act="hm-addclose">Close</button></div>
+    <p class="lead">One short form. It lands on the budget line you pick.</p>
+    <div class="fields"><label class="f"><span>Budget</span><select id="hm-bud">${store.budgets.map(x=>`<option value="${hmEsc(x.id)}"${x.id===b.id?' selected':''}>${hmEsc(x.name)}</option>`).join('')}</select></label>
+    <label class="f"><span>What is it for? (budget line)</span><select id="hm-line"><option value="">Pick a line</option>${v.cats.map(c=>`<optgroup label="${hmEsc(c)}">${v.items.filter(i=>i.cat===c).map(i=>`<option value="${hmEsc(i.id)}"${k.line===i.id?' selected':''}>${hmEsc(i.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+    <label class="f"><span>Vendor</span><input id="hm-vendor" list="hm-vl" autocomplete="off" value="${hmEsc(k.vendor||'')}"><datalist id="hm-vl">${names.map(n=>`<option value="${hmEsc(n)}">`).join('')}</datalist></label>
+    <label class="f"><span>Amount, with GST</span><span class="in m"><input id="hm-amt" inputmode="decimal" value="${hmEsc(k.amt||'')}"></span></label>
+    <label class="f"><span>Invoice date</span><input id="hm-date" type="date" value="${hmEsc(k.date||today())}"></label>
+    <label class="f"><span>Invoice no. (leave empty if none yet)</span><input id="hm-no" value="${hmEsc(k.no||'')}"></label>
+    <label class="f"><span>Type</span><select id="hm-kind">${KINDS.map(x=>`<option${(k.kind||'Trade')===x?' selected':''}>${x}</option>`).join('')}</select></label>
+    <label class="f"><span>Paid already?</span><select id="hm-paid"><option value="">Not yet</option><option value="full"${k.paid==='full'?' selected':''}>Paid in full</option></select></label>
+    <label class="f" id="hm-mw"${k.paid==='full'?'':' hidden'}><span>Paid by</span><select id="hm-method">${METHODS.map(x=>`<option${(k.method||'Cheque')===x?' selected':''}>${x}</option>`).join('')}</select></label></div>
+    <p class="note" id="hm-err" role="alert"></p>
+    <div class="ctrl" style="justify-content:flex-end"><button type="button" class="ghost" data-act="hm-addclose">Cancel</button><button type="button" class="ghost" data-act="hm-addsave" data-more="1">Save and add another</button><button type="button" class="btn pri" style="color:#06231f" data-act="hm-addsave">Save invoice</button></div></div>`,
+    {guard:()=>{if(hmD&&hmAddSnap()!==hmD.init){askDiscard(()=>coClose());return true;}return false;},onClose:()=>{hmD=null;}});}
+function hmAddSave(more){const g=i=>$('#'+i),err=t=>{g('hm-err').textContent=t;};const b=store.budgets.find(x=>x.id===hmD.bud),v=curVerOf(b),it=v&&v.items.find(i=>i.id===g('hm-line').value);
+  const a=numIn(g('hm-amt').value),vendor=g('hm-vendor').value.trim();
+  if(!it){err('Pick the budget line this invoice is for.');g('hm-line').focus();return;}
+  if(!vendor){err('Enter who the invoice is from.');g('hm-vendor').focus();return;}
+  if(!a){err('Enter the invoice amount. Use a minus amount for a credit note.');g('hm-amt').focus();return;}
+  if(!Array.isArray(it.invs))it.invs=[];if(!Array.isArray(it.pays))it.pays=[];
+  const iv={id:uid(),vendor,no:g('hm-no').value.trim(),date:g('hm-date').value||'',kind:g('hm-kind').value,amt:r2(a),note:''};it.invs.push(iv);
+  if(g('hm-paid').value==='full')it.pays.push({id:uid(),date:iv.date,method:g('hm-method').value,amt:iv.amt,ref:'',inv:iv.id});
+  syncAct(it);persist();try{renderBudget();refresh();}catch(_){}
+  status('Invoice from '+vendor+' for '+m(a)+' added to '+b.name+' › '+it.name+'. Not saved for the team yet.');
+  if(more){const keep={line:it.id,kind:iv.kind,date:iv.date};hmAddDraw(keep);hmD.init=hmAddSnap();g('hm-vendor').focus();}else{hmD=null;coClose();}
+  if(curView==='home')renderHome();}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act^="hm-"]');if(!t)return;const a=t.dataset.act;
+  if(a==='hm-go'){hmGo(t.dataset.hash,t.dataset.bud,t.dataset.proj);return;}
+  if(a==='hm-addinv'){hmAddOpen();return;}
+  if(a==='hm-addclose'){coRequestClose();return;}
+  if(a==='hm-addsave'){hmAddSave(!!t.dataset.more);return;}});
+document.addEventListener('change',e=>{const t=e.target;if(!hmD||!t)return;
+  if(t.id==='hm-bud'){hmD.bud=t.value;hmAddDraw({vendor:$('#hm-vendor').value,amt:$('#hm-amt').value,no:$('#hm-no').value,date:$('#hm-date').value,kind:$('#hm-kind').value});hmD.init=hmD.init||'';return;}
+  if(t.id==='hm-paid'){$('#hm-mw').hidden=t.value!=='full';}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&hmD&&e.target&&e.target.closest&&e.target.closest('.hm-add')&&e.target.tagName==='INPUT'){e.preventDefault();hmAddSave(false);}});
+/* Inputs page: gross profit line above the results (sell − lot − build) */
+function hmGrossBar(){try{const p=P();if(!p)return;const g=hmGross(p);['live','mlive'].forEach(id=>{const host=$('#'+id);if(!host)return;let el=host.querySelector('.hm-gbar');if(!el){el=document.createElement('div');el.className='hm-gbar';host.prepend(el);}
+  el.innerHTML='<span class="lbl">Gross profit</span><b class="'+(g.gross<0?'neg':'')+'">'+m0(g.gross)+'</b><small>Sell '+m0(g.sell)+' − lot '+m0(g.lot)+' − build '+m0(g.build)+(g.fromBudget?' (from its budget)':'')+'. Before financing, fees, tax and overhead.</small>';});}catch(_){}}
+{const _rf=refresh;refresh=function(){_rf.apply(this,arguments);hmGrossBar();if(curView==='home'){try{renderHome();}catch(_){}}};try{hmGrossBar();}catch(_){}}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}

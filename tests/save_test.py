@@ -5,7 +5,7 @@ res=[]
 def ok(n,c,d=''):res.append(c);print(('PASS ' if c else 'FAIL ')+n,'' if c else d)
 with sync_playwright() as p:
   b=p.chromium.launch();pg=b.new_page(viewport={'width':1300,'height':900});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-  pg.add_init_script(INIT+";window.__pubDelay=1500;");pg.goto(APP_URL);pg.wait_for_timeout(700)
+  pg.add_init_script(INIT+";window.__pubDelay=1500;");pg.goto(APP_URL+'#inputs');pg.wait_for_timeout(700)
   i=pg.locator('input[data-p="sell"]');i.fill('2700000');i.press('Tab');pg.wait_for_timeout(300)
   for tab in ['builder','investors','budget']:
     pg.click(f'.tabs a[href="#{tab}"]');pg.wait_for_timeout(250)
