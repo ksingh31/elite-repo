@@ -71,6 +71,33 @@ with sync_playwright() as p:
                 pg.screenshot(path=os.path.join(SHOTS, f'gtab-{w}{"-dark" if dark else ""}.png'), full_page=True, clip={'x': 0, 'y': y, 'width': w, 'height': min(2400, bb['height'])})
             pg.close()
 
+    # ---------- 1b. "+ Upgrade" beside the budget input (same line), Line total right-aligned, no overlap ----------
+    UPS = """(()=>{const v=__gt.cur(),its=v.items;its[1].ups=[{id:'tu1',name:'Heated floor',amt:1200,yes:true}];
+      its[2].ups=[{id:'tu2',name:'Extra',amt:300,yes:false},{id:'tu3',name:'Big one',amt:25000,yes:true}];renderBudget();__gt.apply();})()"""
+    BES = """[...document.querySelectorAll('#gt-t tr.bitem')].filter(r=>r.querySelector('.uchip')).map(r=>{const R=e=>e.getBoundingClientRect();
+      const ch=R(r.querySelector('.uchip')),i=r.querySelector('td.c-amt input'),ib=i?R(i):null,lt=r.querySelector('td.c-lt'),g=document.createRange();g.selectNodeContents(lt);const x=g.getBoundingClientRect();
+      return {no:r.classList.contains('gt-upno'),dt:ib?Math.abs(ch.top-ib.top):0,right:ib?ch.left-ib.right:9,ov:(ch.top<x.bottom&&ch.bottom>x.top)&&ch.right>x.left-2&&ch.left<x.right,
+        h:ch.height,w:ch.width,lab:r.querySelector('.uchip').getAttribute('aria-label')||'',cut:[...r.querySelectorAll('td.c-lt,td.c-amt')].some(e=>e.scrollWidth>e.clientWidth+1)}})"""
+    for w, vw, ups in ((1200, 1183, False), (1200, 1183, True), (1288, 1271, False), (1300, 1300, False), (1300, 1300, True), (1600, 1600, False), (1600, 1600, True),
+                       (768, 768, False), (768, 768, True), (390, 390, False), (390, 390, True), (375, 375, False)):
+        for dark in (False, True):
+            if ups and dark: continue
+            pg = page(vw, dark); open_all(pg)
+            if ups: E(pg, UPS); W(pg); open_all(pg)
+            tag = f'[upgrade button {w}{" with 17px scrollbar" if vw != w else ""}{" dark" if dark else ""}{" with upgrades" if ups else ""}]'
+            cls = E(pg, "document.getElementById('gt-t').className"); rs = E(pg, BES); inl = [r for r in rs if not r['no']]
+            if vw >= 1000: ck('gt-upi' in cls and len(inl) == len(rs) > 0, f'{tag} button beside the input on every line ({cls})')
+            else: ck('gt-upi' in cls and len(inl) >= len(rs) / 2, f'{tag} cards: button beside the input where it fits ({len(inl)}/{len(rs)}, {cls})')
+            ck(all(r['dt'] <= 4 and r['right'] >= 0 for r in inl), f'{tag} input and Upgrade button share the top (within 4px), button right of the input {[(r["dt"], r["right"]) for r in inl][:3]}')
+            ck(not any(r['ov'] for r in inl), f'{tag} Upgrade button never overlaps the Line total')
+            ck(all(r['h'] >= 44 and r['w'] >= 44 for r in rs), f'{tag} Upgrade button >= 44 px {[(r["w"], r["h"]) for r in rs][:2]}')
+            ck(all('upgrade' in r['lab'].lower() for r in rs) and any(r['lab'].startswith('Add an upgrade to ') for r in rs), f'{tag} button keeps its accessible name ("Add an upgrade to ..." / "Upgrades on ...")')
+            ck(not any(r['cut'] for r in rs) and E(pg, "document.documentElement.scrollWidth<=innerWidth"), f'{tag} no money cut, no sideways scroll')
+            if vw >= 1000 and not ups:
+                hs = E(pg, "[...document.querySelectorAll('#gt-t tr.bitem')].slice(0,8).map(r=>Math.round(r.getBoundingClientRect().height))")
+                ck(max(hs) < 132 and min(hs) <= 120, f'{tag} item rows shorter than before (132 px each) {hs}')
+            pg.close()
+
     # ---------- 2. totals equal the store (same sums as before) ----------
     pg = page(1300); open_all(pg)
     res = E(pg, "(()=>{const m2=" + M2 + ";const v=" + CUR + ";const P=i=>(i.pays||[]).reduce((t,p)=>t+(+p.amt||0),0);const out=[];" + """
@@ -179,6 +206,17 @@ with sync_playwright() as p:
     row = pg.locator(f'#gt-t tr.bitem[data-iid="{iid}"]')
     ck('upgrade' in row.locator('[data-act=b-ups]').inner_text() and 'incl. +$1,200 upgrades' in row.locator('td.c-lt').inner_text(), f'chip reads "N upgrade" and line total shows "incl. +$1,200 upgrades" ({row.locator("td.c-lt").inner_text()!r})')
     ck(E(pg, f"(()=>{{const i={CUR}.items.find(i=>i.id==='{iid}');return __gt.lineTot(i)===(+i.amt||0)+1200}})()"), 'line total includes the Yes upgrade')
+    # category and total rows: one figure when the budget equals the total, both (with the upgrades) when they differ
+    cg = E(pg, "(()=>{const m2=" + M2 + ";const v=" + CUR + ",i=v.items.find(i=>i.id==='" + iid + "'),its=v.items.filter(x=>x.cat===i.cat);" + """
+      const B=its.reduce((t,x)=>t+(+x.amt||0),0),L=its.reduce((t,x)=>t+__gt.lineTot(x),0);
+      const tr=[...document.querySelectorAll('#gt-t tr.cat')].find(r=>r.querySelector('.catbtn').dataset.cat===i.cat),am=tr.querySelector('td.c-amt'),lt=tr.querySelector('td.c-lt');
+      return {vis:am.getBoundingClientRect().height>0,txt:am.textContent.trim(),lt:lt.textContent.trim(),B:m2(B),L:m2(L),U:m2(L-B),
+        ups:getComputedStyle(tr.querySelector('td.c-ups')).display,
+        others:[...document.querySelectorAll('#gt-t tr.cat')].filter(r=>r!==tr).map(r=>[r.querySelector('td.c-amt').getBoundingClientRect().height,r.querySelector('td.c-lt').textContent.trim()===r.querySelector('td.c-amt').childNodes[0].data.trim()])}})()""")
+    ck(cg['vis'] and cg['lt'] == cg['L'] and cg['txt'].startswith(cg['B']) and ('+' + cg['U'] + ' upgrades') in cg['txt'] and cg['ups'] == 'none', f'category with a Yes upgrade shows the total and "Budget $X · +$Y upgrades" {cg["lt"]!r} {cg["txt"]!r}')
+    ck(cg['others'] and all(h == 0 and same for h, same in cg['others']), f'categories where budget = total show one figure only {cg["others"][:3]}')
+    tt = E(pg, "(()=>{const t=document.querySelector('#gt-t tr.tot'),am=t.querySelector('td.c-amt');return [am.getBoundingClientRect().height>0,am.textContent.trim(),t.querySelector('td.c-lt').textContent.trim()]})()")
+    ck(tt[0] and '+$1,200.00 upgrades' in tt[1], f'Total build cost row shows "Budget $X · +$1,200.00 upgrades" under the total {tt}')
     row.locator('[data-act=b-ups]').click(); W(pg, 300)
     ck(pg.locator(f'#gt-t tr.uprow[data-iid="{iid}"]').count() == 0, 'chip closes the panel again')
     # move line
@@ -214,6 +252,8 @@ with sync_playwright() as p:
         exp = E(pg, "(()=>{const v=" + CUR + ";const P=i=>(i.pays||[]).reduce((t,p)=>t+(+p.amt||0),0);return v.items.filter({over:i=>(+i.act||0)>__gt.lineTot(i)+0.005,owed:i=>(+i.act||0)-P(i)>0.005,open:i=>!i.done}['" + f + "']).length})()")
         ck(pg.locator('#gt-t tr.bitem').count() == exp, f'filter {f}: {exp} lines')
     pg.locator('[data-act=b-flt][data-f=""]').click(); W(pg, 300)
+    one = E(pg, "[...document.querySelectorAll('#gt-t tr.cat,#gt-t tr.tot')].map(r=>[r.querySelector('td.c-amt').getBoundingClientRect().height,r.querySelector('td.c-amt').classList.contains('gt-dup'),r.querySelector('td.c-lt').getBoundingClientRect().height>0])")
+    ck(one and all(h == 0 and d and v for h, d, v in one), f'no Yes upgrades: category and total rows show the total once (no repeated "Budget" line) {one[:3]}')
     c0 = pg.locator('#gt-t .catbtn').first; cname = c0.get_attribute('data-cat')
     n_open = pg.locator('#gt-t tr.bitem').count()
     c0.click(); W(pg, 300)

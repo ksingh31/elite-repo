@@ -2980,6 +2980,45 @@ button.add{min-height:44px!important}
 #v-budget #gt-t.gt-tight:not(.gt-card) tr.bitem td.c-amt input{padding:0 7px!important}
 #v-budget #gt-t:not(.gt-card) th.doneh .info{margin:-14px -10px -12px -10px}
 #v-budget #gt-t.gt-tight:not(.gt-card) tr.cat,#v-budget #gt-t.gt-tight:not(.gt-card) tr.tot{padding-left:8px!important;padding-right:8px!important}
+
+/* ===== "+ Upgrade" beside the budget input (classes set by gtUp() in gtab.js from measured room) =====
+   gt-upi: input on the left, the button right beside it on the same line, Line total right-aligned on that line.
+   gt-upc: compact button (plus sign over a short label, still 44 px). gt-upd: the Line total drops under the line. */
+#v-budget #gt-t.gt-upi tr.bitem:not(.gt-upno) td.c-amt input{display:block;margin-left:0!important}
+#v-budget #gt-t.gt-upi tr:not(.gt-upno) .uchip{width:auto;min-width:96px;padding:0 10px!important}
+#v-budget #gt-t.gt-upi:not(.gt-card) tr.bitem>td.c-amt{grid-column:p1;grid-row:1;padding:7px 0 7px 8px!important;text-align:left}
+#v-budget #gt-t.gt-upi:not(.gt-card) tr.bitem>td.c-ups{grid-column:p1/p2e;grid-row:1;justify-self:start;margin:var(--gt-upy,7px) 0 0 var(--gt-upx,106px)!important;padding:0!important}
+#v-budget #gt-t.gt-upi:not(.gt-card) tr.bitem>td.c-lt{grid-row:1;justify-self:end}
+/* "incl. +$X upgrades" wraps under the figure (never wider than it needs), so it does not reach the button */
+#v-budget #gt-t.gt-upi:not(.gt-upd) tr.bitem:not(.gt-upno)>td.c-lt{width:min-content!important}
+#v-budget #gt-t.gt-upi.gt-upd:not(.gt-card) tr.bitem>td.c-lt{grid-column:p1/p2e;grid-row:2;padding:0 8px 7px 0!important}
+/* compare view: the button already sits inside the budget cell */
+#v-budget #gt-t.gt-upi:not(.gt-card) tr.bitem>td.c-amt:has(>.gt-upin){grid-column:p1/p2e;justify-self:start;display:flex!important;align-items:flex-start;gap:6px}
+#v-budget #gt-t.gt-upi tr.bitem td.c-amt>.gt-upin{margin-top:0}
+/* phone and tablet cards */
+#v-budget #gt-t.gt-upi.gt-card tr.bitem:not(.gt-upno)>td.c-amt{grid-column:1/-1;grid-row:3;padding:8px 0 10px 10px!important;text-align:left}
+#v-budget #gt-t.gt-upi.gt-card tr.bitem:not(.gt-upno)>td.c-ups{grid-column:1/-1;grid-row:3;justify-self:start;margin:var(--gt-upy,26px) 0 0 var(--gt-upx,144px)!important;padding:0!important}
+#v-budget #gt-t.gt-upi.gt-card tr.bitem:not(.gt-upno)>td.c-lt{grid-column:1/-1;grid-row:3;justify-self:end;padding:8px 10px 10px 0!important}
+#v-budget #gt-t.gt-upi.gt-mid tr.bitem:not(.gt-upno)>td.c-amt,#v-budget #gt-t.gt-upi.gt-mid tr.bitem:not(.gt-upno)>td.c-ups,#v-budget #gt-t.gt-upi.gt-mid tr.bitem:not(.gt-upno)>td.c-lt{grid-column:1/3}
+#v-budget #gt-t.gt-upi.gt-card tr.bitem:not(.gt-upno) .uchip{width:auto}
+/* compact button */
+#v-budget #gt-t.gt-upc tr:not(.gt-upno) .uchip{display:grid!important;grid-template-columns:auto auto;justify-content:center;align-content:center;column-gap:3px;row-gap:0;min-width:44px;padding:0 4px!important;line-height:1.1}
+#v-budget #gt-t.gt-upc tr:not(.gt-upno) .uchip>span.chev{order:-1}
+#v-budget #gt-t.gt-upc tr:not(.gt-upno) .uchip>span.t{display:block!important;grid-column:1/-1;text-align:center;font-size:10.5px!important}
+#v-budget #gt-t.gt-upc tr:not(.gt-upno) .uchip .gt-ui{display:block;font-size:17px;font-weight:800;line-height:1}
+#v-budget #gt-t.gt-upc tr:not(.gt-upno) .uchip .gt-ul{display:block}
+
+/* category and total rows: "Budget $X" only when it differs from the total, then with the upgrades that make the
+   difference ("Budget $X · +$Y upgrades"); the separate Upgrades line is then not needed */
+#v-budget #gt-t tr>td.c-amt.gt-dup,#v-budget #gt-t tr.gt-upm>td.c-ups{display:none!important}
+#v-budget #gt-t td.c-amt .gt-upx{display:block;color:var(--gt-owed);font-weight:700;white-space:nowrap}
+#v-budget #gt-t td.c-amt .gt-upx>span{display:none}
+#v-budget #gt-t.gt-upc tr:not(.gt-upno) .uchip>span.chev{justify-self:end}
+#v-budget #gt-t.gt-upc tr:not(.gt-upno) .uchip>span.n{justify-self:start}
+#v-budget #gt-t.gt-upi tr.bitem:not(.gt-upno) td.c-lt b{min-height:0!important}
+#v-budget #gt-t.gt-upi tr.bitem:not(.gt-upno) td.c-lt .upcap{text-align:right}
+/* phone cards: a slightly narrower budget input (still fits 1,234,567) leaves room for the button beside it */
+#v-budget #gt-t.gt-upi.gt-card:not(.gt-mid) tr.bitem td.c-amt input{width:112px!important}
 /* ==== MODULE: pick ==== */
 /* pick: one look for every dropdown (<select>) and the app's own open list (see mods/pick.js) */
 
@@ -3156,7 +3195,10 @@ p.ir-none{margin:10px 0 0;color:var(--mute);background:none}
 .ir-srow{display:grid;grid-template-columns:180px minmax(0,1fr);gap:8px 16px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
 .ir-k{font-weight:700;padding-top:10px}
 .ir-chk{display:inline-flex;align-items:center;gap:10px;min-height:44px;pointer-events:none;cursor:default}
-.ir-chk input{pointer-events:auto;width:22px;height:22px;margin:0;accent-color:var(--teal);cursor:pointer}
+/* only the box is clickable; the box keeps a 44 px tap area (same drawing as other checkboxes in the app) */
+.ir-chk input[type=checkbox]{pointer-events:auto;appearance:none;-webkit-appearance:none;width:44px;height:44px;margin:0 -11px 0 -11px;border:0;border-radius:6px;background:var(--cbu) center/22px 22px no-repeat;cursor:pointer;flex:none}
+.ir-chk input[type=checkbox]:checked{background-image:var(--cbc)}
+.ir-chk input[type=checkbox]:focus-visible{outline:2px solid var(--teal);outline-offset:-8px}
 .ir-srow>.ir-pick{justify-self:start}
 .ir-two{display:flex;gap:8px;flex-wrap:wrap}
 .ir-mbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -3198,6 +3240,12 @@ p.ir-none{margin:10px 0 0;color:var(--mute);background:none}
 .ir-foot>span:first-child{min-width:0;flex:1 1 260px}
 .ir-foot .ir-sp{display:none}
 @media (max-width:640px){.ir-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* "Inbox check settings": button on the Client invoices run bar, popup (#ir-setpop in #comodal) */
+.ir-runbar .ir-setb{white-space:nowrap}
+#ir-setpop .ir-popb>.bil-note:first-child{margin-top:0}
+#ir-setpop .ir-popb>.ir-srow:last-child{padding-bottom:0}
+#ir-setpop .bil-mf button{min-height:44px}
 /* ==== MODULE: enq ==== */
 /* enq: Sales view (Enquiries). Status colours are new variables; everything else uses the app's variables. */
 :root{--enq-newbg:light-dark(#e4edfc,#14284a);--enq-newfg:light-dark(#1d4fb8,#93b8ff);--enq-visbg:light-dark(#efe8fb,#2a1f45);--enq-visfg:light-dark(#6237b0,#cbb0ff);
@@ -9387,12 +9435,48 @@ function gtSize(){const t=document.getElementById('gt-t');if(!t)return;const w=(
   t.classList.toggle('gt-card',card);t.classList.toggle('gt-mid',w>=520&&card);
   // category rows: keep the name and summary clear of the widest Plan figure (the cells are as wide as their text)
   if(!card){let m=0;t.querySelectorAll('tr.cat>td.c-lt,tr.cat>td.c-amt').forEach(e=>{const r=e.getBoundingClientRect().width;if(r>m)m=r;});
-    if(m){const v=Math.ceil(m)+'px';if(t.style.getPropertyValue('--gt-planw')!==v)t.style.setProperty('--gt-planw',v);}}}
+    if(m){const v=Math.ceil(m)+'px';if(t.style.getPropertyValue('--gt-planw')!==v)t.style.setProperty('--gt-planw',v);}}
+  gtUp(t,card);}
+// "+ Upgrade" beside the budget input (same line), the Line total stays right-aligned in the plan panel. Tried in order,
+// the same for every line so the panel looks the same down the table:
+//   gt-upi            button beside the input, Line total on the same line
+//   gt-upi gt-upc     same with the compact button (icon over a short label, still 44 px)
+//   gt-upi gt-upd     (rows only) button beside the input, the Line total drops under it, still right-aligned
+//   none of them      the older layout (button on its own line under the input); phone/tablet cards use it when
+//                     the button does not fit beside the input with the Line total
+// Only positions are measured; no figure changes.
+function gtUp(t,card){const M=['gt-upi','gt-upc','gt-upd'];t.classList.remove(...M);
+  const rows=[...t.querySelectorAll('tr.bitem')].filter(r=>{r.classList.remove('gt-upno');return r.querySelector('.uchip');});
+  if(!rows.length||!t.classList.contains('ups')||(card&&t.classList.contains('cmp')))return;
+  const R=e=>e.getBoundingClientRect(),g=document.createRange();
+  const place=()=>{const r=rows[0],am=r.querySelector('td.c-amt'),inp=am&&am.querySelector('input');
+    if(inp){const a=R(am),b=R(inp);t.style.setProperty('--gt-upx',Math.round(b.right-a.left+6)+'px');t.style.setProperty('--gt-upy',Math.round(b.top-a.top)+'px');}};
+  const fit=r=>{const ch=R(r.querySelector('.uchip')),inp=r.querySelector('td.c-amt input'),lt=r.querySelector('td.c-lt');
+    if(inp){const b=R(inp);if(ch.left<b.right+3||Math.abs(ch.top-b.top)>4)return false;}
+    if(!lt)return true;const l=R(lt);if(ch.right>l.right-6)return false;
+    g.selectNodeContents(lt);const x=g.getBoundingClientRect();if(!x.width)return true;
+    return !(ch.top<x.bottom&&ch.bottom>x.top)||ch.right+4<=x.left;};
+  const tryM=(...c)=>{t.classList.remove(...M);t.classList.add(...c);place();return rows.filter(r=>!fit(r));};
+  if(!card){if(!tryM('gt-upi').length||!tryM('gt-upi','gt-upc').length||!tryM('gt-upi','gt-upd').length||!tryM('gt-upi','gt-upc','gt-upd').length)return;
+    t.classList.remove(...M);return;}
+  // cards stand alone, so a card whose figures leave no room keeps the button on its own line (class gt-upno)
+  let f=tryM('gt-upi');if(f.length){const f2=tryM('gt-upi','gt-upc');if(f2.length<f.length)f=f2;else f=tryM('gt-upi');}
+  if(f.length===rows.length){t.classList.remove(...M);return;}
+  f.forEach(r=>r.classList.add('gt-upno'));}
 function gtOU(td){const s=(td.textContent||'').trim(),x=s.match(/^\$([\d,]+\.\d\d) (over|under)(?: \((\d+\.\d)%\))?$/);
   if(!x){td.classList.add('gt-none');return;}
   const o=x[2]==='over';td.dataset.gtA=(o?'Over $':'Under $')+x[1];td.dataset.gtB=x[3]?x[3]+'% '+x[2]:'';
   td.classList.add(o?'gt-over':'gt-under');
   const sp=document.createElement('span');sp.className='gt-sr';while(td.firstChild)sp.appendChild(td.firstChild);td.appendChild(sp);}
+// category and total rows: the Plan cell shows the total (budget + upgrades set to Yes) and under it "Budget $X"
+// (the budget amounts only). Both are renderBudget's own cell texts. When they are the same (no Yes upgrades) only
+// the total shows; when they differ the sub-line also names the difference: "Budget $X · +$Y upgrades", where +$Y
+// is the cell text of the row's own Upgrades cell (then hidden, it would say the same again).
+function gtDup(tr){const lt=tr.querySelector('td.c-lt'),am=tr.querySelector('td.c-amt');if(!lt||!am)return;
+  const own=e=>[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join('').trim();
+  if(own(lt)===own(am)){am.classList.add('gt-dup');return;}
+  const up=tr.querySelector('td.c-ups .down');
+  if(up&&!am.querySelector('.gt-upx')){am.insertAdjacentHTML('beforeend',' <span class="gt-upx"><span>· </span>'+esc(up.textContent.trim())+' upgrades</span>');tr.classList.add('gt-upm');}}
 function gtApply(){const t=document.querySelector('#v-budget table.btable');if(!t||t.dataset.gt)return;t.dataset.gt='1';
   t.id='gt-t';t.classList.add('gt');const wrap=t.parentElement;if(wrap)wrap.classList.add('gt-wrap');
   const b=curBud();if(!b)return;const vs=b.versions,latest=vs[vs.length-1],v=vs.find(x=>x.id===bview)||latest,ed=v===latest;
@@ -9421,6 +9505,7 @@ function gtApply(){const t=document.querySelector('#v-budget table.btable');if(!
       if(nc&&(ni||(no.textContent||'').trim())){const w=document.createElement('div');w.className='gt-notew'+(ni?'':' gt-notero');while(no.firstChild)w.appendChild(no.firstChild);nc.appendChild(w);no.classList.add('gt-moved');}}
     // compare + upgrades: the upgrade button sits in the plan panel under the budget input
     const lu=tr.querySelector('td.c-ltups>span.c-ups');if(lu){const am=tr.querySelector('td.c-amt');if(am){lu.classList.add('gt-upin');am.appendChild(lu);}}
+    const uc=tr.querySelector('.uchip.none>.t');if(uc&&!uc.querySelector('.gt-ul'))uc.innerHTML='<span class="gt-ui" aria-hidden="true">+</span><span class="gt-ul"> Upgrade</span>';
     const lt=tr.querySelector('td.c-lt'),u=upYes(i);
     if(lt){const cap=lt.querySelector('small.upcap');if(cap&&u)cap.textContent='incl. +'+m0(u)+' upgrades';}
     const ac=tr.querySelector('td.c-act .actbtn');if(ac){ac.classList.add('gt-box','gt-inv');if(ac.dataset.act==='b-payinv')ac.classList.add('gt-emp');}
@@ -9441,11 +9526,11 @@ function gtApply(){const t=document.querySelector('#v-budget table.btable');if(!
     bt.setAttribute('aria-label',(open?'Close ':'Open ')+c+': '+parts.join(', '));
     const d=tr.querySelector('td.c-done');if(d&&bshowAct)d.innerHTML=`<span class="gt-dn">${dn}/${its.length}</span><span class="gt-dl"> finished</span>`;
     const ou=tr.querySelector('td.c-ou');if(ou)gtOU(ou);
-    tr.querySelectorAll('td.c-amt').forEach(x=>x.classList.add('gt-catamt'));});
+    tr.querySelectorAll('td.c-amt').forEach(x=>x.classList.add('gt-catamt'));gtDup(tr);});
   if(tot){const nc=tot.querySelector('td.c-name');if(nc&&!nc.querySelector('.gt-s')){const n=v.items.length,k=new Set(v.items.map(i=>i.cat)).size;
       nc.innerHTML='<span class="gt-tn">'+nc.innerHTML+'</span><span class="gt-s">'+n+' line'+(n===1?'':'s')+' · '+k+' categor'+(k===1?'y':'ies')+(bshowAct?' <span class="gt-sp">· '+v.items.filter(i=>i.done).length+'/'+n+' done</span>':'')+'</span>';}
     const d=tot.querySelector('td.c-done');if(d&&bshowAct)d.innerHTML=`<span class="gt-dn">${v.items.filter(i=>i.done).length}/${v.items.length}</span><span class="gt-dl"> finished</span>`;
-    const ou=tot.querySelector('td.c-ou');if(ou)gtOU(ou);}
+    const ou=tot.querySelector('td.c-ou');if(ou)gtOU(ou);gtDup(tot);}
   t.querySelectorAll('tr.uprow').forEach(r=>r.classList.add('gt-up'));
   gtSize();
   if(wrap&&typeof ResizeObserver==='function'){if(!gtRO)gtRO=new ResizeObserver(()=>gtSize());gtRO.disconnect();gtRO.observe(wrap);}}
@@ -10011,8 +10096,11 @@ function irAskNote(go){const run=()=>{try{if(go)go();}catch(e){console.error(e);
   const o={title:'Save the staff note?',text:'You typed a note on this invoice and did not save it. Save it, discard it, or go back to the invoice.',save:'Save note',
     onSave:()=>{irSaveNote();run();},onDiscard:()=>{irNote=null;run();if(curView==='billing')renderBilling();}};
   if(typeof wnAsk==='function')wnAsk(o);else if(confirm('Save the staff note?'))o.onSave();else o.onDiscard();}
-if(typeof wnLost==='function'){const irLost0=wnLost;wnLost=function(){if(irNoteDirty())return {irep:true};return irLost0.apply(this,arguments);};}
-if(typeof wnLeave==='function'){const irLeave0=wnLeave;wnLeave=function(fn){if(irNoteDirty()){irAskNote(fn);return;}return irLeave0.apply(this,arguments);};}
+if(typeof wnLost==='function'){const irLost0=wnLost;wnLost=function(){if(irNoteDirty())return {irep:true};if(irPopDirty())return {irpop:true};
+  // the settings popup open with nothing changed: its prefilled mailbox is not "typed text"
+  if(irPop&&typeof wnCoTyped!=='undefined'){const t=wnCoTyped;wnCoTyped=false;try{return irLost0.apply(this,arguments);}finally{wnCoTyped=t;}}
+  return irLost0.apply(this,arguments);};}
+if(typeof wnLeave==='function'){const irLeave0=wnLeave;wnLeave=function(fn){if(irNoteDirty()){irAskNote(fn);return;}if(irPopDirty()){irPopAsk(fn);return;}if(irPop){irPop=null;coClose();}return irLeave0.apply(this,arguments);};}
 async function irReply(id){const iv=bilIv(id);if(!iv||!iv.no)return;const th=irThread(iv),c=bilCustOf(iv)||{};
   if(irCfg().drafts==='off')return;
   if(!irConn()){status(IR_CONNTXT,'warn');return;}
@@ -10059,7 +10147,7 @@ function irCounts(){const c={replied:0,need:0,disp:0,prom:0,paidc:0,none:0,handl
 const IR_LBL=Object.assign({replied:'Client replied'},IR_FL);
 const IR_DOT={replied:'var(--teal)',need:'var(--ir-needfg)',disp:'var(--red)',prom:'var(--ir-promfg)',paidc:'var(--ir-okfg)',none:'var(--ir-nofg)'};
 function irConnBox(){return `<div class="ir-runbar ir-bad" role="status"><div class="ir-t"><b>Connect Gmail</b><small>${esc(IR_CONNTXT)}</small></div><button type="button" class="ghost bil-sm" data-act="irep-run">Check now</button></div>`;}
-function irRunbar(){const r=irRuns().slice(-1)[0],c=irCfg(),set='<button type="button" class="linkbtn ir-setl" data-act="irep-set">Check settings</button>';
+function irRunbar(){const r=irRuns().slice(-1)[0],c=irCfg(),set='<button type="button" class="ghost bil-sm ir-setb" data-act="irep-set">Inbox check settings</button>';
   if(irBusy)return `<div class="ir-runbar" role="status"><div class="ir-t"><b>Checking client replies in Gmail…</b><small>Reading the Gmail threads of sent invoices. Nothing is sent.</small></div></div>`;
   if(!irConn())return irConnBox().replace('</div></div>','</div>'+set+'</div>');
   if(!r)return `<div class="ir-runbar"><div class="ir-t"><b>The daily inbox check has not run yet</b><small>${c.on?'Every day at '+irTime(c.time)+' it reads client replies to sent invoices in Gmail. Nothing is sent.':'The daily check is off.'}</small></div><button type="button" class="ghost bil-sm" data-act="irep-run">Check now</button>${set}</div>`;
@@ -10146,13 +10234,15 @@ renderBilling=function(el){const r=irRender0.apply(this,arguments);
   try{irBadge();}catch(_){}return r;};
 
 /* ---------- Invoice settings: "Daily inbox check" section ---------- */
-function irSetHtml(){const c=irCfg(),runs=irRuns().slice().reverse(),show=irRunsAll?runs:runs.slice(0,4),open=bv.setOpen&&bv.setOpen.irep;
+// the settings rows: one source for the Invoice settings section and the "Inbox check settings" popup (c = the values shown)
+function irSetHtml(){const open=bv.setOpen&&bv.setOpen.irep;
+  return `<details class="bil-set ir-set" data-k="irep"${open?' open':''}><summary>Daily inbox check</summary>${irSetRows(irCfg())}</details>`;}
+function irSetRows(c){const runs=irRuns().slice().reverse(),show=irRunsAll?runs:runs.slice(0,4);
   const times=[];for(let h=5;h<=11;h++)['00','30'].forEach(mm=>times.push(String(h).padStart(2,'0')+':'+mm));if(!times.includes(c.time))times.push(c.time);
   const days=[3,7,10,14,21,30];if(!days.includes(+c.noReplyDays))days.push(+c.noReplyDays);
   const conn=irConn(),last=runs[0];
   const runRow=r=>`<div class="ir-run"><span class="ir-rw">${esc(irWhen(r.at,true))}</span><span class="ir-rd${r.ok?'':' ir-badt'}">${r.ok?esc(r.threads+' thread'+(r.threads===1?'':'s')+' · '+r.newMsgs+' new repl'+(r.newMsgs===1?'y':'ies')+(r.flagged?' · '+r.flagged+' flagged':'')+(r.how==='manual'?' · run by hand':'')):esc(r.err||'Failed')}</span><span class="ir-ok${r.ok?'':' bad'}">${r.ok?'OK':'Failed'}</span></div>`;
-  return `<details class="bil-set ir-set" data-k="irep"${open?' open':''}><summary>Daily inbox check</summary>
-    <p class="bil-note">Each morning the check reads client replies to sent invoices in Gmail. It adds a short note per reply and flags the ones that need you. It never sends email and never records payments.</p>
+  return `<p class="bil-note">Each morning the check reads client replies to sent invoices in Gmail. It adds a short note per reply and flags the ones that need you. It never sends email and never records payments.</p>
     <div class="ir-srow"><span class="ir-k" id="ir-onl">Daily inbox check</span><div><label class="chk ir-chk"><input type="checkbox" data-act="irep-cfg" data-k="on"${c.on?' checked':''} aria-labelledby="ir-onl"> <span>On</span></label>
       <span class="ir-help">Runs once a day after the time below, while the planner is open.</span></div></div>
     <div class="ir-srow"><label class="ir-k" for="ir-time">Time</label><div class="ir-two"><label class="ir-pick"><span>Every day at</span><select id="ir-time" data-act="irep-cfg" data-k="time">${times.map(t=>`<option value="${t}"${t===c.time?' selected':''}>${irTime(t)}</option>`).join('')}</select></label>
@@ -10166,13 +10256,38 @@ function irSetHtml(){const c=irCfg(),runs=irRuns().slice().reverse(),show=irRuns
     <div class="ir-srow"><label class="ir-k" for="ir-dr">Reply drafts</label><div><label class="ir-pick ir-w"><select id="ir-dr" data-act="irep-cfg" data-k="drafts"><option value="button"${c.drafts!=='off'?' selected':''}>Only when I click Draft a reply</option><option value="off"${c.drafts==='off'?' selected':''}>Never (hide the button)</option></select></label>
       <span class="ir-help">A draft waits in Gmail until you send it yourself.</span></div></div>
     <div class="ir-srow"><span class="ir-k">Earlier runs</span><div>${runs.length?`<div class="ir-runs">${show.map(runRow).join('')}</div>`:'<p class="bil-note" style="margin:0">Not run yet.</p>'}
-      ${runs.length>4?`<div class="ir-sbtns"><button type="button" class="linkbtn" data-act="irep-runsall" aria-expanded="${irRunsAll}">${irRunsAll?'Show fewer':'See all runs ('+runs.length+')'}</button></div>`:''}</div></div></details>`;}
+      ${runs.length>4?`<div class="ir-sbtns"><button type="button" class="linkbtn" data-act="irep-runsall" aria-expanded="${irRunsAll}">${irRunsAll?'Show fewer':'See all runs ('+runs.length+')'}</button></div>`:''}</div></div>`;}
 function irSetPaint(){const mb=document.querySelector('#bil-settings .bil-mb');if(!mb)return;const old=mb.querySelector('.ir-set');
   if(old){const ae=document.activeElement,f=ae&&old.contains(ae)?(ae.dataset.act||'')+'|'+(ae.dataset.k||''):'';old.outerHTML=irSetHtml();
     if(f){const [a,k]=f.split('|'),n=a&&mb.querySelector('.ir-set [data-act="'+a+'"]'+(k?'[data-k="'+k+'"]':''));if(n)try{n.focus();}catch(_){}}}
   else mb.insertAdjacentHTML('beforeend',irSetHtml());}
 const irSet0=bilSettings;
 bilSettings=function(){const r=irSet0.apply(this,arguments);try{irSetPaint();}catch(e){console.error(e);}return r;};
+
+/* ---------- "Inbox check settings" popup: opens where you are (Home, Client invoices), in the shared #comodal ----------
+   Same rows and handlers as the Invoice settings section (irSetRows). Changes stay in a draft until Save; Save writes
+   billing.settings.replyCheck, which invsave saves for the team right away. Cancel / × / Esc with changes: the one
+   Save / Discard / Go back popup (wnAsk). */
+let irPop=null; // {cfg: the values being edited, base: JSON of the saved values when it opened}
+function irPopDirty(){return !!irPop&&JSON.stringify(irPop.cfg)!==irPop.base;}
+function irPopBody(){return `<div class="ir-set ir-popb">${irSetRows(irPop.cfg)}</div>`;}
+function irPopOpen(){const c=irCfg();irPop={cfg:Object.assign({},c),base:JSON.stringify(c)};
+  bilDlg('Inbox check settings','The daily check that reads client replies in Gmail',irPopBody(),
+    `<button type="button" class="ghost" data-act="irep-popx">Cancel</button><button type="button" class="ghost bil-pri" data-act="irep-popsave">Save</button>`,
+    {id:'ir-setpop',focus:'#ir-setpop .bil-mb input[type=checkbox]',guard:()=>{if(irPopDirty()){irPopAsk(null);return true;}return false;},onClose:()=>{irPop=null;}});}
+function irPopPaint(){const mb=document.querySelector('#ir-setpop .bil-mb');if(!mb||!irPop)return;
+  const ae=document.activeElement,f=ae&&mb.contains(ae)?(ae.dataset.act||'')+'|'+(ae.dataset.k||''):'';mb.innerHTML=irPopBody();
+  if(f){const [a,k]=f.split('|'),n=a&&mb.querySelector('[data-act="'+a+'"]'+(k?'[data-k="'+k+'"]':''));if(n)try{n.focus({preventScroll:true});}catch(_){}}}
+function irPopCfg(t){const k=t.dataset.k;let v=t.type==='checkbox'?t.checked:t.value;if(k==='noReplyDays')v=+v||14;if(k==='mailbox')v=String(v).trim();return [k,v];}
+async function irPopSave(){if(!irPop)return;const ch=irPopDirty(),cfg=Object.assign({},irPop.cfg);irPop=null;coClose();
+  if(!ch)return;const se=bilSe();se.replyCheck=Object.assign({},se.replyCheck||{},cfg);persist();irPaint();
+  let ok=false;try{ok=typeof isSaveNow==='function'?(await isSaveNow())===true:false;}catch(_){}
+  status(ok?'Inbox check settings saved for the team.':'Inbox check settings saved on this device. They are not saved for the team yet.',ok?'ok':'warn');
+  try{irPaint();}catch(_){}}
+function irPopAsk(go){const run=()=>{try{if(go)go();}catch(e){console.error(e);}};
+  const o={title:'Save the inbox check settings?',text:'You changed the inbox check settings and did not save them. Save them, discard them, or go back to the settings.',save:'Save',
+    onSave:()=>{irPopSave();run();},onDiscard:()=>{irPop=null;coClose();run();}};
+  if(typeof wnAsk==='function')wnAsk(o);else if(confirm('Save the inbox check settings?'))o.onSave();else o.onDiscard();}
 
 /* ---------- Home: "Daily inbox check" section at the bottom ---------- */
 // Other modules (Enquiries) can add rows: const x=irepHomeRows; irepHomeRows=function(){return x().concat([{pill,tone,t,d,btn,act,hash}])};
@@ -10201,7 +10316,7 @@ function irBadge(){const a=document.querySelector('nav.tabs a[href="#billing"]')
 {const irMd0=markDirty;markDirty=function(){const r=irMd0.apply(this,arguments);try{irBadge();}catch(_){}return r;};}
 
 /* repaint whatever shows check results (after a run starts / ends) */
-function irPaint(){try{if(curView==='billing')renderBilling();}catch(_){}try{if(curView==='home')renderHome();}catch(_){}try{irSetPaint();}catch(_){}try{irBadge();}catch(_){}}
+function irPaint(){try{if(curView==='billing')renderBilling();}catch(_){}try{if(curView==='home')renderHome();}catch(_){}try{irSetPaint();}catch(_){}try{irPopPaint();}catch(_){}try{irBadge();}catch(_){}}
 
 /* leaving an invoice inside Client invoices with an unsaved note: Save / Discard / Go back (page changes go through wnLeave) */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v-billing [data-act="bil-back"],#v-billing [data-act="bil-open"],#v-billing [data-act="bil-pdf"],#v-billing [data-act="bil-crumb"]');
@@ -10218,8 +10333,9 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   try{switch(a){
   case 'flt':irF=irF===b.dataset.f?'':b.dataset.f||'';renderBilling();{const n=document.querySelector('[data-act="irep-flt"][data-f="'+(irF||b.dataset.f)+'"]');if(n)try{n.focus({preventScroll:true});}catch(_){}}return;
   case 'run':irepRun({how:'manual'});return;
-  case 'set':bv.setOpen=Object.assign(bv.setOpen||{},{irep:1});bilSettings();setTimeout(()=>{const d=document.querySelector('#bil-settings .ir-set');if(d)try{d.scrollIntoView({block:'start'});}catch(_){}},0);return;
-  case 'homeset':bv.setOpen=Object.assign(bv.setOpen||{},{irep:1});Object.assign(bv,{view:'list',id:null});hmGo('#billing');setTimeout(()=>{bilSettings();const d=document.querySelector('#bil-settings .ir-set');if(d)try{d.scrollIntoView({block:'start'});}catch(_){}},50);return;
+  case 'set':case 'homeset':irPopOpen();return;
+  case 'popsave':irPopSave();return;
+  case 'popx':coRequestClose();return;
   case 'home':irF=b.dataset.f||'';Object.assign(bv,{view:'list',id:null,flt:'all',q:''});hmGo('#billing');return;
   case 'goinv':case 'open':irOpenInv(id);return;
   case 'reply':irReply(id);return;
@@ -10228,12 +10344,13 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   case 'handled':{const iv=bilIv(id);if(iv){irSetFlag(iv,'handled');status(iv.no+' marked handled. Not saved for the team yet.');}return;}
   case 'notesave':irSaveNote();return;
   case 'notedisc':irNote=null;renderBilling();return;
-  case 'runsall':irRunsAll=!irRunsAll;irSetPaint();return;
+  case 'runsall':irRunsAll=!irRunsAll;irSetPaint();irPopPaint();return;
   }}catch(err){console.error(err);status('Something went wrong: '+(err&&err.message||err),'warn');}});
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.act||t.dataset.act.indexOf('irep-')!==0)return;
   if(t.dataset.act==='irep-flag'){const iv=bilIv(t.dataset.id);if(iv)irSetFlag(iv,t.value);return;}
+  if(t.dataset.act==='irep-cfg'&&irPop&&t.closest('#ir-setpop')){const [k,v]=irPopCfg(t);irPop.cfg[k]=v;return;}
   if(t.dataset.act==='irep-cfg'){const k=t.dataset.k;let v=t.type==='checkbox'?t.checked:t.value;if(k==='noReplyDays')v=+v||14;if(k==='mailbox')v=String(v).trim();irCfgSet(k,v);irSetPaint();return;}});
-document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='ir-note')return;const was=irNoteDirty();irNote={id:t.dataset.id,text:t.value};
+document.addEventListener('input',e=>{const t=e.target;if(t&&irPop&&t.dataset&&t.dataset.act==='irep-cfg'&&t.closest&&t.closest('#ir-setpop')){const [k,v]=irPopCfg(t);irPop.cfg[k]=v;return;}if(!t||t.id!=='ir-note')return;const was=irNoteDirty();irNote={id:t.dataset.id,text:t.value};
   if(was!==irNoteDirty()){const nb=t.parentNode.querySelector('.ir-nb'),iv=bilIv(t.dataset.id);if(nb&&iv)nb.innerHTML=irNbHtml(iv,irNoteDirty());}});
 
 /* "See what changed" lines */
@@ -10251,7 +10368,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='ir-note')r
 
 // first paint of the badge once the page is up; test hook
 setTimeout(()=>{try{irBadge();}catch(_){}},0);
-try{window.__ir={run:o=>irepRun(o),cfg:()=>irCfg(),eligible:()=>bilB().invoices.filter(irEligible).map(x=>x.id),kind:t=>irKind({full:t,auto:IR_AUTO.test(t)}),flt:()=>irF,counts:()=>irCounts(),homeRows:()=>irepHomeRows(),addHomeRows:f=>{const x=irepHomeRows;irepHomeRows=function(){return x().concat(f());};irPaint();},due:()=>irDue(),conn:()=>irConn()};}catch(_){}
+try{window.__ir={run:o=>irepRun(o),cfg:()=>irCfg(),eligible:()=>bilB().invoices.filter(irEligible).map(x=>x.id),kind:t=>irKind({full:t,auto:IR_AUTO.test(t)}),flt:()=>irF,counts:()=>irCounts(),homeRows:()=>irepHomeRows(),addHomeRows:f=>{const x=irepHomeRows;irepHomeRows=function(){return x().concat(f());};irPaint();},due:()=>irDue(),conn:()=>irConn(),pop:()=>irPop&&JSON.parse(JSON.stringify(irPop)),popDirty:()=>irPopDirty()};}catch(_){}
 /* ==================== MODULE: enq ==================== */
 // enq: Sales view for enquiries. A separate area (#enq) behind an Office | Sales switch; Office screens are unchanged.
 // Data (additive only): store.enquiries [], store.salesSettings {}, store.emailTemplates.sales {}. Nothing else is written.
