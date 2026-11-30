@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-30 - CI green, backup and layout fixes
+* **Budget table**: category and total figures step down a size when the font draws wider digits than the column was sized for
+  (Public Sans with a 17 px Windows scrollbar), instead of being cut off.
+* **Enquiry backup**: a backup left pending when the page closed keeps retrying on open until it runs.
+* **CI**: the modules job installs Inter as the fallback font; tests poll instead of fixed sleeps; the morning test takes
+  Edmonton's offset from the browser (Alberta moved to permanent UTC-6 in Nov 2026, tzdata 2026c); `run_all.py` keeps each
+  suite's full output in `tests/out/logs`.
+
 ## 2026-11-29 - Docs: recent features
 * **Job budget grouped table** (logic/03.11): Item, Plan, Invoices, Done, Payments, Status, Actions; category rows in the
   fold style with totals on the name line; + Upgrade beside the budget input; the budget figure shown once

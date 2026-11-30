@@ -3019,6 +3019,10 @@ button.add{min-height:44px!important}
 #v-budget #gt-t.gt-upi tr.bitem:not(.gt-upno) td.c-lt .upcap{text-align:right}
 /* phone cards: a slightly narrower budget input (still fits 1,234,567) leaves room for the button beside it */
 #v-budget #gt-t.gt-upi.gt-card:not(.gt-mid) tr.bitem td.c-amt input{width:112px!important}
+
+/* figures that would not fit their column step down a size (gtSize adds gt-fitsm) */
+#v-budget #gt-t.gt-fitsm:not(.gt-card) tr.cat>td.c-paid,#v-budget #gt-t.gt-fitsm:not(.gt-card) tr.tot>td.c-paid,#v-budget #gt-t.gt-fitsm:not(.gt-card) tr.cat>td.c-act,#v-budget #gt-t.gt-fitsm:not(.gt-card) tr.tot>td.c-act,#v-budget #gt-t.gt-fitsm:not(.gt-card) tr.cat>td.c-lt,#v-budget #gt-t.gt-fitsm:not(.gt-card) tr.tot>td.c-lt{font-size:13.5px!important;letter-spacing:-.01em}
+#v-budget #gt-t.gt-fitsm:not(.gt-card) tr.cat>td.c-paid small,#v-budget #gt-t.gt-fitsm:not(.gt-card) tr.tot>td.c-paid small,#v-budget #gt-t.gt-fitsm:not(.gt-card) tr.cat>td.c-act small,#v-budget #gt-t.gt-fitsm:not(.gt-card) tr.tot>td.c-act small{font-size:11px!important}
 /* ==== MODULE: pick ==== */
 /* pick: one look for every dropdown (<select>) and the app's own open list (see mods/pick.js) */
 
@@ -9843,6 +9847,11 @@ function gtSize(){const t=document.getElementById('gt-t');if(!t)return;const w=(
   if(!card){t.classList.remove('gt-card','gt-mid');const hr=t.querySelector('thead tr'),it=t.querySelector('thead th[data-gc=c-name]');
     card=!!(hr&&it&&(it.getBoundingClientRect().width<169.5||hr.scrollWidth>hr.clientWidth+1));}
   t.classList.toggle('gt-card',card);t.classList.toggle('gt-mid',w>=520&&card);
+  // category and total figures: where the font draws digits wider than the column was sized for (Public Sans with a
+  // 17 px Windows scrollbar, say), the figures step down a size instead of being cut off. Only sizes change, no figure.
+  t.classList.remove('gt-fitsm');
+  if(!card){const over=()=>[...t.querySelectorAll('tr.cat>td.c-paid,tr.tot>td.c-paid,tr.cat>td.c-act,tr.tot>td.c-act,tr.cat>td.c-lt,tr.tot>td.c-lt')].some(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1);
+    if(over())t.classList.add('gt-fitsm');}
   // category rows: keep the name and summary clear of the widest Plan figure (the cells are as wide as their text)
   if(!card){let m=0;t.querySelectorAll('tr.cat>td.c-lt,tr.cat>td.c-amt').forEach(e=>{const r=e.getBoundingClientRect().width;if(r>m)m=r;});
     if(m){const v=Math.ceil(m)+'px';if(t.style.getPropertyValue('--gt-planw')!==v)t.style.setProperty('--gt-planw',v);}}
