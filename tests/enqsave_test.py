@@ -50,6 +50,33 @@ const u=window.claude.use;window.claude.use=n=>{if(n==='mcp'&&window.__noMcp)ret
     if(t==='update_values'&&window.__bkDelay)await new Promise(r=>setTimeout(r,window.__bkDelay));
     if(t==='update_values'&&window.__shFailTab&&String(i.range).startsWith("'"+window.__shFailTab+"'")){window.__calls.push([s,t,i]);throw {code:'tool_error',message:'Invalid request: simulated failure'};}}
   return x.callTool(s,t,i);}};});};})();'''
+
+# Google's grid rules (added for the live "exceeds grid limits" failure): each tab has rowCount x columnCount (new tab 1000 x 26);
+# update_values grows the grid like Google does; appendDimension grows it; batch_clear_values outside the grid is refused with
+# Google's exact message; cleared cells are removed from window.__cells. window.__shErr = {tool, err} or {tool, res} injects errors.
+GRID = r"""(()=>{window.__grid={};window.__clears=[];window.__shErr=null;const G=(id,t)=>window.__grid[id+'|'+t]||(window.__grid[id+'|'+t]={r:1000,c:26});
+const cn=s=>{let n=0;for(const ch of s)n=n*26+ch.charCodeAt(0)-64;return n;};
+const pr=a=>{const m=String(a).match(/^'?(.*?)'?!([A-Z]+)(\d*):([A-Z]+)(\d*)$/);return m&&{t:m[1].replace(/''/g,"'"),c1:cn(m[2]),r1:m[3]?+m[3]:1,c2:cn(m[4]),r2:m[5]?+m[5]:null};};
+const title=(id,sid)=>{const b=window.__books[id];const x=b&&b.tabs.find(z=>z.sheetId===sid);return x&&x.title;};
+const u=window.claude.use;window.claude.use=n=>u(n).then(x=>{if(n!=='mcp'||!x)return x;return {callTool:async(s,t,i)=>{
+  if(s==='Google Sheets'){const id=i.spreadsheetId||'';const E=window.__shErr;
+    if(E&&E.tool===t&&(E.n==null||E.n-->0)){window.__calls.push([s,t,i]);if(E.res)return E.res;throw E.err;}
+    if(t==='batch_clear_values'){window.__calls.push([s,t,i]);(i.ranges||[]).forEach((a,k)=>{const q=pr(a),g=q&&G(id,q.t);
+        if(!q)throw {code:'tool_error',message:'Unable to parse range: '+a};
+        if(q.c2>g.c||(q.r2||0)>g.r)throw {code:'tool_error',message:'Invalid range['+k+']: Range ('+String(a).replace(/'/g,'')+') exceeds grid limits. Max rows: '+g.r+', max columns: '+g.c+'.'};});
+      (i.ranges||[]).forEach(a=>{const q=pr(a),pre=id+"|'"+q.t+"'|";window.__clears.push(a);Object.keys(window.__cells).forEach(k=>{if(!k.startsWith(pre))return;const r=+k.slice(pre.length);
+        if(r<q.r1||(q.r2&&r>q.r2))return;if(q.c1===1)delete window.__cells[k];else window.__cells[k]=window.__cells[k].slice(0,q.c1-1);});});return {payload:{}};}
+    if(t==='update_values'){const q=pr(i.range);if(q){const g=G(id,q.t);
+      const bk=window.__books[id];if(window.__strictGrid&&bk&&!bk.tabs.some(z=>z.title===q.t)){window.__calls.push([s,t,i]);throw {code:'tool_error',message:'Unable to parse range: '+i.range};}
+      if(window.__strictGrid&&(q.c2>g.c||(q.r2||0)>g.r)){window.__calls.push([s,t,i]);throw {code:'tool_error',message:'Invalid range: Range ('+String(i.range).replace(/'/g,'')+') exceeds grid limits. Max rows: '+g.r+', max columns: '+g.c+'.'};}
+      g.c=Math.max(g.c,q.c2);g.r=Math.max(g.r,q.r2||0);}}
+    if(t==='update_spreadsheet'){const r=await x.callTool(s,t,i);(i.requests||[]).forEach(q=>{if(q.addSheet)G(id,q.addSheet.properties.title);
+        if(q.appendDimension){const a=q.appendDimension,g=G(id,title(id,a.sheetId));if(a.dimension==='COLUMNS')g.c+=a.length;else g.r+=a.length;}});return r;}
+    if(t==='get_spreadsheet'){const r=await x.callTool(s,t,i);(r.payload.sheets||[]).forEach(z=>{const g=G(id,z.properties.title);z.properties.gridProperties={rowCount:g.r,columnCount:g.c};});return r;}}
+  return x.callTool(s,t,i);}};});})();"""
+# how many Sheets calls are in flight at once (one backup at a time: never more than 1)
+INF = r"""(()=>{window.__inf=0;window.__maxInf=0;const u=window.claude.use;window.claude.use=n=>u(n).then(x=>{if(n!=='mcp'||!x)return x;return {callTool:async(s,t,i)=>{
+  if(s!=='Google Sheets')return x.callTool(s,t,i);window.__inf++;window.__maxInf=Math.max(window.__maxInf,window.__inf);try{return await x.callTool(s,t,i);}finally{window.__inf--;}}};});})();"""
 F = 0
 def check(c, msg):
     global F
@@ -60,7 +87,8 @@ def page(br, w=1300, scheme='light', h='#enq', n=3, pre=''):
     pg = ctx.new_page(); pg.errs = []
     pg.on('pageerror', lambda e: pg.errs.append(str(e)))
     pg.on('dialog', lambda d: d.accept() if d.type == 'beforeunload' else d.dismiss())
-    pg.add_init_script('window.__tfN=%d;%s' % (n, pre)); pg.add_init_script(INIT); pg.add_init_script(WRAP)
+    pg.add_init_script('window.__tfN=%d;%s' % (n, pre)); pg.add_init_script(INIT); pg.add_init_script(WRAP); pg.add_init_script(GRID); pg.add_init_script(INF)
+    pg.cons = []; pg.on('console', lambda m: pg.cons.append(m.text) if m.type == 'error' else None)
     if scheme == 'dark': pg.add_init_script("try{localStorage.setItem('ec-theme','dark')}catch(_){}")
     pg.goto('file://' + APP + h); pg.wait_for_timeout(900)
     return pg
@@ -339,6 +367,125 @@ with sync_playwright() as p:
     check('refused' in r, 'g writing any other sheet is refused')
     check(not pg.errs, 'e/g no page errors %s' % pg.errs[:2])
     pg.context.close()
+
+    # ======== k: Google's grid limits (the live failure), tidy inside the grid, error reasons, Retry redoes everything
+    pg = page(br, n=6); idle(pg, 30000)
+    sid = sheet_id(pg)
+    clr = calls(pg, 'Google Sheets', 'batch_clear_values')
+    check('Saved · backed up' in line(pg) and sid and clr, 'k first backup with grid rules: backed up (%r)' % line(pg))
+    gr = pg.evaluate('window.__grid')
+    check(all(':ZZ' not in a for c in clr for a in c[2]['ranges']), 'k tidy never asks for columns past the grid (%s)' % clr[0][2]['ranges'])
+    ups = [r for c in calls(pg, 'Google Sheets', 'update_spreadsheet') for r in c[2]['requests'] if 'appendDimension' in r]
+    hdr = cells(pg, sid, 'Enquiries')[0]
+    check(len(hdr) > 26 and any(r['appendDimension']['dimension'] == 'COLUMNS' for r in ups), 'k Enquiries tab grown to %d columns before writing' % len(hdr))
+    check(cells(pg, sid, 'Read me')[0][0] == 'Enquiries backup' and len(cells(pg, sid, 'Enquiries')) == 7, 'k every tab written, Read me last')
+    # the live state: Enquiries tab already 37 columns wide (an earlier backup), data narrower now -> clear only inside the grid
+    pg.evaluate("window.__grid['%s|Enquiries'].c=37" % sid)
+    pg.evaluate("(()=>{const s=window.__co.store();s.enquiries.pop();window.__es.persist();})()"); pg.wait_for_timeout(800); idle(pg, 30000)
+    last = calls(pg, 'Google Sheets', 'batch_clear_values')[-5][2]['ranges']
+    check('Saved · backed up' in line(pg) and len(cells(pg, sid, 'Enquiries')) == 6, 'k one enquiry fewer: old last row cleared (%d rows, %r)' % (len(cells(pg, sid, 'Enquiries')), line(pg)))
+    check(any(':AK' in a for a in last) and not any(':ZZ' in a for a in last), 'k tidy clears up to column AK of a 37-column tab %s' % last)
+    # one more column than the tab has (the "Assigned to" column on a 37-column tab): the grid is grown before the write
+    w0 = len(cells(pg, sid, 'Enquiries')[0])
+    pg.evaluate("window.__strictGrid=true;window.__grid['%s|Enquiries'].c=%d" % (sid, w0 - 1)); na = len(ups)
+    pg.evaluate('window.__es.backup()'); idle(pg, 30000)
+    ups = [r for c in calls(pg, 'Google Sheets', 'update_spreadsheet') for r in c[2]['requests'] if 'appendDimension' in r]
+    check('Saved · backed up' in line(pg) and ups[-1]['appendDimension'] == dict(ups[-1]['appendDimension'], dimension='COLUMNS', length=1), 'k data one column wider than the tab: grid grown by 1 before writing (%r)' % line(pg))
+    pg.evaluate('window.__strictGrid=false')
+    # Google refuses a range (grid changed on another device): read the grid again and clear only what is there
+    pg.evaluate("window.__shErr={tool:'batch_clear_values',n:1,err:{code:'tool_error',message:'Invalid range[1]: Range (Enquiries!AL1:ZZ24) exceeds grid limits. Max rows: 1000, max columns: 37.'}}")
+    pg.evaluate('window.__es.backup()'); idle(pg, 30000)
+    check('Saved · backed up' in line(pg), 'k out-of-grid refusal: grid read again, backup finished (%r)' % line(pg))
+    # the exact live failure: an "exceeds grid limits" refusal that does not go away -> short reason, full text in the console
+    live = 'Invalid range[1]: Range (Enquiries!AL1:ZZ24) exceeds grid limits. Max rows: 1000, max columns: 37.'
+    pg.evaluate("window.__shErr={tool:'batch_clear_values',err:{code:'tool_error',message:%r}}" % live); n0 = len(pg.cons)
+    pg.evaluate('window.__es.backup()'); idle(pg, 40000)
+    check(pg.evaluate('window.__es.state().bk') == 'bad' and 'sheet too small for the data' in line(pg) and 'ZZ24' not in line(pg), 'k live refusal kept failing: short plain reason on the line (%r)' % line(pg))
+    check(any('exceeds grid limits' in t for t in pg.cons[n0:]), 'k live refusal: full Google text in the console')
+    pg.evaluate('window.__shErr=null')
+    # strict grid from here on: every write and clear must fit the tab as it is
+    pg.evaluate('window.__strictGrid=true')
+    # 38+ columns on a fresh 26-column tab, and more rows than the tab has: the grid grows first (columns and rows)
+    pg.evaluate("window.__grid['%s|Enquiries'].c=26;window.__grid['%s|Enquiries'].r=2" % (sid, sid)); nu0 = len(ups)
+    pg.evaluate("(()=>{const s=window.__co.store();const e0=s.enquiries[0];e0.raw=e0.raw||{};e0.raw.answers=(e0.raw.answers||[]).concat(Array.from({length:14},(_,k)=>({key:'xq'+k,title:'Extra question '+k,value:'v'+k})));window.__es.persist();})()")
+    pg.wait_for_timeout(800); idle(pg, 30000)
+    ups = [r for c in calls(pg, 'Google Sheets', 'update_spreadsheet') for r in c[2]['requests'] if 'appendDimension' in r]
+    en = cells(pg, sid, 'Enquiries'); gw = pg.evaluate("window.__grid['%s|Enquiries'].c" % sid)
+    check('Saved · backed up' in line(pg) and len(en[0]) >= 38 and gw >= len(en[0]) and en[0][-1] == 'Assigned to', 'k %d columns (Assigned to last) on a 26-column tab: grid grown to %d first (%r)' % (len(en[0]), gw, line(pg)))
+    nsh = len(en)
+    check(any(r['appendDimension']['dimension'] == 'ROWS' for r in ups[nu0:]) and nsh > 2 and pg.evaluate("window.__grid['%s|Enquiries'].r" % sid) >= nsh, 'k %d rows on a 2-row tab: rows added first (%s)' % (nsh, [r['appendDimension'] for r in ups[nu0:]]))
+    # the Campaign column (module bulk) on an Emails sent tab narrower than the data: grown first, then written
+    em = cells(pg, sid, 'Emails sent'); ew = len(em[0]) if em else 0
+    if ew and em[0][-1] == 'Campaign':
+        pg.evaluate("window.__grid['%s|Emails sent'].c=%d" % (sid, ew - 1)); nu0 = len(ups)
+        pg.evaluate('window.__es.backup()'); idle(pg, 30000)
+        ups = [r for c in calls(pg, 'Google Sheets', 'update_spreadsheet') for r in c[2]['requests'] if 'appendDimension' in r]
+        esid = next(t['sheetId'] for t in pg.evaluate("window.__books['%s'].tabs" % sid) if t['title'] == 'Emails sent')
+        check('Saved · backed up' in line(pg) and any(r['appendDimension'] == {'sheetId': esid, 'dimension': 'COLUMNS', 'length': 1} for r in ups[nu0:])
+              and cells(pg, sid, 'Emails sent')[0][-1] == 'Campaign', 'k Campaign column on a %d-column Emails sent tab: grown by 1 first (%r)' % (ew - 1, line(pg)))
+    else:
+        print('note k: no Campaign column on Emails sent in this build (bulk not built in), grid check for it skipped')
+    # a tab deleted in the sheet: made again and written
+    pg.evaluate("(sid=>{const b=window.__books[sid];b.tabs=b.tabs.filter(t=>t.title!=='Replies');delete window.__grid[sid+'|Replies'];Object.keys(window.__cells).forEach(k=>{if(k.startsWith(sid+\"|'Replies'|\"))delete window.__cells[k];});})('%s')" % sid)
+    pg.evaluate('window.__es.backup()'); idle(pg, 30000)
+    adds = [r for c in calls(pg, 'Google Sheets', 'update_spreadsheet') for r in c[2]['requests'] if 'addSheet' in r]
+    check('Saved · backed up' in line(pg) and adds and adds[-1]['addSheet']['properties']['title'] == 'Replies' and len(cells(pg, sid, 'Replies')) >= 1, 'k deleted Replies tab made again and written (%r)' % line(pg))
+    # a tab deleted while the backup is writing (Google: "Unable to parse range"): tabs read again, whole write redone, no Retry needed
+    pg.evaluate("window.__shErr={tool:'update_values',n:1,err:{code:'tool_error',message:\"Unable to parse range: 'Emails sent'!A1:K2\"}}"); ng = len(calls(pg, 'Google Sheets', 'get_spreadsheet'))
+    pg.evaluate('window.__es.backup()'); idle(pg, 30000)
+    check('Saved · backed up' in line(pg) and len(calls(pg, 'Google Sheets', 'get_spreadsheet')) >= ng + 2, 'k tab gone mid-write: tabs read again and backup finished on its own (%r)' % line(pg))
+    # several saves and Retries at once: one backup at a time, never two writing together
+    pg.evaluate('window.__maxInf=0;window.__es.backup();window.__es.backup();window.__es.persist();window.__es.backup()'); pg.wait_for_timeout(300); idle(pg, 40000)
+    check('Saved · backed up' in line(pg) and pg.evaluate('window.__maxInf') == 1, 'k overlapping backups run one after another (max %d Sheets calls at once)' % pg.evaluate('window.__maxInf'))
+    # a very big cell: cut to fit in the sheet, chunked writes, still inside the grid
+    pg.evaluate("(()=>{const s=window.__co.store();s.enquiries.forEach(e=>e.message='Big '+'y'.repeat(120000));window.__es.persist();})()"); pg.wait_for_timeout(800); idle(pg, 40000)
+    en = cells(pg, sid, 'Enquiries'); mi = en[0].index('Message')
+    check('Saved · backed up' in line(pg) and all(len(r[mi]) < 50000 for r in en[1:]), 'k very big cells cut to fit and written (%r)' % line(pg))
+    pg.evaluate('window.__strictGrid=false')
+    # errors: short plain reason on the line, full error in the console, Retry runs the whole flow again
+    cases = [
+        ("{tool:'update_values',err:{code:'tool_error',message:'Invalid range[1]: Range (Enquiries!AL1:ZZ24) exceeds grid limits. Max rows: 1000, max columns: 37.'}}", 'sheet too small'),
+        ("{tool:'update_values',err:{code:'tool_error',message:'The caller does not have permission'}}", 'no access to the backup sheet'),
+        ("{tool:'get_spreadsheet',err:{code:'server_not_connected',message:'server_not_connected'}}", 'Google Sheets not connected'),
+        ("{tool:'update_values',err:{code:'needs_reauth',message:'needs_reauth'}}", 'sign in to Google again'),
+        ("{tool:'update_values',err:{code:'tool_error',message:'Your input contains more than the maximum of 50000 characters in a single cell.'}}", 'a cell is too long'),
+        ("{tool:'update_values',res:{isError:true,payload:{isError:true,content:[{type:'text',text:'Quota exceeded for quota metric Write requests'}]}}}", 'Google is busy'),
+        ("{tool:'batch_clear_values',err:{code:'tool_error',message:'Something odd happened'}}", 'stopped while tidying the'),
+    ]
+    for js, want in cases:
+        pg.evaluate('window.__shErr=' + js); n0 = len(pg.cons)
+        pg.evaluate('window.__es.backup()'); idle(pg, 40000)
+        st = pg.evaluate('window.__es.state()')
+        check(st['bk'] == 'bad' and want in line(pg) and pg.locator('#v-enq .es-retry').count() == 1, 'k error shown in plain words: %r' % line(pg))
+        check(any('[enqsave] Enquiries backup failed' in t for t in pg.cons[n0:]), 'k full error logged to the console (%s)' % want)
+        tt = pg.locator('#toasts .toast span').all_inner_texts()
+        check(any(want in t for t in tt) and not any('tool_error' in t or 'needs_reauth' in t for t in tt), 'k message in plain words too, no error codes (%s)' % want)
+        pg.evaluate('window.__shErr=null'); nc = len(pg.evaluate('window.__calls'))
+        pg.click('#v-enq .es-retry'); pg.wait_for_timeout(300); idle(pg, 40000)
+        new = pg.evaluate('window.__calls')[nc:]
+        nu = sum(1 for c in new if c[1] == 'update_values')
+        check('Saved · backed up' in line(pg) and any(c[1] == 'get_spreadsheet' for c in new) and nu >= 5,
+              'k Retry checks the sheet again and rewrites every tab (%r, %d writes)' % (line(pg), nu))
+    check(any('backed up to Google Drive' in t for t in pg.locator('#toasts .toast span').all_inner_texts()), 'k Retry says when it worked')
+    pg.screenshot(path=SHOTS + '/bk-retry-1300.png')
+    # a sheet left half written by an earlier backup (five tabs, empty Read me) and no stored id: reused, not duplicated
+    pg.evaluate("""(sid=>{Object.keys(window.__cells).forEach(k=>{if(k.startsWith(sid+"|'Read me'|"))delete window.__cells[k];});const s=window.__co.store();delete s.salesSettings.backup;
+      const o=JSON.parse(localStorage.getItem('ec-es')||'{}');delete o.ids;delete o.madeAt;localStorage.setItem('ec-es',JSON.stringify(o));window.__es.reset();})('%s')""" % sid)
+    nmk = len(calls(pg, 'Google Drive', 'create_file')); pg.evaluate('window.__es.backup()'); idle(pg, 30000)
+    check(len(calls(pg, 'Google Drive', 'create_file')) == nmk and pg.evaluate('window.__es.state().ids.sheet') == sid and 'Saved · backed up' in line(pg), 'k half-written sheet found again and reused, no duplicate')
+    # sheet moved to the trash: Drive search no longer lists it -> a new sheet is made (checked again after 10 minutes / on Retry)
+    pg.evaluate("window.__gone.push('%s')" % sid); pg.evaluate('window.__es.backup()'); idle(pg, 30000)
+    check(sheet_id(pg) != sid and 'Saved · backed up' in line(pg), 'k trashed sheet: a new one made and written')
+    check(not pg.errs, 'k no page errors %s' % pg.errs[:2])
+    pg.context.close()
+    # the bad-state screen at phone width
+    for w, scheme in ((375, 'light'), (390, 'dark')):
+        pg = page(br, w, scheme, n=3); idle(pg, 30000)
+        pg.evaluate("window.__shErr={tool:'update_values',err:{code:'tool_error',message:'The caller does not have permission'}}"); pg.evaluate('window.__es.backup()'); idle(pg, 30000)
+        open_enq(pg, enqs(pg)[0]['id'])
+        check('no access' in line(pg) and pg.evaluate('document.documentElement.scrollWidth') <= w and pg.locator('#v-enq .es-retry').bounding_box()['height'] >= 44, 'k %s %d: reason on the line, no sideways scroll, Retry 44 px' % (scheme, w))
+        pg.screenshot(path='%s/bk-bad-%s-%d.png' % (SHOTS, scheme, w))
+        pg.context.close()
 
     # ======== normaliser: real result shape, other shapes unchanged
     pg = page(br, h='#home', n=0)

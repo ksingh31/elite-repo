@@ -3534,7 +3534,8 @@ select.enq-in{padding:0 8px}
 .es-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-width:0}
 .es-row.es-end{justify-content:flex-end;margin-bottom:2px}
 .es-st{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;color:var(--mute);min-width:0;flex-wrap:wrap}
-.es-st .es-t{overflow-wrap:anywhere}
+.es-st .es-msg{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%}
+.es-st .es-t{overflow-wrap:anywhere;min-width:0}
 .es-st.bad .es-t{color:var(--red);font-weight:600}
 .es-dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--teal)}
 .es-dot.run{background:transparent;border:2px solid var(--teal);border-right-color:transparent;animation:es-spin .9s linear infinite}
@@ -11464,7 +11465,7 @@ function esPickOne(){const S=enqSet();if(S.formId)return false;const L=S.forms||
     (async()=>{try{await enqLoadForms();}catch(_){}esAu0();})();return;}return esAu0.apply(this,arguments);};}
 try{ENQ_KW.statusHistory='status history';ENQ_KW.lotStatus='lot status';ENQ_KW.heardAbout='how they heard about us';}catch(e){console.error(e);}
 const ESS={formTried:false,st:'idle',err:'',tm:null,runP:null,again:false,pendAt:null,typeAt:0,mute:0,savedK:null,savedV:'',retryN:0,retryTm:null,
-  bk:'',bkErr:'',bkRun:false,bkNext:null,bkNote:'',lastHash:'',imp:false,impMsg:''};
+  bk:'',bkErr:'',bkWhy:'',bkRun:false,bkNext:null,bkNote:'',lastHash:'',imp:false,impMsg:''};
 let esOk=null,esLockP=Promise.resolve();
 const esSleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -11674,12 +11675,16 @@ async function esList(parent,title,mime){const r=await mcp.callTool('Google Driv
 async function esMake(parent,title,mime){const r=await mcp.callTool('Google Drive','create_file',{title,contentMimeType:mime,parentId:parent});const p=esPay(r),id=p.id||(p.content&&p.content.id);
   if(!id)throw {code:'Google Drive did not make \u201c'+title+'\u201d'};return String(id);}
 // a sheet found in the Sales folder is used only if it is this module's own (its Read me says so)
-async function esMine(id){try{const r=await mcp.callTool('Google Sheets','get_values',{spreadsheetId:id,range:"'Read me'!A1"});const v=vals(r);return !!(v[0]&&v[0][0]===ES_SHEET);}catch(_){return false;}}
+async function esMine(id){try{const r=await mcp.callTool('Google Sheets','get_values',{spreadsheetId:id,range:"'Read me'!A1"});const v=vals(r);if(v[0]&&v[0][0]===ES_SHEET)return true;}catch(_){}
+  // an earlier backup that stopped before the Read me tab was written: the sheet has all five tabs this module adds
+  try{const t=tabsOf(await mcp.callTool('Google Sheets','get_spreadsheet',{spreadsheetId:id,fields:['sheets.properties.title']})).map(x=>x.title);return ES_TABS.every(x=>t.includes(x));}catch(_){return false;}}
 function esTaken(id){if(!id||id===BACKUP_FOLDER)return true;try{if((store.budgets||[]).some(b=>b.sheetId===id)||store.coSheet===id)return true;
   const d=store.billing&&store.billing.settings&&store.billing.settings.drive;if(d&&(d.sheet===id||d.folder===id||d.pdfs===id))return true;
   if(typeof iaOk!=='undefined'&&iaOk&&(iaOk.sheet===id||iaOk.folder===id||iaOk.pdfs===id))return true;}catch(_){}return false;}
 function esStored(){const s=store.salesSettings&&store.salesSettings.backup;const l=esLs().ids||{};return s&&typeof s==='object'&&s.sheet?Object.assign({},s):Object.assign({},l);}
-async function esIds(){if(esOk)return esOk;const D=esStored(),L=esLs();let folder='',sheet='',remade=false;
+// checked again every 10 minutes: a sheet moved to the trash can still be written by Google Sheets, so Drive is asked again
+let esOkAt=0;
+async function esIds(){if(esOk&&Date.now()-esOkAt<6e5)return esOk;esOk=null;const D=esStored(),L=esLs();let folder='',sheet='',remade=false;
   // made on this device a moment ago: Drive search may not list it yet
   if(D.sheet&&D.folder&&L.madeAt&&Date.now()-L.madeAt<6e5&&L.ids&&L.ids.sheet===D.sheet){folder=D.folder;sheet=D.sheet;}
   else{const fs=await step('finding the Sales folder',()=>esList(BACKUP_FOLDER,ES_FOLDER,ES_DIR));
@@ -11689,17 +11694,23 @@ async function esIds(){if(esOk)return esOk;const D=esStored(),L=esLs();let folde
     else{for(const id of ss){if(id!==D.sheet&&!esTaken(id)&&await esMine(id)){sheet=id;break;}}
       if(!sheet){sheet=await step('making the enquiries backup sheet',()=>esMake(folder,ES_SHEET,ES_SS));remade=!!D.sheet;esLsSet({madeAt:Date.now()});}}}
   if(esTaken(sheet))throw {step:'checking the enquiries backup sheet',message:'the sheet found is used by another backup, so nothing was written'};
-  esOk={folder,sheet};esLsSet({ids:esOk});
+  esOk={folder,sheet};esOkAt=Date.now();esLsSet({ids:esOk});
   if(remade){ESS.bkNote='The Enquiries backup sheet was missing in Google Drive (deleted or moved), so a new one was made on '+new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})+'.';
     status('The Enquiries backup sheet was missing in Google Drive, so a new one was made. Use Open sheet in Sales settings to find it.','warn');}
   esRemember();return esOk;}
 // the sheet id goes with the next enquiry save (additive: salesSettings.backup)
 function esRemember(){if(!esOk)return;const s=store.salesSettings&&store.salesSettings.backup;if(s&&s.sheet===esOk.sheet&&s.folder===esOk.folder)return;
   const W=enqSetW();W.backup={folder:esOk.folder,sheet:esOk.sheet};persist();}
+const esTabGone=e=>/unable to parse range|no grid with id|exceeds grid limits/i.test(errText(e&&e.orig||e)+' '+String(e&&e.message||''));
 const esGone=e=>/not ?found|404|was deleted|does not exist|requested entity/i.test(errText(e&&e.orig||e)+' '+String(e&&e.message||''));
+function esResErr(r){if(!r||typeof r!=='object')return null;const p=r.payload&&typeof r.payload==='object'?r.payload:{};
+  if(!(r.isError||p.isError))return null;let t='';try{const x=enqUnwrap(r);t=typeof x==='string'?x:x&&(x.error&&(x.error.message||x.error)||x.message)||'';}catch(_){}
+  return {code:'tool_error',message:String(t||'the connector reported an error').slice(0,300)};}
+const ES_NORETRY=/not ?found|404|deleted|does not exist|requested entity|invalid (request|range|value|argument)|exceeds grid limits|unable to parse|no sheet with|no grid with|already exists|duplicate|permission|50000 characters/i;
 async function esCall(tool,input){let last;for(const w of [0,2000,6000]){if(w)await esSleep(w);
-    try{return await mcp.callTool('Google Sheets',tool,input);}catch(e){last=e;const c=String(e&&e.code||'');
-      if(/server_not_connected|needs_reauth|denied|not_granted|consent/.test(c)||/not ?found|404|deleted|does not exist|requested entity|invalid request|no sheet with|no grid with|already exists|duplicate|permission/i.test(errText(e)))throw e;}}
+    try{const r=await mcp.callTool('Google Sheets',tool,input),bad=esResErr(r);if(bad)throw bad;return r;}catch(e){last=e;const c=String(e&&e.code||'');
+      if(/server_not_connected|needs_reauth|denied|not_granted|consent|unavailable/.test(c)||ES_NORETRY.test(errText(e)))throw e;
+      if(/rate|quota|429|too many/i.test(c+' '+errText(e)))await esSleep(8000);}}
   throw last;}
 // every Sheets write of this module goes through here: only the verified Enquiries backup sheet
 function esSheets(tool,input){const id=input&&input.spreadsheetId;
@@ -11708,7 +11719,7 @@ function esSheets(tool,input){const id=input&&input.spreadsheetId;
 
 /* ---------- rows (pure: from a copy of the saved enquiries) ---------- */
 let esCut=0;
-function esT(v){v=String(v==null?'':v);if(v.length>ES_MAXC){esCut++;v=v.slice(0,ES_MAXC)+' \u2026 [cut here: the full text is '+v.length+' characters and is kept in the calculator]';}return /^[=+\-@]/.test(v)?"'"+v:v;}
+function esT(v){if(v!=null&&typeof v==='object'){try{v=Array.isArray(v)&&v.every(z=>z==null||typeof z!=='object')?v.join(', '):JSON.stringify(v);}catch(_){v='';}}v=String(v==null?'':v);if(v.length>ES_MAXC){esCut++;v=v.slice(0,ES_MAXC)+' \u2026 [cut here: the full text is '+v.length+' characters and is kept in the calculator]';}return /^[=+\-@]/.test(v)?"'"+v:v;}
 function esWhen(iso){if(!iso)return '';if(/^\d{4}-\d{2}-\d{2}$/.test(iso))return iso;const d=new Date(iso);if(isNaN(d))return esT(iso);
   const f=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Edmonton',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d),g=t=>(f.find(x=>x.type===t)||{}).value;
   return g('year')+'-'+g('month')+'-'+g('day')+' '+g('hour')+':'+g('minute');}
@@ -11748,28 +11759,60 @@ function esRows(snap,when){esCut=0;const L=(snap.enquiries||[]).slice().sort((a,
     ['Times are Edmonton time.']];
   return {Enquiries:en,'Emails sent':tE,Replies:tR,'Status history':tS,'Read me':rd};}
 
-/* ---------- write the sheet: every tab rewritten, Read me last ---------- */
+/* ---------- write the sheet: every tab rewritten, Read me last ----------
+   Every range sent stays inside the tab's real grid (Google refuses "exceeds grid limits"): the grid size is read first,
+   the grid is grown before a write that needs more rows or columns, and the tidy-up clears only cells that exist. */
+const ES_GRID={rowCount:1000,columnCount:26};// a new tab
+const esGridOf=t=>{const g=t&&t.gridProperties||{};return {r:+g.rowCount||0,c:+g.columnCount||0};};
+async function esTabs(id,label){return tabsOf(await step(label,()=>esSheets('get_spreadsheet',{spreadsheetId:id,fields:['sheets.properties.sheetId','sheets.properties.title','sheets.properties.gridProperties']})));}
+// rows of one write: at most 200, and at most ~1 MB of text per call
+function esChunks(v){const out=[];let cur=[],sz=0;v.forEach(r=>{const n=JSON.stringify(r).length;if(cur.length&&(cur.length>=200||sz+n>1e6)){out.push(cur);cur=[];sz=0;}cur.push(r);sz+=n;});if(cur.length)out.push(cur);return out;}
+// what an earlier, longer or wider backup left (inside the grid only)
+function esClearRanges(q,rows,w,g){const out=[];if(g.r>rows&&g.c>0)out.push(q+'A'+(rows+1)+':'+colL(g.c)+g.r);if(g.c>w&&rows>0)out.push(q+colL(w+1)+'1:'+colL(g.c)+rows);return out;}
 async function esWrite(rows,id){
-  const cur=tabsOf(await step('reading the enquiries backup sheet',()=>esSheets('get_spreadsheet',{spreadsheetId:id,fields:['sheets.properties.sheetId','sheets.properties.title']})));
+  const cur=await esTabs(id,'reading the enquiries backup sheet');
   const used=new Set(cur.map(t=>t.sheetId)),req=[],fmt=[];let nid=9300;
   ES_TABS.forEach(tt=>{if(cur.some(t=>t.title===tt))return;let sid;const s1=cur.find(t=>t.title==='Sheet1'&&t.sheetId===0);
     if(tt==='Enquiries'&&s1&&cur.length===1){sid=0;s1.title=tt;req.push({updateSheetProperties:{properties:{sheetId:0,title:tt},fields:'title'}});}
-    else{while(used.has(nid))nid++;sid=nid;used.add(sid);req.push({addSheet:{properties:{sheetId:sid,title:tt}}});}
+    else{while(used.has(nid))nid++;sid=nid;used.add(sid);req.push({addSheet:{properties:{sheetId:sid,title:tt}}});cur.push({sheetId:sid,title:tt,gridProperties:Object.assign({},ES_GRID)});}
     if(tt!=='Read me')fmt.push({updateSheetProperties:{properties:{sheetId:sid,gridProperties:{frozenRowCount:1}},fields:'gridProperties.frozenRowCount'}});
     fmt.push({repeatCell:{range:{sheetId:sid,startRowIndex:0,endRowIndex:1},cell:{userEnteredFormat:{textFormat:{bold:true}}},fields:'userEnteredFormat.textFormat.bold'}});});
   if(req.length)await step('adding tabs to the enquiries backup sheet',()=>esSheets('update_spreadsheet',{spreadsheetId:id,requests:req.concat(fmt)}));
-  for(const tt of ES_TABS){const v=rows[tt],w=Math.max(1,...v.map(r=>r.length)),q="'"+tt.replace(/'/g,"''")+"'!";
-    for(let r=0;r<v.length;r+=200){const part=v.slice(r,r+200).map(x=>x.concat(Array(w-x.length).fill('')));
-      await step('writing the '+tt+' tab',()=>esSheets('update_values',{spreadsheetId:id,range:q+'A'+(r+1)+':'+colL(w)+(r+part.length),values:part}));}
-    // what an earlier, longer or wider backup left: cleared after the new rows are in
-    const cl=[q+'A'+(v.length+1)+':ZZ'];if(w<702)cl.push(q+colL(w+1)+'1:ZZ'+v.length);
-    await step('tidying the '+tt+' tab',()=>esSheets('batch_clear_values',{spreadsheetId:id,ranges:cl}));}}
+  for(const tt of ES_TABS){const v=rows[tt],w=Math.max(1,...v.map(r=>r.length)),q="'"+tt.replace(/'/g,"''")+"'!",tab=cur.find(t=>t.title===tt)||{};
+    let g=esGridOf(tab);if(!g.r||!g.c)g={r:Math.max(g.r,ES_GRID.rowCount),c:Math.max(g.c,ES_GRID.columnCount)};
+    // more rows or columns than the tab has: grow it first
+    const grow=[];if(w>g.c)grow.push({appendDimension:{sheetId:tab.sheetId,dimension:'COLUMNS',length:w-g.c}});if(v.length>g.r)grow.push({appendDimension:{sheetId:tab.sheetId,dimension:'ROWS',length:v.length-g.r}});
+    if(grow.length&&tab.sheetId!=null){await step('making room on the '+tt+' tab',()=>esSheets('update_spreadsheet',{spreadsheetId:id,requests:grow}));g={r:Math.max(g.r,v.length),c:Math.max(g.c,w)};}
+    let r=0;for(const ch of esChunks(v)){const part=ch.map(x=>x.concat(Array(w-x.length).fill('')));const r0=r;
+      await step('writing the '+tt+' tab',()=>esSheets('update_values',{spreadsheetId:id,range:q+'A'+(r0+1)+':'+colL(w)+(r0+part.length),values:part}));r+=part.length;}
+    let cl=esClearRanges(q,v.length,w,g);
+    if(cl.length)try{await esSheets('batch_clear_values',{spreadsheetId:id,ranges:cl});}
+      catch(e){if(!/exceeds grid limits|unable to parse/i.test(errText(e)))throw {step:'tidying the '+tt+' tab',code:e&&e.code,message:errText(e),orig:e};
+        // the grid changed meanwhile (another device): read it again and clear only what is there
+        const t2=(await esTabs(id,'tidying the '+tt+' tab')).find(t=>t.title===tt);cl=t2?esClearRanges(q,v.length,w,esGridOf(t2)):[];
+        if(cl.length)await step('tidying the '+tt+' tab',()=>esSheets('batch_clear_values',{spreadsheetId:id,ranges:cl}));}}}
 
 /* ---------- the background backup: queued, coalesced, one at a time ---------- */
-function esBackup(base){try{if(!(base.enquiries||[]).length&&!esStored().sheet)return;
+// a short plain reason for the status line (the full error is in Sales settings and the console)
+function esWhy(e){const c=String(e&&e.code||''),t=(c+' '+errText(e&&e.orig||e)+' '+String(e&&e.message||'')).toLowerCase();
+  if(/unavailable/.test(c))return 'connectors not available here';
+  if(/server_not_connected/.test(t))return 'Google Sheets not connected';
+  if(/needs_reauth/.test(t))return 'sign in to Google again';
+  if(/denied|not_granted|consent/.test(c))return 'permission not given';
+  if(/refused|another backup/.test(t))return 'sheet belongs to another backup';
+  if(/exceeds grid limits/.test(t))return 'sheet too small for the data';
+  if(/50000 characters/.test(t))return 'a cell is too long';
+  if(/not ?found|404|was deleted|does not exist|requested entity/.test(t))return 'backup sheet not found';
+  if(/permission|forbidden|403|insufficient/.test(t))return 'no access to the backup sheet';
+  if(/rate|quota|429|too many/.test(t))return 'Google is busy, try again in a minute';
+  if(/network|timeout|timed out|fetch|offline|disconnect/.test(t))return 'no connection';
+  if(/unable to parse|invalid range/.test(t))return 'a sheet range was not accepted';
+  return e&&e.step?'stopped while '+e.step:'Google Sheets error';}
+function esBackup(base){const retry=ESS.bkRetry;try{if(!(base.enquiries||[]).length&&!esStored().sheet)return;
   esLsSet({bkPend:base.savedAt||true});if(!mcp){ESS.bk='none';esPaint();return;}
-  ESS.bkNext={enquiries:structuredClone(base.enquiries||[]),projects:(base.projects||[]).map(p=>({id:p.id,name:p.name}))};ESS.bk='run';esPaint();esBkGo();}catch(e){console.error(e);}}
-function esBackupSaved(){try{ESS.lastHash='';esBackup(migrate(JSON.parse(PRISTINE)));}catch(e){console.error(e);}}
+  ESS.bkNext={enquiries:structuredClone(base.enquiries||[]),projects:(base.projects||[]).map(p=>({id:p.id,name:p.name})),retry:!!(retry||ESS.bkNext&&ESS.bkNext.retry)};ESS.bk='run';esPaint();esBkGo();}catch(e){console.error(e);}}
+function esBackupSaved(retry){try{if(retry&&!mcp){ESS.bk='bad';ESS.bkWhy='connectors not available here';ESS.bkErr=bkErr({code:'unavailable'});esPaint();return;}ESS.lastHash='';if(!ESS.bkRun)esOk=null;ESS.bkErr='';ESS.bkWhy='';ESS.bkRetry=!!retry;try{esBackup(migrate(JSON.parse(PRISTINE)));}finally{ESS.bkRetry=false;}}
+  catch(e){console.error('[enqsave] backup could not start:',e);ESS.bk='bad';ESS.bkWhy='the last team copy could not be read';esPaint();}}
 async function esBkGo(){if(ESS.bkRun)return;ESS.bkRun=true;
   try{while(ESS.bkNext){const job=ESS.bkNext;ESS.bkNext=null;
       for(let k=0;k<1200;k++){let busy=false;try{busy=!!fsRun||!!bkBusy||(typeof iaRun!=='undefined'&&!!iaRun);}catch(_){}if(!busy)break;await esSleep(250);}
@@ -11777,11 +11820,16 @@ async function esBkGo(){if(ESS.bkRun)return;ESS.bkRun=true;
       for(let tries=0;;tries++){
         try{const ids=await esIds(),rows=esRows(job,edmNow()),h=ids.sheet+'|'+JSON.stringify(ES_TABS.filter(t=>t!=='Read me').map(t=>rows[t]));
           if(h!==ESS.lastHash){await esWrite(rows,ids.sheet);ESS.lastHash=h;}
-          ESS.bk='ok';ESS.bkErr='';if(!ESS.bkNext)esLsSet({bkPend:null,last:new Date().toISOString()});break;}
+          ESS.bk='ok';ESS.bkErr='';ESS.bkWhy='';if(!ESS.bkNext)esLsSet({bkPend:null,last:new Date().toISOString()});break;}
         catch(e){// the sheet (or folder) is gone: find or make it again, once
           if(tries===0&&esOk&&esGone(e)){esOk=null;esLsSet({madeAt:null});ESS.lastHash='';continue;}
-          if(e&&/refused|another backup/.test(String(e.message||'')))esOk=null;
-          ESS.bk='bad';ESS.bkErr=bkErr(e);status('Enquiries are saved for the team, but the Google Drive backup didn\u2019t work: '+ESS.bkErr,'warn');break;}}
+          // a tab deleted or resized while writing (another device, someone in the sheet): read the tabs again and redo the whole write, once
+          if(tries<2&&esOk&&esTabGone(e)){ESS.lastHash='';continue;}
+          // the ids are checked again on the next try (Retry, a later save)
+          esOk=null;
+          try{console.error('[enqsave] Enquiries backup failed while '+(e&&e.step||'backing up')+':',e&&e.orig||e,e);}catch(_){}
+          ESS.bk='bad';ESS.bkErr=bkErr(e);ESS.bkWhy=esWhy(e);status('Enquiries are saved for the team, but the Google Drive backup didn\u2019t work ('+ESS.bkWhy+'). Nothing was lost. Use Retry to try again.','warn');break;}}
+      if(ESS.bk==='ok'&&job.retry)status('Enquiries backed up to Google Drive.','ok');
       esPaint();}}
   finally{ESS.bkRun=false;esPaint();}}
 window.addEventListener('beforeunload',e=>{if(ESS.bkRun){e.preventDefault();e.returnValue='';}});
@@ -11793,7 +11841,7 @@ function esLine(){const has=enqList().length||esChanged()||ESS.st!=='idle';if(!h
   if(ESS.st==='fail'){const n=Object.keys(esPend()).length;return {k:'bad',t:/view this calculator/.test(ESS.err)?'Can\u2019t save: view only':'Couldn\u2019t save'+(n?' \u00b7 sent emails kept on this device':''),btn:'save'};}
   if(ESS.st==='wait'||ESS.st==='saving'||ESS.tm||ESS.runP||esChanged())return {k:'run',t:'Saving\u2026'};
   if(ESS.bk==='run'||ESS.bkRun)return {k:'ok',t:'Saved \u00b7 backing up\u2026'};
-  if(ESS.bk==='bad')return {k:'bad',t:'Saved \u00b7 couldn\u2019t back up',btn:'bk'};
+  if(ESS.bk==='bad')return {k:'bad',t:'Saved \u00b7 couldn\u2019t back up'+(ESS.bkWhy?': '+ESS.bkWhy:''),btn:'bk'};
   if(ESS.bk==='ok')return {k:'ok',t:'Saved \u00b7 backed up'};
   return {k:'ok',t:'Enquiries saved'};}
 function esPaint(){try{const V=$('#v-enq');if(!V||!enqIsSales())return;const root=V.querySelector('.enq');if(!root)return;let el=root.querySelector('.es-st');const L=esLine();
@@ -11801,15 +11849,15 @@ function esPaint(){try{const V=$('#v-enq');if(!V||!enqIsSales())return;const roo
   else{if(!el){el=document.createElement('div');el.className='es-st';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
       const cr=root.querySelector(':scope>.enq-crumb'),row=document.createElement('div');row.className='es-row'+(cr?'':' es-end');
       if(cr){cr.replaceWith(row);row.append(cr,el);}else{row.append(el);root.insertBefore(row,root.firstChild);}}
-    const h='<span class="es-dot '+L.k+'" aria-hidden="true"></span><span class="es-t">'+esc(L.t)+'</span>'+(L.btn?'<button type="button" class="ghost es-retry" data-act="es-retry" data-k="'+L.btn+'">Retry</button>':'');
+    const h='<span class="es-msg"><span class="es-dot '+L.k+'" aria-hidden="true"></span><span class="es-t">'+esc(L.t)+'</span></span>'+(L.btn?'<button type="button" class="ghost es-retry" data-act="es-retry" data-k="'+L.btn+'">Retry</button>':'');
     if(el._h!==h){const f=document.activeElement&&el.contains(document.activeElement);el._h=h;el.innerHTML=h;el.className='es-st '+L.k;if(f){const b=el.querySelector('.es-retry');if(b)b.focus();}}}
   V.querySelectorAll('.es-bkline').forEach(p=>{const x=esBkHtml();if(p._h!==x){p._h=x;p.innerHTML=x;}});
   V.querySelectorAll('[data-act="es-import"]').forEach(b=>{b.disabled=!!ES.busy.sync;if(ES.busy.sync)b.setAttribute('aria-busy','true');else b.removeAttribute('aria-busy');});}catch(e){console.error(e);}}
 {const esDr0=enqDraw;enqDraw=function(){const r=esDr0.apply(this,arguments);esPaint();try{esNoteView();}catch(_){}return r;};}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act^="es-"]');if(!b||b.disabled)return;const a=b.dataset.act;
-  if(a==='es-retry'){if(b.dataset.k==='bk'){esBackupSaved();return;}ESS.st='wait';ESS.retryN=0;esPaint();esRun().then(ok=>{if(ok)status('Enquiries saved for the team.','ok');});return;}
+  if(a==='es-retry'){if(b.dataset.k==='bk'){esBackupSaved(true);return;}ESS.st='wait';ESS.retryN=0;esPaint();esRun().then(ok=>{if(ok)status('Enquiries saved for the team.','ok');});return;}
   if(a==='es-import'){esPull({imp:true});return;}
-  if(a==='es-bknow'){esBackupSaved();return;}});
+  if(a==='es-bknow'){esBackupSaved(true);return;}});
 
 /* ---------- Sales settings: Import from Typeform + Google Drive backup ---------- */
 const esSheetUrl=id=>'https://docs.google.com/spreadsheets/d/'+encodeURIComponent(id)+'/edit';
@@ -11863,9 +11911,9 @@ setTimeout(()=>{try{esReopen();}catch(e){console.error(e);}},0);
 {let k=0;const t=setInterval(()=>{if(mcp||++k>40){clearInterval(t);if(mcp&&ESS.bk==='none')esBackupSaved();esPaint();}},250);}
 // test hooks of enq captured the functions before they were wrapped here
 try{if(window.__enq){window.__enq.draw=()=>enqDraw();window.__enq.convert=id=>enqConvert(id);window.__enq.norm=r=>enqNorm(r);window.__enq.recs=x=>enqRecs(x);}}catch(_){}
-try{window.__es={state:()=>({st:ESS.st,err:ESS.err,bk:ESS.bk,bkErr:ESS.bkErr,changed:esChanged(),timer:!!ESS.tm,run:!!ESS.runP,bkRun:ESS.bkRun,line:esLine(),ids:esOk,note:ESS.bkNote,imp:ESS.imp,impMsg:ESS.impMsg}),
+try{window.__es={state:()=>({st:ESS.st,err:ESS.err,bk:ESS.bk,bkErr:ESS.bkErr,bkWhy:ESS.bkWhy,changed:esChanged(),timer:!!ESS.tm,run:!!ESS.runP,bkRun:ESS.bkRun,line:esLine(),ids:esOk,note:ESS.bkNote,imp:ESS.imp,impMsg:ESS.impMsg}),
   saveNow:()=>esSaveNow(),busy:()=>!!(ESS.tm||ESS.runP||ESS.bkRun||ESS.bkNext||ES.busy.sync),rows:()=>esRows({enquiries:store.enquiries||[],projects:store.projects},'TEST'),
-  pend:()=>esPend(),reset:()=>{esOk=null;ESS.lastHash='';},pull:o=>esPull(o),norm:r=>enqNorm(r),sheets:(t,i)=>esSheets(t,i),persist:()=>persist()};}catch(_){}
+  backup:()=>esBackupSaved(true),pend:()=>esPend(),reset:()=>{esOk=null;ESS.lastHash='';},pull:o=>esPull(o),norm:r=>enqNorm(r),sheets:(t,i)=>esSheets(t,i),persist:()=>persist()};}catch(_){}
 /* ==================== MODULE: tfix ==================== */
 /* tfix: repair Typeform enquiries that an older sync read badly, and show the form answers cleanly.
    1. Repair (once per enquiry, on open and after each sync): a website-form enquiry whose saved answers hold the raw
