@@ -342,6 +342,64 @@ with sync_playwright() as p:
     ck(dk and dk[0] == '3px' and dk[1] != dk[2] and dk[1] != 'rgb(255, 255, 255)', f'[dark] closed category separator is 3px, page colour, differs from the bar {dk}')
     pg.close()
 
+    # ---------- 4b. categories fold and unfold under every filter ----------
+    # "All lines" keeps its own open/closed state; each filter has its own (starts open so the matches show) and keeps
+    # it while switching filters; Open all / Close all works under a filter too and leaves "All lines" alone.
+    PRED = "{over:i=>(+i.act||0)>__gt.lineTot(i)+0.005,owed:i=>(+i.act||0)-(i.pays||[]).reduce((t,p)=>t+(+p.amt||0),0)>0.005,open:i=>!i.done}"
+    def st(pg):  # {cat: [expanded, [line ids shown under it]]}
+        return E(pg, """(()=>{const o={};let k=null;document.querySelectorAll('#gt-t tbody tr').forEach(r=>{
+          if(r.classList.contains('cat')){const b=r.querySelector('.catbtn');k=b.dataset.cat;o[k]=[b.getAttribute('aria-expanded')==='true',[]];}
+          else if(r.classList.contains('tot'))k=null;else if(k&&r.classList.contains('bitem'))o[k][1].push(r.dataset.iid);});return o})()""")
+    def want(pg, f):  # {cat: [ids matching filter f]} (all lines when f is '')
+        return E(pg, "(()=>{const v=" + CUR + ",P=" + PRED + ",o={};v.items.filter(i=>!'" + f + "'||P['" + f + "'](i)).forEach(i=>(o[i.cat]=o[i.cat]||[]).push(i.id));return o})()")
+    def flt(pg, f): pg.locator(f'[data-act=b-flt][data-f="{f}"]').click(); W(pg, 300)
+    def tog(pg, c): pg.locator(f'#gt-t .catbtn[data-cat="{c}"]').click(); W(pg, 300)
+    def lines_ok(s, w, closed=()):  # open categories show exactly the matching lines, closed ones none
+        return set(s) == set(w) and all(s[c][0] == (c not in closed) and sorted(s[c][1]) == (sorted(w[c]) if c not in closed else []) for c in s)
+    LBL = lambda pg: pg.locator('[data-act=b-catall]').inner_text().strip() if pg.locator('[data-act=b-catall]').count() else None
+    for w in (1300, 390):
+        pg = page(w); open_all(pg); tag = f'[{w}]'
+        n_all = E(pg, f'{CUR}.items.length')
+        # close one category under "All lines" first: its choice must survive the filters
+        a0 = pg.locator('#gt-t .catbtn').first.get_attribute('data-cat'); tog(pg, a0)
+        ck(lines_ok(st(pg), want(pg, ''), {a0}), f'{tag} All lines: category {a0} closed')
+        for f in ('over', 'owed', 'open'):
+            flt(pg, f); wf = want(pg, f); s = st(pg)
+            if not wf: ck(False, f'{tag} filter {f}: test store has matching lines'); continue
+            ck(lines_ok(s, wf), f'{tag} filter {f}: matching categories open, only matching lines shown')
+            c = sorted(wf)[0]; tog(pg, c); s = st(pg)
+            ck(lines_ok(s, wf, {c}), f'{tag} filter {f}: clicking {c} closes it (other categories unchanged)')
+            ck(pg.locator(f'#gt-t tr.cat.gt-shut .catbtn[data-cat="{c}"]').count() == 1 and pg.locator(f'#gt-t .catbtn[data-cat="{c}"]').get_attribute('aria-label').startswith('Open '), f'{tag} filter {f}: closed header shows the closed fold style and says Open')
+            ck(E(pg, "document.activeElement&&document.activeElement.dataset.cat") == c, f'{tag} filter {f}: focus stays on the header')
+            tog(pg, c); ck(lines_ok(st(pg), wf), f'{tag} filter {f}: clicking {c} again opens it')
+            ck(LBL(pg) == 'Close all categories', f'{tag} filter {f}: Open all / Close all shown under the filter ({LBL(pg)})')
+            pg.locator('[data-act=b-catall]').click(); W(pg, 300)
+            ck(lines_ok(st(pg), wf, set(wf)) and LBL(pg) == 'Open all categories', f'{tag} filter {f}: Close all categories closes every category')
+            pg.locator('[data-act=b-catall]').click(); W(pg, 300)
+            ck(lines_ok(st(pg), wf) and LBL(pg) == 'Close all categories', f'{tag} filter {f}: Open all categories opens them again')
+            pg.locator('[data-act=b-catall]').click(); W(pg, 300); tog(pg, c)
+            ck(lines_ok(st(pg), wf, set(wf) - {c}), f'{tag} filter {f}: after Close all, one category can be opened on its own')
+            # switching away and back keeps this filter's choice; All lines keeps its own
+            flt(pg, ''); ck(lines_ok(st(pg), want(pg, ''), {a0}), f'{tag} filter {f}: back to All lines keeps its own state (only {a0} closed)')
+            flt(pg, f); ck(lines_ok(st(pg), wf, set(wf) - {c}), f'{tag} filter {f}: switching back keeps the closed categories')
+            pg.locator('[data-act=b-catall]').click(); W(pg, 300)  # Open all again, for a clean next filter
+            ck(lines_ok(st(pg), wf), f'{tag} filter {f}: Open all after switching back')
+            ck(E(pg, "document.documentElement.scrollWidth<=innerWidth"), f'{tag} filter {f}: no sideways scroll')
+        # a filter's closed category does not close it in another filter
+        flt(pg, 'open'); wo = want(pg, 'open'); co = sorted(wo)[0]; tog(pg, co)
+        flt(pg, 'over'); wv = want(pg, 'over')
+        ck(lines_ok(st(pg), wv), f'{tag} closing {co} under Not finished leaves Over budget open')
+        flt(pg, 'open'); ck(lines_ok(st(pg), wo, {co}), f'{tag} Not finished still has {co} closed')
+        flt(pg, ''); ck(lines_ok(st(pg), want(pg, ''), {a0}), f'{tag} All lines unchanged after all the filter clicks')
+        pg.locator('[data-act=b-catall]').click(); W(pg, 300)
+        if LBL(pg) == 'Open all categories': pg.locator('[data-act=b-catall]').click(); W(pg, 300)
+        ck(pg.locator('#gt-t tr.bitem').count() == n_all, f'{tag} All lines: Open all still opens every line')
+        if w == 1300 or w == 390:
+            flt(pg, 'over'); c = sorted(want(pg, 'over'))[0]; tog(pg, c)
+            pg.locator('#gt-t').scroll_into_view_if_needed()
+            pg.screenshot(path=os.path.join(SHOTS, f'gtab-{w}-fold-over.png'), full_page=False)
+        pg.close()
+
     # ---------- 5. compare and locked version ----------
     for w in (1300, 390):
         pg = page(w); open_all(pg)
