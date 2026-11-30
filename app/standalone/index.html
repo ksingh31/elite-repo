@@ -11905,7 +11905,7 @@ try{esPendRestore();}catch(e){console.error(e);}
 setTimeout(()=>{try{esReopen();}catch(e){console.error(e);}},0);
 {let k=0;const t=setInterval(()=>{if(++k>40){clearInterval(t);return;}if(!artifact)return;clearInterval(t);
   if(esCan()&&esChanged())esSoon(0);
-  if(esLs().bkPend){let j=0;const u=setInterval(()=>{if(mcp||++j>40){clearInterval(u);if(mcp&&!esChanged())esBackupSaved();}},250);}
+  if(esLs().bkPend){let j=0;const u=setInterval(()=>{if(!esLs().bkPend||++j>480){clearInterval(u);return;}if(!mcp||ESS.runP||ESS.bkRun||ESS.tm||esChanged())return;clearInterval(u);esBackupSaved();},250);}
   esPaint();},250);}
 // the connector arrives a moment after the page opens: a backup that waited for it runs then
 {let k=0;const t=setInterval(()=>{if(mcp||++k>40){clearInterval(t);if(mcp&&ESS.bk==='none')esBackupSaved();esPaint();}},250);}

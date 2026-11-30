@@ -90,6 +90,10 @@ def settle(pg, ms=4500):
         if not pg.evaluate('window.__mn.busy()'): break
         pg.wait_for_timeout(250)
     pg.wait_for_timeout(1200)  # autosaves
+def wait_js(pg, js, ms=30000):
+    # CI machines are slower: poll for the state instead of trusting a fixed sleep
+    try: pg.wait_for_function(js, timeout=ms)
+    except Exception: pass
 def store(pg): return pg.evaluate('window.__co.store()')
 def save_pub(pg):
     open(PUBF, 'w', encoding='utf-8').write(pg.evaluate('window.__html'))
@@ -105,12 +109,13 @@ with sync_playwright() as p:
     check(pg.evaluate('new Date().getTime()') - T730 < 60000, 'fake clock works (7:30 Edmonton)')
     check(calls(pg) == [] and pg.evaluate('window.__mn.mark()') is None, 'before 8:00: no Typeform or Gmail call, no marker: %s' % [c[1] for c in calls(pg)])
     check(pg.evaluate('window.__mn.due()') is False and pg.locator('#mn-line').count() == 0, 'before 8:00: not due, no Home line')
-    pg.evaluate('window.__setNow(%d)' % (T805 - 120000)); pg.evaluate('window.__mn.tick()'); settle(pg, 500)
+    pg.evaluate('window.__setNow(%d)' % (T805 - 120000)); pg.evaluate('window.__mn.tick()'); wait_js(pg, "(window.__seq||[]).length>=4&&!window.__mn.busy()"); settle(pg, 500)
     check(pg.evaluate('window.__seq') == ['sync', 'check', 'inv', 'inv'], 'page left open past 8:00: the tick runs it (%s)' % pg.evaluate('window.__seq'))
     pg.context.close()
 
     # ======== b: first open after 8:00 on Office Home
     pg = page(br, SEED + '#home', T805); settle(pg)
+    wait_js(pg, "(window.__seq||[]).length>=4&&!window.__mn.busy()&&window.__pub>=1&&(window.__html||'').includes(%r)" % TAG); settle(pg, 500)
     seq = pg.evaluate('window.__seq')
     check(seq == ['sync', 'check', 'inv', 'inv'], 'order: Typeform sync, enquiry replies, invoice replies (each once): %s' % seq)
     st = store(pg); m = st['salesSettings'].get('morning') or {}

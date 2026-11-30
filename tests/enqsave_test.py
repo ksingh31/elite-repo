@@ -112,6 +112,14 @@ def cells(pg, sid, tab):
         a, t, r = k.split('|')
         if a == sid and t == "'" + tab + "'": out[int(r)] = v
     return [out[r] for r in sorted(out)]
+def cells_wait(pg, sid, tab, ms=30000):
+    # slower CI machines: wait until the tab has been written (and stopped changing) before reading it
+    last = None
+    for _ in range(ms // 250):
+        cur = cells(pg, sid, tab)
+        if cur and cur == last: return cur
+        last = cur; pg.wait_for_timeout(250)
+    return last or []
 def sheet_id(pg): return (pg.evaluate('window.__co.store().salesSettings||{}').get('backup') or {}).get('sheet')
 def open_enq(pg, eid):
     pg.evaluate("(id=>{const S=window.__enq.state();S.sub='detail';S.id=id;window.__enq.draw();})('%s')" % eid); pg.wait_for_timeout(150)
@@ -163,7 +171,7 @@ with sync_playwright() as p:
     check(sv['salesSettings'].get('backup', {}).get('sheet') == sid, 'a sheet id saved in salesSettings.backup (team copy)')
     tabs = [t['title'] for t in pg.evaluate("window.__books['%s'].tabs" % sid)]
     check(tabs == ['Enquiries', 'Emails sent', 'Replies', 'Status history', 'Read me'], 'a tabs %s' % tabs)
-    en = cells(pg, sid, 'Enquiries')
+    en = cells_wait(pg, sid, 'Enquiries')
     check(len(en) == 341 and 'Form: How did you hear about Example Homes?' in en[0] and 'Lot status' in en[0] and 'Typeform response id' in en[0] and 'Converted project' in en[0], 'a Enquiries tab: header + 340 rows, form answers as columns')
     r0 = next(r for r in en if r and r[0] == e0['id']); hdr = en[0]
     check(r0[hdr.index('Email')] == 'person0@example.com' and r0[hdr.index("Form: If you're building new, do you already have a lot or are you still searching?")] == 'I already have land' and r0[hdr.index('How they heard about us')] == 'Google search' and r0[hdr.index('Status')] == 'New', 'a row has the details and raw answers')
@@ -242,7 +250,7 @@ with sync_playwright() as p:
     check(pub(pg) == p0 + 1 and saved(pg)['enquiries'][0]['owner'] == 'Dana Ex', 'c owner saved after the pause')
     # contact edit with special characters and a formula-looking name
     pg.fill('#enq-c-name', '=SUM(1,2) "Quoted", O\'Neil'); pg.locator('#enq-c-name').press('Tab'); pg.wait_for_timeout(2600); idle(pg)
-    en = cells(pg, sid, 'Enquiries'); hdr = en[0]; ra = next(r for r in en if r[0] == A)
+    en = cells_wait(pg, sid, 'Enquiries'); hdr = en[0]; ra = next(r for r in en if r[0] == A)
     check(ra[hdr.index('Name')] == '\'=SUM(1,2) "Quoted", O\'Neil' and saved(pg)['enquiries'][0]['name'].startswith('=SUM'), 'h special characters kept; a leading = is written as text in the sheet only')
     # note
     p0 = pub(pg); pg.fill('#enq-note', 'Called, wants a site visit.\nSecond line, with comma'); pg.click('[data-act="enq-note"]'); pg.wait_for_timeout(800); idle(pg)
@@ -250,7 +258,7 @@ with sync_playwright() as p:
     # long message: full in the app and team copy, cut in the sheet with a note
     pg.evaluate("(id=>{const e=window.__co.store().enquiries.find(x=>x.id===id);e.message='Line one, \"two\"\\n'+'x'.repeat(60000);window.__es.persist();})('%s')" % B)
     pg.wait_for_timeout(800); idle(pg)
-    en = cells(pg, sid, 'Enquiries'); rb = next(r for r in en if r[0] == B); msg = rb[hdr.index('Message')]
+    en = cells_wait(pg, sid, 'Enquiries'); rb = next(r for r in en if r[0] == B); msg = rb[hdr.index('Message')]
     check(len(msg) < 50000 and 'cut here' in msg and msg.startswith('Line one, "two"\n'), 'h long message cut to fit a cell in the sheet (%d chars)' % len(msg))
     check(len(next(e for e in saved(pg)['enquiries'] if e['id'] == B)['message']) > 60000, 'h the full message stays in the saved copy')
     check(any('cut to fit' in (r[0] if r else '') for r in cells(pg, sid, 'Read me')), 'h Read me says text was cut')
@@ -294,7 +302,7 @@ with sync_playwright() as p:
     check(cs['status'] == 'won' and cs['convertedProjectId'] == newp['id'] and cs['statusHistory'][-1]['by'] == 'Convert to project', 'f enquiry Won + link saved for the team')
     check(not any(p['id'] == newp['id'] for p in sv['projects']) and dirty(pg), 'f the new project is NOT saved on its own (normal project rule: unsaved change)')
     check(any('unsaved change' in t for t in pg.locator('#toasts .toast span').all_inner_texts()), 'f message says the project is an unsaved change')
-    en = cells(pg, sid, 'Enquiries'); hdr = en[0]; rc = next(r for r in en if r[0] == C)
+    en = cells_wait(pg, sid, 'Enquiries'); hdr = en[0]; rc = next(r for r in en if r[0] == C)
     check('not saved for the team yet' in rc[hdr.index('Converted project')], 'f sheet: converted project not saved yet (%r)' % rc[hdr.index('Converted project')])
     nbar_discard(pg); pg.wait_for_timeout(300); idle(pg)
     c = next(e for e in enqs(pg) if e['id'] == C)
@@ -340,7 +348,10 @@ with sync_playwright() as p:
     pg.evaluate("(id=>{const e=window.__co.store().enquiries.find(x=>x.id===id);e.budget='$900k';window.__es.persist();})('%s')" % B); pg.wait_for_timeout(800); idle(pg)
     check('couldn’t back up' in line(pg) and pg.locator('#v-enq .es-retry').count() == 1 and not dirty(pg), 'g Sheets write failed mid-way: Saved · couldn’t back up + Retry (%r)' % line(pg))
     pg.evaluate("window.__shFailTab=null"); pg.click('#v-enq .es-retry'); pg.wait_for_timeout(500); idle(pg)
-    en = cells(pg, sid, 'Enquiries'); hdr = en[0]
+    for _ in range(120):  # slower CI machines: wait for the retried backup to finish
+        if 'backed up' in line(pg) and cells(pg, sid, 'Enquiries'): break
+        pg.wait_for_timeout(250)
+    en = cells_wait(pg, sid, 'Enquiries'); hdr = en[0]
     check('Saved · backed up' in line(pg) and next(r for r in en if r[0] == B)[hdr.index('Budget')] == '$900k' and len(cells(pg, sid, 'Replies')) == 2, 'g Retry rewrites every tab (%r)' % line(pg))
     # reload during a backup: it runs again when the page opens
     pg.evaluate('window.__bkDelay=1500')
@@ -349,7 +360,12 @@ with sync_playwright() as p:
     check(bool(pg.evaluate("JSON.parse(localStorage.getItem('ec-es')).bkPend")), 'g backup running, remembered as pending')
     open(PUBF, 'w', encoding='utf-8').write(pg.evaluate('window.__html'))
     pg.goto('file://' + PUBF + '#enq'); pg.wait_for_timeout(1500); idle(pg, 30000)
-    en = cells(pg, sid, 'Enquiries'); hdr = en[0]
+    for _ in range(120):
+        if cells(pg, sid, 'Enquiries'): break
+        pg.wait_for_timeout(250)
+    en = cells_wait(pg, sid, 'Enquiries')
+    if not en: print('DEBUG', pg.evaluate('window.__es.state()'), pg.evaluate("localStorage.getItem('ec-es')"), [c[:2] for c in pg.evaluate('window.__calls')][-15:])
+    hdr = en[0]
     check(next(r for r in en if r[0] == B)[hdr.index('Budget')] == '$950k' and not pg.evaluate("JSON.parse(localStorage.getItem('ec-es')).bkPend"), 'g after the reload the backup finished')
     nmk = len(calls(pg, 'Google Drive', 'create_file'))
     check(nmk == 0, 'g the sheet found again after the reload, nothing new made (%d)' % nmk)
@@ -410,7 +426,7 @@ with sync_playwright() as p:
     pg.evaluate("(()=>{const s=window.__co.store();const e0=s.enquiries[0];e0.raw=e0.raw||{};e0.raw.answers=(e0.raw.answers||[]).concat(Array.from({length:14},(_,k)=>({key:'xq'+k,title:'Extra question '+k,value:'v'+k})));window.__es.persist();})()")
     pg.wait_for_timeout(800); idle(pg, 30000)
     ups = [r for c in calls(pg, 'Google Sheets', 'update_spreadsheet') for r in c[2]['requests'] if 'appendDimension' in r]
-    en = cells(pg, sid, 'Enquiries'); gw = pg.evaluate("window.__grid['%s|Enquiries'].c" % sid)
+    en = cells_wait(pg, sid, 'Enquiries'); gw = pg.evaluate("window.__grid['%s|Enquiries'].c" % sid)
     check('Saved · backed up' in line(pg) and len(en[0]) >= 38 and gw >= len(en[0]) and en[0][-1] == 'Assigned to', 'k %d columns (Assigned to last) on a 26-column tab: grid grown to %d first (%r)' % (len(en[0]), gw, line(pg)))
     nsh = len(en)
     check(any(r['appendDimension']['dimension'] == 'ROWS' for r in ups[nu0:]) and nsh > 2 and pg.evaluate("window.__grid['%s|Enquiries'].r" % sid) >= nsh, 'k %d rows on a 2-row tab: rows added first (%s)' % (nsh, [r['appendDimension'] for r in ups[nu0:]]))
@@ -439,7 +455,7 @@ with sync_playwright() as p:
     check('Saved · backed up' in line(pg) and pg.evaluate('window.__maxInf') == 1, 'k overlapping backups run one after another (max %d Sheets calls at once)' % pg.evaluate('window.__maxInf'))
     # a very big cell: cut to fit in the sheet, chunked writes, still inside the grid
     pg.evaluate("(()=>{const s=window.__co.store();s.enquiries.forEach(e=>e.message='Big '+'y'.repeat(120000));window.__es.persist();})()"); pg.wait_for_timeout(800); idle(pg, 40000)
-    en = cells(pg, sid, 'Enquiries'); mi = en[0].index('Message')
+    en = cells_wait(pg, sid, 'Enquiries'); mi = en[0].index('Message')
     check('Saved · backed up' in line(pg) and all(len(r[mi]) < 50000 for r in en[1:]), 'k very big cells cut to fit and written (%r)' % line(pg))
     pg.evaluate('window.__strictGrid=false')
     # errors: short plain reason on the line, full error in the console, Retry runs the whole flow again
