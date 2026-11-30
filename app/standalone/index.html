@@ -11519,7 +11519,7 @@ async function esPublish(){if(!esCan())return false;
   ESS.pendAt=savedAt;try{if(same)localStorage.removeItem('ec-calc5');else esDraftAt(savedAt);}catch(_){}
   const bk0=esLs().bkPend||null;esLsSet({bkPend:savedAt});esNote(savedAt);
   try{await artifact.publish(TEMPLATE.replace(/(<script id="store" type="application\/json">)[\s\S]*?(<\/script>)/,(_,x,y)=>x+json+y));}
-  catch(err){ESS.pendAt=null;esLsSet({bkPend:bk0});esForget();const c=String(err&&(err.code||err.message)||'');
+  catch(err){try{console.error('[enqsave] enquiry save failed:',err&&err.code,err&&err.message,err);}catch(_){}ESS.pendAt=null;esLsSet({bkPend:bk0});esForget();const c=String(err&&(err.code||err.message)||'');
     esQuiet(()=>persist());// the device copy goes back on the old save: the change stays an unsaved change
     ESS.st='fail';ESS.err=/not_granted|not_writer/.test(c)?'You can view this calculator but not save it. Ask the owner for edit access.':/conflict/.test(c)?'Someone saved at the same time. The page reloads to their version.':'Couldn\u2019t save the enquiries for the team. They are kept on this device and saved again in a moment.';
     esPaint();status(ESS.err,'warn');return false;}
@@ -13002,8 +13002,11 @@ function syWrapArt(){if(!artifact||artifact.__sy||typeof artifact.publish!=='fun
     try{const mm=String(html).match(/<script id="store" type="application\/json">([\s\S]*?)<\/script>/);if(mm){json=mm[1];P=JSON.parse(json);}}catch(_){P=null;}
     const sAt=P&&P.savedAt||null;
     if(sAt){syPubAdd(sAt);try{SY.pend={base:sAt,P:migrate(syClone(P))};syRecord(true);}catch(e){console.error(e);}}
-    const go=()=>a0.publish.apply(a0,args);
-    try{const r=(navigator.locks&&navigator.locks.request)?await navigator.locks.request(SY_K+':pub',go):await go();
+    let ran=false;const go=()=>{ran=true;return a0.publish.apply(a0,args);};
+    // Web Locks keep tabs from saving at the same moment; where the page may not use them (sandboxed frame) save directly
+    const run=async()=>{if(!(navigator.locks&&navigator.locks.request))return go();
+      try{return await navigator.locks.request(SY_K+':pub',go);}catch(e){if(ran)throw e;console.warn('[sync] saving without the tab lock:',e&&e.name,e&&e.message);return go();}};
+    try{const r=await run();
       SY.pend=null;if(sAt&&json)sySend({t:'saved',savedAt:sAt,json});
       if(SY.ban)SY.ban=null;setTimeout(()=>{try{syRecord(true);syPaint();}catch(_){}},0);return r;}
     catch(err){SY.pend=null;try{syRecord(true);}catch(_){}throw err;}};
