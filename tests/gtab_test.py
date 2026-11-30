@@ -87,6 +87,8 @@ with sync_playwright() as p:
             tag = f'[upgrade button {w}{" with 17px scrollbar" if vw != w else ""}{" dark" if dark else ""}{" with upgrades" if ups else ""}]'
             cls = E(pg, "document.getElementById('gt-t').className"); rs = E(pg, BES); inl = [r for r in rs if not r['no']]
             if vw >= 1000: ck('gt-upi' in cls and len(inl) == len(rs) > 0, f'{tag} button beside the input on every line ({cls})')
+            if vw < 1000 and not len(inl) >= len(rs) / 2:  # diagnostics for CI-only failures
+                print('DEBUG gtab', tag, E(pg, "(()=>{const c=document.createElement('canvas').getContext('2d');const f=getComputedStyle(document.querySelector('#gt-t td.c-amt input')||document.body).font;c.font=f;return {font:f,w:c.measureText('$1,241,234.00').width,dpr:devicePixelRatio,iw:innerWidth}})()"), [r for r in rs if r['no']][:2])
             else: ck('gt-upi' in cls and len(inl) >= len(rs) / 2, f'{tag} cards: button beside the input where it fits ({len(inl)}/{len(rs)}, {cls})')
             ck(all(r['dt'] <= 4 and r['right'] >= 0 for r in inl), f'{tag} input and Upgrade button share the top (within 4px), button right of the input {[(r["dt"], r["right"]) for r in inl][:3]}')
             ck(not any(r['ov'] for r in inl), f'{tag} Upgrade button never overlaps the Line total')

@@ -25,7 +25,11 @@ for s in suites:
     t0 = time.time()
     p = subprocess.run([sys.executable, os.path.join(HERE, s + '.py')], capture_output=True, text=True, timeout=1200)
     out = p.stdout + p.stderr
+    try:  # the full output of each suite, kept with the screenshots (CI uploads tests/out when a job fails)
+        os.makedirs(os.path.join(HERE, 'out', 'logs'), exist_ok=True); open(os.path.join(HERE, 'out', 'logs', s + '.txt'), 'w', encoding='utf-8').write(out)
+    except OSError: pass
     fails = [l for l in out.splitlines() if l.startswith('FAIL')]
+    debug = [l[:2000] for l in out.splitlines() if l.startswith('DEBUG')]
     counts = re.findall(r'(\d+) ?/ ?(\d+)\s*$', out, re.M)
     ok = p.returncode == 0 and not fails and 'Traceback' not in out
     if counts:
@@ -39,6 +43,6 @@ for s in suites:
         failed.append(s)
         # where a crash happened in the suite itself (the last lines are usually Playwright internals)
         where = [l for l in out.splitlines() if l.strip().startswith('File ') and os.sep + 'tests' + os.sep in l and 'site-packages' not in l]
-        print('\n'.join(('    ' + l) for l in (fails + where[-2:] + (out.strip().splitlines()[-6:] if 'Traceback' in out else []) or out.strip().splitlines()[-15:])))
+        print('\n'.join(('    ' + l) for l in (debug + fails + where[-2:] + (out.strip().splitlines()[-6:] if 'Traceback' in out else []) or out.strip().splitlines()[-15:])))
 print('\nALL PASSED' if not failed else '\nFAILED: ' + ', '.join(failed))
 sys.exit(1 if failed else 0)
