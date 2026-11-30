@@ -3,15 +3,23 @@
    python3 tests/run_all.py                 every suite (regression + features + standalone smoke)
    python3 tests/run_all.py regression      the original regression set (run.sh)
    python3 tests/run_all.py features        feature suites (all.sh)
+   python3 tests/run_all.py modules         suites of the later modules (budget table, search, client invoices, enquiries, ...)
+   python3 tests/run_all.py <name> [...]    only the named suites, e.g. run_all.py up_test th_test
    APP_HTML=/path/to/app.html python3 tests/run_all.py    test another copy of the app (e.g. a new artifact export)
 Each suite prints PASS/FAIL lines and ends with "N / M" (or "errors []" / "BAD []" for the audit / layout sweeps)."""
 import os, re, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
-REGRESSION = ['bk_test', 'sync_test', 'inv_test', 'modal_test', 'cp_test', 'bc_test', 'save_test', 'audit', 'report_test_src']
+REGRESSION = ['bk_test', 'sheetsync_test', 'sync_test', 'inv_test', 'modal_test', 'cp_test', 'bc_test', 'save_test', 'audit', 'report_test_src']
 FEATURES = ['tc_test','tc_dup_test','home_test', 'reopen_test', 'noreload_test', 'move_test', 'up_test', 'up_sheet_test', 'lay_test', 'th_test']
+# later modules; they run against the same app (sample store) and seed their own made-up data where needed
+MODULES = ['gtab_test', 'pick_test', 'bsearch_test', 'paynow_test', 'tfix_test', 'enq_test', 'enqsave_test', 'aimail_test',
+           'assign_test', 'bulk_test', 'sandbox_test', 'morning_test', 'gmail_test', 'irep_test', 'irset_test', 'dirty_test', 'invsave_test', 'invarch_test']
 SMOKE = ['standalone_smoke']
-sel = sys.argv[1] if len(sys.argv) > 1 else 'all'
-suites = {'regression': REGRESSION, 'features': FEATURES, 'smoke': SMOKE}.get(sel, REGRESSION + FEATURES + SMOKE)
+GROUPS = {'regression': REGRESSION, 'features': FEATURES, 'modules': MODULES, 'smoke': SMOKE}
+args = sys.argv[1:] or ['all']
+suites = []
+for a in args:
+    suites += GROUPS.get(a) or ([a[:-3] if a.endswith('.py') else a] if a != 'all' else REGRESSION + FEATURES + MODULES + SMOKE)
 failed = []
 for s in suites:
     t0 = time.time()
@@ -29,6 +37,8 @@ for s in suites:
     print(('ok   ' if ok else 'FAIL ') + s.ljust(18) + summary.ljust(10) + '%5.0fs' % (time.time() - t0), flush=True)
     if not ok:
         failed.append(s)
-        print('\n'.join(('    ' + l) for l in (fails or out.strip().splitlines()[-15:])))
+        # where a crash happened in the suite itself (the last lines are usually Playwright internals)
+        where = [l for l in out.splitlines() if l.strip().startswith('File ') and os.sep + 'tests' + os.sep in l and 'site-packages' not in l]
+        print('\n'.join(('    ' + l) for l in (fails + where[-2:] + (out.strip().splitlines()[-6:] if 'Traceback' in out else []) or out.strip().splitlines()[-15:])))
 print('\nALL PASSED' if not failed else '\nFAILED: ' + ', '.join(failed))
 sys.exit(1 if failed else 0)

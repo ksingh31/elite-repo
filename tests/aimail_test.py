@@ -3,9 +3,9 @@ The sample capability is mocked (streams a made-up answer, or fails / is missing
 import sys, os, json
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'out/ALL-test.html'))
-SHOTS = os.path.join(HERE, 'scratch/aimail'); os.makedirs(SHOTS, exist_ok=True)
-INIT = open('/home/claude/elite-repo/tests/mock_init.js').read()
+APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else __import__('paths').APP)
+SHOTS = os.path.join(__import__('paths').OUT, 'scratch/aimail'); os.makedirs(SHOTS, exist_ok=True)
+INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read()
 WRAP = r'''(()=>{window.__sp=[];window.__smode='ok';window.__sn=0;window.__aborted=0;window.__gsent=0;
 const S=async(input,opts)=>{opts=opts||{};window.__sp.push({input,tier:opts.modelTier,cache:opts.cache,stream:typeof opts.onText==='function',signal:!!opts.signal});const m=window.__smode;
   await new Promise(r=>setTimeout(r,20));

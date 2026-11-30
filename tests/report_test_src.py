@@ -47,9 +47,8 @@ with sync_playwright() as p:
     if pg.evaluate("__dbg.P().use")!=key:
       pg.click(f'#usebox input[value="{key}"]');pg.wait_for_timeout(200)
       pg.evaluate("document.querySelector('.tabs a[href=\\\"#breport\\\"]').click()");pg.wait_for_timeout(250)
-      chk(f'[{key}] unsaved financing change: guard asks first',not pg.evaluate("document.querySelector('#modal').hidden"))
-      pg.click('[data-act="m-cancel"]');pg.wait_for_timeout(100)
-      pg.evaluate("document.querySelector('#v-breport').classList.add('on');document.querySelector('#v-inputs').classList.remove('on')")  # view the (already rendered) report for checks
+      # wnav: unsaved changes are kept on this device, so the page changes without a popup and the change stays
+      chk(f'[{key}] unsaved financing change: page changes, change kept',pg.evaluate("document.querySelector('#modal').hidden&&document.querySelector('#dmodal').hidden&&location.hash==='#breport'&&window.__co.isDirty()"))
     else:
       pg.evaluate("document.querySelector('.tabs a[href=\\\"#breport\\\"]').click()");pg.wait_for_timeout(250)
     chk(f'[{key}] view shown',pg.evaluate("document.querySelector('#v-breport').classList.contains('on')"))
@@ -58,11 +57,15 @@ with sync_playwright() as p:
     tiles=pg.evaluate("[...document.querySelectorAll('#v-breport .tile')].map(t=>[t.querySelector('.lbl').textContent,t.querySelector('.v').textContent])")
     T=dict(tiles)
     chk(f'[{key}] 5 tiles',[t[0] for t in tiles]==['Builder earnings','Builder cash in','Return on builder cash','Annualized return','Profit after financing'],tiles)
-    chk(f'[{key}] builder earnings tile',m0(C['coNet']) in T['Builder earnings'],(m0(C['coNet']),T['Builder earnings']))
+    # wui: a project with no selling price yet shows a neutral "–" (with a note) instead of a red negative profit
+    nosell=pg.evaluate("!(+__dbg.effP(__dbg.P()).sell>0)")
+    npv=lambda val,lbl:(T[lbl]=='–' and pg.locator('#v-breport .wui-npnote').count()==1) if (nosell and val<0) else m0(val) in T[lbl]
+    if nosell: chk(f'[{key}] no selling price: note shown','Add a selling price and build cost to see profit' in pg.inner_text('#v-breport'))
+    chk(f'[{key}] builder earnings tile',npv(C['coNet'],'Builder earnings'),(m0(C['coNet']),T['Builder earnings']))
     chk(f'[{key}] builder cash tile',m0(C['coCash']) in T['Builder cash in'],(C['coCash'],T['Builder cash in']))
     chk(f'[{key}] ROI tile',(pcf(C['coRoi']) if C['coRoi'] is not None else 'n/a') in T['Return on builder cash'],T['Return on builder cash'])
     chk(f'[{key}] annualized tile',(pcf(C['coAnn']) if C['coAnn'] is not None else 'n/a') in T['Annualized return'],T['Annualized return'])
-    chk(f'[{key}] profit after financing tile',m0(s['profit']) in T['Profit after financing'],(s['profit'],T['Profit after financing']))
+    chk(f'[{key}] profit after financing tile',npv(s['profit'],'Profit after financing'),(s['profit'],T['Profit after financing']))
     head=pg.inner_text('#v-breport .rephead')
     chk(f'[{key}] header has project, option, length',C['name'] in head and s['name'] in head and 'Builder report' in head and 'mo' in head,head)
     h2=pg.evaluate("[...document.querySelectorAll('#v-breport .rep h2')].map(x=>x.textContent)")
@@ -84,6 +87,8 @@ with sync_playwright() as p:
       bb=bytes(pg.evaluate("Array.from(__dbg.pdf.builder())"));open(f'{OUT}/builder_{key}.pdf','wb').write(bb);validate_pdf(bb,f'builder pdf {key}')
   pg.select_option('#proj','maple');pg.wait_for_timeout(250)
   if not pg.evaluate("document.querySelector('#modal').hidden"): pg.click('[data-act="m-discard"]');pg.wait_for_timeout(300)
+  if pg.evaluate("window.__co.isDirty()"):  # wnav: changes stay until Discard on the yellow bar
+    pg.evaluate("document.querySelector('#nbar [data-act=\"nb-discard\"]').click()");pg.wait_for_timeout(200);pg.click('#qmok');pg.wait_for_timeout(300)
   chk('discarded: back to maple cash',pg.evaluate("__dbg.P().id+__dbg.P().use")=='maplecash')
   # investor pdf
   bb=bytes(pg.evaluate("Array.from(__dbg.pdf.investor())"));open(f'{OUT}/investor.pdf','wb').write(bb);validate_pdf(bb,'investor pdf')
@@ -104,13 +109,14 @@ with sync_playwright() as p:
   pg.evaluate("document.querySelector('.tabs a[href=\\\"#inputs\\\"]').click()");pg.wait_for_timeout(200)
   f=pg.locator('input[data-p="sell"]').first;f.fill('2700000');f.dispatch_event('input');pg.wait_for_timeout(200)
   pg.evaluate("document.querySelector('.tabs a[href=\\\"#breport\\\"]').click()");pg.wait_for_timeout(250)
-  chk('guard modal on Builder report tab when dirty',not pg.evaluate("document.querySelector('#modal').hidden") and any(n in pg.inner_text('#mtext') for n in ('Builder statement','Builder report')),pg.inner_text('#mtext'))
-  chk('stays on inputs',pg.evaluate("document.querySelector('#v-inputs').classList.contains('on')"))
-  pg.click('[data-act="m-cancel"]')
-  pg.evaluate("location.hash='breport'");pg.wait_for_timeout(250)
-  chk('guard on hash navigation too',not pg.evaluate("document.querySelector('#modal').hidden"))
-  pg.click('[data-act="m-discard"]');pg.wait_for_timeout(300)
-  chk('after discard goes to Builder report',pg.evaluate("document.querySelector('#v-breport').classList.contains('on')"))
+  # wnav: with unsaved changes the page still changes (changes are kept on this device); Discard on the yellow bar undoes them
+  chk('dirty: Builder report tab opens straight away, change kept',pg.evaluate("document.querySelector('#modal').hidden&&document.querySelector('#dmodal').hidden&&document.querySelector('#v-breport').classList.contains('on')&&window.__co.isDirty()"))
+  pg.evaluate("location.hash='inputs'");pg.wait_for_timeout(250)
+  chk('hash navigation too: no popup, change kept',pg.evaluate("document.querySelector('#v-inputs').classList.contains('on')")and pg.locator('input[data-p="sell"]').first.input_value().replace(',','')=='2700000')
+  pg.evaluate("document.querySelector('#nbar [data-act=\"nb-discard\"]').click()");pg.wait_for_timeout(200)
+  chk('yellow bar Discard asks first',pg.locator('#qmodal').is_visible())
+  pg.click('#qmok');pg.wait_for_timeout(300)
+  chk('after discard: saved again, sale price back',not pg.evaluate("window.__co.isDirty()") and pg.locator('input[data-p="sell"]').first.input_value().replace(',','')!='2700000')
   chk('no page errors',not errs,errs)
   # dark + mobile
   for nm,kw in [('dark_1300',dict(viewport={'width':1300,'height':900},color_scheme='dark')),('m390',dict(viewport={'width':390,'height':844},device_scale_factor=2)),('m390_dark',dict(viewport={'width':390,'height':844},color_scheme='dark'))]:

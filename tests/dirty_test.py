@@ -3,12 +3,12 @@ usage: python3 tests/dirty_test.py [out/ALL-test.html]"""
 import sys, os, json, subprocess
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'out/ALL-test.html'))
-SEED = APP.replace('.html', '-dirtyseed.html')
-subprocess.run([sys.executable, os.path.join(HERE, 'scratch/billing/seed.py'), APP, SEED], check=True, capture_output=True)
+APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else __import__('paths').APP)
+SEED = os.path.join(__import__('paths').OUT, os.path.basename(APP).replace('.html', '-dirtyseed.html'))
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'seed_billing.py'), APP, SEED], check=True, capture_output=True)
 INIT = open(os.path.join(HERE, 'tests/mock_init.js')).read()
 WRAP = open(os.path.join(HERE, 'tests/gmail_test.py')).read().split("WRAP = r'''")[1].split("'''")[0]
-SHOTS = os.path.join(HERE, 'scratch/dirty/shots'); os.makedirs(SHOTS, exist_ok=True)
+SHOTS = os.path.join(__import__('paths').OUT, 'scratch/dirty/shots'); os.makedirs(SHOTS, exist_ok=True)
 F = 0
 def check(c, msg):
     global F

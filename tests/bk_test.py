@@ -115,8 +115,9 @@ def main():
     # stale draft: someone else saved since
     pg.evaluate("(()=>{const d=JSON.parse(localStorage.getItem('ec-calc5'));d.base='2000-01-01';localStorage.setItem('ec-calc5',JSON.stringify(d));})()")
     pg.reload();pg.wait_for_timeout(900)
-    chk('stale draft: bar offers download instead of silently dropping','weren’t loaded' in pg.inner_text('#nbar') and pg.locator('#nbar [data-act="nb-dl"]').count()==1)
-    pg.click('#nbar [data-act="nb-dismiss"]');pg.wait_for_timeout(200)
+    # sync: the device also keeps the list of this user's changes, so they are put back on top of the team copy
+    # (nothing silently dropped, nothing published); they stay unsaved until Save for team
+    chk('stale draft: changes put back on the team copy, still unsaved (sync)',pg.locator('#nbar').is_visible() and 'unsaved change' in pg.inner_text('#nbar') and pg.evaluate("window.__co.isDirty()") and pg.evaluate("window.__co.store().budgets.some(b=>b.versions.at(-1).items.some(i=>+i.amt===123))"))
     # safety: failure while swapping keeps old tabs; user tabs are never deleted
     pg.click('[data-act="bk-open"]');pg.wait_for_timeout(300);pg.select_option('#bkbud','b-demo');pg.click('[data-act="bk-now"]');pg.wait_for_timeout(2500);pg.evaluate("document.querySelector('[data-act=\"bk-close\"]').click()")
     pg.evaluate("(()=>{const B=window.__books['"+K+"'];B.tabs.push({sheetId:777,title:'To check'});window.__cells['"+K+"|\\'To check\\'|1']=['keep me'];})()")

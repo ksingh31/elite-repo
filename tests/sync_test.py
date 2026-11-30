@@ -13,9 +13,11 @@ g  banner at 375/390/768/1300 light + dark: no sideways scroll, 44 px buttons; n
 import sys, os, json, re
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'out/ALL-test.html'))
-SHOTS = os.path.join(HERE, 'scratch/sync/shots'); os.makedirs(SHOTS, exist_ok=True)
-TMP = os.path.join(HERE, 'scratch/sync/tmp'); os.makedirs(TMP, exist_ok=True)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import paths
+# default: the repo app (sample store, or APP_HTML); screenshots and temp pages go to tests/out (or TEST_OUT)
+APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else paths.APP)
+SHOTS = os.path.join(paths.OUT, 'sync_shots'); os.makedirs(SHOTS, exist_ok=True)
+TMP = os.path.join(paths.OUT, 'sync_tmp'); os.makedirs(TMP, exist_ok=True)
 INIT = open(os.path.join(HERE, 'tests/mock_init.js')).read() + r"""
 ;(function(){const u=window.claude.use;window.claude.use=n=>u(n).then(x=>{if(!x||n!=='artifact')return x;const p=x.publish;
   return {publish:async h=>{if(window.__pubConflict){await new Promise(r=>setTimeout(r,30));throw {code:'conflict',message:'conflict'};}return p(h);}};});})();

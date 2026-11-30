@@ -2,11 +2,11 @@
 import sys, os, subprocess, base64
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'out/ALL-test.html'))
-SEED = APP.replace('.html', '-gmseed.html')
-subprocess.run([sys.executable, os.path.join(HERE, 'scratch/billing/seed.py'), APP, SEED], check=True, capture_output=True)
-SHOTS = os.path.join(HERE, 'scratch/gmail'); os.makedirs(SHOTS, exist_ok=True)
-INIT = open('/home/claude/elite-repo/tests/mock_init.js').read()
+APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else __import__('paths').APP)
+SEED = os.path.join(__import__('paths').OUT, os.path.basename(APP).replace('.html', '-gmseed.html'))
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'seed_billing.py'), APP, SEED], check=True, capture_output=True)
+SHOTS = os.path.join(__import__('paths').OUT, 'scratch/gmail'); os.makedirs(SHOTS, exist_ok=True)
+INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read()
 WRAP = r'''(()=>{const u=window.claude.use;window.claude.use=n=>u(n).then(x=>{if(n!=='mcp')return x;return {callTool:async(s,t,i)=>{if(s==='Gmail'){window.__calls.push([s,t,i]);if(window.__gmFail)throw {code:window.__gmFail,message:window.__gmFail};return {payload:{id:'m1',threadId:'th1'}};}return x.callTool(s,t,i);}};});})();'''
 F = 0
 def check(c, msg):

@@ -10,12 +10,12 @@ with sync_playwright() as p:
   pg.goto(APP_URL+'#budget');pg.wait_for_timeout(700)
   pg.click('.tabs a[href="#budget"]');pg.wait_for_timeout(300)
   # Landscaping actual is a button
-  btn=pg.locator('button.actbtn[aria-label="Invoices for Landscaping"]')
+  btn=pg.locator('button.actbtn[aria-label="Open invoices and payments for Landscaping"]')
   ok('landscaping actual is invoice button',btn.count()==1,btn.count())
   ok('shows invoice count','invoices' in btn.inner_text(),btn.inner_text() if btn.count() else '')
   btn.click();pg.wait_for_timeout(300)
   body=pg.locator('#pbody').inner_text()
-  ok('title','Landscaping' in body and 'Invoices (' in body)
+  ok('title','Landscaping' in body and 'Invoices and the payments made on them' in body)
   ok('by type has Trade and Material',pg.locator('.kchip').count()==2)
   ok('totals',('$32,857.03' in body) and ('$24,116.44' in body),body[:300])
   # add an invoice
@@ -30,7 +30,7 @@ with sync_playwright() as p:
   ok('placeholder is remaining 1000',pg.locator('#pn-amt').get_attribute('placeholder')=='1000',pg.locator('#pn-amt').get_attribute('placeholder'))
   pg.fill('#pn-amt','400');pg.click('[data-act="p-add"]');pg.wait_for_timeout(200)
   row=pg.locator('#pbody .icard',has_text='Test Trade Co')
-  ok('invoice owed 600',('$600.00 DUE' in row.inner_text().upper()),row.inner_text())
+  ok('invoice owed 600',('$600.00 OWED' in row.inner_text().upper()),row.inner_text())
   # pay remaining on that invoice
   row.locator('[data-act="p-invpay"]').click();pg.wait_for_timeout(200)
   pg.click('#pn-rest');pg.wait_for_timeout(200)
@@ -41,7 +41,7 @@ with sync_playwright() as p:
   pg.fill('#cmtype','delete');pg.click('#cmok');pg.wait_for_timeout(200)
   body=pg.locator('#pbody').inner_text()
   ok('after delete invoiced back','$32,857.03' in body)
-  ok('unlinked payments shown','not tied to an invoice' in body.lower())
+  ok('unlinked payments shown','without an invoice number' in body.lower() and 'Not linked' in body)
   # change an invoice type -> by type updates
   pg.click('[data-act="p-close"]');pg.wait_for_timeout(100)
   if pg.is_visible('#dmodal'): pg.click('#d-discard');pg.wait_for_timeout(150)

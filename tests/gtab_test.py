@@ -5,9 +5,9 @@ usage: python3 tests/gtab_test.py [out/ALL-test.html]"""
 import os, re, sys
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'out', 'ALL-test.html'))
-INIT = open('/home/claude/elite-repo/tests/mock_init.js').read()
-SHOTS = os.path.join(ROOT, 'scratch', 'gtab', 'shots'); os.makedirs(SHOTS, exist_ok=True)
+APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else __import__('paths').APP)
+INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read()
+SHOTS = os.path.join(__import__('paths').OUT, 'scratch', 'gtab', 'shots'); os.makedirs(SHOTS, exist_ok=True)
 ok = 0; bad = []
 def ck(c, n):
     global ok

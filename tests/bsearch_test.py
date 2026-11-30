@@ -5,11 +5,12 @@ focus + caret kept while typing, Esc / x / Clear search, "/" shortcut, totals un
 light + dark (44 px, no sideways scroll).
 usage: python3 tests/bsearch_test.py [out/ALL-test.html]"""
 import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'out', 'ALL-test.html'))
-INIT = open('/home/claude/elite-repo/tests/mock_init.js').read()
-SHOTS = os.path.join(ROOT, 'scratch', 'bsearch', 'shots'); os.makedirs(SHOTS, exist_ok=True)
+APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else __import__('paths').APP)
+INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read()
+SHOTS = os.path.join(__import__('paths').OUT, 'scratch', 'bsearch', 'shots'); os.makedirs(SHOTS, exist_ok=True)
 ok = 0; bad = []
 def ck(c, n):
     global ok
@@ -80,7 +81,7 @@ with sync_playwright() as p:
     typ(pg, 'zebra')
     ck(E(pg, ROWS) == ['bs2'] and E(pg, "document.querySelector('#gt-t tr.bitem[data-iid=bs2] .gt-nb mark.bs-hl')!==null")
        and E(pg, "!document.querySelector('#gt-t .bs-why')"), 'note match highlighted in the note, no extra hint')
-    typ(pg, 'cleanup')
+    typ(pg, 'cleanup allow')
     ck(E(pg, ROWS) == ['bs1'] and E(pg, "document.querySelector('#gt-t tr.bitem[data-iid=bs1] .gt-nm mark.bs-hl')!==null"), 'item name match highlighted')
     # ---- no match + Clear search ----
     typ(pg, 'qqzzxx')
@@ -104,7 +105,7 @@ with sync_playwright() as p:
     # ---- fold state: forced open, saved state kept (All lines) ----
     if cat_open(pg, 'Miscellaneous') == 'true': cat_click(pg, 'Miscellaneous')
     ck(cat_open(pg, 'Miscellaneous') == 'false', 'Miscellaneous closed before searching')
-    typ(pg, 'cleanup'); ck(cat_open(pg, 'Miscellaneous') == 'true' and E(pg, ROWS) == ['bs1'], 'category with matches forced open while searching')
+    typ(pg, 'cleanup allow'); ck(cat_open(pg, 'Miscellaneous') == 'true' and E(pg, ROWS) == ['bs1'], 'category with matches forced open while searching')
     cat_click(pg, 'Miscellaneous'); ck(cat_open(pg, 'Miscellaneous') == 'false', 'category can still be closed while searching')
     cat_click(pg, 'Miscellaneous')
     typ(pg, ''); ck(cat_open(pg, 'Miscellaneous') == 'false', 'after clearing, the saved closed state is back')

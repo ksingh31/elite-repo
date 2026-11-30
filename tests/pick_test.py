@@ -1,11 +1,23 @@
 """pick: every dropdown uses the app's look and the app's own open list (mods/pick.js / pick.css).
 usage: python3 tests/pick_test.py [out/ALL-test.html]"""
 import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'out', 'ALL-test.html'))
+APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else __import__('paths').APP)
 URL = 'file://' + APP
-INIT = open('/home/claude/elite-repo/tests/mock_init.js').read()
+# the budget picker needs two budgets: the repo's sample store has one, so a copy gets a made-up second budget
+import json as _json
+_h = open(APP, encoding='utf-8').read(); _T = '<script id="store" type="application/json">'
+_x = _h.index(_T) + len(_T); _y = _h.index('</script>', _x); _st = _json.loads(_h[_x:_y])
+if len(_st['budgets']) < 2:
+    _b2 = _json.loads(_json.dumps(_st['budgets'][0])); _b2['id'] = 'b-pick2'; _b2['name'] = 'Second test budget'; _st['budgets'].append(_b2)
+    _f = os.path.join(__import__('paths').OUT, 'pick-2budgets.html')
+    open(_f, 'w', encoding='utf-8').write(_h[:_x] + _json.dumps(_st).replace('<', '\\u003c') + _h[_y:]); URL = 'file://' + _f
+# type-ahead target: a project whose first two letters no other project shares, not the first entry
+_names = [p.get('name') or '' for p in _st['projects']]
+TA = next((n for n in _names[1:] if n[:2].strip() and sum(1 for m in _names if m[:2].lower() == n[:2].lower()) == 1), _names[-1])
+INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read()
 P = F = 0
 fails = []
 def ok(c, n):
@@ -120,8 +132,8 @@ with sync_playwright() as p:
     # type-ahead on the project list
     pg = page(b, 1300)
     pg.focus('#proj'); pg.keyboard.press('Enter'); pg.wait_for_timeout(100)
-    pg.keyboard.type('st'); pg.wait_for_timeout(80)
-    ok(pg.evaluate(LIST)['act'].strip().startswith('St Andrews'), 'type-ahead "st" highlights St Andrews')
+    pg.keyboard.type(TA[:2].lower()); pg.wait_for_timeout(80)
+    ok(pg.evaluate(LIST)['act'].strip().startswith(TA), 'type-ahead "%s" highlights %s' % (TA[:2].lower(), TA))
     pg.keyboard.press('Home'); pg.wait_for_timeout(50)
     first = pg.evaluate("document.querySelector('#proj').options[0].text")
     ok(pg.evaluate(LIST)['act'].strip() == first, 'Home goes to the first entry')

@@ -9,9 +9,9 @@ detail card "What they told us" (no ###, no all_responses), list rows, 390/1300 
 import sys, os, json, re
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'out/ALL-test.html'))
-TFA = APP.replace('.html', '-tfix.html')
-SHOTS = os.path.join(HERE, 'scratch/tfix'); os.makedirs(SHOTS, exist_ok=True)
+APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else __import__('paths').APP)
+TFA = os.path.join(__import__('paths').OUT, os.path.basename(APP).replace('.html', '-tfix.html'))
+SHOTS = os.path.join(__import__('paths').OUT, 'scratch/tfix'); os.makedirs(SHOTS, exist_ok=True)
 INIT = open(os.path.join(HERE, 'tests/mock_init.js')).read()
 Q = [('Fq01', 'Are you looking to build a new custom home or do an extensive renovation?'),
      ('Fq02', "If you’re building new, do you already have a lot or are you still searching?"),

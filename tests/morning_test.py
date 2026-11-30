@@ -14,13 +14,13 @@ import sys, os, subprocess, json, datetime as dt
 from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'out/ALL-test.html'))
-SEED0 = APP.replace('.html', '-mnseed0.html'); SEED = APP.replace('.html', '-mnseed.html'); PUBF = APP.replace('.html', '-mnpub.html')
-subprocess.run([sys.executable, os.path.join(HERE, 'scratch/billing/seed.py'), APP, SEED0], check=True, capture_output=True)
+APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else __import__('paths').APP)
+SEED0 = os.path.join(__import__('paths').OUT, os.path.basename(APP).replace('.html', '-mnseed0.html')); SEED = os.path.join(__import__('paths').OUT, os.path.basename(APP).replace('.html', '-mnseed.html')); PUBF = os.path.join(__import__('paths').OUT, os.path.basename(APP).replace('.html', '-mnpub.html'))
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'seed_billing.py'), APP, SEED0], check=True, capture_output=True)
 TAG = '<script id="store" type="application/json">'
 h0 = open(SEED0, encoding='utf-8').read(); x = h0.index(TAG) + len(TAG); y = h0.index('</script>', x); S0 = json.loads(h0[x:y])
-SHOTS = os.path.join(HERE, 'scratch/morning'); os.makedirs(SHOTS, exist_ok=True)
-INIT = open('/home/claude/elite-repo/tests/mock_init.js').read()
+SHOTS = os.path.join(__import__('paths').OUT, 'scratch/morning'); os.makedirs(SHOTS, exist_ok=True)
+INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read()
 TZ = ZoneInfo('America/Edmonton')
 DAY = (dt.datetime.now(TZ) + dt.timedelta(days=1)).date()  # "today" in the test: tomorrow, Edmonton
 def at(day, hh, mm): return int(dt.datetime(day.year, day.month, day.day, hh, mm, tzinfo=TZ).timestamp() * 1000)
@@ -151,7 +151,7 @@ with sync_playwright() as p:
     pg.context.close()
 
     # ======== e: off switches
-    P2 = APP.replace('.html', '-mnoff.html'); write(P2, seed(inv_on=False))
+    P2 = os.path.join(__import__('paths').OUT, os.path.basename(APP).replace('.html', '-mnoff.html')); write(P2, seed(inv_on=False))
     pg = page(br, P2 + '#home', T805); settle(pg)
     seq = pg.evaluate('window.__seq')
     check('inv' not in seq and 'sync' in seq and 'check' in seq, 'Daily inbox check off: no invoice thread read (%s)' % seq)

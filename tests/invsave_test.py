@@ -14,10 +14,10 @@ Plus 375/390/768/1300 light + dark: no sideways scroll, 44 px taps, money not cu
 import sys, os, subprocess, datetime as dt
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'out/ALL-test.html'))
-SEED = APP.replace('.html', '-isseed.html')
-PUBF = APP.replace('.html', '-ispub.html')
-subprocess.run([sys.executable, os.path.join(HERE, 'scratch/billing/seed.py'), APP, SEED], check=True, capture_output=True)
+APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else __import__('paths').APP)
+SEED = os.path.join(__import__('paths').OUT, os.path.basename(APP).replace('.html', '-isseed.html'))
+PUBF = os.path.join(__import__('paths').OUT, os.path.basename(APP).replace('.html', '-ispub.html'))
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'seed_billing.py'), APP, SEED], check=True, capture_output=True)
 INIT = open(os.path.join(HERE, 'tests/mock_init.js')).read()
 # test only: __pubFail makes the publish fail; Gmail answers with a thread id (__gmFail fails it); __shFail fails sheet writes
 INIT += r"""
@@ -27,7 +27,7 @@ INIT += r"""
     if(s==='Google Sheets'&&t==='update_values'&&window.__shFail)throw {code:'tool_error',message:'simulated sheet failure'};return x.callTool(s,t,i);}};
   return x;});})();
 """
-SHOTS = os.path.join(HERE, 'scratch/invsave/shots'); os.makedirs(SHOTS, exist_ok=True)
+SHOTS = os.path.join(__import__('paths').OUT, 'scratch/invsave/shots'); os.makedirs(SHOTS, exist_ok=True)
 ok = fail = 0
 def check(c, msg):
     global ok, fail
@@ -283,8 +283,14 @@ with sync_playwright() as p:
 
     # ======== b: an unfinished backup runs again after a reload; numbering with a failed save keeps the old safety banner
     pg = page(br)
-    pg.evaluate("localStorage.setItem('ec-ia',JSON.stringify({pend:'2026-01-01T00:00:00Z'}))"); pg.reload(); pg.wait_for_timeout(1500); wait_idle(pg, 15000)
-    check(len(emails_tab(pg)) >= 2 and not pg.evaluate("JSON.parse(localStorage.getItem('ec-ia')).pend"), 'b a backup that did not finish runs again when the page opens')
+    # give the browser time to store the flag before reloading (localStorage writes are committed async), then let the backup run
+    # the flag is put in place by an init script on the reload itself (once), so it cannot be lost to the async localStorage commit
+    pg.context.add_init_script("if(!sessionStorage.getItem('__iaPend')){sessionStorage.setItem('__iaPend','1');localStorage.setItem('ec-ia',JSON.stringify({pend:'2026-01-01T00:00:00Z'}));}")
+    pg.reload(); pg.wait_for_timeout(1500); wait_idle(pg, 15000)
+    for _ in range(40):
+        if len(emails_tab(pg)) >= 2 and not pg.evaluate("JSON.parse(localStorage.getItem('ec-ia')||'{}').pend"): break
+        pg.wait_for_timeout(250)
+    check(len(emails_tab(pg)) >= 2 and not pg.evaluate("JSON.parse(localStorage.getItem('ec-ia')||'{}').pend"), 'b a backup that did not finish runs again when the page opens (rows %d, flag %s)' % (len(emails_tab(pg)), pg.evaluate("localStorage.getItem('ec-ia')")))
     pg.evaluate('window.__pubFail=true'); pg.evaluate("window.__bil.go('edit','iv7')"); pg.wait_for_timeout(200)
     mclick(pg, '#v-billing [data-act="bil-issue"]'); pg.wait_for_timeout(300); mclick(pg, '[data-act="bil-issuego"]'); pg.wait_for_timeout(1200)
     check(bool(ivof(pg, 'iv7')['no']) and dirty(pg) and not send_open(pg), 'b numbering with a failed save: numbered, unsaved, no Send window')

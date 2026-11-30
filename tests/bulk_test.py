@@ -3,9 +3,9 @@ Gmail send_message and the sample capability are mocked. All names and addresses
 import sys, os, json
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'out/ALL-test.html'))
-SHOTS = os.path.join(HERE, 'scratch/bulk'); os.makedirs(SHOTS, exist_ok=True)
-INIT = open('/home/claude/elite-repo/tests/mock_init.js').read()
+APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else __import__('paths').APP)
+SHOTS = os.path.join(__import__('paths').OUT, 'scratch/bulk'); os.makedirs(SHOTS, exist_ok=True)
+INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read()
 WRAP = r'''(()=>{window.__sp=[];window.__smode='ok';window.__gsent=0;window.__gfail={};
 const S=async(input,opts)=>{opts=opts||{};window.__sp.push({input,tier:opts.modelTier});const m=window.__smode;await new Promise(r=>setTimeout(r,20));
   if(m==='denied')throw {code:'not_granted',message:'no'};

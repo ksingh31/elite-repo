@@ -27,10 +27,10 @@ with sync_playwright() as p:
   # --- duplicate
   g0=item(pg,'Garbage truck')
   act(pg,4,'deldup')
-  chk('dup: staged "Resolved — not saved"',staged(pg,4) and 'Resolved — not saved' in pg.inner_text('#tc-r4'))
+  chk('dup: staged "Answered, not saved"',staged(pg,4) and 'Answered, not saved' in pg.inner_text('#tc-r4'))
   chk('dup: staged shows effect preview','Garbage truck −$452.67' in pg.inner_text('#tc-r4'))
   chk('dup: nothing written / budget unchanged before save',W(pg)==[] and item(pg,'Garbage truck')['act']==g0['act'])
-  chk('pending bar Save all (1)','Save all (1)' in pg.inner_text('#tcpbar'))
+  chk('pending bar Save answers (1)','Save answers (1)' in pg.inner_text('#tcpbar'))
   save(pg,4)
   w=W(pg);print(w)
   chk('header K3:L3 written first',w[0]['range']=="'To check'!K3:L3" and w[0]['values']==[['Status','Resolution']])
@@ -42,7 +42,7 @@ with sync_playwright() as p:
   chk('tab count 16',pg.inner_text('#tccnt').strip()=='16')
   # reopen
   pg.click('#tc-r4 [data-act=tc-reopen]');pg.wait_for_timeout(150)
-  chk('reopen staged',staged(pg,4) and 'Reopen — not saved' in pg.inner_text('#tc-r4') and 'Garbage truck +$452.67' in pg.inner_text('#tc-r4'))
+  chk('reopen staged',staged(pg,4) and 'Reopened, not saved' in pg.inner_text('#tc-r4') and 'Garbage truck +$452.67' in pg.inner_text('#tc-r4'))
   save(pg,4);w=W(pg)[-1]
   chk('reopen: K=Open, history appended in L',w['values'][0][0]=='Open' and w['values'][0][1].count('\n')==1 and 'Reopened' in w['values'][0][1])
   g2=item(pg,'Garbage truck')
@@ -134,16 +134,17 @@ with sync_playwright() as p:
   chk('checkbox label text not clickable',not pg.is_checked('#tcselall'))
   # --- leave popup
   act(pg,5,'keepboth');pg.evaluate("document.querySelector('.tabs a[href=\\\"#budget\\\"]').click()");pg.wait_for_timeout(150)
-  chk('leave popup shown',pg.is_visible('#tcleave') and 'Save your resolutions?' in pg.inner_text('#tcleave'))
-  chk('leave popup buttons',[x.strip() for x in pg.locator('#tcleave button').all_inner_texts()]==['Save all and continue','Discard and continue','Go back'])
+  chk('leave popup shown',pg.is_visible('#tcleave') and 'Save your answers?' in pg.inner_text('#tcleave'))
+  chk('leave popup buttons',[x.strip() for x in pg.locator('#tcleave button').all_inner_texts()]==['Save','Discard','Go back'])
   pg.click('#tcleave [data-act=tc-lvback]');pg.wait_for_timeout(100)
   chk('go back keeps staged + view',not pg.is_visible('#tcleave') and staged(pg,5) and 'tocheck' in pg.url)
   pg.evaluate("document.querySelector('.tabs a[href=\\\"#inputs\\\"]').click()");pg.click('#tcleave [data-act=tc-lvdiscard]');pg.wait_for_timeout(200)
-  chk('discard and continue: staged gone, app unsaved popup next (dirty)',J(pg,"__tcdbg.TC().items.find(i=>i.key==='r5').pending")==None and pg.is_visible('#modal'))
-  pg.click('#modal [data-act=m-cancel]');pg.wait_for_timeout(100)
+  # wnav: the app's own unsaved changes are kept on this device, so after the To check popup the page just changes
+  chk('discard and continue: staged gone, page changes (no second popup, changes kept)',J(pg,"__tcdbg.TC().items.find(i=>i.key==='r5').pending")==None and not pg.is_visible('#modal') and '#inputs' in pg.url and J(pg,'window.__co.isDirty()'))
+  pg.evaluate("location.hash='#tocheck'");pg.wait_for_timeout(300)
   act(pg,5,'keepboth');pg.evaluate("document.querySelector('.tabs a[href=\\\"#inputs\\\"]').click()");pg.click('#tcleave [data-act=tc-lvsave]');pg.wait_for_timeout(700)
-  chk('save all and continue: row written',W(pg)[-1]['range']=="'To check'!K5:L5" and pg.is_visible('#modal'))
-  pg.click('#modal [data-act=m-cancel]');pg.wait_for_timeout(100)
+  chk('save all and continue: row written, page changes',W(pg)[-1]['range']=="'To check'!K5:L5" and not pg.is_visible('#modal') and '#inputs' in pg.url)
+  pg.evaluate("location.hash='#tocheck'");pg.wait_for_timeout(300)
   # back-button/hash route with staged
   act(pg,15,'keep');pg.evaluate("location.hash='#budget'");pg.wait_for_timeout(300)
   chk('hash change with staged shows popup',pg.is_visible('#tcleave') and 'tocheck' in pg.url)
@@ -203,7 +204,7 @@ with sync_playwright() as p:
   # --- error states
   pg=new(b,";window.__noMcp=1;");chk('no connector: friendly message',"Google Sheets isn’t connected" in pg.inner_text('#v-tocheck'));allerr+=pg.errs;pg.close()
   pg=new(b,";window.__tcFailRead='Unable to parse range: \\'To check\\'!A3:L';");chk('no To check tab: friendly message','has no “To check” tab' in pg.inner_text('#v-tocheck'));allerr+=pg.errs;pg.close()
-  pg=new(b,";window.__tcFailRead='Internal error';",hash='#tocheck');pg.wait_for_timeout(2500);chk('read error: friendly message + Refresh',"Couldn’t read" in pg.inner_text('#v-tocheck') and pg.locator('[data-act=tc-reload]').count()==1);allerr+=pg.errs;pg.close()
+  pg=new(b,";window.__tcFailRead='Internal error';",hash='#tocheck');pg.wait_for_timeout(2500);chk('read error: friendly message + Try again','Could not read' in pg.inner_text('#v-tocheck') and pg.locator('[data-act=tc-reload]').count()==1);allerr+=pg.errs;pg.close()
   pg=new(b);pg.evaluate("__tcdbg.store().budgets[0].sheetId=null");pg.click('[data-act=tc-reload]');pg.wait_for_timeout(300)
   t=pg.inner_text('#v-tocheck');chk('budget without sheet: friendly message','no backup sheet yet' in t or 'No budget' in t)
   allerr+=pg.errs;pg.close()

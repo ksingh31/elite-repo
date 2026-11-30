@@ -16,9 +16,9 @@ i  375/390/768/1300 light + dark: status line, cards, no sideways scroll, 44 px 
 import sys, os, json, datetime as dt
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'out/ALL-test.html'))
-PUBF = APP.replace('.html', '-espub.html')
-SHOTS = os.path.join(HERE, 'scratch/enqsave'); os.makedirs(SHOTS, exist_ok=True)
+APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else __import__('paths').APP)
+PUBF = os.path.join(__import__('paths').OUT, os.path.basename(APP).replace('.html', '-espub.html'))
+SHOTS = os.path.join(__import__('paths').OUT, 'scratch/enqsave'); os.makedirs(SHOTS, exist_ok=True)
 INIT = open(os.path.join(HERE, 'tests/mock_init.js')).read()
 WRAP = r'''(()=>{window.__drive=JSON.parse(sessionStorage.getItem('__drive')||'[]');window.__gone=[];window.__threads={};window.__gsent=0;window.__tfN=window.__tfN||0;window.__tfDelay=window.__tfDelay||0;window.__bkDelay=0;
 const Q={Fq01:'Are you looking to build a new custom home or do an extensive renovation?',Fq02:"If you're building new, do you already have a lot or are you still searching?",Fq03:"What's your overall budget range?",

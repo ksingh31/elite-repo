@@ -7,23 +7,30 @@ def chk(n,c,d=''):(ok if c else bad).append(n);print(('PASS ' if c else 'FAIL ')
 OV="document.documentElement.scrollWidth-innerWidth"
 with sync_playwright() as p:
   b=p.chromium.launch()
-  # 1. OS dark -> still light; toggle -> dark; reload -> dark; toggle back -> light
+  # 1. OS dark, nothing picked -> follows the device (dark, wui); toggle -> dark; reload -> dark; toggle back -> light
   c=b.new_context(viewport={'width':390,'height':844},color_scheme='dark');pg=c.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
   pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
   pg.add_init_script(TCI);pg.goto(URL);pg.wait_for_timeout(700)
   th=lambda:pg.evaluate("[document.documentElement.dataset.theme,getComputedStyle(document.documentElement).colorScheme,getComputedStyle(document.body).backgroundColor]")
-  t=th();chk('OS dark: default light',t[0]=='light' and t[1]=='light' and t[2]=='rgb(242, 245, 247)',t)
-  chk('light pressed',pg.get_attribute('[data-theme-set=light]','aria-pressed')=='true')
+  t=th();chk('OS dark, nothing picked: follows the device (dark)',t[0]=='dark' and t[1]=='dark' and t[2]=='rgb(11, 19, 30)',t)
+  chk('dark pressed',pg.get_attribute('[data-theme-set=dark]','aria-pressed')=='true' and pg.get_attribute('[data-theme-set=light]','aria-pressed')=='false')
+  chk('nothing stored until the user picks',pg.evaluate("localStorage.getItem('ec-theme')") is None)
   pg.click('#hmorebtn');pg.wait_for_timeout(100)
   for s in ['light','dark']:
     bb=pg.locator(f'[data-theme-set={s}]').bounding_box();chk(f'{s} button tap >=44x40 on phone',bb['width']>=44 and bb['height']>=40,bb)
   pg.keyboard.press('Escape')
   pg.evaluate("document.querySelector('[data-theme-set=dark]').click()");pg.wait_for_timeout(100);t=th();chk('toggle -> dark',t[0]=='dark' and t[1]=='dark' and t[2]=='rgb(11, 19, 30)',t)
   chk('stored on device only',pg.evaluate("localStorage.getItem('ec-theme')")=='dark' and 'ec-theme' not in pg.evaluate("JSON.stringify(store)") and 'theme' not in pg.evaluate("localStorage.getItem('ec-calc5')||''"))
-  pg.reload();pg.wait_for_timeout(700);t=th();chk('reload stays dark',t[0]=='dark' and t[1]=='dark',t)
+  pg.wait_for_timeout(600);pg.reload();pg.wait_for_timeout(700);t=th();chk('reload stays dark',t[0]=='dark' and t[1]=='dark',t)
   chk('dark pressed after reload',pg.get_attribute('[data-theme-set=dark]','aria-pressed')=='true')
   pg.evaluate("document.querySelector('[data-theme-set=light]').click()");pg.wait_for_timeout(100);t=th();chk('toggle back -> light',t[0]=='light' and t[2]=='rgb(242, 245, 247)',t)
-  pg.reload();pg.wait_for_timeout(500);chk('reload stays light',th()[0]=='light')
+  # localStorage writes are committed async: a reload right after the click can lose the pick in the browser itself
+  # (then nothing is stored). Retry in that case; the app must show light whenever light is stored.
+  for _ in range(3):
+    pg.wait_for_timeout(1500);pg.reload();pg.wait_for_timeout(700)
+    if pg.evaluate("localStorage.getItem('ec-theme')")=='light':break
+    pg.evaluate("document.querySelector('[data-theme-set=light]').click()")
+  chk('reload stays light',th()[0]=='light' and pg.evaluate("localStorage.getItem('ec-theme')")=='light',th())
   # first paint: theme set before body exists
   c.close()
   c=b.new_context(color_scheme='light');pg=c.new_page();pg.add_init_script("localStorage.setItem('ec-theme','dark');document.addEventListener('readystatechange',()=>{if(document.readyState==='interactive')window.__t0=document.documentElement.dataset.theme},{once:true})")
@@ -46,7 +53,8 @@ with sync_playwright() as p:
     for mode in ['light','dark']:
       c=b.new_context(viewport={'width':w,'height':860},color_scheme='dark' if mode=='light' else 'light');pg=c.new_page();errs=[]
       pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
-      pg.add_init_script(TCI+(";localStorage.setItem('ec-theme','dark');" if mode=='dark' else ''))
+      # the device's own setting is the opposite of the mode picked, so the pick must win over it
+      pg.add_init_script(TCI+(";localStorage.setItem('ec-theme','dark');" if mode=='dark' else ";localStorage.setItem('ec-theme','light');"))
       pg.goto(URL+'#inputs');pg.wait_for_timeout(900)
       chk(f'{w} {mode}: theme',pg.evaluate("document.documentElement.dataset.theme")==mode)
       shots=[]

@@ -4,9 +4,9 @@ All names, emails and ids here are made up."""
 import sys, os, json
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'out/ALL-test.html'))
-SHOTS = os.path.join(HERE, 'scratch/enq'); os.makedirs(SHOTS, exist_ok=True)
-INIT = open('/home/claude/elite-repo/tests/mock_init.js').read()
+APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else __import__('paths').APP)
+SHOTS = os.path.join(__import__('paths').OUT, 'scratch/enq'); os.makedirs(SHOTS, exist_ok=True)
+INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read()
 WRAP = r'''(()=>{window.__threads={};window.__gsent=0;window.__zapShape='typeform';window.__irep=null;
 /* irepHomeRows comes from the irep module */
 const R1=[{response_id:'r-001',submitted_at:'2026-11-20T21:41:00Z',answers:[

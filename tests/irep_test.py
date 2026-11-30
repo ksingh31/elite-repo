@@ -3,9 +3,9 @@ usage: python3 tests/irep_test.py out/ALL-test.html"""
 import sys, os, subprocess, json, datetime as dt
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'out/ALL-test.html'))
-SEED0 = APP.replace('.html', '-irseed0.html'); SEED = APP.replace('.html', '-irseed.html')
-subprocess.run([sys.executable, os.path.join(HERE, 'scratch/billing/seed.py'), APP, SEED0], check=True, capture_output=True)
+APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else __import__('paths').APP)
+SEED0 = os.path.join(__import__('paths').OUT, os.path.basename(APP).replace('.html', '-irseed0.html')); SEED = os.path.join(__import__('paths').OUT, os.path.basename(APP).replace('.html', '-irseed.html'))
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'seed_billing.py'), APP, SEED0], check=True, capture_output=True)
 TAG = '<script id="store" type="application/json">'
 h = open(SEED0, encoding='utf-8').read(); x = h.index(TAG) + len(TAG); y = h.index('</script>', x); s = json.loads(h[x:y])
 INV = {i['id']: i for i in s['billing']['invoices']}
@@ -15,8 +15,8 @@ for iid, th in (('iv2', 'thA'), ('iv3', 'thB')):
         e['how'] = 'gmail'; e['gmThread'] = th; e['gmId'] = '%s-out%d' % (th, k)
 NO = {k: v['no'] for k, v in INV.items()}
 open(SEED, 'w', encoding='utf-8').write(h[:x] + json.dumps(s, ensure_ascii=False).replace('<', '\\u003c') + h[y:])
-SHOTS = os.path.join(HERE, 'scratch/irep'); os.makedirs(SHOTS, exist_ok=True)
-INIT = open('/home/claude/elite-repo/tests/mock_init.js').read()
+SHOTS = os.path.join(__import__('paths').OUT, 'scratch/irep'); os.makedirs(SHOTS, exist_ok=True)
+INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read()
 ago = lambda d: (dt.datetime.utcnow() - dt.timedelta(days=d)).strftime('%a, %d %b %Y %H:%M:%S +0000')
 THR = {
  'thA': [{'id': 'thA-out0', 'sender': 'EliteCraft <billing@elitecraft.example>', 'labelIds': ['SENT'], 'date': ago(53), 'plaintextBody': 'Hi Tom, attached is invoice ' + NO['iv2']},

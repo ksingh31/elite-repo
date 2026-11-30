@@ -37,7 +37,7 @@ with sync_playwright() as p:
         try:
           if cur['n']>n0 and pg.evaluate("document.readyState=='complete'&&!!window.__dbg"): break
         except Exception: pass
-      pg.wait_for_timeout(500)
+      pg.wait_for_timeout(1800)  # let the late scroll restore (cifix) run on a slow machine
     # unsaved other change: rename budget-line amount via Inputs? use a simple store edit: change company via draft -> edit first budget amount input
     pg.click('[data-act="t-open"]');pg.wait_for_timeout(200)
     # make another unsaved change outside the types window first

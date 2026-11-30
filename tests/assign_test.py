@@ -6,9 +6,9 @@ status history + timeline note, autosave through enqsave, "Assigned to" as the l
 import sys, os, re, json
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'out/ALL-test.html'))
-SHOTS = os.path.join(HERE, 'scratch/assign'); os.makedirs(SHOTS, exist_ok=True)
-INIT = open('/home/claude/elite-repo/tests/mock_init.js').read()
+APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else __import__('paths').APP)
+SHOTS = os.path.join(__import__('paths').OUT, 'scratch/assign'); os.makedirs(SHOTS, exist_ok=True)
+INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read()
 _src = open(os.path.join(HERE, 'tests/enqsave_test.py'), encoding='utf-8').read()
 WRAP = re.search(r"WRAP = r'''(.*?)'''", _src, re.S).group(1)
 F = 0

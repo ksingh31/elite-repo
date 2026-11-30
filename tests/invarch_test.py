@@ -2,11 +2,11 @@
 import sys, os, subprocess, base64, json
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'out/ALL-test.html'))
-SEED = APP.replace('.html', '-iaseed.html')
-subprocess.run([sys.executable, os.path.join(HERE, 'scratch/billing/seed.py'), APP, SEED], check=True, capture_output=True)
-SHOTS = os.path.join(HERE, 'scratch/invarch'); os.makedirs(SHOTS, exist_ok=True)
-INIT = open('/home/claude/elite-repo/tests/mock_init.js').read()
+APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else __import__('paths').APP)
+SEED = os.path.join(__import__('paths').OUT, os.path.basename(APP).replace('.html', '-iaseed.html'))
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'seed_billing.py'), APP, SEED], check=True, capture_output=True)
+SHOTS = os.path.join(__import__('paths').OUT, 'scratch/invarch'); os.makedirs(SHOTS, exist_ok=True)
+INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read()
 # Drive mock that knows parents (only for this module's names / folders), Gmail mock; everything else goes to mock_init.js
 WRAP = r'''(()=>{window.__drive=[];window.__iaDelay=0;const MINE=['Client invoices','Client invoices backup','Invoice PDFs'];
 const u=window.claude.use;window.claude.use=n=>u(n).then(x=>{if(n!=='mcp')return x;return {callTool:async(s,t,i)=>{
@@ -51,6 +51,10 @@ with sync_playwright() as p:
     pg.wait_for_function('window.__ia.busy()', timeout=10000)
     check(pg.evaluate('window.__ia.busy()') and pg.evaluate('window.__pub') == pub0 + 1, 'Save for team finished while the invoice backup still runs (not blocking)')
     chip = pg.locator('#fschip')
+    # the budget's own Sheets backup may show in the same chip first (sample store); the invoice backup shows while it runs
+    for _ in range(40):
+        if chip.count() == 1 and 'client invoices' in chip.inner_text().lower() or not pg.evaluate('window.__ia.busy()'): break
+        pg.wait_for_timeout(100)
     check(chip.count() == 1 and 'client invoices' in chip.inner_text().lower(), 'status chip shows invoice backup: %r' % (chip.inner_text() if chip.count() else None))
     wait_idle(pg, 30000); pg.evaluate('window.__iaDelay=0')
     calls = pg.evaluate('window.__calls')[n0:]
@@ -109,14 +113,16 @@ with sync_playwright() as p:
     # second save: no new folders/sheet/PDFs; ids reach the team copy; leftover rows cleared
     n1 = len(pg.evaluate('window.__calls'))
     pg.evaluate('document.querySelector(\'[data-act="save"]\').click()'); pg.wait_for_timeout(300); wait_idle(pg)
-    c2 = pg.evaluate('window.__calls')[n1:]
+    # Drive files of the budget's own Sheets backup (Budget sheets / Daily snapshots / company backup) are not the invoice backup's
+    BK = lambda c: c[1] == 'create_file' and (c[2].get('title') in ('Budget sheets', 'Daily snapshots') or str(c[2].get('title', '')).endswith(' – backup'))
+    c2 = [c for c in pg.evaluate('window.__calls')[n1:] if not BK(c)]
     check(not any(c[1] == 'create_file' for c in c2), 'second backup makes nothing new in Drive')
     check(any(c[1] == 'batch_clear_values' and c[2]['spreadsheetId'] == ids['sheet'] for c in c2), 'leftover rows cleared on the invoices sheet only')
     check(pg.evaluate('window.__co.store().billing.settings.drive') == ids, 'ids saved in billing.settings.drive')
     # new session: found again by search, PDFs skipped by title
     pg.evaluate('window.__ia.reset()'); n2 = len(pg.evaluate('window.__calls'))
     pg.evaluate('document.querySelector(\'[data-act="save"]\').click()'); pg.wait_for_timeout(300); wait_idle(pg)
-    c3 = pg.evaluate('window.__calls')[n2:]
+    c3 = [c for c in pg.evaluate('window.__calls')[n2:] if not BK(c)]
     check(not any(c[1] == 'create_file' for c in c3) and pg.evaluate('window.__ia.ids()') == ids, 'after reset: found by search, no duplicates, no PDF re-uploads')
     # guard: refuses any other spreadsheet
     r = pg.evaluate("window.__ia.sheets('update_values',{spreadsheetId:'OTHER',range:'A1',values:[[1]]}).then(()=>'wrote',e=>e.message)")

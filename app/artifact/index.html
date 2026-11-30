@@ -13479,6 +13479,22 @@ try{window.__bulk={state:()=>BM,sel:()=>[...BM.sel],setGap:ms=>{BM.gap=ms;},fill
   open:ids=>bmOpen(ids||[...BM.sel]),camps:()=>bmCamps(),stop:()=>bmStop(),prompt:()=>BM.C?bmAiPrompt(BM.C):'',stopScan:()=>bmStopScan(),CAP:BM_CAP};}catch(_){}
 }
 __bmMod();
+/* ==================== MODULE: cifix ==================== */
+/* cifix: Manage item types reopens after a team save reloads the page (tReopen). Its scroll position was restored
+   once (and once more on the next frame); on a slow or busy machine later layout work (other modules drawing, fonts)
+   could still move it, so the window came back a little higher than it was left (seen in CI). Put the same position
+   back a few more times while the page settles, unless the user has started scrolling or typing in the window.
+   Display only: no data, saving or Sheets change. */
+{const cifixTR0=tReopen;
+  tReopen=function(){let s=null;try{s=JSON.parse(sessionStorage.getItem(T_RE)||'null');}catch(_){}
+    const r=cifixTR0.apply(this,arguments);
+    try{const M=$('#tmodal'),bx=$('#tmodal .mbox');
+      if(s&&s.reopen==='types'&&Date.now()-s.at<120000&&M&&!M.hidden&&bx){const want=s.scroll||0;let user=false;
+        const mark=()=>{user=true;};['wheel','touchstart','keydown','pointerdown'].forEach(e=>bx.addEventListener(e,mark,{once:true,passive:true}));
+        const again=()=>{if(user||M.hidden)return;if(Math.abs(bx.scrollTop-want)>1)bx.scrollTop=want;};
+        [60,200,450,900,1600].forEach(t=>setTimeout(again,t));
+        if(document.readyState!=='complete')addEventListener('load',()=>{again();requestAnimationFrame(again);},{once:true});}}catch(e){console.error(e);}
+    return r;};}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}
