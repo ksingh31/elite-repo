@@ -80,7 +80,7 @@ def calls(pg, srv=None): return [c for c in pg.evaluate('window.__calls') if c[0
 def sends(pg): return [c for c in calls(pg) if c[1] in ('send_message', 'create_draft')]
 def page(br, url, now, w=1300, scheme='light', pre=''):
     ctx = br.new_context(viewport={'width': w, 'height': 900}, color_scheme=scheme)
-    pg = ctx.new_page(); pg.errs = []; pg.on('pageerror', lambda e: pg.errs.append(str(e)))
+    pg = ctx.new_page(); pg.errs = []; pg.cons = []; pg.on('pageerror', lambda e: pg.errs.append(str(e))); pg.on('console', lambda m: pg.cons.append(m.type + ': ' + m.text[:300]) if m.type in ('error', 'warning') else None)
     pg.add_init_script(CLOCK % now); pg.add_init_script(INIT); pg.add_init_script(WRAP)
     if pre: pg.add_init_script(pre)
     pg.goto('file://' + url); return pg
@@ -110,6 +110,8 @@ with sync_playwright() as p:
     check(calls(pg) == [] and pg.evaluate('window.__mn.mark()') is None, 'before 8:00: no Typeform or Gmail call, no marker: %s' % [c[1] for c in calls(pg)])
     check(pg.evaluate('window.__mn.due()') is False and pg.locator('#mn-line').count() == 0, 'before 8:00: not due, no Home line')
     pg.evaluate('window.__setNow(%d)' % (T805 - 120000)); pg.evaluate('window.__mn.tick()'); wait_js(pg, "(window.__seq||[]).length>=4&&!window.__mn.busy()"); settle(pg, 500)
+    if pg.evaluate('window.__seq') != ['sync', 'check', 'inv', 'inv']:  # diagnostics for CI-only failures
+        print('DEBUG morning', pg.evaluate("({now:Date.now(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone,loc:navigator.language,due:window.__mn.due(),busy:window.__mn.busy(),mark:window.__mn.mark(),seq:window.__seq})"), [c[:2] for c in pg.evaluate('window.__calls')][-12:], pg.errs[:5], pg.cons[:8])
     check(pg.evaluate('window.__seq') == ['sync', 'check', 'inv', 'inv'], 'page left open past 8:00: the tick runs it (%s)' % pg.evaluate('window.__seq'))
     pg.context.close()
 

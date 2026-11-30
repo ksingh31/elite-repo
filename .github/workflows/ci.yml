@@ -31,7 +31,7 @@ jobs:
       - name: Install Chromium
         run: python -m playwright install --with-deps chromium
       - name: Install the Inter font (layout checks measure text, so CI uses the same font as local runs)
-        run: sudo apt-get update -q && sudo apt-get install -y -q fonts-inter && fc-cache -f && fc-match sans-serif
+        run: sudo apt-get update -q && sudo apt-get install -y -q fonts-inter && sudo cp .github/fonts/56-prefer-inter.conf /etc/fonts/conf.d/ && fc-cache -f && fc-match sans-serif && fc-match system-ui
       - name: Public repo scan (no secrets / real ids)
         run: python tools/scan_public.py
       - name: Standalone build is up to date
@@ -72,7 +72,7 @@ jobs:
       - name: Install Chromium
         run: python -m playwright install --with-deps chromium
       - name: Install the Inter font (layout checks measure text, so CI uses the same font as local runs)
-        run: sudo apt-get update -q && sudo apt-get install -y -q fonts-inter && fc-cache -f && fc-match sans-serif
+        run: sudo apt-get update -q && sudo apt-get install -y -q fonts-inter && sudo cp .github/fonts/56-prefer-inter.conf /etc/fonts/conf.d/ && fc-cache -f && fc-match sans-serif && fc-match system-ui
       - name: Playwright suites (modules)
         run: python tests/run_all.py modules
       - name: Upload screenshots on failure
