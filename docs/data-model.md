@@ -49,6 +49,27 @@ store
 │   ├─ customers[{id, name, email, phone, addr}]
 │   └─ invoices[{id, no: null|'EC-YYYY-NNNN', issuedAt, cust, job, proj, date, terms 0|15|30, gst, gstRate, lines[{d, q, p, src?}], notes, etransfer, chequeTo,
 │                 issuedWith {company, customer}, payments[{id, date, method, amt, ref}], void: null|{date, reason}, replaces, replacedBy, hist[{t, at, to, cc, subject, body, paidThen, no}]}]
+│   (additive, client invoice email: see logic/15)
+│   ├─ settings.drive? {folder, sheet, pdfs}         Client invoices Drive backup ids
+│   ├─ settings.replyCheck? {on, time 'HH:MM', tz, mailbox, noReplyDays, drafts 'button'|'off'}
+│   ├─ replyRuns?[{at, ok, threads, newMsgs, flagged, how, err?}]   last 30 inbox check runs
+│   └─ invoices[] also: hist[] entries may have how:'gmail', gmId, gmThread, and {t:'replycheck', at, n, flag}
+│                 replies?[{at, from, snippet, summary, kind 'promise'|'question'|'dispute'|'paid'|'other', needsAction, threadId, msgId, seen, run, auto}]
+│                 replyState? {flag, flagBy, flagAt, handledBy, handledAt, next, nextNote, nextUntil, note, noteBy, noteAt, lastChecked, thread, outs[{msgId, at, from, snippet}]}
+├─ enquiries?[]                     Sales view (logic/14)
+│   ├─ id, source 'typeform'|'manual', responseId, createdAt, name, email, phone, address, projectType, budget, timeline, message
+│   ├─ raw? {answers[{key, title, type, value}], json (first 8,000 characters)}   all form answers with question titles; tfixed? 1 after the one-time repair
+│   ├─ status 'new'|'contacted'|'meeting'|'quote'|'quiet'|'won'|'lost', lostReason, closedAt?, owner, assignee? (team id)
+│   ├─ nextFollowUp 'YYYY-MM-DD'|'', needsReply?, suggest? {at, replyId, body, used?}, quietFor?, draft?, convertedProjectId
+│   ├─ emails[{id, t:'sent', at, to, cc, subject, body, tpl, how:'gmail', gmId, gmThread}]
+│   ├─ replies[{id, at, from, fromName, subject, snippet, body, gmId, gmThread, viewUrl}]
+│   ├─ notes[{id, at, kind 'note'|'status'|'check'|…, text}]
+│   └─ statusHistory?[{at, from, to, by, why, noteId}  or  {at, kind:'assign', from, to, fromName, toName, by, byId, why, noteId}]
+├─ salesSettings? {formId, formName, forms[], fields[], fieldMap{}, owner, followUpDays [3, 7], goneQuietDays 14, checkOn,
+│                  lastSync, lastCheck, lastSyncN, lastCheckN, importedAt?, importN?, backup? {folder, sheet},
+│                  team?[{id, name}], ai? {on, company, rep, instructions},
+│                  morning? {lastRun 'YYYY-MM-DD', by, at, state 'running'|'done', doneAt, newEnq, enqReplies, invReplies, errs[]}}
+├─ emailTemplates?.sales? {first, fu1, fu2: {name, subject, body}}   stored only once edited
 ├─ bkFolders? {budgets, company, snapshots}   Drive sub-folder ids under the backup folder
 └─ coSheet?                         id of the "Company – backup" sheet
 ```
@@ -79,6 +100,13 @@ store
 | `billing.invoices[].issuedWith` | company + customer frozen at Issue so old PDFs never change |
 | status of a customer invoice | always worked out: Draft, Issued, Sent, Partly paid, Paid, Overdue, Void (never stored) |
 | `coPays[].gst` | GST part of `amt` (amt includes GST); defaults to amt × 5/105 when left empty |
+| `enquiries[]` | added by the Sales view only; saved on their own (enquiry-only publish) and kept by Discard |
+| `salesSettings.formId` | the Typeform form a person picked in Sales settings; never in code |
+| `salesSettings.team` / `enquiry.assignee` | team names typed by users; assignee is a team id. "Who am I" is per browser (`localStorage ec-enq-me`), not in the store |
+| `salesSettings.ai` | AI email writer: on/off, the names filled into `{company}` / `{rep}`, the instruction text |
+| `salesSettings.morning` | team-shared marker so the morning check runs once a day across devices |
+| `project.client` | `{name, email, phone, address, enquiryId}` on a project made from an enquiry (additive) |
+| `invoice.replies` / `replyState` | written by the invoice reply check (read-only Gmail); flag is worked out from replies or set by staff |
 | `catalog` | migrate builds it from the template when missing and adds every category / item name used by any version |
 
 ## Defaults for new things
@@ -95,3 +123,10 @@ store
 * Device: drafts in localStorage (see [logic/06-save-drafts-undo.md](logic/06-save-drafts-undo.md)).
 * Device only, never in the store: the Light/Dark choice `localStorage['ec-theme']` (`'light'` | `'dark'`, absent =
   light) — see [logic/08-ui.md](logic/08-ui.md#colour-mode-light--dark-switch). No store / schema change.
+* Device only, never in the store: `ec-paynow` (last payment method per vendor), `ec-ia` (Client invoices Drive ids
+  until the next save), `ec-enq-me` (who am I in the Sales view), `ec-enq-list` (list or board).
+
+## Schema note
+`schemas/store.schema.json` describes the core tree (`v`, `savedAt`, `cur`, `curBudget`, `company`, `projects`,
+`budgets`, `catalog`) and allows other top-level keys, so `billing`, `enquiries`, `salesSettings`, `emailTemplates` and
+the other additive parts validate without being described there. This page is the reference for them.

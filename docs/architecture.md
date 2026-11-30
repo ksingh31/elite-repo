@@ -36,6 +36,69 @@ team's data (`<script id="store" type="application/json">`). It runs in two host
 The markers `/*ENGINE*/ /*END*/ /*BACKUP*/ /*ENDBACKUP*/ /*SHEETS*/ /*ENDSHEETS*/` are an interface: the daily backup
 (Claude task and Lambda) cuts those functions out of the live page with `new Function(...)`.
 
+## Modules and build order
+Newer features are written as modules in a build workspace (outside this repo) and pasted into the single file: each
+module's JS goes at the `/*MODULES*/` marker inside the main `{ }` block (so it can call every app function), its CSS
+just before the last `</style>`, and an optional `<module>.edits.py` makes small anchored edits (each anchor must appear
+exactly once). Each module file starts with a comment block that describes it. The order matters (later modules wrap
+functions of earlier ones):
+
+| # | Module | What it adds | Doc |
+|---|---|---|---|
+| 1 | payables | Bills to pay, company payments | logic/09 |
+| 2 | vendors | Trades and suppliers | logic/10 |
+| 3 | billing | Client invoices | logic/11 |
+| 4 | backup | Drive sub-folders, company backup sheet, daily snapshots | logic/07 |
+| 5 | home | Home page | logic/12 |
+| 6 | find | Find panel, Back / Forward | logic/13 |
+| 7 | hdr | simpler header and side menu | logic/08 |
+| 8 | fixcore | $0 build cost warning, budget tile groups | logic/03 |
+| 9 | fixtc | Invoice review display fixes | logic/05 |
+| 10 | fixup | upgrades on build option lines | logic/03 |
+| 11 | gmail | send client invoices from Gmail | logic/15 |
+| 12 | fastsave | Sheets backup in the background after Save for team | logic/07 |
+| 13 | bilreq | required fields on client invoices | logic/11 |
+| 14 | bnav | Bills and invoices header strip | logic/09 |
+| 15 | proj2 | Project setup flow and results panel | logic/02 |
+| 16 | invarch | Client invoices Drive backup | logic/15 |
+| 17 | bud2 | Job budget setup cards fold | logic/03 |
+| 18 | wbill | client invoice walk-through fixes | logic/11 |
+| 19 | bkspeed | faster Sheets backup | logic/07 |
+| 20 | wbud | build options switch / stop building | logic/03 |
+| 21 | wmoney | one definition per money label | logic/09 |
+| 22 | wnav | move between pages freely, one unsaved popup | logic/06 |
+| 23 | wui | small UI fixes (colour mode, toasts, New project name) | logic/08 |
+| 24 | gtab | Job budget grouped table, per-filter folds | logic/03 (3.11) |
+| 25 | pick | app-styled dropdowns, phone picker fix | logic/08 |
+| 26 | invsave | client invoice autosave, Resend / Send reminder / Mark as sent | logic/15 |
+| 27 | irep | invoice reply check, Daily inbox check, settings popup | logic/15 |
+| 28 | enq | Sales view, enquiries | logic/14 |
+| 29 | inboxglue | enquiry rows on the Home Daily inbox check | logic/14 |
+| 30 | dirtyfix | one unsaved-changes list | logic/06 (6.8) |
+| 31 | enqsave | enquiry autosave, Enquiries backup sheet, full Typeform import | logic/14 |
+| 32 | tfix | repair of badly read Typeform enquiries | logic/14 |
+| 33 | morning | daily morning check | logic/14 (14.7) |
+| 34 | assign | Assigned to, Sales team | logic/14 |
+| 35 | aimail | AI email writer | logic/14 |
+| 36 | paybadge | payment badges | logic/08 |
+| 37 | bsearch | Job budget search | logic/03 (3.12) |
+| 38 | paynow | Paid receipt, Paid in full | logic/03 (3.13) |
+
+## Host capabilities and connectors
+| Capability | Used for | Claude artifact | Standalone / AWS |
+|---|---|---|---|
+| `artifact` | Save for team, scoped saves (item types, client invoices, enquiries) | yes | `platform.js` → `PUT /api/store` |
+| `downloads` | PDFs, CSV, Export | yes | `platform.js` |
+| `mcp` → Google Sheets | budget backups, company sheet, Client invoices backup, Enquiries backup, To check reads | connector | `/api/mcp` proxy with write guard |
+| `mcp` → Google Drive | folders, finding / making backup sheets, invoice PDFs | connector | `/api/mcp` proxy; the current guard (`api/src/guard.mjs`) allows folders only directly in the backup folder and no PDF files, so the "Invoice PDFs" part of the Client invoices backup is refused there (known gap) |
+| `mcp` → Gmail | client invoice send, Resend / reminder, reply checks (read only), enquiry emails, Draft a reply | connector | not offered: the app says Gmail is not connected |
+| `mcp` → Zapier | Typeform form list and responses (`inspect_zapier_actions`, `execute_zapier_read_action`) | connector | not offered |
+| `sample` | Find "Ask", AI email writer (quick model tier); asks for consent on first use | yes | not offered: Ask is hidden, the email writer falls back to templates |
+
+Email is never sent automatically: every send needs a person to press Send. The Google write rules of AGENTS.md apply:
+the only sheets written are the calculator's own backup sheets (per budget, company, Client invoices backup, Enquiries
+backup), each found or made in its own folder under the backup folder.
+
 ## System diagram (AWS)
 ```mermaid
 flowchart LR

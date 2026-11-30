@@ -17,3 +17,9 @@ the one-page project view and the simpler Budget page are later phases.
   one-click "mark fully paid lines finished" / "mark all lines with invoices finished". The formula itself is unchanged.
 
 Tests: `tests/home_test.py` (35 checks).
+
+* **Daily inbox check** (bottom of Home): client invoice replies (Need a reply, Disputed, Paid per client, Promised
+  payment, No reply in N days), enquiry rows (wrote back / follow-up due), Check now and Check settings (popup in place).
+  The morning check result line ("Morning check done ...") shows here too. See [15.5](15-client-invoice-email.md#155-daily-inbox-check-on-home-and-the-settings-popup)
+  and [14.7](14-sales-enquiries.md#147-morning-check-morning).
+* Add a vendor invoice remembers the last payment method per vendor (see 03.13).

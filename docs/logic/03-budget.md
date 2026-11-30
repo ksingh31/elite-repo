@@ -158,3 +158,60 @@ On screen "design" reads **build option** (rename at build time; code names keep
   upgrade chip and panel as the budget. Option totals, compare and Home count upgrades set to Yes (`lineTot`).
   Building copies them (new ids); switching keeps the option's upgrades and adds ones carried from the budget, without
   doubles (same name and amount). "See what changed" lists upgrade changes on option lines.
+
+## 3.11 Job budget grouped table (`gtab`, Nov 2026)
+Display only: the table from `renderBudget()` is kept (every `data-b`, `data-done`, `data-act`, `data-id`, `tr.bitem`,
+`tr.cat`, `tr.tot`, `td.c-*` stays) and decorated after each render, so handlers, saving, filters, compare and the To
+check flag work unchanged. No figure is worked out differently: each one is the cell's own text or the same sums
+`renderBudget` uses (`amt`, `act`, `paid()`, `lineTot()`, `upYes()`).
+* **Columns**: Item · Plan · Invoices · Done · Payments · Status · Actions, top-aligned, with a header band and 3 px
+  separators between categories. The Item column wraps the name (label over the item select), the note shows under the
+  name ("+ note" opens the note input), the Done tick sits before the name, and a status chip is drawn from data
+  attributes. Rows become cards when the columns would not fit at their minimum (Item 170 px, money columns sized for
+  7-digit figures); under 1000 px the rows are a little tighter.
+* **Category rows** use the page fold style (chevron, title, muted summary with done counts) and show the category
+  totals on the name line.
+* **Upgrade beside the input**: "+ Upgrade" sits on the same line as the budget input with the Line total right-aligned
+  in the Plan panel. Tried in order, the same for every line: button beside the input; compact button (icon over a short
+  label, still 44 px); (rows only) Line total drops under the button; else the older layout (button on its own line).
+  Only positions are measured.
+* **Budget figure shown once**: category and total rows show the total (budget + upgrades set to Yes) with
+  "Budget $X" under it. When the two are the same only the total shows; when they differ the sub-line reads
+  "Budget $X · +$Y upgrades" and the row's own Upgrades cell is hidden (it would say the same again).
+* **Filters** All lines / Over budget / Still owed / Not finished (`bflt`, unchanged rules; subtotals and Total always
+  cover every line).
+* **Fold state per filter**: "All lines" keeps the existing state (`bopen` + the saved Open all / Close all choice).
+  Each other filter keeps its own state while switching filters (`gtFO[bflt] = {all, cats}`; starts open so a filter
+  shows its matching lines; Open all / Close all and category clicks change only that filter). Before, any filter forced
+  every category open and hid Open all / Close all.
+  The per-filter state lives in memory for the open page only.
+* Tests (build workspace): `gtab_test.py`.
+
+## 3.12 Budget search (`bsearch`)
+A search box in the Items toolbar beside the filters. Filters the grouped table live, **inside** the selected filter.
+* Matches (case-insensitive, extra spaces ignored): category name (then all its lines show), item name, line note,
+  budget amount, upgrades (name, note, requested by, amount), invoices (vendor, invoice no., note, date, amount) and
+  payments (reference / cheque no., method, note, date, amount, payee = the vendor of the paid invoice). A number like
+  "245" or "245.10" finds those amounts.
+* Matches are highlighted and a "Matches:" hint says what was found. Esc, the × button or "Clear search" clears it;
+  "/" jumps to the box; focus and caret stay while typing.
+* Categories with matches are shown open while searching, in a fold state of its own: `gtCatOpen` / `gtCatSet` and
+  `bopen` are not touched, so the saved open / closed state (All lines and each filter) comes back when the search is
+  cleared.
+* Display only: category and total rows keep their real totals; no data or saving changes.
+* Tests (build workspace): `bsearch_test.py`.
+
+## 3.13 Paid receipt and Paid in full (`paynow`)
+A receipt paid on the spot (hardware store, card at the counter) is entered in one step.
+* Invoices & payments window: **+ Paid receipt** next to + Add invoice, and a **Paid now** box in the New invoice form.
+  Ticked, "Add invoice and payment" adds the invoice (same shape as `addInv`) and a payment linked to it (same shape as
+  `addPay`, `inv` = the invoice id, same amount) with one `persist()`, so it is one change: Discard and the window's
+  Discard undo both together.
+* **Paid in full** on an unpaid invoice card asks first (amount, method, date), then adds the payment for what is left.
+* The last method used per vendor is kept on this device only (`localStorage ec-paynow`) and prefills the method. A
+  vendor last paid on the spot gets Paid now ticked, with a note saying why. Home "Add a vendor invoice" uses the same
+  memory for "Paid already?" and "Paid by".
+* Change list: the two lines become one ("Line: added <vendor> invoice #123 $245.10, paid by Visa"; a payment that pays
+  off an invoice reads "... marked paid in full ($245.10, Visa)").
+* No new data fields; amounts and sums are unchanged. Payment badges in this window: [08-ui.md](08-ui.md#payment-badges).
+* Tests (build workspace): `paynow_test.py`.

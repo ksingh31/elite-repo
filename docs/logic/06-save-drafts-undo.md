@@ -74,3 +74,16 @@ until Save for team.
 ## 6.7 Checkbox rule
 Global handler: only the checkbox box itself toggles; clicking label text does nothing (applies to all current and future
 checkboxes). Boxes are enlarged for touch instead of making labels clickable.
+
+## 6.8 One list for "Unsaved changes" (`dirtyfix`)
+The header chip, the yellow bar and the "Your unsaved changes" popup all go by the same list (`curDiff()`).
+1. `diffStores` gets a last pass that writes a plain line for every saved change the other parts do not describe
+   (client invoice details, invoice numbering, Google Drive / Sheets links, spent amounts, ...). If the two copies still
+   differ and nothing was written, one "Other saved details changed" line is added, so nothing real is hidden.
+   Null, empty and missing values count as the same.
+2. When that list is empty (and no restore point is shown) the device copy is the team copy: the dirty flag and the kept
+   draft are cleared and the chip says "All changes saved".
+3. With no changes the popup shows only the message and Close.
+Device-only state (open project, open budget) is not a change for the team. Client invoices and enquiries save on their
+own (see [15.1](15-client-invoice-email.md#151-autosave), [14.6](14-sales-enquiries.md#146-saving-and-the-enquiries-backup-sheet-enqsave))
+and are kept by Discard. Tests (build workspace): `dirty_test.py`.

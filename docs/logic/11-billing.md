@@ -75,3 +75,7 @@ when there are unsaved changes.
 
 Known gaps: "Undo my changes" does not remove a customer added during that edit; no logo; history has no user
 name. Tests: `tests/billing_test.py` in the build workspace (237 checks).
+
+Newer: autosave, Drive backup, Gmail send, Resend / Send reminder / Mark as sent and the invoice reply check are in
+[15-client-invoice-email.md](15-client-invoice-email.md). Payments on client invoices use the payment badges
+([08-ui.md](08-ui.md#payment-badges)).

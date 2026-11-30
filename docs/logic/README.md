@@ -16,3 +16,10 @@ Precise enough to re-implement the app. Read with [../data-model.md](../data-mod
 | 9 | [09-payables.md](09-payables.md) | Payables: who we owe across projects, record / split payments, apply lump payments, CSV, company payments (`coPays`) |
 | 10 | [10-vendors.md](10-vendors.md) | Vendors: directory built from invoices, vendor card, details, clean-up groups, merge / rename, hooks |
 | 11 | [11-billing.md](11-billing.md) | Billing: customer invoices, never-repeating numbers, issue, PDF, send / resend / reminder / receipt, payments, void and fix a mistake |
+| 12 | [12-home.md](12-home.md) | Home page, gross profit, quick Add invoice, Daily inbox check card |
+| 13 | [13-find-and-history.md](13-find-and-history.md) | Find panel, in-app Back / Forward |
+| 14 | [14-sales-enquiries.md](14-sales-enquiries.md) | Sales view: Typeform import via Zapier, statuses, follow-ups, Gmail send, Assigned to, AI email writer, Enquiries backup sheet, morning check |
+| 15 | [15-client-invoice-email.md](15-client-invoice-email.md) | Client invoices: autosave, Drive backup, Gmail send, Resend / Send reminder / Mark as sent, invoice reply check, inbox check settings |
+
+Also: Job budget grouped table, search and paid receipt in 03 (3.11 to 3.13); dropdowns and payment badges in 08;
+the single unsaved-changes list in 06 (6.8).

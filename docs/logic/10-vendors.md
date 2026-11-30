@@ -57,3 +57,5 @@ Tests: `tests/vendors_test.py` in the build workspace (259 checks).
 **Not a real vendor? cards** list the invoices behind each note (line · date · budget, amount; top 4) with a link to the vendor card for all of them, and order the choices: Type the real vendor name… / Mark as placeholder / It is a real vendor.
 
 Each invoice row in a **Not a real vendor?** card has **Set vendor…** (inline box with vendor suggestions; Enter saves, Esc cancels; changes only that invoice's `vendor`, stays on the page) and **Open in budget**.
+
+Payment badges (Invoice / Payment / Not linked, status pill) on the vendor card: see [08-ui.md](08-ui.md#payment-badges).

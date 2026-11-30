@@ -66,3 +66,5 @@ An update copied from the team's invoice sheet is handed over as guarded ops (`s
 and applied to the latest version as unsaved changes; an op whose target is missing or changed is skipped. Applied ids are
 kept in `store.patched`. A combined sheet row (many invoices in one row) becomes one invoice with `combined:true` and the
 known invoice numbers in its note.
+
+Payment badges (Invoice / Payment / Not linked, status pill) on the vendor invoice rows: see [08-ui.md](08-ui.md#payment-badges).

@@ -13,6 +13,9 @@ in places that are never committed:
 | Google credentials | service account key JSON (or OAuth refresh token JSON) | SSM Parameter Store SecureString (`/elite-calc/<env>/google-credentials`, parameter `GoogleCredentialsParam`), uploaded by `deploy.sh` from `GOOGLE_CREDENTIALS_FILE`; local dev: env `GOOGLE_CREDENTIALS_FILE` |
 | Team store | real projects, budgets, invoices | S3 data bucket (AWS) / the artifact page (Claude) / Google `Backup data` restore points |
 | Artifact slug | the live Claude artifact | team notes only |
+| Typeform form, inbox mailbox, Sales team and AI writer names | picked or typed in the app (Sales settings, Inbox check settings) | inside the team store (`salesSettings.formId`, `billing.settings.replyCheck.mailbox`, `salesSettings.team`, `salesSettings.ai`), never in code |
+| Client invoices / Enquiries backup ids | the app's own sheets in "Client invoices" and "Sales" folders under the backup folder | inside the team store (`billing.settings.drive`, `salesSettings.backup`) |
+| Scheduled daily report task | optional task that reads the saved page and sends a summary | team notes only (prompt, recipients, ids) |
 
 `config/private.example.json` shows the format. `.gitignore` excludes `config/private.json`, `*.key.json`, `data/`,
 `backups/`, `google-credentials*.json`.

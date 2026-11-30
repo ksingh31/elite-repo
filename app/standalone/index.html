@@ -3810,6 +3810,20 @@ mark.bs-hl{background:light-dark(#fde68a,#6b5310);color:light-dark(#3b2f00,#fff7
 #qmodal #qmok{white-space:normal}
 #qmodal .pw-qf.fields>.f>span:first-child{align-self:start;text-align:left}
 .pw-qf .f>span.in{display:block}
+/* ==== MODULE: sync ==== */
+/* sync: the "Someone else saved changes" note (above the unsaved-changes bar) */
+.sync-ban{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 24px;background:var(--tealbg);color:var(--ink);border-bottom:1px solid var(--teal);font-size:14px;line-height:1.4}
+.sync-ban[hidden]{display:none}
+.sync-ban.sync-warn{border-left:5px solid var(--teal)}
+.sync-ban .sync-t{flex:1 1 320px;min-width:0}
+.sync-ban .sync-b{display:flex;flex-wrap:wrap;gap:8px}
+.sync-ban button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--teal);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.sync-ban button.sync-p{background:var(--teal);border-color:var(--teal);color:var(--card)}
+.sync-ban button:focus-visible,.sync-ban summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.sync-ban .sync-d{flex:1 1 100%;min-width:0}
+.sync-ban summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.sync-ban ul{margin:4px 0 2px;padding-left:20px;overflow-wrap:anywhere}
+@media(max-width:640px){.sync-ban{padding:10px 12px;font-size:13px}.sync-ban .sync-t{flex-basis:100%}.sync-ban .sync-b{flex:1 1 100%}.sync-ban .sync-b button{flex:1 1 auto}}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -3845,6 +3859,7 @@ mark.bs-hl{background:light-dark(#fde68a,#6b5310);color:light-dark(#3b2f00,#fff7
   </nav>
 </header>
 <div id="busy" class="busy" hidden role="alertdialog" aria-modal="true" aria-live="assertive"><div class="busybox"><span class="spin" aria-hidden="true"></span><div><b id="busyt">Saving for the team…</b><small id="busys">Please wait. Don’t close or refresh this page.</small></div></div></div>
+<div id="sync-ban" class="sync-ban" hidden role="status"></div>
 <div id="nbar" class="nbar" hidden role="region" aria-label="Unsaved changes"></div>
 <div id="tcpbar" class="tcpbar tcv" hidden role="region" aria-label="Unsaved answers"></div>
 <main>
@@ -12633,6 +12648,218 @@ function pwDiff(A,B,list){const ia=new Map(),pa=new Map(),ba=new Map((A.budgets|
 // the change list may already have been worked out and kept before this pass existed
 try{_dc={k:null,v:null};}catch(_){}
 try{window.__pw={mem:pwMem,get:pwGet,set:pwSet,state:()=>PW,money:x=>m(x),paid:(it,iv)=>invPaid(it,iv)};}catch(_){}
+/* ==================== MODULE: sync ==================== */
+/* sync: several people and several tabs at once.
+   1. The unsaved draft is also kept as a list of changes against the team save it started from
+      (localStorage '<key>:draft', key per artifact = per page origin). The app's own draft (ec-calc5) is unchanged.
+   2. When the page loads a newer team save than the draft was based on (someone else saved, or our save lost a
+      conflict and the host reloaded to the winner), only this user's changes are put back on top of the new team copy:
+      fields we did not touch take their new value, fields we changed keep ours. A field changed by both keeps ours and
+      is listed in the banner. Nothing is published: the user presses Save for team (or the next autosave runs on the
+      next edit). The note "Someone else saved changes..." says what happened.
+   3. Our own save (any tab in this browser) that reloads the page is not "someone else": what was typed during the
+      save is put back quietly.
+   4. Tabs of the same browser stay in step (BroadcastChannel, storage event fallback): each change in one tab is sent
+      as the small list of fields it changed and applied in the others (no re-send, so no ping-pong). A team save in
+      one tab moves the other tabs onto it. A tab that is hidden or being typed in redraws when it is shown / left.
+   5. Publishes from every part of the app (Save for team, item types, client invoice and enquiry autosaves) go
+      through one wrapper: one at a time across tabs (Web Locks when available), remembered as "ours".
+   Calculations, saving rules and Google Sheets code are not changed. */
+const SY_K=(()=>{let h=5381;const s=String(location.origin||'');for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return 'ec-sync:'+h.toString(36);})();
+const SY_TAB=Math.random().toString(36).slice(2,10);
+const SY_ROOTSKIP=new Set(['savedAt','cur','curBudget']);
+const syIsObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const syClone=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));
+function syCanon(x){if(Array.isArray(x))return '['+x.map(syCanon).join(',')+']';
+  if(syIsObj(x))return '{'+Object.keys(x).filter(k=>x[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+syCanon(x[k])).join(',')+'}';
+  return x===undefined?'null':JSON.stringify(x);}
+const syEq=(a,b)=>a===b||syCanon(a)===syCanon(b);
+/* ---------- diff: base -> mine as a list of changes ---------- */
+// arrays of things with an id (or a catalog category, or plain unique values) are compared item by item
+function syKeyOf(e){if(typeof e==='string'||typeof e==='number')return 'p:'+JSON.stringify(e);
+  if(syIsObj(e)){if(typeof e.id==='string'||typeof e.id==='number')return 'i:'+e.id;if(typeof e.cat==='string'&&!('id' in e))return 'c:'+e.cat;}return null;}
+function syKeys(arr){const ks=[],seen=new Set();let kind=null;
+  for(const e of arr){const k=syKeyOf(e);if(k==null||seen.has(k))return null;if(kind&&k[0]!==kind)return null;kind=k[0];seen.add(k);ks.push(k);}return {ks,kind};}
+function syDiff(a,b,p,ops,root){if(a===b)return ops;
+  if(syIsObj(a)&&syIsObj(b)){
+    for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if(root&&SY_ROOTSKIP.has(k))continue;
+      const ha=a[k]!==undefined,hb=b[k]!==undefined;if(!ha&&!hb)continue;
+      if(!hb)ops.push({t:'set',p:[...p,k],o:a[k],d:1});else if(!ha)ops.push({t:'set',p:[...p,k],v:b[k]});else syDiff(a[k],b[k],[...p,k],ops,false);}
+    return ops;}
+  if(Array.isArray(a)&&Array.isArray(b)){const A=syKeys(a),B=syKeys(b);
+    if(A&&B&&(A.kind===B.kind||!a.length||!b.length)){const am=new Map(A.ks.map((k,i)=>[k,a[i]])),bs=new Set(B.ks);let prev=null;
+      B.ks.forEach((k,i)=>{if(!am.has(k))ops.push({t:'add',p,k,v:b[i],a:prev});else if(b[i]&&typeof b[i]==='object')syDiff(am.get(k),b[i],[...p,{k}],ops,false);prev=k;});
+      A.ks.forEach((k,i)=>{if(!bs.has(k))ops.push({t:'del',p,k,o:a[i]});});
+      const ca=A.ks.filter(k=>bs.has(k)),cb=B.ks.filter(k=>am.has(k));if(ca.join('\u0001')!==cb.join('\u0001'))ops.push({t:'ord',p,o:ca,v:cb});
+      return ops;}}
+  if(!syEq(a,b))ops.push({t:'set',p,o:a,v:b});return ops;}
+/* ---------- apply a list of changes ---------- */
+function syStep(c,s){if(c==null)return undefined;if(typeof s==='string')return syIsObj(c)?c[s]:undefined;
+  return Array.isArray(c)?c.find(e=>syKeyOf(e)===s.k):undefined;}
+function syNav(root,p){let c=root;for(const s of p){c=syStep(c,s);if(c===undefined)return undefined;}return c;}
+function syInsert(arr,el,after){const k=after==null?-1:arr.findIndex(e=>syKeyOf(e)===after);
+  if(after!=null&&k<0)arr.push(el);else arr.splice(k+1,0,el);}
+// the container a change goes into; if someone else removed it, put back our copy of it (from mine) and list that
+function syParent(T,pp,res,mine){let c=T;
+  for(let i=0;i<pp.length;i++){const s=pp[i];let n=syStep(c,s);
+    if(n===undefined||n===null||typeof n!=='object'){const src=mine?syNav(mine,pp.slice(0,i+1)):undefined;
+      if(src===undefined||src===null||typeof src!=='object'||c==null||typeof c!=='object'){res.lost.push(pp.slice(0,i+1));return null;}
+      const cp=syClone(src);
+      if(typeof s==='string'){if(!syIsObj(c)){res.lost.push(pp.slice(0,i+1));return null;}c[s]=cp;}
+      else{if(!Array.isArray(c)){res.lost.push(pp.slice(0,i+1));return null;}
+        const sib=syNav(mine,pp.slice(0,i));let after=null;if(Array.isArray(sib)){const ks=sib.map(syKeyOf),j=ks.indexOf(s.k);for(let q=j-1;q>=0;q--){if(c.some(e=>syKeyOf(e)===ks[q])){after=ks[q];break;}}if(after==null&&j>0)after=undefined;}
+        if(after===undefined)c.push(cp);else syInsert(c,cp,after);}
+      res.conf.push({p:pp.slice(0,i+1),back:1});n=cp;}
+    c=n;}
+  return c;}
+// mode 'merge': three-way (base in each change vs theirs = T); mode 'force': write as is (a newer change from another tab)
+function syApply(T,ops,mode,mine){const res={conf:[],lost:[],n:0},merge=mode==='merge';
+  for(const op of ops){try{
+    if(op.t==='set'){const pp=op.p.slice(0,-1),last=op.p[op.p.length-1];const par=syParent(T,pp,res,merge?mine:null);if(!par)continue;
+      const cur=syStep(par,last),want=op.d?undefined:op.v;
+      if(merge&&!syEq(cur,op.o)){if(syEq(cur,want))continue;res.conf.push({p:op.p});}
+      if(typeof last==='string'){if(op.d)delete par[last];else par[last]=syClone(op.v);}
+      else if(Array.isArray(par)){const j=par.findIndex(e=>syKeyOf(e)===last.k);if(op.d){if(j>=0)par.splice(j,1);}else if(j>=0)par[j]=syClone(op.v);else par.push(syClone(op.v));}
+      res.n++;}
+    else if(op.t==='add'){const arr=syParent(T,op.p,res,merge?mine:null);if(!Array.isArray(arr))continue;
+      const j=arr.findIndex(e=>syKeyOf(e)===op.k);
+      if(j>=0){if(syEq(arr[j],op.v))continue;if(merge)res.conf.push({p:[...op.p,{k:op.k}]});arr[j]=syClone(op.v);}
+      else syInsert(arr,syClone(op.v),op.a);res.n++;}
+    else if(op.t==='del'){const arr=syNav(T,op.p);if(!Array.isArray(arr))continue;const j=arr.findIndex(e=>syKeyOf(e)===op.k);if(j<0)continue;
+      if(merge&&!syEq(arr[j],op.o))res.conf.push({p:[...op.p,{k:op.k}],del:1,name:syName(arr[j])});arr.splice(j,1);res.n++;}
+    else if(op.t==='ord'){const arr=syNav(T,op.p);if(!Array.isArray(arr))continue;const ks=arr.map(syKeyOf),vs=new Set(op.v);
+      const want=op.v.filter(k=>ks.includes(k)),now=ks.filter(k=>vs.has(k));if(want.join('\u0001')===now.join('\u0001'))continue;
+      if(merge){const os=new Set(op.o),nowO=ks.filter(k=>os.has(k)).join('\u0001'),wasO=op.o.filter(k=>ks.includes(k)).join('\u0001');if(nowO!==wasO)res.conf.push({p:op.p,ord:1});}
+      const slots=[],by=new Map();ks.forEach((k,i)=>{if(vs.has(k)){slots.push(i);by.set(k,arr[i]);}});const els=want.map(k=>by.get(k));slots.forEach((s,i)=>{arr[s]=els[i];});res.n++;}
+  }catch(e){console.error(e);res.lost.push(op.p);}}
+  return res;}
+/* ---------- plain words for a changed place ---------- */
+const SY_FLD={amt:'amount',act:'spent',note:'note',notes:'notes',name:'name',label:'label',date:'date',cat:'category',items:'lines',invs:'invoices',pays:'payments',lines:'lines',emails:'emails'};
+function syName(e){if(e==null)return '';if(typeof e!=='object')return String(e);return String(e.name||e.label||e.no||e.job||e.title||e.cust||e.cat||e.email||e.id||'');}
+function syLabel(p,ref){const names=[];let c=ref,field='';
+  p.forEach((s,i)=>{const n=syStep(c,s);if(typeof s==='string'){if(i===p.length-1)field=s;}else{const nm=n!==undefined?syName(n):s.k.slice(2);if(nm)names.push(nm);}c=n;});
+  const f=field?(SY_FLD[field]||(typeof words==='function'?words(field):field)):'';
+  return (names.join(' › ')||'Settings')+(f?': '+f:'');}
+/* ---------- the kept list of changes ---------- */
+const SY={base:{p:null,o:null},tab:{j:null,o:null,base:null},pend:null,busy:0,need:false,ban:null,ch:null,sent:0,got:0,lastSend:0,recJ:null,recP:null};
+function syRead(k,ss){try{const v=JSON.parse((ss?sessionStorage:localStorage).getItem(SY_K+k)||'null');return v;}catch(_){return null;}}
+// writes only what changed: fewer localStorage writes, so the browser commits the other parts' small notes promptly
+const SY_LAST={};
+function syWrite(k,v,ss){try{const s=ss?sessionStorage:localStorage,id=(ss?'s':'l')+k,j=v==null?null:JSON.stringify(v);
+  if(SY_LAST[id]===j&&(j===null?s.getItem(SY_K+k)===null:true))return;SY_LAST[id]=j;if(j===null)s.removeItem(SY_K+k);else s.setItem(SY_K+k,j);}catch(_){}}
+// the list of changes is kept in localStorage (all tabs) and mirrored in sessionStorage (this tab), because a
+// localStorage write made just before the host reloads the page can be lost; the newer of the two wins
+function syRecGet(){const a=syRead(':draft'),b=syRead(':draft',true);if(!a)return b;if(!b)return a;return (+b.at||0)>(+a.at||0)?b:a;}
+function syRecPut(v){syWrite(':draft',v);syWrite(':draft',v,true);}
+function syBase(){if(SY.base.p!==PRISTINE){let o=null;try{o=migrate(JSON.parse(PRISTINE));}catch(_){}SY.base={p:PRISTINE,o};}return SY.base.o;}
+function syRecord(force){const j=JSON.stringify(store);if(!force&&j===SY.recJ&&PRISTINE===SY.recP)return;SY.recJ=j;SY.recP=PRISTINE;
+  const B=syBase();if(!B)return;
+  if(restoreMark){syRecPut({v:1,base:B.savedAt||'',r:1,ops:[],at:Date.now()});return;}
+  const ops=syDiff(B,store,[],[],true),old=syRecGet();
+  let pend=null;if(SY.pend)pend={base:SY.pend.base,ops:syDiff(SY.pend.P,store,[],[],true)};
+  else if(old&&old.pend&&old.pend.base!==(B.savedAt||''))pend=old.pend;// another tab is saving: keep its note
+  if(old&&old.v===1&&!old.r&&old.base===(B.savedAt||'')&&JSON.stringify(old.ops)===JSON.stringify(ops)&&JSON.stringify(old.pend||null)===JSON.stringify(pend))return;
+  syRecPut({v:1,base:B.savedAt||'',ops,pend,at:Date.now()});}
+function syPubs(){const a=syRead(':pubs'),b=syRead(':pubs',true);return [...new Set([...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])])];}
+function syPubAdd(s){const a=syPubs().filter(x=>x!==s);a.push(s);syWrite(':pubs',a.slice(-30));syWrite(':pubs',a.slice(-30),true);}
+const sySame=(A,B)=>{try{return JSON.stringify({...A,savedAt:0,cur:0,curBudget:0})===JSON.stringify({...B,savedAt:0,cur:0,curBudget:0})||syDiff(A,B,[],[],true).length===0;}catch(_){return false;}};
+// the app's own device draft, written without starting an autosave (nothing is published on load or from another tab)
+function syKeepDraft(){try{if(!dirty){localStorage.removeItem('ec-calc5');return;}let base=store.savedAt;
+  try{const d=JSON.parse(localStorage.getItem('ec-calc5')||'null');if(d&&d.base)base=d.base;}catch(_){}
+  localStorage.setItem('ec-calc5',JSON.stringify({base,data:{...store,savedAt:base},at:draftAt||new Date().toISOString(),restore:restoreMark}));}catch(_){}}
+/* ---------- the banner ---------- */
+function syBanEl(){let el=document.getElementById('sync-ban');if(el)return el;const nb=document.getElementById('nbar');if(!nb)return null;
+  el=document.createElement('div');el.id='sync-ban';el.className='sync-ban';el.hidden=true;el.setAttribute('role','status');nb.parentNode.insertBefore(el,nb);return el;}
+function syBan(kind,conf){SY.ban=kind?{kind,conf:conf||[]}:null;syPaint();}
+function syPaint(){const el=syBanEl();if(!el)return;const b=SY.ban;if(!b){el.hidden=true;el.innerHTML='';return;}
+  const x='<button type="button" class="sync-x" data-act="sync-x" aria-label="Close this note">Close</button>';
+  if(b.kind==='info'){el.className='sync-ban';el.innerHTML='<span class="sync-t"><b>Someone else saved changes.</b> You now see their latest version.</span>'+x;el.hidden=false;return;}
+  const C=b.conf,n=C.length;
+  const list=n?'<details class="sync-d"><summary>'+n+' place'+(n===1?' was':'s were')+' changed by both of you. We kept yours.</summary><ul>'+C.slice(0,12).map(c=>'<li>'+esc(c.t)+'</li>').join('')+(n>12?'<li>…and '+(n-12)+' more</li>':'')+'</ul></details>':'';
+  el.className='sync-ban'+(n?' sync-warn':'');
+  el.innerHTML='<span class="sync-t"><b>Someone else saved changes.</b> We loaded their changes and kept yours. Press Save for team to save yours.</span>'+
+    '<span class="sync-b"><button type="button" class="sync-p" data-act="save">Save for team</button><button type="button" data-act="ch-open">See what changed</button>'+x+'</span>'+list;
+  el.hidden=false;}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act="sync-x"]');if(!t)return;syBan(null);});
+/* ---------- on load: put this user's changes back on top of a newer team save ---------- */
+function syBoot(){const cur=store.savedAt||'',rec=syRecGet(),pubs=syPubs(),ours=!!cur&&pubs.includes(cur);
+  const seen=syRead(':seen',true);let shown=false;SY.boot={cur,rec:rec?{base:rec.base,n:(rec.ops||[]).length,pend:rec.pend&&rec.pend.base,r:!!rec.r}:null,draftLoaded,ours,seen};
+  try{if(rec&&rec.v===1&&!draftLoaded&&!rec.r&&(rec.base!==cur||(rec.ops||[]).length)){
+      // same team copy but the device draft is gone (lost in the reload after our own save): put it back quietly
+      const sameBase=rec.base===cur,viaPend=!sameBase&&rec.pend&&rec.pend.base===cur,ops=sameBase?rec.ops:viaPend?rec.pend.ops:rec.ops,quiet=sameBase||viaPend||ours;
+      let st=null;try{st=JSON.parse(localStorage.getItem('ec-calc5-stale')||'null');}catch(_){}
+      if(Array.isArray(ops)&&ops.length){const mine=st&&st.data?st.data:null,M=syClone(store),res=syApply(M,ops,'merge',mine);
+        let MM=M;try{MM=migrate(M);}catch(_){}
+        SY.boot.applied=res.n;SY.boot.conf=res.conf.length;SY.boot.same=sySame(MM,store);
+        if(!sySame(MM,store)&&!(sameBase&&typeof dfSame==='function'&&dfSame(store,MM))){MM.savedAt=cur;store=MM;dirty=true;draftLoaded=false;draftAt=new Date().toISOString();syKeepDraft();
+          if(st)syWrite(':prev',{at:st.at||null,data:st.data});try{localStorage.removeItem('ec-calc5-stale');}catch(_){}
+          if(!quiet){const conf=[],seenL=new Set();res.conf.forEach(c=>{const t=c.del?(c.name?c.name+': you deleted it, it had been changed':syLabel(c.p,store)+': you deleted it'):c.back?syLabel(c.p,store)+': put back (someone else had removed it)':c.ord?syLabel(c.p,store)+': order':syLabel(c.p,store);if(!seenL.has(t)){seenL.add(t);conf.push({t});}});
+            res.lost.forEach(p=>{const t=syLabel(p,mine||store)+': could not be put back';if(!seenL.has(t)){seenL.add(t);conf.push({t});}});
+            syBan('merged',conf);shown=true;}
+          else if(sameBase||viaPend){SY.toast=true;}}
+        else if(st&&st.data){syWrite(':prev',{at:st.at||null,data:st.data});try{localStorage.removeItem('ec-calc5-stale');}catch(_){}}}}}
+  catch(e){console.error(e);}
+  if(!shown&&seen&&cur&&seen!==cur&&!ours)syBan('info');
+  syWrite(':seen',cur,true);
+  SY.tab={j:JSON.stringify(store),o:syClone(store),base:store.savedAt};syRecord(true);}
+try{syBoot();}catch(e){console.error(e);}
+// changes the device copy had lost (put back from this tab's own list): say so, like the other parts do
+if(SY.toast)try{status('Your unsaved changes were put back from this device. They are not saved for the team yet.','ok');}catch(_){}
+/* ---------- this tab changed something: keep the list, tell the other tabs ---------- */
+const sySend=(()=>{let ch=null;try{if(typeof BroadcastChannel==='function'){ch=new BroadcastChannel(SY_K);ch.onmessage=e=>syGot(e.data);}}catch(_){ch=null;}
+  if(!ch)addEventListener('storage',e=>{if(e.key===SY_K+':msg'&&e.newValue){try{syGot(JSON.parse(e.newValue));}catch(_){}}});
+  return m=>{m.from=SY_TAB;SY.sent++;SY.lastSend=Date.now();if(ch){try{ch.postMessage(m);}catch(_){}}else{try{localStorage.setItem(SY_K+':msg',JSON.stringify({...m,n:Math.random()}));}catch(_){}}};})();
+function syChanged(){if(SY.busy)return;const j=JSON.stringify(store);
+  if(j!==SY.tab.j){
+    if(SY.tab.o&&SY.tab.base===store.savedAt){const ops=syDiff(SY.tab.o,store,[],[],true);
+      if(ops.length)sySend({t:'ops',base:store.savedAt||'',ops,dirty:!!dirty,at:draftAt||null,rm:restoreMark||null});
+      else if(SY.tab.dirty!==!!dirty)sySend({t:'ops',base:store.savedAt||'',ops:[],dirty:!!dirty,at:draftAt||null,rm:restoreMark||null});}
+    SY.tab={j,o:JSON.parse(j),base:store.savedAt,dirty:!!dirty};}
+  else if(SY.tab.dirty!==!!dirty){SY.tab.dirty=!!dirty;sySend({t:'ops',base:store.savedAt||'',ops:[],dirty:!!dirty,at:draftAt||null,rm:restoreMark||null});}
+  syRecord();
+  if(SY.ban&&SY.ban.kind==='merged'&&!dirty)syBan(null);
+  syWrite(':seen',store.savedAt||'',true);}
+{const syMD0=markDirty;markDirty=function(){const r=syMD0.apply(this,arguments);try{syChanged();}catch(e){console.error(e);}return r;};}
+/* ---------- another tab changed something ---------- */
+function syGot(m){if(!m||m.from===SY_TAB)return;SY.got++;
+  try{if(m.t==='ops'){if((m.base||'')!==(store.savedAt||''))return;
+      SY.busy++;try{const r=syApply(store,m.ops||[],'force',null);if(r.lost.length)console.warn('sync: changes from another tab could not all be applied',r.lost.length);
+        restoreMark=m.rm||null;draftAt=m.at||draftAt;dirty=!!m.dirty;draftLoaded=false;syKeepDraft();}
+      finally{SY.busy--;}
+      SY.tab={j:JSON.stringify(store),o:syClone(store),base:store.savedAt,dirty:!!dirty};syRecord();syRedraw();return;}
+    if(m.t==='saved'){if(!m.json||m.savedAt===(store.savedAt||''))return;let P;try{P=migrate(JSON.parse(m.json));}catch(_){return;}
+      SY.busy++;try{const B=syBase(),mineOps=B?syDiff(B,store,[],[],true):[],M=syClone(P);if(mineOps.length)syApply(M,mineOps,'merge',store);
+        // move this tab onto the new team copy in place (open editors keep their objects)
+        syApply(store,syDiff(store,M,[],[],true),'force',null);store.savedAt=m.savedAt;PRISTINE=m.json;try{_dc={k:null,v:null};}catch(_){}
+        dirty=!sySame(store,P);if(!dirty)restoreMark=null;draftLoaded=false;}
+      finally{SY.busy--;}
+      SY.tab={j:JSON.stringify(store),o:syClone(store),base:store.savedAt,dirty:!!dirty};syRecord(true);syWrite(':seen',store.savedAt||'',true);
+      if(SY.ban&&SY.ban.kind==='merged'&&!dirty)SY.ban=null;syRedraw();return;}}
+  catch(e){console.error(e);}}
+// redraw now, or when the tab is shown again / the field being typed in is left (typing is never interrupted)
+function syTyping(){const a=document.activeElement;return !!(a&&a.matches&&a.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,select,[contenteditable="true"]'));}
+function syRedraw(){if(document.hidden||syTyping()){SY.need=true;try{markDirty();}catch(_){}return;}SY.need=false;
+  SY.busy++;try{rerender();}catch(e){console.error(e);}
+  try{if(typeof enqIsSales==='function'&&enqIsSales()&&typeof enqDraw==='function')enqDraw();}catch(e){console.error(e);}
+  finally{SY.busy--;}syPaint();}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SY.need)syRedraw();});
+document.addEventListener('focusout',()=>{if(SY.need)setTimeout(()=>{if(SY.need&&!syTyping())syRedraw();},0);});
+/* ---------- every publish goes through here ---------- */
+function syWrapArt(){if(!artifact||artifact.__sy||typeof artifact.publish!=='function')return;const a0=artifact;
+  const pub=async function(html){const args=arguments;let P=null,json=null;
+    try{const mm=String(html).match(/<script id="store" type="application\/json">([\s\S]*?)<\/script>/);if(mm){json=mm[1];P=JSON.parse(json);}}catch(_){P=null;}
+    const sAt=P&&P.savedAt||null;
+    if(sAt){syPubAdd(sAt);try{SY.pend={base:sAt,P:migrate(syClone(P))};syRecord(true);}catch(e){console.error(e);}}
+    const go=()=>a0.publish.apply(a0,args);
+    try{const r=(navigator.locks&&navigator.locks.request)?await navigator.locks.request(SY_K+':pub',go):await go();
+      SY.pend=null;if(sAt&&json)sySend({t:'saved',savedAt:sAt,json});
+      if(SY.ban)SY.ban=null;setTimeout(()=>{try{syRecord(true);syPaint();}catch(_){}},0);return r;}
+    catch(err){SY.pend=null;try{syRecord(true);}catch(_){}throw err;}};
+  artifact=new Proxy(a0,{get(t,k){if(k==='publish')return pub;if(k==='__sy')return true;const v=t[k];return typeof v==='function'?v.bind(t):v;}});}
+{let n=0;const t=setInterval(()=>{if(artifact){syWrapArt();clearInterval(t);}else if(++n>600)clearInterval(t);},100);}
+try{window.__sync={key:SY_K,tab:SY_TAB,diff:(a,b)=>syDiff(a,b,[],[],true),apply:(T,o,m,mine)=>syApply(T,o,m||'merge',mine),rec:()=>syRecGet(),
+  boot:()=>SY.boot,ban:()=>SY.ban&&JSON.parse(JSON.stringify(SY.ban)),stats:()=>({sent:SY.sent,got:SY.got,need:SY.need}),pristine:()=>PRISTINE,wrapped:()=>!!(artifact&&artifact.__sy),
+  edit:f=>{f(store);persist();},discard:()=>discard()};}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}

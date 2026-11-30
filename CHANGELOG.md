@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-11-29 - Docs: recent features
+* **Job budget grouped table** (logic/03.11): Item, Plan, Invoices, Done, Payments, Status, Actions; category rows in the
+  fold style with totals on the name line; + Upgrade beside the budget input; the budget figure shown once
+  ("Budget $X · +$Y upgrades" only when upgrades differ); each filter (All lines / Over budget / Still owed / Not
+  finished) keeps its own open / closed categories.
+* **Budget search** (03.12): matches categories, items, notes, upgrades, invoices, payments and amounts inside the chosen
+  filter, with a "Matches:" hint; the saved fold state comes back when the search is cleared.
+* **Paid receipt and Paid in full** (03.13): invoice and payment in one step, one change-list line, method remembered
+  per vendor on the device.
+* **Payment badges** (08) in the Invoices and payments window, Bills to pay, Trades and suppliers and Client invoices.
+* **Dropdowns** (08): app-styled list everywhere; on phones a tap opens only the app's list, not the native picker too.
+* **Client invoices** (logic/15): autosave for the team, Drive backup (sheet + PDFs), Send now from Gmail, Resend / Send
+  reminder in the same thread, Mark as sent; invoice reply check (read only, never sends), Daily inbox check on Home and
+  the Inbox check settings popup.
+* **Sales view** (logic/14): enquiries from Typeform through Zapier (form picked in settings, no id in code), full
+  import, Enquiries backup sheet (Enquiries, Emails sent, Replies, Status history, Read me), statuses and follow-ups,
+  Gmail send (never automatic), Assigned to and Sales team, AI email writer (`sample`, `{company}` / `{rep}`), morning
+  check after 8 AM Edmonton, optional scheduled daily report task.
+* **Unsaved changes** (06.8): the chip, the yellow bar and the popup use one list; an empty list clears the dirty flag.
+* Data model: additive `enquiries[]`, `salesSettings` (team, ai, morning, backup, ...), `emailTemplates.sales`,
+  invoice `replies` / `replyState`, `billing.replyRuns`, `billing.settings.replyCheck` / `drive`, `project.client`.
+  No schema change (the schema allows these keys).
+* architecture.md: module build order and host capabilities (Sheets, Drive, Gmail, Zapier, `sample`); rebuild runbook
+  updated.
+
 ## 2026-11-26 — Light/Dark switch, light by default
 * Header **Light / Dark** switch; the app opens in **light** by default and no longer follows the OS
   `prefers-color-scheme`. The choice is saved per device in `localStorage['ec-theme']` (not in the team store or backups)

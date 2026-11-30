@@ -15,7 +15,10 @@ store differ).
    python3 tools/store_tool.py inject /tmp/live.html real-store.json /tmp/live.html
    ```
 4. Claude artifact: create a new HTML artifact with `/tmp/live.html` (it uses `window.claude` artifact/downloads/mcp;
-   connect Google Sheets + Google Drive connectors; share with the team). Re-create the daily task
+   connect the Google Sheets, Google Drive and Gmail connectors, and Zapier with a Typeform action for the Sales view;
+   allow the `sample` capability for Find "Ask" and the AI email writer; share with the team). In the app: pick the
+   Typeform form in Sales settings, type the mailbox in Inbox check settings, the Sales team names and the AI email
+   writer names (none of these live in code). Re-create the daily task
    ([daily-backup-task.md](daily-backup-task.md)) with the new artifact slug.
    **Or** AWS: `STORE_FILE=real-store.json IDS_FILE=config/private.json ... make deploy ENV=prod` (see README).
 
@@ -30,7 +33,8 @@ Use when the HTML itself must be rewritten (another stack, or the file is corrup
 specification; the tests are the acceptance criteria.
 
 ### Inputs for the agents
-* Spec: `docs/data-model.md` + `schemas/store.schema.json`, `docs/logic/01…08`, `docs/architecture.md`.
+* Spec: `docs/data-model.md` + `schemas/store.schema.json`, `docs/logic/01…15`, `docs/architecture.md` (module list and
+  build order, host capabilities).
 * Visual reference: `app/artifact/index.html` (open in a browser with `samples/store.sample.json`), `mockups/`,
   `docs/logic/08-ui.md`.
 * Acceptance: `tests/` (Playwright, mock of `window.claude` in `tests/mock_init.js`), `api/test/`.
@@ -51,7 +55,14 @@ specification; the tests are the acceptance criteria.
 8. **To check** (05): `tc_test`, `lay_test`.
 9. **Unsaved changes model**: diff list, notice bar, guards, Save for team (06). Tests: `save_test`, `modal_test`.
 10. **QA sweep**: `audit.py`, every page at 375/390/768/1300 light+dark (08 rules).
-11. Standalone adapter + AWS: `app/platform/platform.js`, `app/build/build_standalone.mjs`, `api/`, `infra/aws/`
+11. **Later modules, in build order** ([architecture.md](architecture.md#modules-and-build-order)): each module is pasted
+    at `/*MODULES*/` and wraps earlier functions, so keep the order. Job budget grouped table, search and paid receipt
+    (03.11 to 03.13; `gtab_test`, `bsearch_test`, `paynow_test`), dropdowns and payment badges (08; `pick_test`,
+    `paybadge_test`), unsaved-changes list (06.8; `dirty_test`), client invoice autosave, Drive backup, Gmail and reply
+    check (15; `invsave_test`, `invarch_test`, `gmail_test`, `irep_test`, `irset_test`), Sales view (14; `enq_test`,
+    `enqsave_test`, `tfix_test`, `assign_test`, `aimail_test`, `morning_test`). These tests live in the build workspace;
+    mock the Gmail, Zapier and `sample` capabilities with made-up data only.
+12. Standalone adapter + AWS: `app/platform/platform.js`, `app/build/build_standalone.mjs`, `api/`, `infra/aws/`
     (already generic: re-use as is). Test: `standalone_smoke`.
 
 ### Prompt template for a worker
