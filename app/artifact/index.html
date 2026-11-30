@@ -3922,6 +3922,12 @@ li.bm-cap{display:list-item}
  .bm-testrow .enq-btn{flex:1 1 100%}
 }
 @media print{.bm-bar,.bm-cbw{display:none!important}.enq-nm.bm-has{padding-left:0}}
+/* ==== MODULE: cifix ==== */
+/* cifix: the "new upgrade row" flash animated a light-dark() colour. Chromium (Chrome for Testing 153, as used by CI)
+   crashes the page when that animation starts (clicking "+ Add upgrade"). Same look, plain colours per theme. */
+@keyframes upflash{from{background:#fff3cd}to{background:transparent}}
+@keyframes cifix-upflash-dk{from{background:#3a3214}to{background:transparent}}
+:root[data-theme=dark] .newrow{animation-name:cifix-upflash-dk}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
