@@ -3759,6 +3759,57 @@ select.enq-in{padding:0 8px}
 .pb-key ul{list-style:none;margin:0;padding:4px 12px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 18px}
 .pb-key li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--ink);line-height:1.35}
 .pb-key li .pb-bd{min-width:112px;justify-content:flex-start}
+/* ==== MODULE: bsearch ==== */
+/* bsearch: search box in the Job budget items toolbar */
+#v-budget .bflt .bs-box{position:relative;display:flex;align-items:center;flex:1 1 260px;max-width:380px;min-width:0}
+#v-budget .bs-lab{position:absolute;left:12px;top:0;bottom:0;display:flex;align-items:center;color:var(--mute);pointer-events:none}
+#v-budget .bs-box input{width:100%;min-width:0;min-height:44px;box-sizing:border-box;padding:0 44px 0 40px;border:1px solid var(--line);border-radius:8px;
+  background:var(--card);color:var(--ink);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+#v-budget .bs-box input::placeholder{color:var(--mute);opacity:1}
+#v-budget .bs-box input::-webkit-search-cancel-button,#v-budget .bs-box input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+#v-budget .bs-box input:focus-visible{outline:3px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+#v-budget .bs-x{position:absolute;right:0;top:0;width:44px;height:44px;min-height:44px;display:flex;align-items:center;justify-content:center;
+  border:0;background:transparent;color:var(--mute);cursor:pointer;border-radius:8px;padding:0}
+#v-budget .bs-x[hidden]{display:none}
+#v-budget .bs-x:hover{color:var(--ink)}
+#v-budget .bs-x:focus-visible{outline:3px solid var(--teal);outline-offset:-3px}
+@media (max-width:640px){#v-budget .bflt .bs-box{flex-basis:100%;max-width:none}}
+#v-budget .bs-count{margin:-4px 0 10px;color:var(--mute);font-size:14px}
+#v-budget .bs-count b{color:var(--ink)}
+#v-budget .bs-none{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;background:var(--alt)}
+#v-budget .bs-none p{margin:0;color:var(--ink);overflow-wrap:anywhere;min-width:0}
+mark.bs-hl{background:light-dark(#fde68a,#6b5310);color:light-dark(#3b2f00,#fff7d6);border-radius:3px;padding:0 1px}
+#gt-t .bs-why{display:block;margin:4px 0 0;font-size:13px;line-height:1.35;color:var(--mute);text-align:left;overflow-wrap:anywhere;font-weight:500}
+#gt-t button.bs-why{width:100%;min-height:44px;padding:4px 8px;border:1px dashed var(--line);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer;font:inherit;font-size:13px}
+#gt-t button.bs-why:hover{background:var(--alt)}
+#gt-t button.bs-why:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+/* ==== MODULE: paynow ==== */
+/* paynow: Paid receipt (invoice + payment in one step), Paid in full */
+#pbody .pbtns{flex-wrap:wrap}
+#pbody .pbtns .btn{min-height:44px}
+.pw-blk{margin:12px 0 2px;padding-top:10px;border-top:1px dashed light-dark(rgba(13,122,117,.35),#245650)}
+.pw-row{display:flex;align-items:center;min-height:44px}
+/* only the box is clickable; 24 px box inside a 44 px tap area (same drawing as the other checkboxes) */
+#pbody .pw-chk{pointer-events:none!important;cursor:default!important;display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--ink);font-size:14px;line-height:1.35}
+#pbody .pw-chk input[type=checkbox]{appearance:none;-webkit-appearance:none;width:44px;height:44px;margin:0 0 0 -10px;border:0;border-radius:6px;background:var(--cbu) center/24px 24px no-repeat;cursor:pointer;flex:none;pointer-events:auto!important}
+#pbody .pw-chk input[type=checkbox]:checked{background-image:var(--cbc)}
+#pbody .pw-chk input[type=checkbox]:focus-visible{outline:2px solid var(--teal);outline-offset:-7px}
+#pbody .pw-chk small{display:block;color:var(--mute);font-size:12.5px;font-weight:500}
+.pw-why{margin:2px 0 6px;font-size:13px;color:var(--ink);background:light-dark(#fff7e6,#2a2210);border:1px solid light-dark(#eab676,#80571e);border-radius:8px;padding:6px 10px}
+.pw-why[hidden],.pw-pf[hidden]{display:none!important}
+.pw-pf{margin-top:6px}
+#pbody .pb-btn.pw-full{color:var(--pb-pay-fg,var(--teal));border-color:var(--pb-pay-bd,var(--teal));background:var(--pb-pay-bg,var(--tealbg))}
+#pbody .pb-ic.pw-new{box-shadow:0 0 0 3px var(--pb-payline,var(--teal));transition:box-shadow .4s}
+/* Paid in full question */
+.pw-q p{margin:0 0 10px}
+.pw-q .pw-amt{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pw-qf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pw-qf .f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pw-qf .f>span:first-child{font-size:13px;color:var(--mute);font-weight:600}
+.pw-qf select,.pw-qf input{min-height:44px;width:100%;box-sizing:border-box}
+#qmodal #qmok{white-space:normal}
+#qmodal .pw-qf.fields>.f>span:first-child{align-self:start;text-align:left}
+.pw-qf .f>span.in{display:block}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -4913,9 +4964,9 @@ function renderBudget(){const CHG=(typeof curDiff==='function'&&dirty)?curDiff()
   const cmpIt=cmp?Object.fromEntries(v.items.map(i=>[i.id,cmp.items.find(x=>x.id===i.id)||cmp.items.find(x=>x.cat===i.cat&&x.name===i.name)]).filter(e=>e[1])):{},cmpMap=Object.fromEntries(Object.entries(cmpIt).map(([k,x])=>[k,lineTot(x)]));
   const catList=[...v.cats,...[...new Set(v.items.map(i=>i.cat))].filter(c=>!v.cats.includes(c))];
   const cols=1+(cmp?2:0)+1+(su?(cmp?1:2):0)+(bshowAct?4:0)+1+(ed?1:0);
-  const BF={over:i=>(+i.act||0)>lineTot(i)+0.005,owed:i=>(+i.act||0)-paid(i)>0.005,open:i=>!i.done};if(!BF[bflt])bflt='';
-  const rows=catList.map((c,ci)=>{const its=v.items.filter(i=>i.cat===c),sub=its.reduce((t,i)=>t+lineTot(i),0),subC=cmp?its.reduce((t,i)=>t+(cmpMap[i.id]||0),0):0,subA=its.reduce((t,i)=>t+(+i.act||0),0),subP=its.reduce((t,i)=>t+paid(i),0),shown=bflt?its.filter(BF[bflt]):its,open=gtCatOpen(c),subB=its.reduce((t,i)=>t+(+i.amt||0),0),subU=its.reduce((t,i)=>t+upYes(i),0),subN=its.reduce((t,i)=>t+upsOf(i).length,0);
-    if(bflt&&!shown.length)return '';
+  const BF={over:i=>(+i.act||0)>lineTot(i)+0.005,owed:i=>(+i.act||0)-paid(i)>0.005,open:i=>!i.done};if(!BF[bflt])bflt='';bsReset();
+  const rows=catList.map((c,ci)=>{const its=v.items.filter(i=>i.cat===c),sub=its.reduce((t,i)=>t+lineTot(i),0),subC=cmp?its.reduce((t,i)=>t+(cmpMap[i.id]||0),0):0,subA=its.reduce((t,i)=>t+(+i.act||0),0),subP=its.reduce((t,i)=>t+paid(i),0),shown=bsShown(c,bflt?its.filter(BF[bflt]):its),open=bsOpen(c),subB=its.reduce((t,i)=>t+(+i.amt||0),0),subU=its.reduce((t,i)=>t+upYes(i),0),subN=its.reduce((t,i)=>t+upsOf(i).length,0);
+    if((bflt||bsOn())&&!shown.length)return '';
     return `<tr class="cat"><td class="c-name"><button class="catbtn" data-act="b-toggle" data-cat="${esc(c)}" aria-expanded="${open}">${open?'▾':'▸'} ${esc(c)} <span class="lbl">${its.length} items</span></button></td>${cmp?`<td class="c-cmp" data-l="${esc(cmp.label)}">${m(subC)}</td>`:''}${su?upCatCells(subB,subU,subN,sub,cmp):`<td class="c-amt" data-l="Budget">${m(sub)}${subU?`<small class="upcap">incl. +${m0(subU)} upgrades</small>`:''}</td>`}${cmp?`<td class="c-chg ${cl(sub-subC)}" data-l="Change">${sg(sub-subC)}</td>`:''}${bshowAct?`<td class="c-act" data-l="Invoiced">${m(subA)}</td><td class="c-done"></td><td class="c-ou ${subA?cl(subA-sub):''}" data-l="Invoiced vs budget">${subA?ou(subA-sub,sub):'—'}</td><td class="paycell c-paid" data-l="Paid">${m(subP)}<small>${due(subA,subP)}</small></td>`:''}<td class="lbl c-note">${T?(sub/T*100).toFixed(1)+'% of budget':''}</td>${ed?'<td class="c-x"></td>':''}</tr>`+
     (open?shown.map(i=>{const a=lineTot(i),ac=+i.act||0,inC=cmp&&(i.id in cmpMap),c0=cmpMap[i.id]||0,uo=su&&bupOpen.has(i.id);
       return `<tr class="bitem${CHG.has(i.id)?' chg':''}${i.done?' isdone':''}${uo?' upopen':''}" data-iid="${esc(i.id)}"><td class="c-name">${nameCell(i,c)}<span class="tcchipw" data-id="${esc(i.id)}">${tcChip(i)}</span>${CHG.has(i.id)?'<span class="tag chgtag">Edited</span>':''}${cmp&&!inC?'<span class="tag">New in '+esc(v.label)+'</span>':''}</td>${cmp?`<td class="c-cmp" data-l="${esc(cmp.label)}">${inC?m(c0):'—'}</td>`:''}${upItemCells(i,v,ed,su,inp,cmp)}${cmp?`<td class="c-chg ${inC?cl(a-c0):''}" data-l="Change">${inC?sg(a-c0):'new'}${inC?upCmpCap(cmpIt[i.id],i):''}</td>`:''}${bshowAct?`<td class="num c-act" data-l="Invoiced">${(i.invs&&i.invs.length)?`<button class="actbtn" data-act="b-pay" data-id="${esc(i.id)}" aria-label="Open invoices and payments for ${esc(i.name)}" title="Open invoices and payments for ${esc(i.name)}">${m(ac)}<small>${i.invs.length} invoice${i.invs.length>1?'s':''}</small></button>`:`<button class="actbtn" data-act="b-payinv" data-id="${esc(i.id)}" aria-label="${esc(i.name)}: invoiced ${m(ac)}. ${ed?'Add an invoice':'No invoices'}">${m(ac)}<small>${ed?'Add invoice':'No invoices'}</small></button>`}</td><td class="c-done" data-l="Finished">${ed?`<input type="checkbox" class="donebox" data-done="${esc(i.id)}"${i.done?' checked':''} aria-label="Finished: ${esc(i.name||'this line')}" title="Finished: Projected uses this line's invoiced amount"><small class="donehint">Projected uses invoiced</small>`:(i.done?'<span class="donetag">✓ Finished</span>':'<span class="lbl" aria-label="Not finished">—</span>')}</td><td class="c-ou ${ac?cl(ac-a):''}" data-l="Invoiced vs budget">${ac?ou(ac-a,a):'—'}</td><td class="paycell c-paid" data-l="Paid"><button class="paybtn" data-act="b-pay" data-id="${esc(i.id)}" aria-label="Open invoices and payments for ${esc(i.name)}" title="Open invoices and payments for ${esc(i.name)}">${m(paid(i))}<small>${(i.pays||[]).length?(i.pays.length+' payment'+(i.pays.length>1?'s':'')+'<span class="psep"> · </span>'):''}${ac||paid(i)?due(ac,paid(i)):(ed?'Add payment':'No payments')}</small></button></td>`:''}<td class="c-note" data-l="Notes" style="white-space:normal">${inp('item:'+i.id+':note',i.note||'')}</td>${ed?`<td class="c-x"><span class="lacts"><button class="x lmv" data-act="b-moveline" data-id="${esc(i.id)}" aria-label="Move ${esc(i.name)} to another category or item type" title="Move line…"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="x" data-act="b-delitem" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">×</button></span></td>`:''}</tr>${uo?`<tr class="uprow" data-iid="${esc(i.id)}"><td colspan="${cols}">${upPanel(i,v,ed)}</td></tr>`:''}`;}).join('')+
@@ -4949,7 +5000,7 @@ function renderBudget(){const CHG=(typeof curDiff==='function'&&dirty)?curDiff()
     <div class="calc"><span>Basement: ${bs.toLocaleString('en-CA')} sq ft × $${rt}</span><b>${m(bc)}</b></div>
     <div class="calc"><span>Above grade: (total − basement) ÷ ${ab.toLocaleString('en-CA')} sq ft</span><b>${ab?m((T-bc)/ab)+' / sq ft':'Enter sq ft'}</b></div>
     <div class="calc"><span>All floors: total ÷ ${(ab+bs).toLocaleString('en-CA')} sq ft</span><b>${ab+bs?m(T/(ab+bs))+' / sq ft':'Enter sq ft'}</b></div></div>
-  ${upSummary(v)}<div class="card"><h2>Items</h2>${`<div class="bflt" role="group" aria-label="Show lines">${!(bshowAct&&TA>0)?'':[['','All lines',v.items.length],['over','Over budget',v.items.filter(BF.over).length],['owed','Still owed',v.items.filter(BF.owed).length],['open','Not finished',v.items.filter(BF.open).length]].map(([k,l,n])=>`<button type="button" class="ghost" data-act="b-flt" data-f="${k}" aria-pressed="${bflt===k}">${l} <b>${n}</b></button>`).join('')}${bflt&&!rows?'':`<button type="button" class="ghost bcall" data-act="b-catall">${catList.filter(c=>!bflt||v.items.some(i=>i.cat===c&&BF[bflt](i))).every(c=>gtCatOpen(c))?'Close all categories':'Open all categories'}</button>`}</div>`}${bflt&&!rows?'<p class="note">No lines match this filter.</p>':''}<div class="scroll"><table class="btable${cmp?' cmp':''}${su?' ups':''}${bshowAct?' act':''}"><thead><tr><th>Item</th>${cmp?`<th>${esc(cmp.label)}${su?' total':''}</th>`:''}<th>${cmp?(su?'Budget ('+esc(v.label)+')':esc(v.label)):'Budget'}</th>${su?(cmp?'<th>Line total</th>':'<th class="uph">Upgrades</th><th>Line total</th>'):''}${cmp?'<th>Change</th>':''}${bshowAct?'<th>Invoiced</th><th class="doneh">Finished<button type="button" class="info" data-act="b-info" title="Tick when the work on a line is finished: the Projected final cost then uses that line\'s invoiced amount instead of its budget." aria-label="What Finished means">ⓘ</button></th><th>Invoiced vs budget</th><th>Paid</th>':''}<th class="noteh" style="text-align:left">Notes</th>${ed?'<th class="xh"></th>':''}</tr></thead>
+  ${upSummary(v)}<div class="card"><h2>Items</h2>${`<div class="bflt" role="group" aria-label="Show lines">${bsBox()}${!(bshowAct&&TA>0)?'':[['','All lines',v.items.length],['over','Over budget',v.items.filter(BF.over).length],['owed','Still owed',v.items.filter(BF.owed).length],['open','Not finished',v.items.filter(BF.open).length]].map(([k,l,n])=>`<button type="button" class="ghost" data-act="b-flt" data-f="${k}" aria-pressed="${bflt===k}">${l} <b>${n}</b></button>`).join('')}${(bflt||bsOn())&&!rows?'':`<button type="button" class="ghost bcall" data-act="b-catall">${catList.filter(c=>!bflt||v.items.some(i=>i.cat===c&&BF[bflt](i))).filter(bsHas).every(c=>bsOpen(c))?'Close all categories':'Open all categories'}</button>`}</div>`}${bsAfter(rows)}${bflt&&!rows&&!bsOn()?'<p class="note">No lines match this filter.</p>':''}<div class="scroll"><table class="btable${cmp?' cmp':''}${su?' ups':''}${bshowAct?' act':''}"><thead><tr><th>Item</th>${cmp?`<th>${esc(cmp.label)}${su?' total':''}</th>`:''}<th>${cmp?(su?'Budget ('+esc(v.label)+')':esc(v.label)):'Budget'}</th>${su?(cmp?'<th>Line total</th>':'<th class="uph">Upgrades</th><th>Line total</th>'):''}${cmp?'<th>Change</th>':''}${bshowAct?'<th>Invoiced</th><th class="doneh">Finished<button type="button" class="info" data-act="b-info" title="Tick when the work on a line is finished: the Projected final cost then uses that line\'s invoiced amount instead of its budget." aria-label="What Finished means">ⓘ</button></th><th>Invoiced vs budget</th><th>Paid</th>':''}<th class="noteh" style="text-align:left">Notes</th>${ed?'<th class="xh"></th>':''}</tr></thead>
     <tbody>${rows}<tr class="tot"><td class="c-name">Total build cost</td>${cmp?`<td class="c-cmp" data-l="${esc(cmp.label)}">${m(TC)}</td>`:''}${su?upCatCells(TB,TU,v.items.reduce((t,i)=>t+upsOf(i).length,0),T,cmp):`<td class="c-amt" data-l="Budget">${m(T)}${TU?`<small class="upcap">incl. +${m0(TU)} upgrades</small>`:''}</td>`}${cmp?`<td class="c-chg" data-l="Change">${sg(T-TC)}</td>`:''}${bshowAct?`<td class="c-act" data-l="Invoiced">${m(TA)}</td><td class="c-done"></td><td class="c-ou" data-l="Invoiced vs budget">${TA?ou(TA-T,T):'—'}</td><td class="paycell c-paid" data-l="Paid">${m(TP)}<small>${due(TA,TP)}</small></td>`:''}<td class="c-note"></td>${ed?'<td class="c-x"></td>':''}</tr></tbody></table></div>
     ${ed?`<div class="ctrl" style="margin-top:12px"><label class="f" style="min-width:240px"><span>New category</span><span class="in"><input id="bnewcat" list="bcatlist" placeholder="e.g. Upgrades"></span><datalist id="bcatlist">${store.catalog.filter(x=>!catList.includes(x.cat)).map(x=>`<option value="${esc(x.cat)}">`).join('')}</datalist></label><button class="add" data-act="b-addcat">+ Add category</button></div>`:''}</div>`;}
 /* Upgrades (Pattern A: inline rows under the budget line) */
@@ -5343,9 +5394,9 @@ function budgetAct(a,b){const bud=curBud();
     confirmBox('Delete budget "'+bud.name+'"?','This removes the budget and '+(bud.versions.length===1?'its only version':'all '+bud.versions.length+' of its versions')+'. No project is deleted.'+(used.length?' '+used.map(p=>p.name).join(', ')+(used.length>1?' use':' uses')+' it now and will switch to a typed build cost at its current total.':'')+' You can still discard this until you click Save for team.','Delete budget',()=>{
       used.forEach(p=>{const r=resolveBudget(p);if(r&&!r.missing)p.build=Math.round(r.total*100)/100;p.budget.use=false;});store.budgets=store.budgets.filter(x=>x!==bud);store.curBudget=store.budgets[0]?store.budgets[0].id:null;bview=null;bcmp=undefined;persist();renderBudget();refresh();buildForm();status('Budget deleted. Save for team to make it permanent, or discard.');});return;}
   if(a==='b-view'){bview=b.dataset.v;bcmp=undefined;renderBudget();return;}
-  if(a==='b-catall'){const cl=[...document.querySelectorAll('#v-budget [data-act="b-toggle"]')],allOpen=cl.length&&cl.every(x=>x.getAttribute('aria-expanded')==='true');if(bflt)gtFoldAll(!allOpen);else{bcatAll=allOpen?'closed':'open';bopen={};try{localStorage.setItem('ec-cats',bcatAll);}catch(_){}}renderBudget();const f=document.querySelector('[data-act="b-catall"]');if(f)f.focus();return;}
+  if(a==='b-catall'){const cl=[...document.querySelectorAll('#v-budget [data-act="b-toggle"]')],allOpen=cl.length&&cl.every(x=>x.getAttribute('aria-expanded')==='true');if(bsOn())bsFoldAll(!allOpen);else if(bflt)gtFoldAll(!allOpen);else{bcatAll=allOpen?'closed':'open';bopen={};try{localStorage.setItem('ec-cats',bcatAll);}catch(_){}}renderBudget();const f=document.querySelector('[data-act="b-catall"]');if(f)f.focus();return;}
   if(a==='b-flt'){bflt=b.dataset.f||'';renderBudget();const f=document.querySelector('[data-act="b-flt"][data-f="'+bflt+'"]');if(f)f.focus();return;}
-  if(a==='b-toggle'){const c=b.dataset.cat;gtCatSet(c,!gtCatOpen(c));renderBudget();const f=[...document.querySelectorAll('[data-act="b-toggle"]')].find(x=>x.dataset.cat===c);if(f)f.focus();return;}
+  if(a==='b-toggle'){const c=b.dataset.cat;if(bsOn())bsToggle(c);else gtCatSet(c,!gtCatOpen(c));renderBudget();const f=[...document.querySelectorAll('[data-act="b-toggle"]')].find(x=>x.dataset.cat===c);if(f)f.focus();return;}
   if(a==='b-newver'){$('#vm-label').value='v'+(vs.length+1);$('#vm-date').value=today();$('#vm-note').value='';$('#vm-from').innerHTML=vs.slice().reverse().map(x=>`<option value="${esc(x.id)}">${esc(x.label)} · ${esc(x.date)} · ${m0(vTotal(x))}</option>`).join('');$('#vmodal').hidden=false;$('#vm-label').focus();return;}
   if(a==='b-vcancel'){requestClose('vmodal');return;}
   if(a==='b-vcreate'){const from=vs.find(x=>x.id===$('#vm-from').value)||latest,nv=structuredClone(from);nv.id=uid();nv.label=$('#vm-label').value.trim()||('v'+(vs.length+1));nv.date=$('#vm-date').value||today();nv.note=$('#vm-note').value.trim();vs.push(nv);bview=nv.id;bcmp=from.id;$('#vmodal').hidden=true;persist();renderBudget();refresh();buildForm();status(nv.label+' created from '+from.label+'. Projects on "latest" now use it.');return;}
@@ -12336,6 +12387,252 @@ function pbBilList(){const V=$('#v-billing');if(!V||typeof bilIv!=='function')re
     const n=iv.payments.length,tag=iv.void?pbBd('vd',pbPl(n,'payment')+' · void'):pbBd('pay',pbPl(n,'payment'));
     const td=r.matches('tr')?r.children[6]:r.querySelector('.bil-r3 > span');if(td)td.insertAdjacentHTML('beforeend',' '+tag);});}
 if(typeof renderBilling==='function'){const pbRB=renderBilling;renderBilling=function(){const r=pbRB.apply(this,arguments);try{pbBilList();}catch(e){console.error(e);}return r;};}
+/* ==================== MODULE: bsearch ==================== */
+/* bsearch: search box in the Job budget items toolbar (beside All lines / Over budget / Still owed / Not finished).
+   Filters the grouped table (gtab) live, inside the selected filter. Matches (case-insensitive, extra spaces ignored):
+   category name (then all its lines show), item name, line note, budget amount, upgrades (name, note, requested by,
+   amount), invoices (vendor, invoice no., note, date, amount) and payments (reference / cheque no., method, note,
+   date, amount, payee = the vendor of the paid invoice). A number like "245" or "245.10" finds those amounts.
+   Categories with matches are shown open while searching, in a fold state of its own (gtCatOpen / gtCatSet and
+   bopen are not touched, so the saved open / closed state comes back when the search is cleared).
+   Display only: no figure, data or saving changes. Category and total rows keep their real totals. */
+const BS={raw:'',q:'',fold:{},all:null,bid:null,n:0,m:0,hit:new Set(),why:new Map(),vis:new Set()};
+const bsNorm=s=>String(s==null?'':s).toLowerCase().replace(/\s+/g,' ').trim();
+function bsOn(){return !!BS.q;}
+function bsNum(){const s=BS.q.replace(/[$,\s]/g,'');return /^-?\d+(\.\d{0,2})?$/.test(s)&&/\d/.test(s)?s.replace(/^-/,''):null;}
+function bsTxt(s){const t=bsNorm(s);if(!t)return false;if(t.includes(BS.q))return true;const a=BS.q.replace(/^#\s*/,'');return a!==BS.q&&!!a&&t.includes(a);}
+function bsAmt(x){const n=bsNum();if(n==null||x===''||x==null||isNaN(+x))return false;const a=Math.abs(+x).toFixed(2);
+  return a===n||a.startsWith(n+'.')||(n.includes('.')&&a.startsWith(n));}
+function bsReset(){BS.n=0;BS.m=0;BS.hit=new Set();BS.why=new Map();BS.vis=new Set();}
+// why a line matches when the match is not on screen (invoices, payments, upgrades, the budget figure)
+function bsLine(i){if(!BS.q)return true;const vis=bsTxt(i.name)||bsTxt(i.note),R=[];
+  if(bsAmt(i.amt))R.push({t:'Budget '+m(+i.amt||0),k:'amt'});
+  upsOf(i).forEach(u=>{const ex=[bsTxt(u.note)&&u.note,bsTxt(u.by)&&'requested by '+u.by].filter(Boolean);
+    if(bsTxt(u.name)||ex.length||bsAmt(u.amt))R.push({t:'upgrade '+(u.name||'(no name)')+', '+m(+u.amt||0)+(ex.length?' · '+ex.join(' · '):''),k:'up'});});
+  const IV=i.invs||[];
+  IV.forEach(v=>{const ex=[bsTxt(v.note)&&v.note,bsTxt(v.date)&&v.date].filter(Boolean);
+    if(bsTxt(v.vendor)||bsTxt(v.no)||ex.length||bsAmt(v.amt))R.push({t:(v.vendor||'')+(v.vendor?' ':'')+'invoice'+(v.no?' #'+v.no:'')+', '+m(+v.amt||0)+(ex.length?' · '+ex.join(' · '):''),k:'pay'});});
+  (i.pays||[]).forEach(p=>{const iv=p.inv?IV.find(x=>x.id===p.inv):null,who=p.vendor||(iv&&iv.vendor)||'',mt=p.method&&p.method!=='Not recorded'?p.method:'';
+    const ex=[bsTxt(p.note)&&p.note,bsTxt(p.date)&&p.date].filter(Boolean);
+    if(bsTxt(p.ref)||bsTxt(mt)||bsTxt(who)||ex.length||bsAmt(p.amt))
+      R.push({t:'payment '+m(+p.amt||0)+(mt?' by '+mt:'')+(p.ref?' '+p.ref:'')+(who?' to '+who:'')+(ex.length?' · '+ex.join(' · '):''),k:'pay'});});
+  if(R.length)BS.why.set(i.id,R);if(vis)BS.vis.add(i.id);return vis||R.length>0;}
+// called by renderBudget (bsearch.edits.py) for each category with the lines the filter shows
+function bsShown(c,list){if(!BS.q){BS.n+=list.length;BS.m+=list.length;return list;}
+  const ch=bsTxt(c),res=list.filter(i=>bsLine(i)||ch);BS.n+=res.length;BS.m+=list.length;if(res.length)BS.hit.add(c);return res;}
+function bsHas(c){return !BS.q||BS.hit.has(c);}
+function bsOpen(c){if(!BS.q)return gtCatOpen(c);return c in BS.fold?BS.fold[c]:BS.all!==false;}
+function bsToggle(c){BS.fold[c]=!bsOpen(c);}
+function bsFoldAll(o){BS.all=o;BS.fold={};}
+function bsSet(raw){const q=bsNorm(raw);BS.raw=String(raw||'');if(!q){BS.fold={};BS.all=null;}BS.q=q;}
+const BS_ICON='<svg class="bs-ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+function bsBox(){return `<div class="bs-box" role="search"><label class="bs-lab" for="bs-q">${BS_ICON}<span class="gt-sr">Search lines</span></label><input type="search" id="bs-q" value="${esc(BS.raw)}" placeholder="Search item, vendor, invoice, amount" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-describedby="bs-hint" aria-keyshortcuts="/"><button type="button" class="bs-x" data-act="bs-clear" aria-label="Clear search"${BS.q?'':' hidden'}><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><span id="bs-hint" class="gt-sr">Finds category, item, note, upgrade, invoice vendor or number, payment reference or amount. Press slash to jump here, Escape to clear.</span></div>`;}
+const BS_FL={over:'Over budget',owed:'Still owed',open:'Not finished'};
+function bsAfter(rows){if(!BS.q)return '';const fl=BS_FL[bflt]?' in '+BS_FL[bflt]:'',q=esc(BS.raw.trim());
+  if(!rows)return `<div class="bs-none" role="note"><p>No lines match “${q}”${fl}.</p><button type="button" class="ghost" data-act="bs-clear">Clear search</button></div>`;
+  return `<p class="bs-count">Showing <b>${BS.n}</b> of ${BS.m} line${BS.m===1?'':'s'}${fl}</p>`;}
+// highlight: the query as typed (spaces flexible); a number also matches with thousands commas ("1245" in "$1,245.10")
+function bsRe(){const parts=[BS.q];const a=BS.q.replace(/^#\s*/,'');if(a&&a!==BS.q)parts.push(a);const n=bsNum();
+  const pat=parts.map(p=>p.split(' ').map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s+'));
+  if(n)pat.push(n.split('').map(ch=>ch.replace('.','\\.')).join(',?'));
+  return new RegExp('('+pat.sort((x,y)=>y.length-x.length).join('|')+')','gi');}
+function bsMark(el,re){if(!el)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),L=[];let n;while((n=w.nextNode()))if(n.data.trim())L.push(n);
+  L.forEach(t=>{re.lastIndex=0;const s=t.data;if(!re.test(s))return;re.lastIndex=0;const f=document.createDocumentFragment();let i=0,x;
+    while((x=re.exec(s))){if(!x[0].length){re.lastIndex++;continue;}f.appendChild(document.createTextNode(s.slice(i,x.index)));const mk=document.createElement('mark');mk.className='bs-hl';mk.textContent=x[0];f.appendChild(mk);i=x.index+x[0].length;}
+    f.appendChild(document.createTextNode(s.slice(i)));t.replaceWith(f);});}
+function bsDecorate(){const t=document.getElementById('gt-t');if(!t||!BS.q)return;const re=bsRe();
+  t.querySelectorAll('tr.cat .gt-t').forEach(e=>bsMark(e,re));
+  t.querySelectorAll('tr.bitem').forEach(tr=>{const id=tr.dataset.iid,nc=tr.querySelector('td.c-name');if(!nc)return;
+    nc.querySelectorAll('.gt-nm>span:first-child,.gt-nmro,.gt-nb,.gt-notero').forEach(e=>bsMark(e,re));
+    const R=BS.why.get(id);if(!R||BS.vis.has(id)||nc.querySelector('.bs-why'))return;
+    const pay=R.find(r=>r.k==='pay'),txt='Matches: '+R[0].t+(R.length>1?' (+'+(R.length-1)+' more)':'');
+    const anchor=nc.querySelector('.gt-nmw,.gt-nm')||nc.firstChild,h=document.createElement(pay?'button':'span');
+    h.className='bs-why';h.textContent=txt;
+    if(pay){h.type='button';h.dataset.act='b-pay';h.dataset.id=id;h.setAttribute('aria-label',txt+'. Open invoices and payments');}
+    if(anchor&&anchor.parentNode===nc)anchor.after(h);else nc.prepend(h);bsMark(h,re);});}
+// live region outside the page so screen readers hear the count after each redraw
+function bsSay(s){let r=document.getElementById('bs-live');if(!r){r=document.createElement('div');r.id='bs-live';r.className='gt-sr';r.setAttribute('role','status');r.setAttribute('aria-live','polite');document.body.appendChild(r);}
+  clearTimeout(bsSay.t);bsSay.t=setTimeout(()=>{r.textContent=s;},350);}
+{const _rb=renderBudget;renderBudget=function(){
+  try{const b=curBud(),id=b?b.id:null;if(id!==BS.bid){if(BS.bid!==null)bsSet('');BS.bid=id;}}catch(_){}
+  const a=document.activeElement,had=!!(a&&a.id==='bs-q');let ss=0,se=0,sd='none';
+  if(had){try{ss=a.selectionStart;se=a.selectionEnd;sd=a.selectionDirection||'none';}catch(_){}}
+  const sy=window.scrollY;const r=_rb.apply(this,arguments);
+  try{bsDecorate();}catch(e){console.error(e);}
+  if(had){const i=document.getElementById('bs-q');if(i&&document.activeElement!==i){i.focus({preventScroll:true});try{i.setSelectionRange(ss,se,sd);}catch(_){}}
+    if(Math.abs(window.scrollY-sy)>1)window.scrollTo(window.scrollX,sy);
+    if(i){const b=i.getBoundingClientRect();if(b.top<0||b.bottom>innerHeight)i.scrollIntoView({block:'nearest'});}}
+  return r;};}
+function bsRun(raw){bsSet(raw);renderBudget();if(BS.q)bsSay(BS.n?('Showing '+BS.n+' of '+BS.m+' lines'):'No lines match');else bsSay('Search cleared');}
+document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='bs-q')return;if(e.isComposing)return;bsRun(t.value);});
+document.addEventListener('compositionend',e=>{const t=e.target;if(t&&t.id==='bs-q')bsRun(t.value);});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v-budget [data-act="bs-clear"]');if(!b)return;
+  e.preventDefault();bsRun('');const i=document.getElementById('bs-q');if(i)i.focus();});
+function bsTyping(t){return !!(t&&t.closest&&(t.isContentEditable||t.closest('input,textarea,select,[contenteditable=""],[contenteditable=true]')));}
+function bsModal(){return [...document.querySelectorAll('.modal,[role=dialog],dialog[open],#fdbox')].some(m=>!m.hidden&&m.getClientRects().length&&getComputedStyle(m).display!=='none'&&getComputedStyle(m).visibility!=='hidden');}
+document.addEventListener('keydown',e=>{const t=e.target;
+  if(t&&t.id==='bs-q'&&e.key==='Escape'){e.preventDefault();e.stopPropagation();if(BS.q||t.value){bsRun('');const i=document.getElementById('bs-q');if(i)i.focus();}else t.blur();return;}
+  if(t&&t.id==='bs-q'&&e.key==='Enter'){e.preventDefault();return;}
+  if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||bsTyping(t)||bsModal())return;
+  const i=document.getElementById('bs-q');if(!i||curView!=='budget'||!i.getClientRects().length)return;
+  e.preventDefault();i.focus();try{i.select();}catch(_){}
+  const b=i.getBoundingClientRect();if(b.top<0||b.bottom>innerHeight)i.scrollIntoView({block:'center'});},true);
+// going to a line from another page (open in budget) shows it, so the search is cleared first
+try{if(typeof openInBudget==='function'){const _ob=openInBudget;openInBudget=function(){bsSet('');return _ob.apply(this,arguments);};}}catch(_){}
+try{window.__bs={q:()=>BS.q,set:v=>bsRun(v),counts:()=>({n:BS.n,m:BS.m}),fold:()=>({...BS.fold}),why:id=>BS.why.get(id)||null};}catch(_){}
+/* ==================== MODULE: paynow ==================== */
+/* paynow: a receipt paid on the spot (RONA, Home Depot...) is entered in one step.
+   1. Invoices and payments window: "+ Paid receipt" next to "+ Add invoice", and a "Paid now" box in the New invoice form.
+      Ticked, "Add invoice and payment" adds the invoice (same shape as addInv) AND a payment linked to it (same shape as
+      addPay: inv = the invoice id, same amount) with one persist(), so it is one change: Discard / the window's
+      Discard undo both together.
+   2. "Paid in full" on an unpaid invoice card: asks first (amount, method, date), then adds the payment for what is left.
+   3. The last method used per vendor (RONA -> Visa) is kept on this device only (localStorage 'ec-paynow') and prefills
+      the method. A vendor last paid on the spot gets "Paid now" ticked for them, with a note saying why.
+   4. Home "Add a vendor invoice": the same memory prefills "Paid already?" and "Paid by".
+   5. Change list: the two generic lines ("new invoice ..." + "new payment ...") become one:
+      "Line: added RONA invoice #123 $245.10, paid by Visa". A payment that pays off an existing invoice in full reads
+      "Line: invoice RONA #123 $245.10 marked paid in full ($245.10, Visa)".
+   No new data fields; amounts and sums are unchanged. */
+const PW_KEY='ec-paynow';
+function pwMem(){try{const o=JSON.parse(localStorage.getItem(PW_KEY)||'{}');return o&&typeof o==='object'?o:{};}catch(_){return {};}}
+const pwVk=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
+// remembered method for a vendor (null if none); now = it was paid on the spot last time
+function pwGet(v){const k=pwVk(v),o=pwMem();return k&&o.v&&o.v[k]?o.v[k]:null;}
+function pwSet(v,method,now){const k=pwVk(v);if(!k||!method)return;try{const o=pwMem();o.v=o.v||{};o.v[k]={m:method,now:!!now};o.last=method;
+  const ks=Object.keys(o.v);if(ks.length>300)ks.slice(0,ks.length-300).forEach(x=>delete o.v[x]);localStorage.setItem(PW_KEY,JSON.stringify(o));}catch(_){}}
+function pwDefMethod(v){const g=pwGet(v);if(g&&METHODS.includes(g.m))return g.m;const l=pwMem().last;return METHODS.includes(l)?l:'Visa';}
+const pwOpt=sel=>METHODS.filter(x=>x!=='Not recorded').map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
+
+/* ---------- 1. Invoices and payments window ---------- */
+// form state, kept while the New invoice form is open (renderPay redraws the whole window)
+let PW={now:false,touched:false,auto:false,method:null,mTouched:false,date:'',dTouched:false,ref:''};
+const pwReset=now=>{PW={now:!!now,touched:!!now,auto:false,method:null,mTouched:false,date:'',dTouched:false,ref:''};};
+function pwForm(){const P=$('#pbody'),vin=P&&P.querySelector('#in-vendor');if(!vin)return;const box=vin.closest('.addbox');if(!box||box.querySelector('#pw-now'))return;
+  const vend=vin.value,idate=($('#in-date')||{}).value||today();
+  if(!PW.mTouched)PW.method=pwDefMethod(vend);if(!PW.dTouched)PW.date=idate;
+  const h3=box.querySelector('h3');if(h3)h3.textContent=PW.now?'New paid receipt':'New invoice';
+  const fl=box.querySelector('.fields');
+  const blk=document.createElement('div');blk.className='pw-blk';
+  blk.innerHTML=`<div class="pw-row"><label class="chk pw-chk"><input type="checkbox" id="pw-now"${PW.now?' checked':''} aria-describedby="pw-why"> <span><b>Paid now</b> <small>A receipt that was paid right away. Adds the invoice and its payment in one step.</small></span></label></div>
+    <p class="pw-why note" id="pw-why"${PW.auto&&PW.now?'':' hidden'}>Ticked because ${esc(vend.trim()||'this vendor')} was paid right away last time. Untick it if this one is not paid yet.</p>
+    <div class="fields addrow pw-pf" id="pw-pf"${PW.now?'':' hidden'}>
+      <label class="f"><span>Paid by</span><span class="in"><select id="pw-method">${pwOpt(PW.method)}</select></span></label>
+      <label class="f"><span>Paid on</span><span class="in"><input type="date" id="pw-date" value="${esc(PW.date)}"></span></label>
+      <label class="f"><span>Reference (optional)</span><span class="in"><input id="pw-ref" placeholder="e.g. card 4821" value="${esc(PW.ref)}"></span></label></div>`;
+  if(fl)fl.after(blk);else box.querySelector('.ctrl').before(blk);
+  pwBtn();}
+// the Add button and the top buttons say what will happen
+function pwBtn(){const P=$('#pbody');if(!P)return;const b=P.querySelector('[data-act="p-invadd"]');if(b)b.textContent=PW.now?'Add invoice and payment':'Add invoice';
+  const h3=P.querySelector('.addbox h3');if(h3&&P.querySelector('#pw-now'))h3.textContent=PW.now?'New paid receipt':'New invoice';
+  const si=P.querySelector('.pbtns [data-act="p-showinv"]'),sr=P.querySelector('.pbtns [data-act="pw-receipt"]'),open=pForm==='inv';
+  if(si){si.classList.toggle('on',open&&!PW.now);si.setAttribute('aria-pressed',String(open&&!PW.now));}
+  if(sr){sr.classList.toggle('on',open&&PW.now);sr.setAttribute('aria-pressed',String(open&&PW.now));}}
+function pwSetNow(on,auto){PW.now=!!on;PW.auto=!!auto&&!!on;const c=$('#pw-now');if(c)c.checked=PW.now;const f=$('#pw-pf');if(f)f.hidden=!PW.now;
+  const w=$('#pw-why');if(w){w.hidden=!(PW.auto&&PW.now);}pwBtn();}
+// vendor typed: prefill the method; a vendor paid on the spot last time gets the box ticked (until the user touches it)
+function pwVendor(){const v=($('#in-vendor')||{}).value||'',g=pwGet(v);
+  if(!PW.mTouched){PW.method=pwDefMethod(v);const s=$('#pw-method');if(s)s.value=PW.method;}
+  if(!PW.touched){const on=!!(g&&g.now);if(on!==PW.now||on)pwSetNow(on,on);const w=$('#pw-why');if(w&&on)w.textContent='Ticked because '+v.trim()+' was paid right away last time. Untick it if this one is not paid yet.';}}
+function pwCards(ed){if(!ed)return;const P=$('#pbody');if(!P)return;
+  P.querySelectorAll('.pb-ic[data-pbi] [data-act="p-invpay"]').forEach(b=>{if(b.nextElementSibling&&b.nextElementSibling.dataset.act==='pw-full')return;
+    b.insertAdjacentHTML('afterend',`<button type="button" class="pb-btn pw-full" data-act="pw-full" data-id="${esc(b.dataset.id)}" aria-label="Mark ${esc((b.getAttribute('aria-label')||'').replace(/^Add a payment to /,''))} paid in full">Paid in full</button>`);});}
+{const pw0=renderPay;renderPay=function(){const r=pw0.apply(this,arguments);try{const {ed}=payCtx();
+    if(pForm!=='inv')pwReset(false);
+    const row=$('#pbody .pbtns');if(ed&&row&&!row.querySelector('[data-act="pw-receipt"]')){const si=row.querySelector('[data-act="p-showinv"]');
+      if(si)si.insertAdjacentHTML('afterend','<button type="button" class="btn pw-rbtn" data-act="pw-receipt" title="An invoice that was paid right away, like a store receipt">+ Paid receipt</button>');}
+    if(pForm==='inv')pwForm();pwBtn();pwCards(ed);}catch(e){console.error(e);}return r;};}
+
+// the combined add: same checks and messages as addInv, then both rows and one persist()
+function pwAddBoth(){const {it}=payCtx();if(!it)return;const a=numIn($('#in-amt').value),vendor=$('#in-vendor').value.trim();
+  if(!a){status('Enter the invoice amount. Use a minus amount for a credit note.');$('#in-amt').focus();return;}
+  if(!vendor){status('Enter who the invoice is from.');$('#in-vendor').focus();return;}
+  const method=($('#pw-method')||{}).value||pwDefMethod(vendor),date=$('#in-date').value||'',pdate=($('#pw-date')||{}).value||date||today(),ref=(($('#pw-ref')||{}).value||'').trim();
+  if(!Array.isArray(it.invs))it.invs=[];if(!Array.isArray(it.pays))it.pays=[];
+  const iv={id:uid(),vendor,no:$('#in-no').value.trim(),date,kind:$('#in-kind').value,amt:r2(a),note:''};
+  it.invs.push(iv);it.pays.push({id:uid(),date:pdate,method,amt:iv.amt,ref,inv:iv.id});
+  syncAct(it);pwSet(vendor,method,true);pForm=null;pwReset(false);persist();renderPay();renderBudget();refresh();
+  status(vendor+' invoice'+(iv.no?' #'+iv.no:'')+' for '+m(iv.amt)+' added and paid by '+method+'. Not saved for the team yet.');
+  pwShow(iv.id);}
+function pwShow(id){const c=document.querySelector('#pbody .pb-ic[data-pbi="'+CSS.escape(id)+'"]');if(!c)return;c.classList.add('pw-new');
+  try{c.scrollIntoView({block:'nearest'});}catch(_){}const f=c.querySelector('[data-act="p-invedit"]');if(f)f.focus({preventScroll:true});setTimeout(()=>c.classList.remove('pw-new'),2600);}
+{const pwAI=addInv;addInv=function(){const c=$('#pw-now');if(c&&c.checked)return pwAddBoth();const v=($('#in-vendor')||{}).value;
+  const r=pwAI.apply(this,arguments);if(v&&!$('#in-vendor')){const g=pwGet(v);if(g&&g.now)pwSet(v,g.m,false);}return r;};}
+// typed something in the receipt fields: closing the window asks first, like the other fields
+{const pwPP=payPending;payPending=function(){return pwPP.apply(this,arguments)||typed('#pw-ref');};}
+
+// "Paid in full": the payment for what is left on one invoice, after a yes
+function pwFull(id){const {it,ed}=payCtx();if(!it||!ed)return;const iv=(it.invs||[]).find(x=>x.id===id);if(!iv)return;
+  const left=r2((+iv.amt||0)-invPaid(it,iv));if(!(left>0.004)){status('This invoice is already paid in full.');return;}
+  const nm=(iv.vendor||'Invoice')+(iv.no?' #'+iv.no:'');
+  askQ('Mark this invoice paid in full?',`<div class="pw-q"><p>This adds a payment of <b class="pw-amt">${m(left)}</b> to <b>${esc(nm)}</b>, so it shows as <b>Paid in full</b>.</p>
+    <div class="fields pw-qf"><label class="f"><span>Paid by</span><span class="in"><select id="pw-qm">${pwOpt(pwDefMethod(iv.vendor))}</select></span></label>
+    <label class="f"><span>Paid on</span><span class="in"><input type="date" id="pw-qd" value="${esc(today())}"></span></label>
+    <label class="f"><span>Reference (optional)</span><span class="in"><input id="pw-qr" placeholder="e.g. CHQ-251"></span></label></div></div>`,'Add payment of '+m(left),()=>{
+    const c=payCtx();if(!c.it||c.it.id!==it.id)return;const L=r2((+iv.amt||0)-invPaid(it,iv));if(!(L>0.004))return;
+    const method=($('#pw-qm')||{}).value||'Cheque',date=($('#pw-qd')||{}).value||today(),ref=(($('#pw-qr')||{}).value||'').trim();
+    if(!Array.isArray(it.pays))it.pays=[];it.pays.push({id:uid(),date,method,amt:L,ref,inv:iv.id});pwSet(iv.vendor,method,(pwGet(iv.vendor)||{}).now);
+    persist();renderPay();renderBudget();refresh();status(nm+' marked paid in full: '+m(L)+' by '+method+'. Not saved for the team yet.');pwShow(iv.id);});
+  const s=$('#pw-qm');if(s)s.focus();}
+
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act^="pw-"],[data-act="p-showinv"]');if(!t||!t.closest('#pbody'))return;const a=t.dataset.act;
+  if(a==='p-showinv'){// from the receipt form: same form, box unticked; otherwise the base handler opens / closes the form
+    if(pForm==='inv'&&PW.now){e.stopPropagation();e.preventDefault();PW.touched=true;pwSetNow(false);const f=$('#in-vendor');if(f)f.focus();return;}
+    pwReset(false);return;}
+  if(a==='pw-receipt'){e.preventDefault();if(pForm==='inv'&&PW.now){pForm=null;renderPay();return;}
+    const keep=pForm==='inv';if(!keep)pForm='inv';pwReset(true);if(keep)pwSetNow(true);else renderPay();const f=$('#in-vendor');if(f)f.focus();return;}
+  if(a==='pw-full'){e.preventDefault();pwFull(t.dataset.id);return;}},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.id)return;
+  if(t.id==='pw-now'){PW.touched=true;pwSetNow(t.checked,false);if(t.checked){const s=$('#pw-method');if(s&&!PW.mTouched){PW.method=pwDefMethod(($('#in-vendor')||{}).value);s.value=PW.method;}}return;}
+  if(t.id==='pw-method'){PW.method=t.value;PW.mTouched=true;return;}
+  if(t.id==='pw-date'){PW.date=t.value;PW.dTouched=true;return;}
+  if(t.id==='in-date'&&!PW.dTouched){PW.date=t.value;const d=$('#pw-date');if(d)d.value=t.value;return;}
+  if(t.id==='in-vendor'){pwVendor();return;}});
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id)return;
+  if(t.id==='pw-ref'){PW.ref=t.value;return;}
+  if(t.id==='in-vendor'){pwVendor();return;}
+  if(t.id==='pw-date'){PW.date=t.value;PW.dTouched=true;return;}
+  if(t.id==='in-date'&&!PW.dTouched){PW.date=t.value;const d=$('#pw-date');if(d)d.value=t.value;}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||!e.target)return;
+  if(e.target.id==='pw-ref'){const b=document.querySelector('#pbody [data-act="p-invadd"]');if(b&&b.offsetParent){e.preventDefault();b.click();}return;}
+  if(/^pw-q[dr]$/.test(e.target.id)){e.preventDefault();const b=$('#qmok');if(b)b.click();}});
+
+/* ---------- 4. Home quick "Add a vendor invoice": same memory ---------- */
+let pwHmTouched=false;
+function pwHm(){const v=$('#hm-vendor'),p=$('#hm-paid'),s=$('#hm-method');if(!v||!p||!s)return;const g=pwGet(v.value);
+  if(g&&METHODS.includes(g.m))s.value=g.m;else if(p.value!=='full')s.value=pwDefMethod('');
+  if(!pwHmTouched){p.value=g&&g.now?'full':'';const w=$('#hm-mw');if(w)w.hidden=p.value!=='full';}}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='hm-vendor')pwHm();});
+document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='hm-vendor')pwHm();else if(t.id==='hm-paid'||t.id==='hm-method')pwHmTouched=true;});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act="hm-addsave"],[data-act="hm-addinv"]');if(!t)return;
+  if(t.dataset.act==='hm-addinv'){pwHmTouched=false;return;}
+  const v=($('#hm-vendor')||{}).value||'',p=($('#hm-paid')||{}).value,mt=($('#hm-method')||{}).value;
+  if(v.trim()&&p==='full'&&mt)pwSet(v,mt,true);else if(v.trim()&&($('#hm-line')||{}).value&&numIn(($('#hm-amt')||{}).value)){const g=pwGet(v);if(g&&g.now)pwSet(v,g.m,false);}
+  pwHmTouched=false;},true);
+
+/* ---------- 5. Change list: one plain line for a paid receipt / a "paid in full" ---------- */
+function pwDiff(A,B,list){const ia=new Map(),pa=new Map(),ba=new Map((A.budgets||[]).map(b=>[b.id,b]));
+  (A.budgets||[]).forEach(b=>(b.versions||[]).forEach(v=>(v.items||[]).forEach(i=>{(i.invs||[]).forEach(x=>ia.set(x.id,x));(i.pays||[]).forEach(y=>pa.set(y.id,{y,i}));})));
+  const inv=iv=>(iv.vendor||'Invoice')+(iv.no?' #'+iv.no:'')+' '+m(+iv.amt||0);
+  const find=(g,t)=>list.findIndex(x=>x.g===g&&x.t===t);
+  (B.budgets||[]).forEach(b=>{const o=ba.get(b.id);if(!o)return;const G='Budget: '+b.name,va=new Map((o.versions||[]).map(v=>[v.id,v]));
+    (b.versions||[]).forEach(v=>{const ov=va.get(v.id);if(!ov||(v.design&&ov.design!==v.design))return;const pre=(o.versions||[]).length>1||(b.versions||[]).length>1?v.label+' · ':'';
+      const oiM=new Map((ov.items||[]).map(i=>[i.id,i]));
+      (v.items||[]).forEach(i=>{const oi=oiM.get(i.id);if(!oi)return;const P=pre+i.name+': ';
+        (i.pays||[]).forEach(y=>{if(pa.has(y.id)||!y.inv)return;const iv=(i.invs||[]).find(x=>x.id===y.inv);if(!iv)return;
+          const pl=P+'new payment '+m(+y.amt||0)+(y.method?' ('+y.method+')':''),k=find(G,pl);if(k<0)return;
+          const amt=r2(+iv.amt||0),ya=r2(+y.amt||0),others=(i.pays||[]).filter(z=>z.inv===iv.id&&z.id!==y.id);
+          if(!ia.has(iv.id)){// new invoice + its one payment for the same amount = a paid receipt
+            if(others.length||Math.abs(ya-amt)>0.004)return;const il=find(G,P+'new invoice '+inv(iv));if(il<0)return;
+            list[il]={...list[il],t:P+'added '+(iv.vendor||'an')+' invoice'+(iv.no?' #'+iv.no:'')+' '+m(amt)+', paid by '+(y.method||'an unrecorded method')};list.splice(find(G,pl),1);return;}
+          // existing invoice, unchanged, now paid off exactly by this one payment
+          const oiv=ia.get(iv.id);if(JSON.stringify(oiv)!==JSON.stringify(iv))return;
+          if(others.some(z=>!pa.has(z.id)))return;const before=r2(others.reduce((t,z)=>t+(+z.amt||0),0));
+          if(amt>0&&Math.abs(before+ya-amt)<0.005&&ya>0)list[k]={...list[k],t:P+'invoice '+inv(iv)+' marked paid in full ('+m(ya)+(y.method?', '+y.method:'')+')'};});});});});}
+{const pwDS=diffStores;diffStores=function(A,B){const r=pwDS.apply(this,arguments);try{if(r&&Array.isArray(r.list))pwDiff(A||{},B||{},r.list);}catch(e){console.error(e);}return r;};}
+// the change list may already have been worked out and kept before this pass existed
+try{_dc={k:null,v:null};}catch(_){}
+try{window.__pw={mem:pwMem,get:pwGet,set:pwSet,state:()=>PW,money:x=>m(x),paid:(it,iv)=>invPaid(it,iv)};}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}
