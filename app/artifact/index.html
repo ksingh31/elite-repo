@@ -10327,7 +10327,7 @@ setTimeout(()=>{try{isReopen();}catch(e){console.error(e);}},0);
   if(pend){let j=0;const u=setInterval(()=>{if(mcp||++j>40){clearInterval(u);if(mcp&&!isChanged())isBackupSaved();}},250);}
   isPaint();},250);}
 try{window.__is={state:()=>({sv:saving,busy:!$("#busy").hidden,pend:isPendAt,bk:isBk,err:isErr,changed:isChanged(),timer:!!isTm,run:!!isRunP,line:isLine()}),saveNow:()=>isSaveNow(),
-  queued:()=>!!(isTm||isRunP),persist:()=>persist(),bdiff:()=>{const out=[];const walk=(x,y,p)=>{if(JSON.stringify(x)===JSON.stringify(y))return;if(x&&y&&typeof x==='object'&&typeof y==='object'){new Set([...Object.keys(x),...Object.keys(y)]).forEach(k=>walk(x[k],y[k],p+'.'+k));return;}out.push(p+': '+JSON.stringify(x)+' vs '+JSON.stringify(y));};walk(store.billing,JSON.parse(isSavedBJ()),'');return out.slice(0,10);},saving:()=>saving||!!isRunP,note:()=>sessionStorage.getItem(IS_RE),payGo:id=>bilPayGo(id)};}catch(_){}
+  queued:()=>!!(isTm||isRunP),persist:()=>persist(),bdiff:()=>{const out=[];const walk=(x,y,p)=>{if(JSON.stringify(x)===JSON.stringify(y))return;if(x&&y&&typeof x==='object'&&typeof y==='object'){new Set([...Object.keys(x),...Object.keys(y)]).forEach(k=>walk(x[k],y[k],p+'.'+k));return;}out.push(p+': '+JSON.stringify(x)+' vs '+JSON.stringify(y));};walk(store.billing,JSON.parse(isSavedBJ()),'');return out.slice(0,10);},saving:()=>saving||!!isRunP,note:()=>{try{return sessionStorage.getItem(IS_RE);}catch(_){return null;}},payGo:id=>bilPayGo(id)};}catch(_){}
 /* ==================== MODULE: irep ==================== */
 /* irep: client invoice replies and the daily inbox check.
    For each sent client invoice the check reads its Gmail thread (get_thread; search_threads finds the thread when the
@@ -12818,6 +12818,9 @@ try{window.__pw={mem:pwMem,get:pwGet,set:pwSet,state:()=>PW,money:x=>m(x),paid:(
       through one wrapper: one at a time across tabs (Web Locks when available), remembered as "ours".
    Calculations, saving rules and Google Sheets code are not changed. */
 const SY_K=(()=>{let h=5381;const s=String(location.origin||'');for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return 'ec-sync:'+h.toString(36);})();
+// structuredClone is used by several parts; where it is missing or refuses a value, a JSON copy is used (the data is JSON)
+try{const sc0=typeof structuredClone==='function'?structuredClone:null;
+  window.structuredClone=function(x,o){if(sc0){try{return sc0.call(window,x,o);}catch(e){if(x===undefined)return undefined;}}return x===undefined?undefined:JSON.parse(JSON.stringify(x));};}catch(_){}
 const SY_TAB=Math.random().toString(36).slice(2,10);
 const SY_ROOTSKIP=new Set(['savedAt','cur','curBudget']);
 const syIsObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -12997,23 +13000,36 @@ function syRedraw(){if(document.hidden||syTyping()){SY.need=true;try{markDirty()
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SY.need)syRedraw();});
 document.addEventListener('focusout',()=>{if(SY.need)setTimeout(()=>{if(SY.need&&!syTyping())syRedraw();},0);});
 /* ---------- every publish goes through here ---------- */
-function syWrapArt(){if(!artifact||artifact.__sy||typeof artifact.publish!=='function')return;const a0=artifact;
+// the host's artifact object may be frozen, a Proxy that refuses unknown names, or use private fields: it is never
+// changed, never asked for names it does not have (no "__sy" on it), and its methods are always called on itself
+const SY_WRAPPED=new WeakSet();
+function syLocks(){try{const L=navigator.locks;return L&&typeof L.request==='function'?L:null;}catch(_){return null;}}
+function syWrapArt(){let a0=artifact,f=null;if(!a0||SY_WRAPPED.has(a0))return;try{f=a0.publish;}catch(_){f=null;}if(typeof f!=='function')return;
   const pub=async function(html){const args=arguments;let P=null,json=null;
     try{const mm=String(html).match(/<script id="store" type="application\/json">([\s\S]*?)<\/script>/);if(mm){json=mm[1];P=JSON.parse(json);}}catch(_){P=null;}
     const sAt=P&&P.savedAt||null;
-    if(sAt){syPubAdd(sAt);try{SY.pend={base:sAt,P:migrate(syClone(P))};syRecord(true);}catch(e){console.error(e);}}
-    let ran=false;const go=()=>{ran=true;return a0.publish.apply(a0,args);};
-    // Web Locks keep tabs from saving at the same moment; where the page may not use them (sandboxed frame) save directly
-    const run=async()=>{if(!(navigator.locks&&navigator.locks.request))return go();
-      try{return await navigator.locks.request(SY_K+':pub',go);}catch(e){if(ran)throw e;console.warn('[sync] saving without the tab lock:',e&&e.name,e&&e.message);return go();}};
+    if(sAt){try{syPubAdd(sAt);SY.pend={base:sAt,P:migrate(syClone(P))};syRecord(true);}catch(e){console.error(e);}}
+    let ran=false;const go=()=>{ran=true;return f.apply(a0,args);};
+    // Web Locks keep tabs from saving at the same moment; where the page may not use them (sandboxed frame), or the lock
+    // is not given within 20 s (a stuck tab), save directly
+    const run=async()=>{const L=syLocks();if(!L)return go();
+      let opt=null;try{if(typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function')opt={signal:AbortSignal.timeout(20000)};}catch(_){opt=null;}
+      try{return await (opt?L.request(SY_K+':pub',opt,go):L.request(SY_K+':pub',go));}
+      catch(e){if(ran)throw e;console.warn('[sync] saving without the tab lock:',e&&e.name,e&&e.message);return go();}};
     try{const r=await run();
-      SY.pend=null;if(sAt&&json)sySend({t:'saved',savedAt:sAt,json});
+      SY.pend=null;try{if(sAt&&json)sySend({t:'saved',savedAt:sAt,json});}catch(_){}
       if(SY.ban)SY.ban=null;setTimeout(()=>{try{syRecord(true);syPaint();}catch(_){}},0);return r;}
     catch(err){SY.pend=null;try{syRecord(true);}catch(_){}throw err;}};
-  artifact=new Proxy(a0,{get(t,k){if(k==='publish')return pub;if(k==='__sy')return true;const v=t[k];return typeof v==='function'?v.bind(t):v;}});}
+  // a Proxy over a plain stand-in (not over the host object), so the frozen-object rules of Proxy never apply
+  const get=k=>{if(k==='publish')return pub;if(k==='__sy')return true;let v;try{v=a0[k];}catch(_){return undefined;}return typeof v==='function'?v.bind(a0):v;};
+  let w;try{w=new Proxy(Object.create(null),{get:(t,k)=>get(k),has:(t,k)=>{if(k==='publish'||k==='__sy')return true;try{return k in a0;}catch(_){return false;}},
+    set:(t,k,v)=>{try{a0[k]=v;}catch(_){}return true;},ownKeys:()=>{try{return Reflect.ownKeys(a0).filter(k=>typeof k!=='string'||k!=='publish').concat(['publish']);}catch(_){return ['publish'];}},
+    getOwnPropertyDescriptor:(t,k)=>{const has=k==='publish'||(()=>{try{return Object.prototype.hasOwnProperty.call(a0,k);}catch(_){return false;}})();return has?{value:get(k),writable:true,enumerable:true,configurable:true}:undefined;}});}
+  catch(_){w={publish:pub,__sy:true};}
+  SY_WRAPPED.add(a0);SY_WRAPPED.add(w);artifact=w;}
 {let n=0;const t=setInterval(()=>{if(artifact){syWrapArt();clearInterval(t);}else if(++n>600)clearInterval(t);},100);}
 try{window.__sync={key:SY_K,tab:SY_TAB,diff:(a,b)=>syDiff(a,b,[],[],true),apply:(T,o,m,mine)=>syApply(T,o,m||'merge',mine),rec:()=>syRecGet(),
-  boot:()=>SY.boot,ban:()=>SY.ban&&JSON.parse(JSON.stringify(SY.ban)),stats:()=>({sent:SY.sent,got:SY.got,need:SY.need}),pristine:()=>PRISTINE,wrapped:()=>!!(artifact&&artifact.__sy),
+  boot:()=>SY.boot,ban:()=>SY.ban&&JSON.parse(JSON.stringify(SY.ban)),stats:()=>({sent:SY.sent,got:SY.got,need:SY.need}),pristine:()=>PRISTINE,wrapped:()=>!!(artifact&&SY_WRAPPED.has(artifact)),
   edit:f=>{f(store);persist();},discard:()=>discard()};}catch(_){}
 /* ==================== MODULE: bulk ==================== */
 function __bmMod(){
