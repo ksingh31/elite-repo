@@ -3606,6 +3606,159 @@ select.enq-in{padding:0 8px}
 .aim-ps{font-size:14px;overflow-wrap:anywhere;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:8px}
 .aim-pb{white-space:pre-wrap;font-size:14px;line-height:1.5;overflow-wrap:anywhere;max-height:360px;overflow:auto}
 @media (max-width:480px){.aim-acts{width:100%}.aim-acts .enq-btn{flex:1}}
+/* ==== MODULE: paybadge ==== */
+:root{
+  --pb-inv:light-dark(#1f5fb8,#8dbbff);--pb-invbg:light-dark(#f4f8fe,#0f2036);--pb-invline:light-dark(#6f9ee0,#4a7fcc);
+  --pb-pay:light-dark(#0d6b52,#6fe0bd);--pb-paybg:light-dark(#f3faf6,#0d2822);--pb-payline:light-dark(#5fb394,#2f8a6c);
+  --pb-inv-fg:light-dark(#1a4f9c,#9cc4ff);--pb-inv-bg:light-dark(#e3edfb,#15294a);--pb-inv-bd:light-dark(#a9c5ee,#2f5590);
+  --pb-pay-fg:light-dark(#0b5e48,#7be6c4);--pb-pay-bg:light-dark(#dcf2e8,#0f3a2f);--pb-pay-bd:light-dark(#93d1b6,#2a7a5f);
+  --pb-ref-fg:light-dark(#5b2fa6,#cfb2ff);--pb-ref-bg:light-dark(#efe7fb,#2a1c45);--pb-ref-bd:light-dark(#c6aef0,#5a3f8f);
+  --pb-unl-fg:light-dark(#8a3f00,#ffc27a);--pb-unl-bg:light-dark(#fdecd6,#3a2a10);--pb-unl-bd:light-dark(#eab676,#80571e);
+  --pb-okbg:light-dark(#e3f4ee,#0f3a2f);--pb-okfg:light-dark(#0d6b52,#6fe0bd);--pb-duebg:light-dark(#fdecdc,#3a2a10);--pb-duefg:light-dark(#a24a07,#ffc27a);
+  --pb-overbg:light-dark(#fdecea,#3a1714);--pb-overfg:light-dark(#a3200f,#ff9d93);
+}
+/* badges: picture + word, never colour alone */
+.pb-bd{display:inline-flex;align-items:center;gap:5px;min-height:24px;padding:1px 9px 1px 7px;border-radius:999px;border:1px solid;font-size:12.5px;font-weight:800;line-height:1.2;white-space:nowrap;vertical-align:middle;flex:none}
+.pb-bd svg{width:14px;height:14px;flex:none}
+.pb-bd.pb-inv{color:var(--pb-inv-fg);background:var(--pb-inv-bg);border-color:var(--pb-inv-bd)}
+.pb-bd.pb-cn{color:var(--pb-inv-fg);background:transparent;border-color:var(--pb-inv-fg);border-style:dashed}
+.pb-bd.pb-pay{color:var(--pb-pay-fg);background:var(--pb-pay-bg);border-color:var(--pb-pay-bd)}
+.pb-bd.pb-ref{color:var(--pb-ref-fg);background:var(--pb-ref-bg);border-color:var(--pb-ref-bd)}
+.pb-bd.pb-vd{color:var(--mute);background:var(--alt);border-color:var(--line);border-style:dashed}
+.pb-bd.pb-unl{color:var(--pb-unl-fg);background:var(--pb-unl-bg);border-color:var(--pb-unl-bd)}
+/* status pills: square corners so they never look like a type badge */
+.pb-st{display:inline-flex;align-items:center;gap:5px;min-height:24px;padding:2px 8px;border-radius:6px;font-size:12.5px;font-weight:800;line-height:1.3;text-align:left}
+.pb-st svg{width:14px;height:14px;flex:none}
+.pb-st-owed{background:var(--pb-duebg);color:var(--pb-duefg)}
+.pb-st-ok{background:var(--pb-okbg);color:var(--pb-okfg)}
+.pb-st-over{background:var(--pb-overbg);color:var(--pb-overfg)}
+.pb-mo,.pb-st .pb-mo{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+.pb-w{container-type:inline-size;min-width:0}
+.pb-bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.pb-fl{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.pb-fl svg{width:16px;height:16px}
+.pb-fl b{color:var(--mute)}
+.pb-fl[aria-pressed="true"]{background:light-dark(#14263d,var(--teal));border-color:light-dark(#14263d,var(--teal));color:light-dark(#fff,#06231f)}
+.pb-fl[aria-pressed="true"] b{color:light-dark(#b9c8d8,#06231f)}
+.pb-find{margin:8px 0 0}
+.pb-gh{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin:18px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+.pb-gh h3{margin:0;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ink)}
+.pb-gh h3>span:not(.pb-bd),.pb-gh>span{font-size:13px;color:var(--mute);font-weight:600}
+.pb-ghu{border-color:var(--pb-unl-bd)}.pb-ghu h3{color:var(--pb-unl-fg)}
+
+/* invoice card: blue rail, payments hang under it on a green line */
+#pbody .icard.pb-ic,.pb-ic{position:relative;border:1px solid var(--line);border-left:5px solid var(--pb-invline);border-radius:10px;background:var(--card);margin:0 0 12px;overflow:visible;box-shadow:none}
+#pbody .icard.pb-ic.hl{box-shadow:0 0 0 2px #e8a33d}
+.pb-ic.pb-cn{border-left-style:dashed}
+#pbody .icard.pb-unlg,.pb-ic.pb-unlg{border-left-color:var(--pb-unl-bd);border-style:solid;background:light-dark(#fffaf3,#1a160e)}
+.pb-ih{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:14px;align-items:center;padding:10px 12px;background:var(--pb-invbg);border-radius:0 9px 0 0}
+.pb-ic>.pb-ih:last-child{border-radius:0 9px 9px 0}
+.pb-iw{min-width:0}
+.pb-r1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pb-vn{font-weight:800;font-size:15px;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+.pb-vn .ven-vlink{font-weight:800;font-size:15px;min-height:44px;display:inline-flex;align-items:center;text-align:left}
+.pb-mt{font-size:13px;color:var(--mute);margin-top:2px;overflow-wrap:anywhere}
+.pb-in2{display:flex;gap:16px;text-align:right}
+.pb-in2>div{line-height:1.2}
+.pb-in2 small{display:block;font-size:11.5px;font-weight:700;color:var(--mute)}
+.pb-in2 b{font-size:15px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pb-iamt b{color:var(--pb-inv)}.pb-pamt b{color:var(--pb-pay)}
+.pb-ist{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:150px}
+.pb-ist small{font-size:12px;color:var(--mute);font-weight:600}
+.pb-ia,.pb-pk{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+.pb-btn,.pb-q{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.pb-btn svg{width:16px;height:16px}
+.pb-q{border-color:transparent;background:transparent;color:var(--teal);padding:0 10px;text-decoration:underline;text-underline-offset:3px}
+.pb-q:hover{background:var(--alt)}
+.pb-btnp{color:var(--pb-pay);border:1.5px dashed var(--pb-payline);background:transparent}
+.pb-btnu{color:var(--pb-unl-fg);border:1.5px solid var(--pb-unl-bd);background:var(--pb-unl-bg)}
+.pb-warn{display:flex;gap:10px;align-items:center;margin:10px 12px;padding:8px 10px;border-radius:8px;background:var(--pb-unl-bg);color:var(--pb-unl-fg);font-size:13.5px;font-weight:600}
+.pb-warn svg{width:16px;height:16px;flex:none}
+.pb-ih+.pb-warn{margin-top:8px}
+
+.pb-pl{position:relative;padding:4px 12px 6px 46px}
+.pb-pr{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:6px 0;min-height:52px}
+.pb-pr+.pb-pr{border-top:1px dashed var(--line)}
+.pb-pr::before{content:"";position:absolute;left:-26px;top:0;bottom:0;border-left:2px solid var(--pb-payline)}
+.pb-pr:first-child::before{top:-4px}
+.pb-pr:last-child::before{bottom:50%;width:18px;border-bottom:2px solid var(--pb-payline);border-bottom-left-radius:9px}
+.pb-pr:not(:last-child)::after{content:"";position:absolute;left:-26px;top:50%;width:18px;border-top:2px solid var(--pb-payline)}
+.pb-cn .pb-pr::before,.pb-cn .pb-pr::after{border-color:var(--pb-ref-bd)}
+.pb-plu{padding-left:12px}
+.pb-plu .pb-pr::before,.pb-plu .pb-pr::after{display:none}
+.pb-pd{font-size:14px;line-height:1.3;min-width:0;color:var(--ink);overflow-wrap:anywhere}
+.pb-pd small{display:block;font-size:12.5px;color:var(--mute)}
+.pb-pa{font-weight:800;font-size:15px;white-space:nowrap;text-align:right;color:var(--pb-pay);font-variant-numeric:tabular-nums}
+.pb-pa.pb-neg{color:var(--pb-ref-fg)}
+.pb-pk:empty{display:none}
+.pb-none{position:relative;padding:8px 12px 10px 46px;font-size:13.5px;color:var(--mute);font-style:italic}
+.pb-none::before{content:"";position:absolute;left:20px;top:0;height:50%;width:18px;border-left:2px dashed var(--line);border-bottom:2px dashed var(--line);border-bottom-left-radius:9px}
+.pb-empty{border:1.5px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--mute);margin-bottom:12px}
+.pb-empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+#pbody .pb-ic .pline.edit{margin:4px 12px 8px}
+#pbody .pb-linkhi select{outline:3px solid var(--pb-unl-bd);outline-offset:1px}
+/* tiles in the window: same numbers, Invoice / Payment colours */
+#pbody .tile.pb-ti{background:var(--pb-invbg);border:1px solid var(--pb-invline)}#pbody .tile.pb-ti .v,#pbody .tile.pb-ti .lbl svg{color:var(--pb-inv)}
+#pbody .tile.pb-tp{background:var(--pb-paybg);border:1px solid var(--pb-payline)}#pbody .tile.pb-tp .v,#pbody .tile.pb-tp .lbl svg{color:var(--pb-pay)}
+#pbody .tile.pb-to{background:var(--pb-duebg)}#pbody .tile.pb-to .v{color:var(--pb-duefg)}
+#pbody .tile.pb-tz{background:var(--pb-okbg)}#pbody .tile.pb-tz .v{color:var(--pb-okfg)}
+#pbody .tile .lbl svg{vertical-align:-2px;margin-right:5px}
+
+@container (max-width:699px){
+  .pb-ih{grid-template-columns:minmax(0,1fr);gap:6px}
+  .pb-in2{text-align:left;gap:14px}
+  .pb-ist{align-items:flex-start;min-width:0}
+  .pb-ia{justify-content:flex-start;margin-left:-10px}
+  .pb-pl{padding:2px 10px 6px 34px}
+  .pb-plu{padding-left:10px}
+  .pb-pr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"b a" "d d" "k k";gap:4px 8px;padding:8px 0}
+  .pb-pr::before,.pb-pr:not(:last-child)::after{left:-20px}
+  .pb-pr:last-child::before,.pb-pr:not(:last-child)::after{width:14px}
+  .pb-pr>.pb-bd{grid-area:b;justify-self:start;white-space:normal}
+  .pb-pd{grid-area:d}.pb-pa{grid-area:a}.pb-pk{grid-area:k;justify-content:flex-start;margin-left:-10px}
+  .pb-none{padding-left:34px}.pb-none::before{left:12px;width:14px}
+}
+
+/* Bills to pay */
+.pay-it td.c-d .pb-bd{display:flex;width:max-content;margin:0 0 3px}
+.pb-nw,.pb-nw>span{white-space:nowrap}
+.pay-it td.ow .pb-st{white-space:normal;text-align:right}
+.pb-stw{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-top:2px}
+.pb-paidbtn{display:inline-flex;flex-direction:column;align-items:flex-end;justify-content:center;min-height:44px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ink);font:inherit;cursor:pointer;padding:2px 8px;margin-right:-8px}
+.pb-paidbtn:hover{border-color:var(--line)}
+.pb-paidbtn b{font-weight:600}
+.pb-paidbtn small{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--pb-pay);font-weight:700;white-space:nowrap}
+.pb-paidbtn small svg{width:13px;height:13px}
+.pay-it tr.pb-sub td{background:var(--pb-paybg)!important;text-align:left;white-space:normal;padding:0 12px 6px}
+.pay-it tr.pb-sub .pb-pl{padding-top:6px}
+.pb-paylo{width:100%;margin:8px 0 4px;background:light-dark(#fffaf3,#1a160e);border:1px solid var(--pb-unl-bd);border-radius:10px}
+@media (max-width:900px){
+  .pay-it tr.pb-sub{display:block;grid-template-columns:none;margin-top:-6px;border-top:0;border-radius:0 0 10px 10px;background:var(--pb-paybg);padding:0 8px 6px}
+  .pay-it tr.pb-sub td{background:transparent!important;padding:0}
+  .pb-paidbtn{align-items:flex-start;margin:0 0 0 -8px}
+}
+/* Trades and suppliers */
+.pb-venl{margin-top:4px}
+.pb-vsub{font-size:13px;font-weight:600;color:var(--mute)}
+#ven-loose .pb-w{margin-top:6px}
+/* Client invoices */
+.pb-bilpay .pb-gh{margin-top:0}
+.pb-bilpay .pb-pl{padding-left:34px}
+.pb-bilpay .pb-x{min-width:44px;min-height:44px}
+.bil-row td .pb-bd,.bil-icard .bil-r3 .pb-bd{margin-left:4px}
+.pay-it td.ow .pb-st{padding:1px 4px}
+.pay-it td.c-p .pb-paidbtn{padding:2px 1px;margin-right:-1px}
+.pay-it td.c-p .pb-paidbtn small{font-size:11.5px}
+.pay-it td.c-p .pb-paidbtn small{white-space:normal;text-align:right}
+
+/* What the badges mean */
+.pb-key{margin:10px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.pb-key>summary{min-height:44px;display:flex;align-items:center;padding:0 12px;cursor:pointer;font-weight:700;font-size:14px;color:var(--teal)}
+.pb-key>summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.pb-key ul{list-style:none;margin:0;padding:4px 12px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 18px}
+.pb-key li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--ink);line-height:1.35}
+.pb-key li .pb-bd{min-width:112px;justify-content:flex-start}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -12002,6 +12155,187 @@ document.addEventListener('change',ev=>{const t=ev.target;if(!t||!t.dataset||!t.
   if(k==='instructions'&&!v.trim()){t.value=AIM_DEF_INS;if(g.instructions!==AIM_DEF_INS)aimSetW('instructions',AIM_DEF_INS);status('The instruction text was empty, so the default is back.','ok');return;}
   const cur=k==='instructions'?g.instructions:g[k];if(cur!==v)aimSetW(k,v);});
 window.__aim={prompt:aimPrompt,parse:aimParse,get:aimGet,DEF:AIM_DEF_INS,state:()=>enqC&&enqC.ai?{st:enqC.ai.st,msg:enqC.ai.msg,tpl:enqC.tpl}:null,reset:()=>{AIM.h=undefined;AIM.hp=null;AIM.no='';}};
+/* ==================== MODULE: paybadge ==================== */
+// Invoices and payments look the same everywhere: a badge with a picture and a word (Invoice, Credit note, Payment,
+// Refund, Not linked), payments sit under their invoice on a green line, and a status pill says what is left.
+// Display only: amounts come from the same data and the same sums as before. The Job budget table is not touched.
+const PB_SV=p=>`<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+const PB_I={
+  inv:PB_SV('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/>'),
+  cn:PB_SV('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 15h6"/>'),
+  pay:PB_SV('<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>'),
+  ref:PB_SV('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'),
+  unl:PB_SV('<path d="M9 17H7a5 5 0 0 1-1.6-9.7"/><path d="M15 7h2a5 5 0 0 1 2.6 9.3"/><path d="M8 12h1M15 12h1"/><path d="M3 3l18 18"/>'),
+  vd:PB_SV('<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>'),
+  link:PB_SV('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+  ok:PB_SV('<path d="m5 12 5 5 9-10"/>'),
+  due:PB_SV('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  warn:PB_SV('<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>')
+};
+const pbBd=(k,t)=>`<span class="pb-bd pb-${k}">${PB_I[k]}<span>${t}</span></span>`;
+const pbR=x=>Math.round((+x||0)*100)/100;
+const pbMo=x=>`<span class="pb-mo">${m(x)}</span>`;
+function pbDate(d){if(!d)return 'No date';return /^\d{4}-\d{2}-\d{2}$/.test(String(d))&&typeof pDate==='function'?pDate(d):esc(d);}
+function pbAge(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(d||'')))return null;const t=Date.parse(today()+'T00:00:00Z'),x=Date.parse(d+'T00:00:00Z');if(isNaN(t)||isNaN(x))return null;return Math.max(0,Math.round((t-x)/864e5));}
+const pbPl=(n,w)=>n+' '+w+(n===1?'':'s');
+// status of one invoice (a = invoice amount, p = paid on it, n = number of payments)
+function pbStatus(a,p,n,date){a=pbR(a);p=pbR(p);const o=pbR(a-p);let cls,txt,sub,owed=false;
+  if(a<0){// credit note: money comes back to us as a minus payment (refund)
+    if(Math.abs(o)<0.005){cls='ok';txt='Settled';sub=n?(n>1?n+' refunds received':'Refund received'):'Nothing left to settle';}
+    else if(o<0){cls='owed';txt=(n?'Part refunded: ':'Refund not received: ')+pbMo(-o)+' to come back';sub=n?pbPl(n,'refund')+' so far':'No refund yet';}
+    else{cls='over';txt='Refunded '+pbMo(o)+' too much';sub='More came back than the credit note';}}
+  else if(Math.abs(o)<0.005){cls='ok';txt=a?'Paid in full':'Nothing to pay';sub=n>1?n+' payments add up to the invoice':n?'1 payment':'';}
+  else if(o>0){owed=true;cls='owed';
+    if(n){txt='Part paid: '+pbMo(o)+' owed';sub=pbPl(n,'payment')+' so far';}
+    else{const g=pbAge(date);txt='Not paid: '+pbMo(o)+' owed';sub='No payments yet'+(g!=null?' · '+pbPl(g,'day')+' old':'');}}
+  else{cls='over';txt='Overpaid by '+pbMo(-o);sub='Paid more than the invoice';}
+  const ic=cls==='ok'?PB_I.ok:cls==='over'?PB_I.warn:PB_I.due;
+  const word=cls==='owed'?txt.split(':')[0]:'',short=cls==='owed'?`<span class="pb-st pb-st-owed pb-nw">${pbMo(Math.abs(o))}</span><small class="pb-stw">${word}${a<0?' · to come back':''}</small>`:`<span class="pb-st pb-st-${cls} pb-nw">${ic}<span>${txt}</span></span>`;
+  return {o,owed,cls,sub,short,h:`<span class="pb-st pb-st-${cls}">${ic}<span>${txt}</span></span>`};}
+// one payment row: badge, what, amount, actions
+// o.lnk = the invoice this payment is linked to (shows "Linked to invoice #"); o.gone = it points to an invoice that is no longer there;
+// o.vd = the invoice it sits on is void
+function pbPayRow(p,o){o=o||{};const a=pbR(p.amt),neg=a<0,ref=(p.ref||'').trim(),meth=p.method||'';
+  const badge=o.vd?pbBd('vd',(neg?'Refund':'Payment')+' · invoice void'):o.unl?pbBd('unl',(neg?'Refund':'Payment')+' · not linked'):o.rec?pbBd('pay','Payment received'):neg?pbBd('ref','Refund'):pbBd('pay','Payment');
+  const lk=o.lnk?(o.lnk.no?'Linked to invoice #'+esc(o.lnk.no):'Linked to this invoice (no invoice no.)'):o.gone?'Its invoice is no longer on this line':'';
+  if(lk)o=Object.assign({},o,{sub:o.sub?o.sub+' · '+lk:lk});
+  const what=[pbDate(p.date),esc(meth),ref&&ref.toLowerCase()!==meth.toLowerCase()?esc(ref):''].filter(Boolean).join(' · ');
+  return `<div class="pb-pr${o.unl?' pb-pru':''}" data-pbp="${esc(p.id||'')}">${badge}<span class="pb-pd">${what}${o.sub?`<small>${o.sub}</small>`:''}</span><span class="pb-pa${neg?' pb-neg':''}">${m(a)}</span><span class="pb-pk">${o.acts||''}</span></div>`;}
+function pbHead(iv,P,S,o){const a=pbR(iv.amt),cn=a<0;
+  const who=o.who!=null?o.who:esc(iv.vendor||'Invoice');
+  const meta=[iv.no?'Invoice #'+esc(iv.no):'No invoice no.',pbDate(iv.date),iv.kind?esc(iv.kind):''].concat(o.meta||[]).filter(Boolean).join(' · ');
+  return `<div class="pb-ih"><div class="pb-iw"><div class="pb-r1">${cn?pbBd('cn','Credit note'):pbBd('inv','Invoice')}<span class="pb-vn">${who}</span></div><div class="pb-mt">${meta}</div></div>
+    <div class="pb-in2"><div class="pb-iamt"><small>${cn?'Credit':'Invoice'}</small><b>${m(a)}</b></div><div class="pb-pamt"><small>${cn?'Refunded':'Paid'}</small><b>${m(P)}</b></div></div>
+    <div class="pb-ist">${S.h}${S.sub?`<small>${S.sub}</small>`:''}</div><div class="pb-ia">${o.acts||''}</div></div>`;}
+function pbOverWarn(a,S){return a>=0&&S.cls==='over'?`<div class="pb-warn">${PB_I.warn}<span>${m(-S.o)} more than the invoice was paid. Check for a missing invoice, or ask the supplier for a refund.</span></div>`:'';}
+const pbNone='<div class="pb-none">No payments yet</div>';
+// "What the badges mean": closed by default, stays open or closed while the window is used
+let pbKeyOpen=false;
+function pbKey(){const k=(b,t)=>`<li>${b}<span>${t}</span></li>`;
+  return `<details class="pb-key"${pbKeyOpen?' open':''}><summary>What the badges mean</summary><ul>
+    ${k(pbBd('inv','Invoice'),'A bill we got from a trade or supplier. Money we owe until it is paid.')}
+    ${k(pbBd('pay','Payment'),'Money we paid out. It sits under the invoice it paid, joined by a green line, and says which invoice.')}
+    ${k(pbBd('unl','Not linked'),'A payment not tied to any invoice yet, like a deposit. It still counts in Paid. Use Link to invoice to say which bill it paid.')}
+    ${k(pbBd('cn','Credit note'),'A minus invoice: the supplier took money off.')}
+    ${k(pbBd('ref','Refund'),'Money that came back to us (a minus payment), usually for a credit note.')}
+    ${k(pbBd('vd','Invoice void'),'A payment on a client invoice that was cancelled.')}
+  </ul></details>`;}
+document.addEventListener('toggle',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('pb-key'))pbKeyOpen=e.target.open;},true);
+
+/* ---------- 1. Invoices and payments window ---------- */
+let pbFlt='all',pbFltItem=null,pbLink=null,pbGo=null;
+function pbPaint(){const P=$('#pbody');if(!P)return;const {ed,it}=payCtx();if(!it)return;
+  const h3=[...P.children].find(x=>x.tagName==='H3'&&/^Invoices \(/.test(x.textContent));if(!h3)return;
+  if(pbFltItem!==it.id){pbFltItem=it.id;pbFlt='all';}
+  const invs=it.invs||[],hasInv=invs.length>0,ids=new Set(invs.map(x=>x.id));
+  const sortD=L=>L.slice().sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+  const loose=sortD((it.pays||[]).filter(p=>!p.inv||!ids.has(p.inv)));
+  const rows=invs.map(iv=>{const ps=sortD((it.pays||[]).filter(p=>p.inv===iv.id)),p=pbR(ps.reduce((t,x)=>t+(+x.amt||0),0));return {iv,ps,p,S:pbStatus(iv.amt,p,ps.length,iv.date)};});
+  const nOwed=rows.filter(r=>r.S.owed).length;
+  if(pbFlt==='unl'&&!loose.length)pbFlt='all';
+  pUnpaid=pbFlt==='owed';
+  const q=String(pQ||'').trim().toLowerCase(),mq=iv=>!q||((iv.vendor||'')+' '+(iv.no||'')).toLowerCase().includes(q);
+  // owed first, then newest first
+  const shown=pbFlt==='unl'?[]:rows.filter(r=>mq(r.iv)&&(pbFlt!=='owed'||r.S.owed)).sort((x,y)=>(y.S.owed-x.S.owed)||(y.iv.date||'').localeCompare(x.iv.date||''));
+  const payActs=p=>ed?`<button type="button" class="pb-q" data-act="p-payedit" data-id="${esc(p.id)}" aria-label="Edit payment of ${m(+p.amt||0)} on ${pbDate(p.date)}">Edit</button><button type="button" class="pb-q" data-act="p-paymove" data-id="${esc(p.id)}" aria-label="Move this payment to another line">Move…</button>`:'';
+  const editP=pEdit&&pEdit.startsWith('p:')?pEdit.slice(2):null,editI=pEdit&&pEdit.startsWith('i:')?pEdit.slice(2):null;
+  const prow=(p,o)=>editP===p.id?'<div data-pb-slot="p"></div>':pbPayRow(p,Object.assign({acts:(o&&o.link||'')+payActs(p)},o||{}));
+  const card=r=>{const iv=r.iv,id=esc(iv.id),a=pbR(iv.amt);
+    const who=iv.vendor?`<button type="button" class="lnk ven-vlink" data-act="ven-vlink" data-v="${esc(iv.vendor)}" title="Open this vendor in Trades and suppliers">${esc(iv.vendor)}</button>`:'Invoice';
+    const acts=ed?`${r.S.o>0.004&&a>0?`<button type="button" class="pb-btn pb-btnp" data-act="p-invpay" data-id="${id}" aria-label="Add a payment to invoice ${esc(iv.no||iv.vendor||'')}">+ Pay</button>`:''}<button type="button" class="pb-q" data-act="p-invedit" data-id="${id}" aria-label="Edit invoice ${esc(iv.no||iv.vendor||'')}">Edit</button><button type="button" class="pb-q" data-act="p-invmove" data-id="${id}" aria-label="Move this invoice to another line">Move…</button>`:'';
+    const head=editI===iv.id?'<div data-pb-slot="i"></div>':pbHead(iv,r.p,r.S,{who,acts});
+    return `<div class="icard pb-ic${a<0?' pb-cn':''}${pFocusInv===iv.id?' hl':''}" data-pbi="${id}">${head}${pbOverWarn(a,r.S)}${r.ps.length?`<div class="pb-pl">${r.ps.map(p=>prow(p,{lnk:iv})).join('')}</div>`:pbNone}</div>`;};
+  const fl=(k,l,n)=>`<button type="button" class="pb-fl" data-pbf="${k}" aria-pressed="${pbFlt===k}">${l} <b>${n}</b></button>`;
+  const total=invs.length+loose.length;
+  const bar=total?`<div class="pb-bar" role="group" aria-label="Show">${fl('all','Everything',total)}${fl('owed','Still owed',nOwed)}${loose.length?fl('unl',PB_I.unl+'Not linked',loose.length):''}</div>`:'';
+  const find=invs.length>5?`<div class="pfind pb-find"><span class="in"><input id="pq" type="search" placeholder="Search vendor or invoice no." aria-label="Search invoices" value="${esc(pQ||'')}"></span></div>`:'';
+  let h=bar+pbKey()+find;
+  if(pbFlt!=='unl'){
+    h+=`<div class="pb-gh"><h3>${pbBd('inv','Invoice')} Invoices and the payments made on them <span>(${invs.length})</span></h3>${invs.length>1?'<span>Owed at the top, then newest first</span>':''}</div>`;
+    if(!invs.length)h+=loose.length?'<div class="pb-empty"><b>No invoices on this line yet</b>The payments below have nothing to link to. Add the invoice when it arrives, then link the payment to it.</div>'
+      :'<div class="pb-empty"><b>No invoices or payments yet</b>When a bill comes in, add it as an invoice. Pay it from the invoice so the payment shows under it.</div>';
+    else{if(shown.length!==invs.length)h+=`<p class="note">Showing ${shown.length} of ${invs.length} invoices.</p>`;
+      h+=shown.map(card).join('')||'<p class="note">No invoices match.</p>';}
+    h+='<div data-pb-slot="s"></div>';}
+  if(loose.length&&pbFlt!=='owed'){const L=pbR(loose.reduce((t,x)=>t+(+x.amt||0),0));
+    const link=p=>ed&&hasInv?`<button type="button" class="pb-btn pb-btnu" data-act="p-payedit" data-id="${esc(p.id)}" data-pblink="1" aria-label="Link the payment of ${m(+p.amt||0)} on ${pbDate(p.date)} to an invoice">${PB_I.link}Link to invoice</button>`:'';
+    h+=`<div class="pb-gh pb-ghu"><h3>${pbBd('unl','Not linked')} Payments not linked to an invoice <span>(${loose.length})</span></h3><span class="pb-mo">${m(L)} paid</span></div>
+      <div class="icard loose pb-ic pb-unlg"><div class="pb-warn">${PB_I.unl}<span>${hasInv?'Counted in Paid, but we do not know which invoice they paid yet. Link each one so Bills to pay shows the right amount owed.':'Counted in Paid. Add the invoice when it arrives, then link the payment to it.'}</span></div>
+      <div class="pb-pl pb-plu">${loose.map(p=>prow(p,{unl:1,gone:!!p.inv,link:link(p)})).join('')}</div></div>`;}
+  const w=document.createElement('div');w.className='pb-w';w.innerHTML=h;
+  const kill=[];for(let n=h3;n&&n.id!=='vendlist';n=n.nextElementSibling)kill.push(n);
+  h3.before(w);
+  const put=(k,node)=>{const s=w.querySelector('[data-pb-slot="'+k+'"]');if(!s)return;if(node)s.replaceWith(node);else s.remove();};
+  put('i',P.querySelector('.ihead.edit'));put('p',P.querySelector('.pline.edit'));
+  const sb=w.querySelector('[data-pb-slot="s"]');if(sb){const st=[...P.querySelectorAll('.pay-stbox')].filter(x=>!w.contains(x));st.forEach(x=>sb.before(x));sb.remove();}
+  kill.forEach(x=>{if(!w.contains(x))x.remove();});
+  // tiles: same numbers, with the Invoice / Payment pictures and colours
+  const T=P.querySelectorAll('.tiles .tile');if(T.length===3){T[0].classList.add('pb-ti');T[1].classList.add('pb-tp');T[2].classList.add(pbR((+it.act||0)-paid(it))>0.004?'pb-to':'pb-tz');
+    [[0,'inv'],[1,'pay']].forEach(([k,i])=>{const l=T[k].querySelector('.lbl');if(l&&!l.querySelector('svg'))l.insertAdjacentHTML('afterbegin',PB_I[i]);});}
+  // Link to invoice: open the payment's own edit form with the "For invoice" list ready
+  if(pbLink&&Date.now()-pbLink.at<4000&&editP===pbLink.id){const id=pbLink.id;pbLink=null;
+    setTimeout(()=>{const s=document.querySelector('#pbody [data-pay="'+CSS.escape(id)+':inv"]');if(s){s.focus();const l=s.closest('label');if(l)l.classList.add('pb-linkhi');}},0);}
+  if(pbGo&&Date.now()-pbGo.at<6000&&ed&&(it.pays||[]).some(p=>p.id===pbGo.id)){const id=pbGo.id;pbGo=null;pbLink={id,at:Date.now()};setTimeout(()=>pEditStart('p',id),0);}}
+{const pb0=renderPay;renderPay=function(){const r=pb0.apply(this,arguments);try{pbPaint();}catch(e){console.error(e);}return r;};}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pblink],[data-pbpay],[data-pbf]');if(!t)return;
+  if(t.dataset.pbf){pbFlt=t.dataset.pbf;renderPay();const b=document.querySelector('#pbody [data-pbf="'+t.dataset.pbf+'"]');if(b)b.focus();return;}
+  if(t.dataset.pblink)pbLink={id:t.dataset.id,at:Date.now()};
+  if(t.dataset.pbpay)pbGo={id:t.dataset.pbpay,at:Date.now()};},true);
+
+/* ---------- 2. Bills to pay ---------- */
+const pbOpenPay=new Set();
+if(typeof payInvRow==='function'){const pbPI=payInvRow;
+  payInvRow=function(r){let h=pbPI.apply(this,arguments);try{
+    const a=pbR(r.iv.amt),ps=(r.it.pays||[]).filter(p=>p.inv===r.iv.id),S=pbStatus(a,r.paid,ps.length,r.iv.date),id=esc(r.iv.id),open=pbOpenPay.has(r.iv.id)&&ps.length>0;
+    h=h.replace('<td class="l c-d">','<td class="l c-d">'+(a<0?pbBd('cn','Credit note'):pbBd('inv','Invoice'))+' ');
+    if(ps.length)h=h.replace(/<td class="c-p">[\s\S]*?<\/td>/,()=>`<td class="c-p"><span class="pay-ml">Paid</span><button type="button" class="pb-paidbtn" data-pbtog="${id}" aria-expanded="${open}" aria-label="${open?'Hide':'Show'} the ${pbPl(ps.length,'payment')} on invoice ${esc(r.iv.no||'')}"><b>${pm(r.paid)}</b><small>${pbPl(ps.length,'payment')} ${open?'▴':'▾'}</small></button></td>`);
+    if(!/Paid · not saved yet/.test(h))h=h.replace(/<td class="ow">[\s\S]*?<\/td>/,()=>`<td class="ow"><span class="pay-ml">Owed</span>${S.short}</td>`);
+    if(open)h+=`<tr class="pb-sub"><td colspan="7"><div class="pb-w"><div class="pb-pl">${ps.slice().sort((x,y)=>(x.date||'9999').localeCompare(y.date||'9999')).map(p=>pbPayRow(p,{lnk:r.iv})).join('')}</div></div></td></tr>`;
+  }catch(e){console.error(e);}return h;};}
+if(typeof payVBody==='function'){const pbVB=payVBody;
+  payVBody=function(o){let h=pbVB.apply(this,arguments);try{
+    h=h.replace(/<ul class="pay-ulist">[\s\S]*?<\/ul>/,()=>`<div class="pb-w pb-paylo"><div class="pb-pl pb-plu">${o.loose.map(l=>{const can=(l.it.invs||[]).length>0;
+      const sub=`${esc(payProj(l.b))} › ${esc(l.it.name)}${l.guess?` · found by its note: ${esc(l.p.ref||l.p.note||'')}`:''}`;
+      const act=`<button type="button" class="pb-btn${can?' pb-btnu':''}" data-act="pay-openb" data-b="${esc(l.b.id)}" data-i="${esc(l.it.id)}"${can&&l.p.id?` data-pbpay="${esc(l.p.id)}"`:''}>${can?PB_I.link+'Link to invoice':'Open in budget ↗'}</button>`;
+      return pbPayRow(Object.assign({},l.p,{amt:l.amt}),{unl:1,sub,acts:act});}).join('')}</div></div>`);
+  }catch(e){console.error(e);}return h;};}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pbtog]');if(!b)return;const id=b.dataset.pbtog;
+  pbOpenPay.has(id)?pbOpenPay.delete(id):pbOpenPay.add(id);renderPayables();const f=document.querySelector('#v-payables [data-pbtog="'+CSS.escape(id)+'"]');if(f)f.focus({preventScroll:true});});
+
+/* ---------- 3. Trades and suppliers: one list, each payment under its invoice ---------- */
+if(typeof venCardHtml==='function'){const pbVC=venCardHtml;
+  venCardHtml=function(D){const h=pbVC.apply(this,arguments);try{const v=D.V.get(VUI.card);if(!v)return h;
+      const t=document.createElement('template');t.innerHTML=h;const C=t.content;
+      const box=C.querySelector('#ven-invs'),tb=box&&box.querySelector('table.ven-t');
+      if(tb){let iv=[...v.invs].sort((a,b)=>(b.iv.date||'').localeCompare(a.iv.date||''));if(VUI.invUnpaid)iv=iv.filter(x=>x.owed>0.005);if(!VUI.invAll)iv=iv.slice(0,6);
+        const d=document.createElement('div');d.className='pb-w pb-venl';
+        d.innerHTML=iv.map(x=>{const ps=(x.it.pays||[]).filter(p=>p.inv===x.iv.id).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')),a=pbR(x.iv.amt),S=pbStatus(a,x.paid,ps.length,x.iv.date);
+          const acts=`<button type="button" class="pb-q" data-act="ven-inbud" data-b="${venA(x.b.id)}" data-i="${venA(x.it.id)}">Open in budget</button>`;
+          return `<div class="pb-ic${a<0?' pb-cn':''}">${pbHead(x.iv,x.paid,S,{who:esc(x.it.name),meta:[esc(x.b.name)],acts})}${pbOverWarn(a,S)}${ps.length?`<div class="pb-pl">${ps.map(p=>pbPayRow(p,{lnk:x.iv})).join('')}</div>`:pbNone}</div>`;}).join('');
+        tb.replaceWith(d);}
+      const lo=C.querySelector('#ven-loose'),lt=lo&&lo.querySelector('table.ven-t');
+      if(lt){const d=document.createElement('div');d.className='pb-w';
+        d.innerHTML=`<div class="pb-ic pb-unlg"><div class="pb-pl pb-plu">${v.loose.map(x=>{const can=(x.it.invs||[]).length>0;
+          return pbPayRow(x.p,{unl:1,sub:`${esc(x.b.name)} › ${esc(x.it.name)}`,acts:`<button type="button" class="pb-btn${can?' pb-btnu':''}" data-act="ven-inbud" data-b="${venA(x.b.id)}" data-i="${venA(x.it.id)}"${can&&x.p.id?` data-pbpay="${esc(x.p.id)}"`:''}>${can?PB_I.link+'Link to invoice':'Open in budget'}</button>`});}).join('')}</div></div>`;
+        lt.replaceWith(d);const h3=lo.querySelector('.ven-sec h3');if(h3)h3.innerHTML=pbBd('unl','Not linked')+' '+h3.innerHTML;}
+      // the separate Payments table is no longer needed: every payment now sits under its invoice
+      C.querySelectorAll('details.ven-d').forEach(x=>{const s=x.querySelector('summary');if(s&&/^Payments\b/.test(s.textContent.trim()))x.remove();});
+      const ih=box&&box.querySelector('.ven-sec h3');if(ih&&!ih.querySelector('.pb-bd'))ih.insertAdjacentHTML('beforeend',' <span class="pb-vsub">with the payments made on them</span>');
+      return t.innerHTML;}catch(e){console.error(e);return h;}};}
+
+/* ---------- 4. Client invoices: Payment received ---------- */
+if(typeof bilDetail==='function'){const pbBD=bilDetail;
+  bilDetail=function(iv){let h=pbBD.apply(this,arguments);try{if(!iv||!Array.isArray(iv.payments))return h;
+      const a=h.indexOf('<div class="card"><h3 class="bil-h3">Payments</h3>'),z=h.indexOf('<div class="card bil-histcard">');if(a<0||z<a)return h;
+      const seg=h.slice(a,z),cut=seg.lastIndexOf('</div></div>');if(cut<0)return h;
+      const L=iv.payments,body=L.length?`<div class="pb-pl pb-plb">${L.map(p=>pbPayRow(p,{rec:+p.amt>=0,vd:!!iv.void,lnk:iv.no?iv:null,acts:`<button type="button" class="x pb-x" data-act="bil-paydel" data-id="${esc(iv.id)}" data-p="${esc(p.id)}" aria-label="Remove payment of ${m(+p.amt||0)}">×</button>`})).join('')}</div>`:'<p class="bil-note">No payments recorded yet.</p>';
+      const card=`<div class="card pb-w pb-bilpay"><div class="pb-gh"><h3 class="bil-h3">${pbBd('pay','Payment received')} Payments received <span>(${L.length})</span></h3></div>${body}`;
+      return h.slice(0,a)+card+seg.slice(cut)+h.slice(z);}catch(e){console.error(e);return h;}};}
+function pbBilList(){const V=$('#v-billing');if(!V||typeof bilIv!=='function')return;
+  V.querySelectorAll('.bil-row[data-id],.bil-icard[data-id]').forEach(r=>{const iv=bilIv(r.dataset.id);if(!iv||!(iv.payments||[]).length||r.querySelector('.pb-bd'))return;
+    const n=iv.payments.length,tag=iv.void?pbBd('vd',pbPl(n,'payment')+' · void'):pbBd('pay',pbPl(n,'payment'));
+    const td=r.matches('tr')?r.children[6]:r.querySelector('.bil-r3 > span');if(td)td.insertAdjacentHTML('beforeend',' '+tag);});}
+if(typeof renderBilling==='function'){const pbRB=renderBilling;renderBilling=function(){const r=pbRB.apply(this,arguments);try{pbBilList();}catch(e){console.error(e);}return r;};}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}

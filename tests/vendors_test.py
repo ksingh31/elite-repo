@@ -120,17 +120,17 @@ with sync_playwright() as p:
     ow = o['inv'] - o['paid'] - 48483.21  # wmoney: owed = invoices - tied payments - payments without an invoice number
     lb = pg.eval_on_selector_all('#v-vendors .ven-tiles .tile .lbl', 'e=>e.map(x=>x.textContent)')
     check(T[2] == '$' + format(round(abs(ow)), ',') and lb[2] == ('Overpaid' if ow < 0 else 'Still owed'), f'owed = invoices - all payments to the vendor {T} {lb} {ow}')
-    n_rows = pg.locator('#ven-invs tbody tr').count()
+    n_rows = pg.locator('#ven-invs tbody tr, #ven-invs .pb-venl > .pb-ic').count()  # paybadge: invoice cards with payments under them
     check(n_rows == min(6, o['n']), f'6 invoices first ({n_rows})')
     if o['n'] > 6:
         pg.click('[data-act=ven-invall]'); pg.wait_for_timeout(100)
-        check(pg.locator('#ven-invs tbody tr').count() == o['n'], 'show all invoices')
+        check(pg.locator('#ven-invs tbody tr, #ven-invs .pb-venl > .pb-ic').count() == o['n'], 'show all invoices')
     dates = pg.eval_on_selector_all('#ven-invs tbody tr td:first-child', 'e=>e.map(x=>x.textContent)')
     check(dates == sorted(dates, reverse=True), 'newest first')
     pg.click('[data-act=ven-invf][data-v="1"]'); pg.wait_for_timeout(100)
-    check(all('Owes' in t for t in pg.eval_on_selector_all('#ven-invs tbody tr', 'e=>e.map(x=>x.innerText)')), 'not fully paid chip')
+    check(all(('Owes' in t or 'owed' in t) for t in pg.eval_on_selector_all('#ven-invs tbody tr, #ven-invs .pb-venl > .pb-ic', 'e=>e.map(x=>x.innerText)')), 'not fully paid chip')
     check(pg.locator('.ven-quick').count() == 0 and pg.locator('.ven-contact [data-act=ven-edit]').count() == 1, 'no call buttons before details saved; one Add contact details')
-    check(pg.locator('details.ven-d:not([open])').count() >= 1, 'payments collapsed')
+    check(pg.locator('details.ven-d:not([open])').count() >= 1 or pg.locator('#ven-invs .pb-venl').count() >= 1, 'payments collapsed (paybadge: or listed under their invoices)')
     pg.screenshot(path=f'{SH}/t03-card-1300.png', full_page=True)
     # back (in-page) -> list, focus on that row
     pg.click('[data-act=ven-list]'); pg.wait_for_timeout(250)
