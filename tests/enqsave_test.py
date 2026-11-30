@@ -354,7 +354,7 @@ with sync_playwright() as p:
     en = cells_wait(pg, sid, 'Enquiries'); hdr = en[0]
     check('Saved · backed up' in line(pg) and next(r for r in en if r[0] == B)[hdr.index('Budget')] == '$900k' and len(cells(pg, sid, 'Replies')) == 2, 'g Retry rewrites every tab (%r)' % line(pg))
     # reload during a backup: it runs again when the page opens
-    pg.evaluate('window.__bkDelay=1500')
+    pg.evaluate('window.__bkDelay=6000')  # long enough that the backup is still running when the page reloads, even on a fast machine
     pg.evaluate("(id=>{const e=window.__co.store().enquiries.find(x=>x.id===id);e.budget='$950k';window.__es.persist();})('%s')" % B)
     pg.wait_for_function('window.__es.state().bkRun', timeout=10000)
     check(bool(pg.evaluate("JSON.parse(localStorage.getItem('ec-es')).bkPend")), 'g backup running, remembered as pending')

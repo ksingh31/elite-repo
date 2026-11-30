@@ -23,7 +23,18 @@ SHOTS = os.path.join(__import__('paths').OUT, 'scratch/morning'); os.makedirs(SH
 INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read()
 TZ = ZoneInfo('America/Edmonton')
 DAY = (dt.datetime.now(TZ) + dt.timedelta(days=1)).date()  # "today" in the test: tomorrow, Edmonton
-def at(day, hh, mm): return int(dt.datetime(day.year, day.month, day.day, hh, mm, tzinfo=TZ).timestamp() * 1000)
+def _browser_offset_ms(day):
+    # Edmonton's UTC offset as the browser sees it. Alberta moved to permanent UTC-6 in Nov 2026 (tzdata 2026c); a machine's
+    # Python and Chromium can carry different time-zone data, so the test takes the offset from the browser that runs the app.
+    noon = int(dt.datetime(day.year, day.month, day.day, 12, 0, tzinfo=dt.timezone.utc).timestamp() * 1000)
+    with sync_playwright() as p:
+        b = p.chromium.launch(); pg = b.new_page()
+        o = pg.evaluate("""ms=>{const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/Edmonton',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'});
+          const q={};f.formatToParts(new Date(ms)).forEach(x=>q[x.type]=x.value);return Date.UTC(+q.year,+q.month-1,+q.day,+q.hour,+q.minute)-ms;}""", noon)
+        b.close()
+    return o
+OFF = _browser_offset_ms(DAY)
+def at(day, hh, mm): return int(dt.datetime(day.year, day.month, day.day, hh, mm, tzinfo=dt.timezone.utc).timestamp() * 1000) - OFF
 ISO = lambda ms: dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z')
 RFC = lambda ms: dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc).strftime('%a, %d %b %Y %H:%M:%S +0000')
 T730, T805 = at(DAY, 7, 30), at(DAY, 8, 5)
