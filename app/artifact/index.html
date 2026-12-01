@@ -10376,7 +10376,7 @@ function isWords(h){if(!isCan())return h;
 
 /* ---------- status line on the Client invoices screen ---------- */
 function isLine(){if(!store.billing)return '';
-  if(!artifact)return {k:'warn',t:'Team save isn’t available here. Changes stay on this device.'};
+  if(!artifact)return {k:'warn',t:'Team save isn’t available here. Sign in to Claude (top right) or open this in the Claude app to save for the team. Until then, changes stay on this device.'};
   if(restoreMark)return {k:'warn',t:'Showing a restore point. Client invoices are saved when you click Save for team.'};
   if(isSt==='wait'||isSt==='saving'||isTm)return {k:'run',t:'Saving…'};
   if(isSt==='fail')return {k:'bad',t:isErr&&/view this calculator/.test(isErr)?'Can’t save: view only':'Couldn’t save',btn:'save'};
@@ -13828,7 +13828,7 @@ function gqQuery(S){const since=S.lastSync?new Date(new Date(S.lastSync).getTime
   return (String(S.query||'').trim()||gqBuilt(S))+' after:'+gqDay(since);}
 function gqPaint(){try{if(enqIsSales())enqDraw();}catch(_){}}
 async function gqSync(o){o=o||{};if(GQ.busy)return null;
-  if(!gqHas()){GQ.msg='Connectors are not available here, so Gmail was not read.';gqPaint();return null;}
+  if(!gqHas()){GQ.msg='Gmail can’t be reached here, so nothing was read. Sign in to Claude (top right) or open this in the Claude app, and make sure Gmail is connected in your Claude settings. Then press Sync Gmail now.';gqPaint();return null;}
   GQ.busy=true;GQ.msg=o.auto?'':'Reading Gmail…';GQ.sum.off=false;gqPaint();
   const S=gqSet(),query=gqQuery(S),mine=gqMine(),skip=gqSeen().skip;let added=0,upd=0,merged=0,toCheck=0,err='',nc=false,ai=0,skipped=0;const ids=[];
   try{let tok='';for(let pg=0;pg<GQ_PAGES;pg++){const inp={query,pageSize:50};if(tok)inp.pageToken=tok;
