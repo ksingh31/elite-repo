@@ -7,7 +7,7 @@ APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '
 SHOTS = os.path.join(HERE, 'scratch/billing/shots'); os.makedirs(SHOTS, exist_ok=True)
 SEED = APP.replace('.html', '-seed.html')
 subprocess.run([sys.executable, os.path.join(HERE, 'scratch/billing/seed.py'), APP, SEED], check=True, capture_output=True)
-INIT = open('/home/claude/bk_test.py').read().split("INIT=r'''")[1].split("'''")[0]
+INIT = open('/home/claude/bk_test.py').read().split("INIT=r'''")[1].split("'''")[0] + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sc_auto.js')).read()  # plays the user pressing Send email in "Send this email?"
 CAP = r'''(()=>{const u=window.claude.use;window.__dl=[];window.__mails=[];
 window.claude.use=n=>n==='downloads'?Promise.resolve({save:async o=>{window.__dl.push({filename:o.filename,data:Array.from(o.data)});}}):u(n);
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="mailto:"]');if(a){window.__mails.push(a.href);e.preventDefault();}},true);

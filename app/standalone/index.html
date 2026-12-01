@@ -3588,6 +3588,8 @@ select.enq-in{padding:0 8px}
 .as-err{margin:4px 0 0}
 #as-sel:focus-visible,#as-filter:focus-visible,.as-card .enq-in:focus-visible,.as-who select:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
 @media (max-width:420px){.as-list li{flex-wrap:wrap}.as-list .enq-in{flex-basis:100%}.as-cnt{margin-right:auto}}
+.as-stage{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.as-stage .sm{color:var(--mute);margin-right:auto}
 /* ==== MODULE: aimail ==== */
 /* aimail: AI email writer (Send email window bar + Sales settings card) */
 .aim-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:10px;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--tealbg);color:var(--ink)}
@@ -4098,6 +4100,23 @@ li.bm-cap{display:list-item}
 .gq-ty{display:flex;flex-direction:column;gap:4px}
 .gq-aichk{font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}
 @media (max-width:960px){.gq-ty{align-items:flex-end}.gq-aichk{display:none}}
+/* the backup sheet link on the status line, the Google Sheets backup card */
+.es-st .es-open{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:var(--teal);font-weight:700;text-decoration:underline;white-space:nowrap}
+.es-st .es-open:focus-visible,.gq-bkopen:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.gq-bk{display:flex;flex-direction:column;gap:10px}
+.gq-bk h3,.gq-bk p{margin:0}
+.gq-bktabs{margin:0;padding-left:20px;font-size:14px;columns:2;column-gap:20px}
+.gq-bkopen{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none}
+/* staged changes on a Gmail enquiry: Save changes / Discard */
+.gq-dbar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;background:var(--gq-abg);border:1px solid var(--gq-abd);border-radius:12px;padding:8px 14px;margin:0 0 16px}
+.gq-dbt{font-size:14px;color:var(--ink)}
+.gq-dbar .enq-btn{background:var(--card)}
+@media (max-width:760px){.gq-dbar{position:sticky;bottom:0;z-index:5;margin:0 -4px 12px;box-shadow:0 -4px 14px rgba(20,38,61,.18)}.gq-dbar .enq-btn,.gq-dbar .enq-pri{flex:1 1 40%}}
+/* "Send this email?" */
+.sc-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0 0 10px;font-size:14px}
+.sc-dl dt{color:var(--mute);font-weight:700}.sc-dl dd{margin:0;overflow-wrap:anywhere}
+.sc-q{margin:0 0 10px;padding:8px 12px;border-left:3px solid var(--line);background:var(--alt);border-radius:6px;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+#qmodal [data-act="q-cancel"],#qmodal #qmok{min-height:44px}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -12263,7 +12282,7 @@ try{window.__mn={due:()=>mnDue(),run:()=>mnRun(),tick:()=>mnTick(),mark:()=>mnMa
    Saving goes through enqsave's autosave (persist), and the Enquiries backup sheet gets "Assigned to" as its last column.
    Nothing in enq / enqsave / tfix is edited: their functions are wrapped from here. */
 const AS_ME='ec-enq-me',AS_FK='ec-enq-asf',AS_MAX=60;
-const AS={f:'',err:''};
+const AS={f:'',err:'',stage:null};
 try{AS.f=localStorage.getItem(AS_FK)||'';}catch(_){}
 try{ENQ_I.user='M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0';}catch(_){}
 try{ENQ_KW.assignee='assigned to';}catch(_){}
@@ -12319,8 +12338,9 @@ function asWhoHtml(id){const T=asTeam();if(!T.length||asMe()||(asMeRaw()==='-'&&
 
 /* ---------- detail: the Assigned to dropdown in the Status card ---------- */
 {const asD0=enqDetailHtml;enqDetailHtml=function(e){let h=asD0.apply(this,arguments);
-  try{if(!e)return h;const T=asTeam(),cur=asOf(e);
+  try{if(!e)return h;const T=asTeam(),st=AS.stage&&AS.stage.id===e.id?AS.stage.v:null,cur=st!=null?st:asOf(e);
     const box='<div class="as-det"><label class="enq-fl" for="as-sel">Assigned to</label><select class="enq-in" id="as-sel" data-as="pick" data-id="'+enqH(e.id)+'">'+asOpts(cur,'<option value=""'+(cur?'':' selected')+'>Unassigned</option>')+'</select>'
+      +(st!=null?'<div class="as-stage" role="region" aria-label="Unsaved change"><span class="sm">Not saved yet</span><button type="button" class="ghost enq-btn" data-act="as-sdiscard">Discard</button><button type="button" class="btn pri enq-pri" data-act="as-ssave" data-id="'+enqH(e.id)+'">Save</button></div>':'')
       +(T.length?'':'<p class="enq-mu sm as-hint">Add your team in Sales settings to assign enquiries. <button type="button" class="enq-lnk" data-act="enq-nav" data-v="settings">Open Sales settings</button></p>')+'</div>';
     const m='</datalist></section>',i=h.indexOf(m);if(i>=0)h=h.slice(0,i+11)+box+h.slice(i+11);}catch(er){console.error(er);}
   return h;};}
@@ -12359,6 +12379,8 @@ function asDel(pid){const p=asPer(pid);if(!p)return;const L=enqList().filter(e=>
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v-enq [data-act^="as-"]');if(!b)return;const a=b.dataset.act;
   if(a==='as-add'){asAdd();return;}
   if(a==='as-del'){asDel(b.dataset.pid);return;}
+  if(a==='as-ssave'){const s0=AS.stage;AS.stage=null;if(s0)asPick(s0.id,s0.v);else enqDraw();return;}
+  if(a==='as-sdiscard'){AS.stage=null;enqDraw();return;}
   if(a==='as-skip'){asSetMe('-');if(AS.f==='me')asSetF('');enqDraw();return;}});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.id==='as-new'){e.preventDefault();asAdd();}
   else if(e.key==='Enter'&&t&&t.dataset&&t.dataset.as==='name'){e.preventDefault();t.blur();}});
@@ -12366,7 +12388,8 @@ document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='as-new'&&AS
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#v-enq'))return;
   if(t.id==='as-filter'){asSetF(t.value);enqDraw();return;}
   const k=t.dataset&&t.dataset.as;if(!k)return;
-  if(k==='pick'){asPick(t.dataset.id,t.value);return;}
+  // staged: the change waits for Save (arrowing through the list applies nothing)
+  if(k==='pick'){const e=enqGet(t.dataset.id);if(!e)return;const v=t.value||'';AS.stage=v===asOf(e)?null:{id:e.id,v};enqDraw();return;}
   if(k==='me'){asSetMe(t.value);enqDraw();if(t.value)status('Thanks. This browser now knows you are '+asName(t.value)+'.','ok');return;}
   if(k==='name'){asRename(t.dataset.pid,t.value);return;}});
 
@@ -12384,6 +12407,22 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||!t.closest||!t.cl
   return out;};}
 
 try{window.__as={team:()=>asTeam(),me:()=>asMe(),setMe:v=>asSetMe(v),filter:()=>AS.f,assign:(id,p)=>asPick(id,p),of:id=>{const e=enqGet(id);return e?asOf(e):'';},kw:()=>ENQ_KW.assignee};}catch(_){}
+
+/* ---------- the stage chips count what the other filters show (Owner, Assigned to, search, Only with a new reply), like the rows ---------- */
+function asChipCounts(h){
+  const o=ES.f;let base;ES.f='all';try{base=enqFiltered();}finally{ES.f=o;}
+  const n=f=>f==='all'?base.length:f==='reply'?base.filter(e=>enqOpen(e)&&e.needsReply).length:f==='due'?base.filter(enqDue).length:base.filter(e=>(e.status||'new')===f).length;
+  return h.replace(/(<button type="button" class="enq-f" data-act="enq-f" data-v="([^"]+)" aria-pressed="[^"]*">[^<]*<b>)\d+(<\/b>)/g,(m,a,f,b)=>a+n(f)+b);}
+{const asL1=enqListHtml;enqListHtml=function(){const h=asL1.apply(this,arguments);try{return asChipCounts(h);}catch(er){console.error(er);return h;}};}
+try{window.__as.chipCounts=()=>[...document.querySelectorAll('#v-enq .enq-f')].map(b=>[b.dataset.v,+((b.querySelector('b')||{}).textContent||0)]);}catch(_){}
+
+// leaving the Typeform enquiry with an unsaved "Assigned to": the same Save / Discard / Go back popup
+document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('#v-enq [data-act],#enq-nav [data-act],#enq-vsw [data-act]');if(!t||ev.__as||!AS.stage)return;
+  if(/^(as-ssave|as-sdiscard|es-retry|es-open)$/.test(t.dataset.act)||ES.sub!=='detail'||(t.dataset.act==='enq-st'||t.dataset.act==='enq-note'||t.dataset.act==='enq-send'))return;
+  ev.preventDefault();ev.stopImmediatePropagation();const s0=AS.stage,again=()=>{const e2=new MouseEvent('click',{bubbles:true,cancelable:true});e2.__as=true;t.dispatchEvent(e2);};
+  const fin=()=>{AS.stage=null;again();};
+  if(typeof wnAsk==='function')wnAsk({title:'Save your change?',text:'You changed Assigned to and did not save. Save keeps it. Discard throws it away.',save:'Save',onSave:()=>{AS.stage=null;asPick(s0.id,s0.v);again();},onDiscard:fin});else fin();},true);
+window.addEventListener('beforeunload',e=>{if(AS.stage){e.preventDefault();e.returnValue='';}});
 /* ==================== MODULE: aimail ==================== */
 /* aimail: the Sales "Send email" window writes the subject and message with a smaller Claude model (sample, quick tier)
    for First reply, Follow-up 1, Follow-up 2 and Reply to their message (also what "Use suggested reply" opens).
@@ -14028,9 +14067,32 @@ function gqRead(){const C=GQ.C;if(!C)return;const b=$('#gq-r-body');if(b&&b.data
 const gqDirty=()=>{const C=GQ.C;if(!C)return false;gqRead();return !C.busy&&String(C.body).trim()!==''&&C.body!==C.init;};
 function gqKeepDraft(){const C=GQ.C,e=C&&gqGet(C.id);if(!e)return;e.draft={to:C.to,subject:C.subject,body:C.body,at:new Date().toISOString()};C.init=C.body;persist();}
 // leaving the page with a reply typed: the same Save / Discard / Go back popup as everywhere
-function gqLeave(go){if(!gqDirty()){GQ.C=null;go();return;}
-  const fin=()=>{GQ.C=null;go();};
-  if(typeof wnAsk==='function')wnAsk({title:'Keep this reply?',text:'You wrote a reply and it is not sent. Save keeps it as a draft on the enquiry. Discard throws it away.',save:'Save',onSave:()=>{gqKeepDraft();status('Reply kept as a draft on the enquiry. Nothing was sent.','ok');fin();},onDiscard:fin});
+/* the detail page's Status / Assigned to / Type / contact details / Do not email wait for Save changes */
+const GQ_DK=['status','assignee','type','name','phone','email','noEmail'];
+const gqRecV=(e,k)=>k==='status'?(e.status||'new'):k==='type'?(e.type||'build'):k==='noEmail'?!!e.noEmail:String(e[k]||'');
+function gqDv(e,k){const D=GQ.D;return D&&D.id===e.id&&k in D?D[k]:gqRecV(e,k);}
+function gqDStage(e,k,v){if(!GQ.D||GQ.D.id!==e.id)GQ.D={id:e.id};if(v===gqRecV(e,k))delete GQ.D[k];else GQ.D[k]=v;}
+function gqDDirty(){const D=GQ.D,e=D&&gqGet(D.id);return !!e&&GQ_DK.some(k=>k in D&&D[k]!==gqRecV(e,k));}
+// applies the staged changes with the same notes and history as before
+function gqDSave(){const D=GQ.D,e=D&&gqGet(D.id);GQ.D=null;if(!e)return false;gqFix(e);const now=new Date().toISOString(),done=[];
+  if('status' in D&&D.status!==(e.status||'new')){gqSetStatus(e,D.status);done.push('status');}
+  if('assignee' in D&&D.assignee!==(e.assignee||'')){gqAssign(e,D.assignee);done.push('assigned to');}
+  if('type' in D&&D.type!==(e.type||'build')){e.type=D.type;e.typeBy='hand';if(e.type==='hide')try{BM.sel.delete(e.id);}catch(_){}gqNote(e,'Type set to '+GQ_TN[D.type]+' by hand.','status');done.push('type');}
+  ['name','phone','email'].forEach(k=>{if(k in D&&String(D[k]).trim()!==String(e[k]||'')){e[k]=String(D[k]).trim();if(k==='email'&&GQ.C&&GQ.C.id===e.id)GQ.C.to=e[k];done.push(k);}});
+  if('noEmail' in D&&D.noEmail!==!!e.noEmail){if(D.noEmail){e.noEmail=true;e.noEmailAt=now;e.noEmailWhy='Marked by hand';try{BM.sel.delete(e.id);}catch(_){}gqNote(e,'Marked Do not email. Left out of bulk emails.','status');}
+    else{delete e.noEmail;delete e.noEmailAt;delete e.noEmailWhy;e.noEmailClearedAt=now;gqNote(e,'Do not email taken off.','status');}done.push('do not email');}
+  if(!done.length)return false;persist();try{if(typeof esSaveNow==='function')esSaveNow();}catch(_){}
+  status('Changes saved: '+done.join(', ')+'.'+(D.type==='hide'?' It is hidden from the list now (Hidden chip); Gmail will not add it again.':''),'ok');return true;}
+function gqDBar(e){if(!gqDDirty()||GQ.D.id!==e.id)return '';const n=GQ_DK.filter(k=>k in GQ.D&&GQ.D[k]!==gqRecV(e,k)).length;
+  return '<div class="gq-dbar" role="region" aria-label="Unsaved changes"><span class="gq-dbt"><b>'+n+' unsaved change'+(n===1?'':'s')+'</b> on this enquiry</span><span class="bm-sp"></span><button type="button" class="ghost enq-btn" data-act="gq-ddiscard">Discard</button><button type="button" class="btn pri enq-pri" data-act="gq-dsave">Save changes</button></div>';}
+// the bar alone is redrawn (typing in a details box keeps its focus)
+function gqDBarPaint(e){const V=$('#v-enq');if(!V)return;const old=V.querySelector('.gq-dbar'),h=gqDBar(e);
+  if(!h){if(old)old.remove();return;}const t=document.createElement('div');t.innerHTML=h;const nb=t.firstElementChild;
+  if(old){old.replaceWith(nb);}else{const top=V.querySelector('.gq-top');if(top)top.after(nb);}}
+function gqLeave(go){const rd=gqDirty(),dd=gqDDirty();if(!rd&&!dd){GQ.C=null;GQ.D=null;go();return;}
+  const fin=()=>{GQ.C=null;GQ.D=null;go();};
+  if(typeof wnAsk==='function')wnAsk({title:dd?'Save your changes?':'Keep this reply?',text:dd?'You changed this enquiry and did not save.'+(rd?' You also wrote a reply that is not sent.':'')+' Save keeps '+(rd?'both (the reply as a draft, nothing is sent)':'the changes')+'. Discard throws '+(rd?'them':'them')+' away.':'You wrote a reply and it is not sent. Save keeps it as a draft on the enquiry. Discard throws it away.',save:'Save',
+    onSave:()=>{if(dd)gqDSave();if(rd){gqKeepDraft();status('Reply kept as a draft on the enquiry. Nothing was sent.','ok');}fin();},onDiscard:fin});
   else if(confirm('Discard the reply you wrote?'))fin();}
 function gqAiPaint(){const C=GQ.C,bar=$('#gq-aibar');if(!bar||!C)return;bar.hidden=!C.ai;const t=$('#gq-aitx');if(t)t.textContent=C.ai&&C.ai.msg||'';
   const s=$('#gq-aistop');if(s)s.hidden=!(C.ai&&C.ai.st==='busy');const w=$('#gq-ai');if(w){w.disabled=!!(C.ai&&C.ai.st==='busy');}
@@ -14059,8 +14121,9 @@ async function gqReplyGo(){const C=GQ.C;if(!C||C.busy)return;gqRead();const e=gq
   const th=gqLatest(e),lt=gqLastTheirs(e,th),input={to,subject:C.subject,body:C.body,replyThreadId:th};if(lt)input.replyToMessageId=lt.id;
   C.busy=true;C.err='';gqPaint();
   let r,c='';try{r=await mcp.callTool('Gmail','send_message',input);}catch(er){c=enqErr(er);}
+  if(c&&scCancelled(c)){C.busy=false;C.err='';gqPaint();return;}
   // a send-only Gmail connection cannot look up the message: the thread id alone still keeps it in the thread
-  if(c&&input.replyToMessageId&&!enqNotConn(c)&&/message|permission|scope|not ?found|invalid/i.test(c)){delete input.replyToMessageId;c='';try{r=await mcp.callTool('Gmail','send_message',input);}catch(er2){c=enqErr(er2);}}
+  if(c&&input.replyToMessageId&&!enqNotConn(c)&&/message|permission|scope|not ?found|invalid/i.test(c)){delete input.replyToMessageId;c='';SC.bypass++;let p2;try{p2=mcp.callTool('Gmail','send_message',input);}finally{SC.bypass--;}try{r=await p2;}catch(er2){c=enqErr(er2);}}
   if(c){C.busy=false;C.err=enqNotConn(c)?'Gmail is not connected for you here, so nothing was sent. Connect Gmail in your Claude settings and try again.':'Gmail did not send it ('+c.slice(0,140)+'). Nothing was logged. Try again.';gqPaint();return;}
   const p=enqUnwrap(r)||{},now=new Date().toISOString(),mid=String(p.id||'');gqFix(e);
   e.messages.push({id:mid||('local-'+uid()),at:now,from:'',fromName:'',to:to.join(', '),subject:C.subject,body:C.body,ours:true,viewUrl:String(p.viewUrl||''),thread:String(p.threadId||th)});
@@ -14108,7 +14171,10 @@ function gqFiltered(){const q=GQ.q.trim().toLowerCase(),me=typeof asMe==='functi
   .sort((a,b)=>String(b.lastAt||b.createdAt||'').localeCompare(String(a.lastAt||a.createdAt||'')));}
 function gqListHtml(){const S=gqSet(),L=gqList(),V=gqVis(),rows=gqFiltered(),T=typeof asTeam==='function'?asTeam():[],me=typeof asMe==='function'?asMe():'';
   const nchk=gqChk().length;if(GQ.ft==='check'&&!nchk)GQ.ft='all';
-  const cnt=t=>t==='all'?V.length:t==='check'?nchk:t==='hide'?L.filter(e=>e.type==='hide').length:V.filter(e=>(e.type||'build')===t).length;
+  // the chip counts follow the Status, Assigned to and search filters, like the rows
+  const fl=ft=>{const o=GQ.ft;GQ.ft=ft;try{return gqFiltered();}finally{GQ.ft=o;}},base=fl('all'),q=GQ.q.trim().toLowerCase(),me2=typeof asMe==='function'?asMe():'';
+  const chkF=gqChk().filter(e=>(GQ.as===''||(GQ.as==='-'?!e.assignee:GQ.as==='me'?(!!me2&&e.assignee===me2):e.assignee===GQ.as))&&(!q||[e.name,e.email,e.phone,e.subject,e.summary,e.description].some(v=>String(v||'').toLowerCase().includes(q))));
+  const cnt=t=>t==='all'?base.length:t==='check'?chkF.length:t==='hide'?fl('hide').length:base.filter(e=>(e.type||'build')===t).length;
   const chips=[['all','All','All'],['build','Build enquiries','Build'],['presale','Pre-sale','Pre-sale'],['rsvp','Open house RSVPs','RSVPs']].concat(nchk?[['check','To check','To check']]:[]).concat(cnt('hide')?[['hide','Hidden','Hidden']]:[])
     .map(([k,l,s])=>'<button type="button" class="gq-chip'+(k==='check'?' gq-chk':'')+'" data-act="gq-ft" data-v="'+k+'" aria-pressed="'+(GQ.ft===k)+'"><span class="gq-tl">'+l+'</span><span class="gq-ts">'+s+'</span> <b>'+cnt(k)+'</b></button>').join('');
   const head='<div class="enq-head gq-head"><div class="enq-ht"><h2 class="cotitle" id="enq-h">Gmail enquiries</h2><p class="lead">Build, pre-sale and open house RSVP enquiries from your inbox. Each email conversation is one enquiry.</p></div>'
@@ -14153,15 +14219,15 @@ function gqRowsHtml(rows){if(!rows.length)return '<p class="enq-none card">No Gm
     +'</div><p class="enq-foot">Showing '+rows.length+' of '+gqVis().length+' · newest message first</p>';}
 function gqSumHtml(e){const t=String(e.summary||gqExcerpt(e));const parts=e.summaryBy==='ai'?t.split(/(?<=[.!?])\s+(?=[A-Z])/).filter(Boolean):[t];
   return parts.length>1?'<ul class="gq-sumul">'+parts.map(x=>'<li>'+gqH(x)+'</li>').join('')+'</ul>':'<p class="gq-sumx">'+gqH(t)+'</p>';}
-function gqDetailHtml(e){gqFix(e);gqRead();const tf=e.tfId&&enqGet(e.tfId),C=gqC(e),T=typeof asTeam==='function'?asTeam():[],cur=e.assignee||'',id=gqH(e.id),M=e.messages,proj=e.convertedProjectId&&store.projects.find(p=>p.id===e.convertedProjectId);
+function gqDetailHtml(e){gqFix(e);gqRead();if(GQ.D&&GQ.D.id!==e.id)GQ.D=null;const tf=e.tfId&&enqGet(e.tfId),C=gqC(e),T=typeof asTeam==='function'?asTeam():[],cur=gqDv(e,'assignee'),dt=gqDv(e,'type'),id=gqH(e.id),M=e.messages,proj=e.convertedProjectId&&store.projects.find(p=>p.id===e.convertedProjectId);
   const W=gqWhoLast(e),url=e.viewUrl&&/^https:\/\//.test(e.viewUrl)?e.viewUrl:(M.find(m=>/^https:\/\//.test(m.viewUrl||''))||{}).viewUrl||'';
   const sel=(lab,idn,k,opts)=>'<label class="gq-fl" for="'+idn+'"><span>'+lab+'</span><select class="enq-in" id="'+idn+'" data-gq="'+k+'" data-id="'+id+'">'+opts+'</select></label>';
   const top='<section class="card gq-top" aria-labelledby="enq-h"><div class="gq-topl"><div class="enq-ttl"><h2 class="cotitle" id="enq-h">'+gqH(e.name||e.email||'No name')+'</h2>'+gqBadge(e)+(e.noEmail?'<span class="bm-dnechip">Do not email</span>':'')+(tf?'<button type="button" class="enq-lnk gq-tfl" data-act="gq-tfopen" data-id="'+gqH(tf.id)+'">Also in Typeform</button>':'')+'</div>'
     +'<p class="gq-mu gq-ct">'+gqH([e.email,e.phone].filter(Boolean).join(' · '))+'</p><p class="gq-subj">'+gqH(e.subject||'(no subject)')+'</p>'
     +'<p class="gq-mu sm">'+M.length+' email'+(M.length===1?'':'s')+(e.threadIds.length>1?' in '+e.threadIds.length+' conversations':'')+' · first '+gqH(enqFmt(e.createdAt))+' · last '+gqH(gqClock(e.lastAt))+(url?' · <a href="'+gqH(url)+'" target="_blank" rel="noopener">Open in Gmail</a>':'')+'</p>'+(e.cls&&e.cls.reason?'<p class="gq-mu sm">'+(e.cls.by==='ai'?'AI check: ':'Sorted by rules: ')+gqH(e.cls.reason)+'</p>':'')+'</div>'
-    +'<div class="gq-topr">'+sel('Status','gq-st-sel','st',ENQ_ST.map(s=>'<option value="'+s[0]+'"'+((e.status||'new')===s[0]?' selected':'')+'>'+gqH(s[1])+'</option>').join(''))
+    +'<div class="gq-topr">'+sel('Status','gq-st-sel','st',ENQ_ST.map(s=>'<option value="'+s[0]+'"'+(gqDv(e,'status')===s[0]?' selected':'')+'>'+gqH(s[1])+'</option>').join(''))
     +sel('Assigned to','gq-as-sel','assign','<option value="">Not assigned</option>'+T.map(p=>'<option value="'+gqH(p.id)+'"'+(p.id===cur?' selected':'')+'>'+gqH(p.name)+'</option>').join(''))
-    +sel('Type','gq-type-sel','type','<option value="build"'+((e.type||'build')==='build'?' selected':'')+'>Build enquiry</option><option value="presale"'+(e.type==='presale'?' selected':'')+'>Pre-sale enquiry</option><option value="rsvp"'+(e.type==='rsvp'?' selected':'')+'>Open house RSVP</option><option value="hide"'+(e.type==='hide'?' selected':'')+'>Not an enquiry (hide)</option>')
+    +sel('Type','gq-type-sel','type','<option value="build"'+(dt==='build'?' selected':'')+'>Build enquiry</option><option value="presale"'+(dt==='presale'?' selected':'')+'>Pre-sale enquiry</option><option value="rsvp"'+(dt==='rsvp'?' selected':'')+'>Open house RSVP</option><option value="hide"'+(dt==='hide'?' selected':'')+'>Not an enquiry (hide)</option>')
     +'<button type="button" class="ghost enq-btn gq-proj" data-act="gq-proj" data-id="'+id+'">'+(proj?'Open project':'Make it a project')+'</button></div></section>';
   const sum='<section class="gq-sumbox" aria-labelledby="gq-sh"><div class="gq-sumh"><h3 id="gq-sh">Summary of the emails</h3><button type="button" class="ghost enq-btn" data-act="gq-sum" data-id="'+id+'">Refresh summary</button></div>'+gqSumHtml(e)
     +(W.c?'<p class="gq-wait sm">Waiting on our reply since '+gqH(gqClock(e.lastAt).replace(/\.$/,''))+'.</p>':'')+'<p class="gq-mu sm">'+(e.summaryBy==='ai'?'Written by AI from the emails.':'A short piece of the first email (the AI summary is off or not available).')+'</p></section>';
@@ -14181,14 +14247,14 @@ function gqDetailHtml(e){gqFix(e);gqRead();const tf=e.tfId&&enqGet(e.tfId),C=gqC
     +'<p class="enq-err" id="gq-r-err" role="alert"'+(C.err?'':' hidden')+'>'+gqH(C.err)+'</p>'+(C.note?'<p class="enq-msg" role="status">'+gqH(C.note)+'</p>':'')
     +'<div class="gq-rf"><button type="button" class="ghost enq-btn" data-act="gq-draft"'+(C.busy?' disabled':'')+'>Save as Gmail draft</button><button type="button" class="btn pri enq-pri" data-act="gq-send"'+(C.busy?' disabled aria-busy="true"':'')+'>'+(C.busy?'Working…':'Send reply')+'</button></div>'
     +'<p class="enq-safe">'+enqIc('lock',14)+'Nothing is sent until you press Send reply.</p></section>';
-  const det='<section class="card gq-det" aria-labelledby="gq-dh"><h3 id="gq-dh">Details we found</h3>'+(GQ.edit?[['name','Name',''],['phone','Phone',' type="tel" inputmode="tel"'],['email','Email',' type="email" inputmode="email"']].map(([k,l,a])=>'<label class="enq-fl" for="gq-c-'+k+'">'+l+'</label><input class="enq-in" id="gq-c-'+k+'" data-gq="f" data-k="'+k+'" data-id="'+id+'" value="'+gqH(e[k]||'')+'"'+a+'>').join('')
-    :'<dl class="gq-dl"><dt>Name</dt><dd>'+gqH(e.name||'–')+'</dd><dt>Phone</dt><dd>'+gqH(e.phone||'–')+'</dd><dt>Email</dt><dd>'+gqH(e.email||'–')+'</dd><dt>Received</dt><dd>'+gqH(enqFmt(e.createdAt,true))+'</dd></dl>')
+  const det='<section class="card gq-det" aria-labelledby="gq-dh"><h3 id="gq-dh">Details we found</h3>'+(GQ.edit?[['name','Name',''],['phone','Phone',' type="tel" inputmode="tel"'],['email','Email',' type="email" inputmode="email"']].map(([k,l,a])=>'<label class="enq-fl" for="gq-c-'+k+'">'+l+'</label><input class="enq-in" id="gq-c-'+k+'" data-gq="f" data-k="'+k+'" data-id="'+id+'" value="'+gqH(gqDv(e,k))+'"'+a+'>').join('')
+    :'<dl class="gq-dl"><dt>Name</dt><dd>'+gqH(gqDv(e,'name')||'–')+'</dd><dt>Phone</dt><dd>'+gqH(gqDv(e,'phone')||'–')+'</dd><dt>Email</dt><dd>'+gqH(gqDv(e,'email')||'–')+'</dd><dt>Received</dt><dd>'+gqH(enqFmt(e.createdAt,true))+'</dd></dl>')
     +'<button type="button" class="ghost enq-btn" data-act="gq-edit">'+(GQ.edit?'Done':'Edit details')+'</button></section>';
   const notes=e.notes.slice().reverse().map(n=>'<li><time>'+gqH(enqFmt(n.at,true))+'</time> '+gqH(n.text)+'</li>').join('');
   const nb='<section class="card gq-notes" aria-labelledby="gq-nh"><h3 id="gq-nh">Notes</h3><label class="enq-sr" for="gq-note">Note</label><textarea class="enq-in" id="gq-note" rows="3" placeholder="Add a note for the team…"></textarea><button type="button" class="ghost enq-btn" data-act="gq-note" data-id="'+id+'">+ Add note</button>'
-    +'<label class="enq-chk"><input type="checkbox" id="gq-dne" data-gq="dne" data-id="'+id+'"'+(e.noEmail?' checked':'')+'><span>Do not email</span></label>'
+    +'<label class="enq-chk"><input type="checkbox" id="gq-dne" data-gq="dne" data-id="'+id+'"'+(gqDv(e,'noEmail')?' checked':'')+'><span>Do not email</span></label>'
     +(notes?'<ul class="gq-nl">'+notes+'</ul>':'')+'</section>';
-  return '<button type="button" class="enq-crumb" data-act="gq-back">'+enqIc('back',16)+'Back to Gmail enquiries</button>'+top
+  return '<button type="button" class="enq-crumb" data-act="gq-back">'+enqIc('back',16)+'Back to Gmail enquiries</button>'+top+gqDBar(e)
     +'<div class="gq-dgrid"><div class="gq-dcol">'+sum+thread+reply+'</div><div class="gq-dcol">'+det+nb+'</div></div>';}
 /* the settings page: a form with Save settings / Cancel */
 function gqSW(){if(!GQ.S){const S=gqSet();GQ.S={clientWords:S.clientWords,notWords:S.notWords,rsvpWords:S.rsvpWords,skipFrom:S.skipFrom,query:S.query||'',days:+S.days||30,autoOn:S.autoOn!==false,aiSum:S.aiSum!==false,aiCheck:S.aiCheck!==false};GQ.S0=JSON.stringify(GQ.S);}return GQ.S;}
@@ -14292,7 +14358,8 @@ bmSet('bmGo',()=>async function(){const C=BM.C;if(!C||C.step!=='confirm'||(BM.ru
       const e=gqAny(id),w=bmWhy(e);if(w){rec.status='skipped';rec.error=w;bmProg();continue;}
       const to=String(e.email).trim(),subject=bmFill(camp.subject,e,C),body=bmBody(e,C),G=gqIsG(e);
       const input={to:[to],subject,body};if(G&&e.threadId)input.replyThreadId=gqLatest(e);
-      try{const r=await mcp.callTool('Gmail','send_message',input);ES.gm=true;try{enqGmOk=true;}catch(_){}
+      // the run was confirmed in its own "Send N emails" step: not asked again for each person
+      try{SC.bypass++;let p1;try{p1=mcp.callTool('Gmail','send_message',input);}finally{SC.bypass--;}const r=await p1;ES.gm=true;try{enqGmOk=true;}catch(_){}
         const p=enqUnwrap(r)||{},now=new Date().toISOString();if(G)gqFix(e);else enqFix(e);
         e.emails.push({id:uid(),t:'sent',kind:'bulk',at:now,to,cc:'',subject,body,tpl:'bulk',how:'gmail',campaign:camp.name,campaignId:camp.id,campaignType:camp.type,gmId:String(p.id||''),bulkThread:String(p.threadId||'')});
         if(!Array.isArray(e.statusHistory))e.statusHistory=[];const st=e.status||'new';
@@ -14323,8 +14390,8 @@ document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.clos
 /* ---------- events ---------- */
 // leaving a page with typed, unsaved work asks first (reply on the detail page, the settings form)
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('#v-enq [data-act],#enq-nav [data-act],#enq-vsw [data-act]');if(!t||ev.__gq)return;const a=t.dataset.act;
-  const leaving=ES.sub==='gdetail'?!/^gq-(ai|aistop|send|draft|sum|edit|note|proj)$/.test(a)&&a!=='es-retry':ES.sub==='gsettings'?!/^gq-(ssave)$/.test(a)&&a!=='es-retry':false;
-  if(!leaving)return;const dirtyNow=ES.sub==='gdetail'?gqDirty():(gqSRead(),gqSDirty());if(!dirtyNow){if(ES.sub==='gdetail')GQ.C=null;else GQ.S=null;return;}
+  const leaving=ES.sub==='gdetail'?!/^gq-(ai|aistop|send|draft|sum|edit|note|proj|dsave|ddiscard)$/.test(a)&&!/^(es-retry|es-open)$/.test(a):ES.sub==='gsettings'?!/^gq-(ssave)$/.test(a)&&a!=='es-retry':false;
+  if(!leaving)return;const dirtyNow=ES.sub==='gdetail'?gqDirty()||gqDDirty():(gqSRead(),gqSDirty());if(!dirtyNow){if(ES.sub==='gdetail'){GQ.C=null;GQ.D=null;}else GQ.S=null;return;}
   ev.preventDefault();ev.stopImmediatePropagation();const again=()=>{const e2=new MouseEvent('click',{bubbles:true,cancelable:true});e2.__gq=true;t.dispatchEvent(e2);};
   if(ES.sub==='gdetail')gqLeave(again);else gqSLeave(again);},true);
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-act^="gq-"]');
@@ -14349,6 +14416,8 @@ document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.clos
   if(a==='gq-ai'){gqAiGo();return;}
   if(a==='gq-aistop'){const C=GQ.C;if(C&&C.ai&&C.ai.st==='busy'){C.ai.stopped=true;try{C.ai.ctl&&C.ai.ctl.abort();}catch(_){}C.ai.st='done';C.ai.msg='Stopped. Edit what is there.';gqRead();gqAiPaint();}return;}
   if(a==='gq-send'){gqReplyGo();return;}
+  if(a==='gq-dsave'){gqRead();gqDSave();enqDraw();return;}
+  if(a==='gq-ddiscard'){GQ.D=null;enqDraw();status('Changes discarded.','ok');return;}
   if(a==='gq-draft'){gqDraftGo();return;}
   if(a==='gq-proj'){gqConvert(id);return;}
   if(a==='gq-edit'){GQ.edit=!GQ.edit;enqDraw();const f=$(GQ.edit?'#gq-c-name':'[data-act="gq-edit"]');if(f)try{f.focus();}catch(_){}return;}
@@ -14357,7 +14426,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.clos
 document.addEventListener('input',ev=>{const t=ev.target;if(!t)return;if(t.id==='gq-q'){GQ.q=t.value;clearTimeout(gqPaint._q);gqPaint._q=setTimeout(enqDraw,160);}
   if(t.id==='gq-r-body'){const C=GQ.C;if(C){C.body=t.value;C.note='';if(C.ai&&C.ai.st==='busy'&&C.ai.ctl){C.ai.user=true;try{C.ai.ctl.abort();}catch(_){}C.ai.st='done';C.ai.msg='Stopped because you started typing. Edit as you like.';gqAiPaint();}}}
   if(t.dataset&&t.dataset.gqs&&GQ.S){gqSRead();}
-  if(t.dataset&&t.dataset.gq==='f'){try{ESS.typeAt=Date.now();}catch(_){}}},true);
+  if(t.dataset&&t.dataset.gq==='f'){const e=gqGet(t.dataset.id);if(e){gqDStage(e,t.dataset.k,t.value.trim());gqDBarPaint(e);}}},true);
 document.addEventListener('change',ev=>{const t=ev.target;if(!t||!t.closest||!t.closest('#v-enq'))return;
   if(t.id==='gq-st'){GQ.st=t.value;enqDraw();return;}
   if(t.id==='gq-as'){GQ.as=t.value;enqDraw();return;}
@@ -14367,17 +14436,13 @@ document.addEventListener('change',ev=>{const t=ev.target;if(!t||!t.closest||!t.
   if(t.dataset&&t.dataset.gqs){gqSRead();return;}
   const k=t.dataset&&t.dataset.gq;
   if(k==='bmrow'){const e=gqGet(t.dataset.id);if(!e)return;if(t.checked&&!bmWhy(e))BM.sel.add(e.id);else BM.sel.delete(e.id);BM.msg='';enqDraw();return;}
-  if(k==='st'){const e=gqGet(t.dataset.id);if(!e)return;gqRead();gqSetStatus(e,t.value);persist();enqDraw();status((e.name||'Enquiry')+' moved to '+ENQ_SN[t.value]+'.','ok');return;}
-  if(k==='assign'){const e=gqGet(t.dataset.id);gqRead();if(e&&gqAssign(e,t.value)){persist();enqDraw();}return;}
-  if(k==='type'){const e=gqGet(t.dataset.id);if(!e||e.type===t.value)return;gqRead();e.type=t.value;e.typeBy='hand';if(e.type==='hide')BM.sel.delete(e.id);gqNote(e,'Type set to '+GQ_TN[t.value]+' by hand.','status');persist();enqDraw();
-    status(t.value==='hide'?'Hidden from the list. Find it under the Hidden chip; Gmail will not add it again.':'Type changed.','ok');return;}
-  if(k==='f'){const e=gqGet(t.dataset.id),f=t.dataset.k;if(!e)return;const v=t.value.trim();if((e[f]||'')===v)return;e[f]=v;if(f==='email'&&GQ.C&&GQ.C.id===e.id)GQ.C.to=v;persist();return;}
-  if(k==='dne'){const e=gqGet(t.dataset.id);if(!e)return;gqRead();const now=new Date().toISOString();
-    if(t.checked){e.noEmail=true;e.noEmailAt=now;e.noEmailWhy='Marked by hand';BM.sel.delete(e.id);gqNote(e,'Marked Do not email. Left out of bulk emails.','status');}
-    else{delete e.noEmail;delete e.noEmailAt;delete e.noEmailWhy;e.noEmailClearedAt=now;gqNote(e,'Do not email taken off.','status');}persist();enqDraw();return;}});
+  // staged: nothing is applied until Save changes (arrowing through a list changes only the draft)
+  if(k==='st'||k==='assign'||k==='type'){const e=gqGet(t.dataset.id);if(!e)return;gqRead();gqDStage(e,k==='st'?'status':k==='assign'?'assignee':'type',t.value);enqDraw();return;}
+  if(k==='f'){const e=gqGet(t.dataset.id),f=t.dataset.k;if(!e)return;gqDStage(e,f,t.value.trim());gqDBarPaint(e);return;}
+  if(k==='dne'){const e=gqGet(t.dataset.id);if(!e)return;gqDStage(e,'noEmail',t.checked);gqDBarPaint(e);return;}});
 // "Follow-ups" in the Sales menu is about Typeform enquiries
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-act="enq-nav"]');if(t&&(ES.sub==='gdetail'||ES.sub==='gsettings'))ES.sub='list';},false);
-window.addEventListener('beforeunload',e=>{if(gqDirty()||gqSDirty()){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if(gqDirty()||gqSDirty()||gqDDirty()){e.preventDefault();e.returnValue='';}});
 
 /* ---------- daily automatic sync (same time as the morning check) and once when the Gmail list opens ---------- */
 function gqDue(){try{const S=gqSet();if(!S.lastSync||S.autoOn===false||GQ.busy||!gqHas())return false;if(typeof restoreMark!=='undefined'&&restoreMark)return false;
@@ -14419,6 +14484,59 @@ function gqRows(L,team){const nm=id=>id?(team&&team.get(id))||(typeof asName==='
   try{const L=snap&&Array.isArray(snap.gmail)?snap.gmail:GQ.bk||gqList();out[GQ_TAB]=gqRows(L,snap&&snap.gmail?null:GQ.bkTeam);
     const rd=out['Read me'];if(rd){rd.splice(4,0,['Gmail enquiries: '+(out[GQ_TAB].length-1)+' (one row per Gmail thread, on the “'+GQ_TAB+'” tab)']);}}catch(e){console.error(e);out[GQ_TAB]=out[GQ_TAB]||[['Gmail enquiry id']];}
   return out;};}
+
+/*GM-SPLIT-6*/
+/* ---------- where the enquiries are backed up: a link on the status line and a card in Sales settings ---------- */
+const gqSheetId=()=>{try{return (esStored()||{}).sheet||'';}catch(_){return '';}};
+// the "Saved · backed up" line on the Enquiries pages gets "Open backup sheet" when the sheet exists
+{const gqEP0=esPaint;esPaint=function(){const r=gqEP0.apply(this,arguments);try{const el=document.querySelector('#v-enq .es-st'),id=gqSheetId();if(!el)return r;
+    let a=el.querySelector('.es-open');if(!id){if(a)a.remove();return r;}const u=esSheetUrl(id);
+    if(!a){a=document.createElement('a');a.className='es-open';a.target='_blank';a.rel='noopener';a.dataset.act='es-open';a.textContent='Open backup sheet ↗';el.appendChild(a);}
+    if(a.getAttribute('href')!==u)a.setAttribute('href',u);}catch(e){console.error(e);}return r;};}
+function gqBkCard(){const id=gqSheetId(),last=(()=>{try{return esLs().last;}catch(_){return '';}})(),t=last?new Date(last):null;
+  const when=t&&!isNaN(t)?enqFmt(last,true):'';const tabs=ES_TABS.map(x=>'<li>'+gqH(x)+'</li>').join('');
+  return '<section class="card es-card gq-bk" aria-labelledby="es-bh"><h3 id="es-bh">Google Sheets backup</h3>'
+    +(id?'<dl class="gq-dl"><dt>Sheet</dt><dd>“'+gqH(ES_SHEET)+'” in the “'+gqH(ES_FOLDER)+'” folder of the calculator backup folder</dd><dt>Last backup</dt><dd>'+gqH(when||'not backed up yet')+'</dd></dl>'
+        +'<p class="sm gq-bkt">Tabs in it:</p><ul class="gq-bktabs">'+tabs+'</ul>'
+        +'<div class="enq-dacts"><a class="btn pri enq-pri gq-bkopen" href="'+gqH(esSheetUrl(id))+'" target="_blank" rel="noopener">Open in Google Sheets ↗</a><button type="button" class="ghost enq-btn" data-act="es-bknow">Back up now</button></div>'
+      :'<p class="sm">No backup sheet yet. It is made on the first team save of the enquiries, when Google Drive and Google Sheets are connected. Then this card shows a button to open it.</p><div class="enq-dacts"><button type="button" class="ghost enq-btn" data-act="es-bknow">Back up now</button></div>')
+    +'<p class="es-bkline sm" role="status">'+esBkHtml()+'</p>'
+    +'<p class="gq-info">This is a backup copy written by the calculator after each change to the enquiries. The calculator never reads it back, and your original sheets are never changed.</p></section>';}
+{const gqSH1=enqSettingsHtml;enqSettingsHtml=function(){let h=gqSH1.apply(this,arguments);
+  try{h=h.replace(/<section class="card es-card" aria-labelledby="es-bh">[\s\S]*?<\/section>/,'');const k='<div class="enq-sgrid">',i=h.indexOf(k);
+    h=i>=0?h.slice(0,i+k.length)+gqBkCard()+h.slice(i+k.length):gqBkCard()+h;}catch(e){console.error(e);}return h;};}
+
+/* ---------- every email sent right away asks first: "Send this email?" ----------
+   One place for the whole app: the connector's send_message (Gmail) waits for "Send email" in the app's question popup.
+   Covered: Typeform enquiry Send from Gmail (enq), Gmail enquiry Send reply (gmenq), client invoice Send now from Gmail (gmail),
+   bulk email "Send a test to yourself" (bulk). The bulk campaign run has its own "Send N emails" step and is not asked twice. */
+const SC={pend:null,bypass:0,cancel:'Not sent: you chose Go back'};
+function scHtml(i){const L=v=>[].concat(v||[]).map(String).filter(Boolean).join(', ');
+  const lines=String(i.body||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,2).map(x=>x.length>160?x.slice(0,160)+' …':x);
+  const at=(i.attachments||[]).map(a=>a&&a.filename).filter(Boolean);
+  return '<dl class="sc-dl"><dt>To</dt><dd>'+gqH(L(i.to)||'(nobody)')+'</dd>'+(L(i.cc)?'<dt>Cc</dt><dd>'+gqH(L(i.cc))+'</dd>':'')+'<dt>Subject</dt><dd>'+gqH(i.subject||'(no subject)')+'</dd>'
+    +(at.length?'<dt>Attached</dt><dd>'+gqH(at.join(', '))+'</dd>':'')+'</dl>'+(lines.length?'<blockquote class="sc-q">'+lines.map(gqH).join('<br>')+'</blockquote>':'')
+    +'<p class="gq-mu sm">It goes from your connected Gmail as soon as you press Send email.</p>';}
+function scAsk(i){if(SC.pend)return Promise.resolve(false);
+  return new Promise(res=>{let done=false;const q=$('#qmodal');const fin=v=>{if(done)return;done=true;SC.pend=null;try{ob.disconnect();}catch(_){}res(v);};SC.pend=fin;
+    askQ('Send this email?',scHtml(i),'Send email',()=>fin(true));
+    const c=q&&q.querySelector('[data-act="q-cancel"]');if(c){c.textContent='Go back';try{c.focus();}catch(_){}
+      // a window behind may move the focus a moment later: Go back keeps it
+      [60,250].forEach(ms=>setTimeout(()=>{if(!done&&!q.hidden&&!q.contains(document.activeElement))try{c.focus();}catch(_){}},ms));}
+    // closed any other way (Go back, Esc, the backdrop): not sent
+    var ob=new MutationObserver(()=>{if(q.hidden)setTimeout(()=>fin(false),0);});if(q)ob.observe(q,{attributes:true,attributeFilter:['hidden']});});}
+function scWrap(m){if(!m||m.__sc||typeof m.callTool!=='function')return m;const orig=m.callTool.bind(m);
+  const w=Object.create(m);w.__sc=true;w.callTool=function(sv,t,i){
+    if(t==='send_message'&&/gmail/i.test(String(sv))&&!SC.bypass)return scAsk(i||{}).then(ok=>{if(!ok)throw {code:SC.cancel,message:SC.cancel,cancelled:true};return orig(sv,t,i);});
+    return orig(sv,t,i);};return w;}
+const scInstall=()=>{try{if(mcp&&!mcp.__sc)mcp=scWrap(mcp);}catch(_){}};
+scInstall();setInterval(scInstall,150);
+const scCancelled=t=>String(t||'').includes(SC.cancel);
+// after Go back, the windows show no error: the email simply was not sent
+{const scE0=enqComposeGo;enqComposeGo=async function(){const r=await scE0.apply(this,arguments);try{if(enqC&&scCancelled(enqC.err)){enqC.err='';const init=enqC.init;enqComposeDraw();enqC.init=init;}}catch(_){}return r;};}
+try{const scB0=bilSendGo;bilSendGo=async function(){const r=await scB0.apply(this,arguments);try{if(bs&&scCancelled(bs.gmErr)){bs.gmErr='';bilSendDraw();}}catch(_){}return r;};}catch(_){}
+// the bulk confirm step: Go back has the focus, like the other send questions
+document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-act="bm-review"],[data-act="bm-retry"]');if(!t)return;setTimeout(()=>{if(BM.C&&BM.C.step==='confirm'){const b=document.querySelector('#comodal [data-act="bm-back"]');if(b)try{b.focus();}catch(_){}}},0);});
 
 /* ---------- start over: the Gmail enquiries are emptied, the settings stay (Gmail itself is never changed) ---------- */
 function gqClearAll(){const W=enqSetW();W.gmailEnquiries=[];delete W.gmailSeen;const g=gqSetW();g.lastSync='';g.lastSyncN=0;g.lastSyncU=0;

@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else __import__('paths').APP)
 SEED = os.path.join(__import__('paths').OUT, os.path.basename(APP).replace('.html', '-sbseed.html'))
 subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'seed_billing.py'), APP, SEED], check=True, capture_output=True)
-INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read()
+INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read() + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sc_auto.js')).read()  # plays the user pressing Send email in "Send this email?"
 HOSTILE = r'''(()=>{
 const deny=what=>{const e=new Error('Access to '+what+' is denied in this context.');e.name='SecurityError';return e;};
 try{Object.defineProperty(navigator,'locks',{configurable:true,value:Object.freeze({request:()=>Promise.reject(deny('the Locks API')),query:()=>Promise.reject(deny('the Locks API'))})});}catch(e){window.__hostileErr=(window.__hostileErr||[]).concat('locks '+e);}

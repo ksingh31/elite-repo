@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else __import__('paths').APP)
 SHOTS = os.path.join(__import__('paths').OUT, 'scratch/aimail'); os.makedirs(SHOTS, exist_ok=True)
-INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read()
+INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read() + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sc_auto.js')).read()  # plays the user pressing Send email in "Send this email?"
 WRAP = r'''(()=>{window.__sp=[];window.__smode='ok';window.__sn=0;window.__aborted=0;window.__gsent=0;
 const S=async(input,opts)=>{opts=opts||{};window.__sp.push({input,tier:opts.modelTier,cache:opts.cache,stream:typeof opts.onText==='function',signal:!!opts.signal});const m=window.__smode;
   await new Promise(r=>setTimeout(r,20));

@@ -6,7 +6,7 @@ APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else __import__('paths').
 SEED = os.path.join(__import__('paths').OUT, os.path.basename(APP).replace('.html', '-iaseed.html'))
 subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'seed_billing.py'), APP, SEED], check=True, capture_output=True)
 SHOTS = os.path.join(__import__('paths').OUT, 'scratch/invarch'); os.makedirs(SHOTS, exist_ok=True)
-INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read()
+INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read() + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sc_auto.js')).read()  # plays the user pressing Send email in "Send this email?"
 # Drive mock that knows parents (only for this module's names / folders), Gmail mock; everything else goes to mock_init.js
 WRAP = r'''(()=>{window.__drive=[];window.__iaDelay=0;const MINE=['Client invoices','Client invoices backup','Invoice PDFs'];
 const u=window.claude.use;window.claude.use=n=>u(n).then(x=>{if(n!=='mcp')return x;return {callTool:async(s,t,i)=>{

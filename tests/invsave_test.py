@@ -18,7 +18,7 @@ APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else __import__('paths').
 SEED = os.path.join(__import__('paths').OUT, os.path.basename(APP).replace('.html', '-isseed.html'))
 PUBF = os.path.join(__import__('paths').OUT, os.path.basename(APP).replace('.html', '-ispub.html'))
 subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'seed_billing.py'), APP, SEED], check=True, capture_output=True)
-INIT = open(os.path.join(HERE, 'tests/mock_init.js')).read()
+INIT = open(os.path.join(HERE, 'tests/mock_init.js')).read() + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sc_auto.js')).read()  # plays the user pressing Send email in "Send this email?"
 # test only: __pubFail makes the publish fail; Gmail answers with a thread id (__gmFail fails it); __shFail fails sheet writes
 INIT += r"""
 ;(function(){const u=window.claude.use;window.claude.use=n=>u(n).then(x=>{if(!x)return x;

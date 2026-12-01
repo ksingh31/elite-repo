@@ -16,7 +16,7 @@ for iid, th in (('iv2', 'thA'), ('iv3', 'thB')):
 NO = {k: v['no'] for k, v in INV.items()}
 open(SEED, 'w', encoding='utf-8').write(h[:x] + json.dumps(s, ensure_ascii=False).replace('<', '\\u003c') + h[y:])
 SHOTS = os.path.join(__import__('paths').OUT, 'scratch/irep'); os.makedirs(SHOTS, exist_ok=True)
-INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read()
+INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read() + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sc_auto.js')).read()  # plays the user pressing Send email in "Send this email?"
 ago = lambda d: (dt.datetime.utcnow() - dt.timedelta(days=d)).strftime('%a, %d %b %Y %H:%M:%S +0000')
 THR = {
  'thA': [{'id': 'thA-out0', 'sender': 'EliteCraft <billing@elitecraft.example>', 'labelIds': ['SENT'], 'date': ago(53), 'plaintextBody': 'Hi Tom, attached is invoice ' + NO['iv2']},

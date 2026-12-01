@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-01 - Send confirmation everywhere; staged dropdowns; backup sheet link
+* Every email sent right away asks "Send this email?" first (To, Cc, Subject, attachment, first lines; Go back is the default):
+  Typeform enquiry email, Gmail enquiry reply, client invoice Send now, bulk test send. Bulk campaigns keep their own step.
+* Gmail enquiry: Status / Assigned to / Type / details / Do not email wait for Save changes (Discard; leave popup).
+  Typeform enquiry Assigned to waits for Save too.
+* Chip counts follow the Owner / Assigned to / search filters (Typeform and Gmail lists).
+* "Open backup sheet" link on the Enquiries status line; "Google Sheets backup" card in Sales settings.
+* Tests: tests/sc_auto.js presses "Send email" for suites that send (the app has no bypass).
+
 ## 2026-12-01 - Gmail: AI check before listing; theme fix
 * Every new Gmail email is checked by the AI (Claude) before it is listed ("Checked by AI" on the row, the reason on the
   enquiry). If the AI cannot run, it waits in To check. Records listed before are checked once on the next sync; not a

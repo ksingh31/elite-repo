@@ -20,7 +20,7 @@ subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__f
 TAG = '<script id="store" type="application/json">'
 h0 = open(SEED0, encoding='utf-8').read(); x = h0.index(TAG) + len(TAG); y = h0.index('</script>', x); S0 = json.loads(h0[x:y])
 SHOTS = os.path.join(__import__('paths').OUT, 'scratch/morning'); os.makedirs(SHOTS, exist_ok=True)
-INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read()
+INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read() + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sc_auto.js')).read()  # plays the user pressing Send email in "Send this email?"
 TZ = ZoneInfo('America/Edmonton')
 DAY = (dt.datetime.now(TZ) + dt.timedelta(days=1)).date()  # "today" in the test: tomorrow, Edmonton
 def _browser_offset_ms(day):

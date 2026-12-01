@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else __import__('paths').APP)
 PUBF = os.path.join(__import__('paths').OUT, os.path.basename(APP).replace('.html', '-espub.html'))
 SHOTS = os.path.join(__import__('paths').OUT, 'scratch/enqsave'); os.makedirs(SHOTS, exist_ok=True)
-INIT = open(os.path.join(HERE, 'tests/mock_init.js')).read()
+INIT = open(os.path.join(HERE, 'tests/mock_init.js')).read() + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sc_auto.js')).read()  # plays the user pressing Send email in "Send this email?"
 WRAP = r'''(()=>{window.__drive=JSON.parse(sessionStorage.getItem('__drive')||'[]');window.__gone=[];window.__threads={};window.__gsent=0;window.__tfN=window.__tfN||0;window.__tfDelay=window.__tfDelay||0;window.__bkDelay=0;
 const Q={Fq01:'Are you looking to build a new custom home or do an extensive renovation?',Fq02:"If you're building new, do you already have a lot or are you still searching?",Fq03:"What's your overall budget range?",
   Fq04:'What communities or areas are you considering? (optional)',Fq05:'When are you hoping to start your project?',Fq06:'Please share your name.',

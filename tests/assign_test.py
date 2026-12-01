@@ -96,6 +96,8 @@ with sync_playwright() as p:
     check(h >= 44, 'dropdown is at least 44 px high (%d)' % h)
     p0 = pg.evaluate('window.__pub')
     pg.select_option('#as-sel', rob); pg.wait_for_timeout(100)
+    check(pg.locator('.as-stage').count() == 1 and not pg.evaluate("window.__co.store().enquiries.find(e=>e.id===%s).assignee" % json.dumps(pg.evaluate('window.__enq.state().id'))), 'Assigned to waits for Save (gmenq round 3: staged)')
+    pg.click('[data-act="as-ssave"]'); pg.wait_for_timeout(100)  # expectation changed on purpose: the dropdown is staged until Save
     e = next(x for x in enqs(pg) if x['id'] == e0)
     hh = e.get('statusHistory', [])[-1]
     check(e.get('assignee') == rob, 'enquiry.assignee is the person id')
@@ -140,7 +142,7 @@ with sync_playwright() as p:
     check(pg.evaluate("document.querySelector('#as-sel').value") == pat, 'its detail shows Pat')
     go(pg, 'list'); check(filt('me') == [m['id']], 'filter Me now shows it'); filt('')
     # ---- unassign from the dropdown
-    go(pg, 'detail', m['id']); pg.select_option('#as-sel', ''); pg.wait_for_timeout(100)
+    go(pg, 'detail', m['id']); pg.select_option('#as-sel', ''); pg.wait_for_timeout(100); pg.click('[data-act="as-ssave"]'); pg.wait_for_timeout(100)
     m2 = next(x for x in enqs(pg) if x['id'] == m['id'])
     check('assignee' not in m2 and m2['statusHistory'][-1]['toName'] == 'Unassigned' and m2['statusHistory'][-1]['fromName'] == 'Pat Example', 'set back to Unassigned, recorded')
     # ---- rename
