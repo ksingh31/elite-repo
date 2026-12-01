@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-01 - Gmail: AI check before listing; theme fix
+* Every new Gmail email is checked by the AI (Claude) before it is listed ("Checked by AI" on the row, the reason on the
+  enquiry). If the AI cannot run, it waits in To check. Records listed before are checked once on the next sync; not a
+  client -> hidden (never deleted). Setting: "Check every email with AI (Claude) before it is listed" (on).
+* Newsletters and promotions are never Open house RSVPs; one-time recheck hides ones already pulled.
+* Light / Dark: the page's own choice wins when the Claude app is in dark mode (color-scheme !important).
+
 ## 2026-12-01 - Light mode by default
 * The app opens in Light mode on every device again (the device's dark setting is no longer followed, as logic/08 says);
   Dark only when picked in the header / More menu, kept on that device. Tests: a dark-mode browser stands for a Dark pick.

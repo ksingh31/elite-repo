@@ -7,6 +7,13 @@ def chk(n,c,d=''):(ok if c else bad).append(n);print(('PASS ' if c else 'FAIL ')
 OV="document.documentElement.scrollWidth-innerWidth"
 with sync_playwright() as p:
   b=p.chromium.launch()
+  # host forces a dark colour scheme on <html> (the Claude app in dark mode): the page's own choice still wins
+  c=b.new_context(color_scheme='dark');pg=c.new_page();pg.add_init_script("document.addEventListener('DOMContentLoaded',()=>{document.documentElement.style.colorScheme='dark'})")
+  pg.add_init_script('window.__realTheme=1');pg.add_init_script(TCI);pg.goto(URL);pg.wait_for_timeout(800)
+  t=pg.evaluate("[document.documentElement.dataset.theme,getComputedStyle(document.documentElement).colorScheme,getComputedStyle(document.body).backgroundColor]")
+  chk('dark host, Light chosen: page is light',t[0]=='light' and t[1]=='light' and t[2]=='rgb(242, 245, 247)',t)
+  pg.evaluate("document.querySelector('[data-theme-set=dark]').click()");pg.wait_for_timeout(100);pg.evaluate("document.querySelector('[data-theme-set=light]').click()");pg.wait_for_timeout(100)
+  t=pg.evaluate("[getComputedStyle(document.documentElement).colorScheme,getComputedStyle(document.body).backgroundColor]");chk('dark host: Dark then Light switches back to light',t[0]=='light' and t[1]=='rgb(242, 245, 247)',t);c.close()
   # 1. OS dark, nothing picked -> light (the device is not followed); toggle -> dark; reload -> dark; toggle back -> light
   c=b.new_context(viewport={'width':390,'height':844},color_scheme='dark');pg=c.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
   pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)

@@ -52,6 +52,8 @@ def page(br, W=1300, dark=False, app=APP, hash='#enq'):
     pg.add_init_script(INIT); pg.add_init_script(WRAP)
     pg.add_init_script("try{localStorage.setItem('ec-enq-mode','sales');%s}catch(_){}" % ("localStorage.setItem('ec-theme','dark');" if dark else ''))
     pg.goto('file://' + app + hash); pg.wait_for_timeout(1500)
+    # most sections test the word rules; the AI check (on by default in the app) has its own section below
+    pg.evaluate("window.__gq&&window.__gq.setS('aiCheck',false)")
     return pg
 def tf_dom(pg):
     return pg.evaluate(r'''(()=>{const r=document.querySelector('#v-enq .enq');if(!r)return '';const c=r.cloneNode(true);c.querySelectorAll('.gq-tabs,.es-row,.es-st').forEach(x=>x.remove());
@@ -385,6 +387,7 @@ with sync_playwright() as p:
     gt = [c[2]['threadId'] for c in calls(pg, 'Gmail', 'get_thread')[n0:]]
     check(not [t for t in gt if t in skipm], 'left-out threads are never read again as new')
     # AI path
+    pg.evaluate("window.__gq.setS('aiCheck',true)")
     pg.evaluate(r"""(()=>{window.__sampleOn=true;window.__aim.reset();const iso=new Date().toISOString();
       window.__T['a1']=[{id:'ai1',sender:'Drew Vendor <drew@vendor-sample.test>',labelIds:['INBOX'],date:iso,subject:'Quick question about your homes',plaintextBody:'Hello, I had a look at your homes and have a question.'}];
       window.__T['a2']=[{id:'ai2',sender:'Robin Prospect <robin.p@example.com>',labelIds:['INBOX'],date:iso,subject:'Question',plaintextBody:'Hello, can we talk about a house for our family on the acreage?'}];
@@ -456,6 +459,51 @@ with sync_playwright() as p:
     check(len(o2) == 1 and o2[0].get('type') == 'rsvp' and o2[0].get('name') == 'Lee Visitor', 'RSVP form with each label on its own line: name read from the next line %s' % [(e.get('type'), e.get('name')) for e in o2])
     check(not [e for e in L if e.get('threadId') == 'th-ours'], 'a normal email we sent is still left out')
     check(any('subject:rsvp' in c[2]['query'] and '-from:me' not in c[2]['query'] for c in calls(pg, 'Gmail', 'search_threads')), 'a second search finds RSVP emails from our own address')
+    pg.close()
+
+    # ---------- newsletters / promotions are never RSVPs (real case: a pet-store Santa photo promo) ----------
+    pg = page(br)
+    pg.evaluate(r"""(()=>{const iso=new Date(Date.now()-3600e3).toISOString();
+      window.__T={'th-promo':[{id:'pr1',sender:'Info <info@petstore.example>',labelIds:['INBOX'],date:iso,subject:'Our 6th Annual Santa Pet Photoshoot is coming to Petland!',
+        plaintextBody:'Join us Sat, Dec 12 at Petland. $20 Santa photos support rescue homes and include raffle entries. RSVP now to save your spot at our open house!\nView in browser | Unsubscribe'}],
+        'th-promo2':[{id:'pr2',sender:'Events <news@venue.example>',labelIds:['INBOX'],date:iso,subject:'Holiday market - RSVP',plaintextBody:'Come to our holiday market. RSVP below.\nYou are receiving this email because you subscribed. Manage preferences'}]};window.__own=[];})()""")
+    pg.click('.gq-tabs [data-v="gm"]'); pg.wait_for_timeout(200); pg.click('[data-act="gq-sync"]'); pg.wait_for_timeout(1500)
+    L = gl(pg)
+    check(not [e for e in L if e.get('threadId') == 'th-promo'], 'a promotion with "RSVP" / "open house" in the body is not added')
+    check(not [e for e in L if e.get('threadId') == 'th-promo2' and e.get('type') == 'rsvp' and e.get('review') != 'check'], 'a newsletter with RSVP in the subject is not an Open house RSVP')
+    # a newsletter already pulled as an RSVP by the earlier rules is hidden once (not deleted)
+    pg.evaluate(r"""(()=>{const st=window.__co.store();const W=st.salesSettings||(st.salesSettings={});W.gmailEnquiries=(W.gmailEnquiries||[]).concat([{id:'gmeold1',source:'gmail',threadId:'th-old',threadIds:['th-old'],type:'rsvp',typeBy:'rule',name:'Info',email:'info@petstore.example',subject:'Our 6th Annual Santa Pet Photoshoot is coming to Petland!',
+      messages:[{id:'o1',from:'info@petstore.example',fromName:'Info',subject:'Our 6th Annual Santa Pet Photoshoot is coming to Petland!',body:'Join us Sat, Dec 12. RSVP now to our open house!\nView in browser',ours:false}],notes:[],emails:[],statusHistory:[],status:'new'}]);
+      if(W.gmail)delete W.gmail.recheckV;})()""")
+    n = pg.evaluate("window.__gq.recheckOnce()")
+    e = pg.evaluate("window.__gq.get('gmeold1')")
+    check(e and e.get('type') == 'hide' and e.get('review') == 'rejected', 'the earlier wrongly pulled newsletter is hidden by the one-time recheck %s' % str(e and (e.get('type'), e.get('review'))))
+    check(pg.evaluate("window.__gq.recheckOnce()") is False, 'the recheck runs once')
+    pg.close()
+
+    # ---------- AI check before listing (on by default): nothing is listed without it ----------
+    pg = page(br)
+    pg.evaluate("window.__gq.setS('aiCheck',true)")
+    pg.evaluate(r"""(()=>{const iso=new Date(Date.now()-3600e3).toISOString();
+      window.__T={'c1':[{id:'c1m',sender:'Jordan Sample <jordan.sample@gmail.com>',labelIds:['INBOX'],date:iso,subject:'Building on our lot',plaintextBody:'Hi, we just bought a lot and want to build a two storey home with a basement suite. What would it cost roughly?'}],
+        'c2':[{id:'c2m',sender:'Kim Sample <kim.sample@gmail.com>',labelIds:['INBOX'],date:iso,subject:'Looking to build',plaintextBody:'We are looking to build our family home next year and have a budget in mind. Could you call me?'}]};window.__own=[];window.__sampleOn=false;})()""")
+    pg.click('.gq-tabs [data-v="gm"]'); pg.wait_for_timeout(200); pg.click('[data-act="gq-sync"]'); pg.wait_for_timeout(1500)
+    L = gl(pg)
+    check(len(L) == 2 and all(e.get('review') == 'check' and 'Not checked by AI' in (e.get('reviewWhy') or '') for e in L), 'AI not available: client emails wait in To check, not listed %s' % [(e.get('review'), e.get('reviewWhy')) for e in L])
+    pg.close()
+    pg = page(br)
+    pg.evaluate("window.__gq.setS('aiCheck',true)")
+    pg.evaluate(r"""(()=>{const iso=new Date(Date.now()-3600e3).toISOString();window.__sampleOn=true;window.__aim.reset();
+      window.__T={'c1':[{id:'c1m',sender:'Jordan Sample <jordan.sample@gmail.com>',labelIds:['INBOX'],date:iso,subject:'Building on our lot',plaintextBody:'Hi, we just bought a lot and want to build a two storey home with a basement suite. What would it cost roughly?'}],
+        'c3':[{id:'c3m',sender:'Promo Sample <promo.sample@gmail.com>',labelIds:['INBOX'],date:iso,subject:'Open house RSVP: our gallery night',plaintextBody:'Join our gallery night, RSVP to our open house.'}]};window.__own=[];
+      window.__aiCls=p=>/Jordan Sample/.test(p)?{type:'client_build',confidence:0.92,reason:'Wants a home built on their lot'}:{type:'other',confidence:0.9,reason:'An invitation to someone else’s event'};})()""")
+    pg.click('.gq-tabs [data-v="gm"]'); pg.wait_for_timeout(200); pg.click('[data-act="gq-sync"]'); pg.wait_for_timeout(2000)
+    L = gl(pg)
+    j = [e for e in L if e.get('threadId') == 'c1']
+    check(len(j) == 1 and not j[0].get('review') and (j[0].get('cls') or {}).get('by') == 'ai', 'AI available: a client email is listed and marked Checked by AI')
+    check(pg.locator('.gq-aichk').count() >= 1, '"Checked by AI" shown on the row')
+    c3 = [e for e in L if e.get('threadId') == 'c3']
+    check(not c3 or c3[0].get('review') == 'check', 'RSVP words but the AI says not a client: not listed (To check at most) %s' % str([(e.get('type'), e.get('review')) for e in c3]))
     pg.close()
 
     # ---------- screens: 375/390/768/1300, light + dark ----------
