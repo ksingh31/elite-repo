@@ -1,0 +1,355 @@
+"""Gmail enquiries (gmenq). usage: python3 tests/gmenq_test.py out/ALL-test.html [out/BASE-test.html]
+BASE = the same build without gmenq (for the "Typeform page unchanged" check; skipped if missing).
+Mocked connectors: Zapier (Typeform), Gmail (search_threads, get_thread, send_message, create_draft), sample (on demand).
+All names, emails and ids here are made up."""
+import sys, os, re, json
+from playwright.sync_api import sync_playwright
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else __import__('paths').APP)
+BASE = os.path.abspath(sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'out/BASE-test.html'))
+SHOTS = os.path.join(__import__('paths').OUT, 'scratch/gmenq'); os.makedirs(SHOTS, exist_ok=True)
+INIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_init.js')).read()
+WRAP = r'''(()=>{window.__gsent=0;window.__drafts=[];
+const iso=(d,h)=>{const x=new Date();x.setDate(x.getDate()-d);x.setHours(h||10,0,0,0);return x.toISOString();};
+window.__T={
+ 'th-b1':[{id:'m-b1-1',sender:'Robin Testwood <robin.t@example.com>',labelIds:['INBOX'],date:iso(3,9),subject:'Custom home enquiry for our lot',viewUrl:'https://mail.google.com/mail/u/0/#all/m-b1-1',
+   plaintextBody:'Hi there,\n\nWe have a lot in Sample Heights and want a two storey custom home with a basement suite. Could you give us a rough quote?\n\nThanks,\nRobin\nCell: 555-010-2233\n\nOn Mon, someone wrote:\n> old quoted text'}],
+ 'th-r1':[{id:'m-r1-1',sender:'Website <no-reply@builder.example>',labelIds:['INBOX'],date:iso(2,14),subject:'New RSVP: Open house Saturday',plaintextBody:'Name: Casey Sample\nEmail: casey.s@example.com\nPhone: (555) 010-4455\nGuests: 2\nMessage: See you Saturday!'}],
+ 'th-b2':[{id:'m-b2-1',sender:'jordan.example@example.com',labelIds:['INBOX'],date:iso(1,11),subject:'Inquiry about a duplex build',plaintextBody:'Hello, I would like a quote for a side by side duplex. Call me at 555 010 7788 any time.'}],
+ 'th-tf':[{id:'m-tf-1',sender:'Typeform <notifications@typeform.com>',labelIds:['INBOX'],date:iso(1,8),subject:'New response: Website quote request',plaintextBody:'Someone filled in your form.'}],
+ 'th-us':[{id:'m-us-1',sender:'Sales <sales@builder.example>',labelIds:['SENT'],date:iso(4,8),subject:'Quote for your build',plaintextBody:'Here is the quote you asked for.'}]};
+const R1=[{response_id:'r-001',submitted_at:'2026-11-20T21:41:00Z',answers:[{field:{id:'f1',ref:'full_name',type:'short_text',title:'Your name'},type:'text',text:'Avery Quill'},{field:{id:'f2',ref:'email',type:'email',title:'Email'},type:'email',email:'avery.quill@example.com'},{field:{id:'f8',ref:'msg',type:'long_text',title:'Tell us about your project'},type:'text',text:'Three bedrooms.'}]},
+ {response_id:'r-002',submitted_at:'2026-11-22T10:00:00Z',answers:[{field:{id:'f1',ref:'full_name',type:'short_text',title:'Your name'},type:'text',text:'Blake Fennimore'},{field:{id:'f2',ref:'email',type:'email',title:'Email'},type:'email',email:'blake.f@example.com'}]}];
+const S=async(input,o)=>{window.__samp=(window.__samp||0)+1;const t='Wants a two storey custom home with a suite. Asked for a rough quote and is waiting on us.';if(o&&o.onText)o.onText({text:t,delta:t});return {text:t,truncated:false};};
+const u=window.claude.use;window.claude.use=n=>{if(n==='sample')return Promise.resolve(window.__sampleOn?S:null);return u(n).then(x=>{if(n!=='mcp')return x;return {callTool:async(s,t,i)=>{
+  if(s==='Zapier'){window.__calls.push([s,t,i]);if(t==='inspect_zapier_actions')return {payload:{content:[{type:'text',text:JSON.stringify([{params:[{key:'formId',dynamic_enum_values:[{value:'FORM1',label:'Website quote request'}]}]}])}]}};
+    if(t==='execute_zapier_read_action')return {payload:{results:[{total_items:2,items:R1}]}};return {payload:{}};}
+  if(s==='Gmail'){window.__calls.push([s,t,i]);if(window.__gmFail)throw {code:window.__gmFail,message:window.__gmFail};
+    if(t==='search_threads'){if(window.__searchEmpty)return {payload:{threads:[]}};if(/-from:me/.test(i.query))return {payload:{threads:Object.keys(window.__T).map(id=>({id,messages:window.__T[id].slice(0,1)}))}};return {payload:{threads:[]}};}
+    if(t==='get_thread'&&window.__failThread===i.threadId)throw {code:'tool_error',message:'temporary error'};
+    if(t==='get_thread')return {payload:{id:i.threadId,messages:window.__T[i.threadId]||[]}};
+    if(t==='send_message'){window.__gsent++;const th=i.replyThreadId||('th-new-'+window.__gsent),id='m-out-'+window.__gsent;(window.__T[th]=window.__T[th]||[]).push({id,sender:'Sales <sales@builder.example>',labelIds:['SENT'],date:new Date().toISOString(),subject:i.subject,plaintextBody:i.body});return {payload:{id,threadId:th}};}
+    if(t==='create_draft'){window.__drafts.push(i);return {payload:{id:'d-1'}};}
+    return {payload:{}};}
+  return x.callTool(s,t,i);}};});};})();'''
+F = 0
+def check(c, msg):
+    global F
+    print(('ok   ' if c else 'FAIL ') + msg)
+    if not c: F += 1
+def calls(pg, s=None, t=None): return [c for c in pg.evaluate('window.__calls') if (s is None or c[0] == s) and (t is None or c[1] == t)]
+def gl(pg): return pg.evaluate('window.__gq.list()')
+def layout(pg, tag):
+    check(pg.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'no horizontal scroll ' + tag)
+    small = pg.evaluate('''[...document.querySelectorAll('#v-enq button,#v-enq select,#v-enq input,#v-enq summary,#v-enq textarea,#comodal:not([hidden]) .enq-m button,#comodal:not([hidden]) .enq-m input,#comodal:not([hidden]) .enq-m select')]
+      .filter(e=>e.offsetParent&&e.getBoundingClientRect().height>0).filter(e=>{const r=e.getBoundingClientRect();return r.height<43.5||(r.width<43.5&&e.type!=='checkbox')}).map(e=>(e.dataset.act||e.id||e.tagName)+':'+Math.round(e.getBoundingClientRect().width)+'x'+Math.round(e.getBoundingClientRect().height)).slice(0,6)''')
+    check(not small, 'tap targets >= 44px ' + tag + ' ' + str(small))
+    cut = pg.evaluate('''[...document.querySelectorAll('#v-enq .gq-tab,#v-enq .gq-chip,#v-enq .gq-tb,#v-enq .enq-chip,#v-enq .gq-nm,#v-enq .gq-who-b')].filter(e=>e.offsetParent&&e.scrollWidth>e.clientWidth+1).map(e=>e.textContent.trim().slice(0,30))''')
+    check(not cut, 'no cut-off text ' + tag + ' ' + str(cut))
+def page(br, W=1300, dark=False, app=APP, hash='#enq'):
+    pg = br.new_page(viewport={'width': W, 'height': 900}, color_scheme='dark' if dark else 'light')
+    pg.errs = []; pg.on('pageerror', lambda e: pg.errs.append(str(e)))
+    pg.add_init_script(INIT); pg.add_init_script(WRAP)
+    pg.add_init_script("try{localStorage.setItem('ec-enq-mode','sales');%s}catch(_){}" % ("localStorage.setItem('ec-theme','dark');" if dark else ''))
+    pg.goto('file://' + app + hash); pg.wait_for_timeout(1500)
+    return pg
+def tf_dom(pg):
+    return pg.evaluate(r'''(()=>{const r=document.querySelector('#v-enq .enq');if(!r)return '';const c=r.cloneNode(true);c.querySelectorAll('.gq-tabs,.es-row,.es-st').forEach(x=>x.remove());
+      return c.innerHTML.replace(/enq[a-z0-9]{10,}/g,'ID').replace(/\d{1,2}:\d{2}\s*(a\.m\.|p\.m\.|am|pm)?/gi,'T');})()''')
+
+with sync_playwright() as p:
+    br = p.chromium.launch()
+    # ---------- parsing (pure) ----------
+    pg = page(br)
+    P = lambda js: pg.evaluate(js)
+    check(P("window.__gq.parse.phone('Thanks,\\nRobin\\nCell: 555-010-2233')") == '555-010-2233', 'phone from a signature line')
+    check(P("window.__gq.parse.phone('call me at (555) 010 7788 any time')") == '(555) 010 7788', 'phone in the body')
+    check(P("window.__gq.parse.phone('Order #12345678901 shipped')") == '', 'order numbers are not phones')
+    check(P("window.__gq.parse.name('\"Robin Testwood\" <robin.t@example.com>')") == 'Robin Testwood', 'name from the sender')
+    check(P("window.__gq.parse.name('robin.t@example.com')") == '', 'bare address has no display name')
+    check(P("window.__gq.parse.nameFromAddr('jordan.example@example.com')") == 'Jordan Example', 'name worked out from the address')
+    fl = P("window.__gq.parse.fields('Name: Casey Sample\\nEmail: casey.s@example.com\\nPhone: (555) 010-4455')")
+    check(fl.get('name') == 'Casey Sample' and fl.get('email') == 'casey.s@example.com' and fl.get('phone') == '(555) 010-4455', 'form notification fields read (RSVP form)')
+    check('quoted' not in P("window.__gq.parse.clean('Hello\\n\\nOn Mon, X wrote:\\n> quoted')"), 'quoted text removed from the description')
+    check(P("window.__gq.parse.type('New RSVP: Open house','')") == 'rsvp' and P("window.__gq.parse.type('Custom home quote','')") == 'build', 'type detection: RSVP words vs build')
+    check(P("window.__gq.parse.type('Hello','We will come to the open house on Saturday')") == 'rsvp', 'RSVP words found in the body too')
+    q = P('window.__gq.query()')
+    check('-from:me' in q and 'in:inbox' in q and 'typeform' in q and 'RSVP' in q.upper() and '"open house"' in q and 'after:' in q, 'default search: inbox, not us, not Typeform, build + RSVP words, date ' + q[:90])
+    pg.close()
+
+    # ---------- Typeform page unchanged ----------
+    if os.path.exists(BASE):
+        a = page(br, app=BASE); b = page(br)
+        a.wait_for_timeout(800); b.wait_for_timeout(800)
+        da, db = tf_dom(a), tf_dom(b)
+        check(da == db and len(da) > 500, 'Typeform enquiries page: same DOM as before (apart from the source tabs) %d/%d' % (len(da), len(db)))
+        cols = lambda q: q.evaluate("[...document.querySelectorAll('#v-enq .enq-th [role=columnheader]')].map(x=>x.textContent)")
+        check(cols(a) == cols(b) and len(cols(b)) == 7, 'Typeform columns unchanged ' + str(cols(b)))
+        check(b.locator('.gq-tabs [data-v="tf"]').get_attribute('aria-selected') == 'true', 'Typeform is the default source')
+        check(a.evaluate("JSON.stringify(window.__co.store().enquiries.map(e=>[e.responseId,e.name,e.status]))") == b.evaluate("JSON.stringify(window.__co.store().enquiries.map(e=>[e.responseId,e.name,e.status]))"), 'Typeform enquiry data unchanged')
+        b.screenshot(path=SHOTS + '/tf-1300.png'); a.close(); b.close()
+    else: print('skip BASE compare (no %s)' % BASE)
+
+    # ---------- main flow ----------
+    pg = page(br)
+    check(pg.locator('.gq-tabs').count() == 1, 'source tabs above the Enquiries list')
+    pg.click('.gq-tabs [data-v="gm"]'); pg.wait_for_timeout(300)
+    check('No Gmail enquiries yet' in pg.locator('#v-enq').inner_text(), 'Gmail enquiries: empty state')
+    check(pg.evaluate("localStorage.getItem('ec-gq-src')") == 'gm', 'source remembered on this device')
+    pg.screenshot(path=SHOTS + '/empty-1300.png')
+    pg.click('[data-act="gq-sync"]'); pg.wait_for_timeout(1200)
+    L = gl(pg)
+    check(len(L) == 3, 'sync: 3 Gmail enquiries (Typeform notification and our own thread left out) %d' % len(L))
+    by = {e['threadId']: e for e in L}
+    check(set(by) == {'th-b1', 'th-r1', 'th-b2'}, 'one enquiry per thread ' + str(sorted(by)))
+    b1, r1, b2 = by.get('th-b1', {}), by.get('th-r1', {}), by.get('th-b2', {})
+    check(b1.get('name') == 'Robin Testwood' and b1.get('email') == 'robin.t@example.com' and b1.get('phone') == '555-010-2233', 'build enquiry: name, email, phone parsed')
+    check(r1.get('name') == 'Casey Sample' and r1.get('email') == 'casey.s@example.com' and r1.get('phone') == '(555) 010-4455', 'RSVP form email: contact taken from the form fields, not the no-reply sender')
+    check(b2.get('name') == 'Jordan Example' and b2.get('phone') == '555 010 7788', 'bare sender: name from the address, phone from the body')
+    check(r1.get('type') == 'rsvp' and b1.get('type') == 'build' and b2.get('type') == 'build', 'types: Open house RSVP / Build enquiry')
+    check('quoted' not in b1.get('description', '') and 'basement suite' in b1.get('description', ''), 'description is the cleaned first message')
+    check(b1.get('summaryBy') == 'text' and 'basement suite' in b1.get('summary', ''), 'summary falls back to a plain excerpt when AI is not available')
+    check(all(e['status'] == 'new' and e['msgCount'] == 1 and e['lastFrom'] == 'them' and e['needsReply'] for e in L), 'status New, 1 message, waiting on us')
+    check(pg.evaluate('window.__co.store().enquiries.length') == 2 and not any(e.get('source') == 'gmail' for e in pg.evaluate('window.__co.store().enquiries')), 'Typeform enquiries untouched (Gmail ones are stored apart)')
+    rows = pg.locator('#v-enq .gq-tr:not(.gq-th)')
+    check(rows.count() == 3, 'list shows 3 rows')
+    heads = pg.evaluate("[...document.querySelectorAll('#v-enq .gq-th [role=columnheader]')].map(x=>x.textContent.trim())")
+    check(heads[1:] == ['Type', 'From', 'Subject and summary', 'Last reply', 'Status', 'Assigned to'], 'Gmail columns ' + str(heads))
+    chip = lambda k: pg.locator('[data-act="gq-ft"][data-v="%s"]' % k).inner_text()
+    check(chip('all').endswith('3') and chip('build').endswith('2') and chip('rsvp').endswith('1'), 'type chips with counts: %s / %s / %s' % (chip('all'), chip('build'), chip('rsvp')))
+    check(pg.locator('#v-enq .gq-tb.gq-t-rsvp').count() == 1 and pg.locator('#v-enq .gq-tb.gq-t-build').count() == 2, 'type badge on each row')
+    check(pg.locator('#v-enq .gq-who.gq-wait').count() == 3, '"Waiting on us" shown')
+    pg.click('[data-act="gq-ft"][data-v="rsvp"]'); pg.wait_for_timeout(200)
+    check(rows.count() == 1 and 'Casey Sample' in rows.first.inner_text(), 'RSVP chip filters to the RSVPs')
+    pg.click('[data-act="gq-ft"][data-v="all"]'); pg.wait_for_timeout(200)
+    pg.screenshot(path=SHOTS + '/list-1300.png', full_page=True)
+    # ---------- sync again: dedupe and update ----------
+    pg.evaluate("window.__T['th-b1'].push({id:'m-b1-2',sender:'Robin Testwood <robin.t@example.com>',labelIds:['INBOX'],date:new Date().toISOString(),subject:'Re: Custom home enquiry for our lot',plaintextBody:'Also, we would like to start next spring.'})")
+    pg.click('[data-act="gq-sync"]'); pg.wait_for_timeout(1200)
+    L2 = gl(pg); e1 = [e for e in L2 if e['threadId'] == 'th-b1'][0]
+    check(len(L2) == 3, 'sync again: still 3 (no duplicates)')
+    check(e1['id'] == b1['id'] and e1['msgCount'] == 2 and len(e1['messages']) == 2 and e1['needsReply'], 'new reply added to the same enquiry')
+    check(any('new message' in n['text'] for n in e1['notes']), 'note says a new message was read')
+    check(pg.evaluate("window.__calls.filter(c=>c[0]==='Gmail'&&c[1]==='search_threads').every(c=>/after:\\d{4}\\/\\d{2}\\/\\d{2}/.test(c[2].query))"), 'every search has a date (since the last sync)')
+    check(not [c for c in calls(pg, 'Gmail') if c[1] in ('send_message', 'create_draft')], 'syncing never sends or drafts email')
+    # ---------- detail + reply in the same thread ----------
+    pg.click('#v-enq .gq-tr[data-gid="%s"] [data-act="gq-open"]' % b1['id']); pg.wait_for_timeout(300)
+    t = pg.locator('#v-enq').text_content()
+    check('Emails in this conversation' in t and 'start next spring' in t and 'Summary of the emails' in t and 'Reply in this conversation' in t, 'detail: summary, thread messages, reply box')
+    check('Details we found' in t and '555-010-2233' in t, 'detail: details we found')
+    pg.screenshot(path=SHOTS + '/detail-1300.png', full_page=True)
+    # summary with AI (sample on)
+    pg.evaluate("window.__sampleOn=true;window.__aim.reset()")
+    pg.click('[data-act="gq-sum"]'); pg.wait_for_timeout(500)
+    check(pg.evaluate("window.__gq.get('%s').summaryBy" % b1['id']) == 'ai' and 'Wants a two storey' in pg.locator('.gq-sumbox').inner_text(), 'Refresh summary uses the AI helper')
+    # unsaved reply: same popup
+    pg.fill('#gq-r-body', 'Hi Robin, thanks. Would Tuesday suit for a call?')
+    pg.click('[data-act="gq-back"]'); pg.wait_for_timeout(200)
+    check(pg.locator('#dmodal').is_visible() and pg.locator('#d-keep').inner_text().strip() == 'Go back', 'leaving with a typed reply: Save / Discard / Go back popup')
+    pg.click('#d-keep'); pg.wait_for_timeout(150)
+    check(pg.evaluate("document.querySelector('#gq-r-body').value").startswith('Hi Robin, thanks'), 'Go back keeps the typed reply')
+    pg.evaluate("window.__pub0=window.__pub")
+    pg.click('[data-act="gq-send"]'); pg.wait_for_timeout(600)
+    sm = calls(pg, 'Gmail', 'send_message')
+    check(len(sm) == 1 and sm[0][2].get('replyThreadId') == 'th-b1' and sm[0][2].get('replyToMessageId') == 'm-b1-2', 'reply sent in the same thread (replyThreadId + replyToMessageId -> In-Reply-To/References) ' + json.dumps(sm[0][2] if sm else {})[:160])
+    check(sm and sm[0][2]['to'] == ['robin.t@example.com'] and sm[0][2]['subject'].startswith('Re: Custom home'), 'to the client, subject Re: ...')
+    e1 = pg.evaluate("window.__gq.get('%s')" % b1['id'])
+    check(e1['messages'][-1]['ours'] and 'Tuesday' in e1['messages'][-1]['body'] and e1['lastFrom'] == 'us' and not e1['needsReply'] and e1['status'] == 'contacted', 'reply shows in the thread, status Contacted')
+    check('Tuesday suit' in pg.locator('.gq-thread').inner_text(), 'sent reply visible in the thread')
+    # Save as Gmail draft
+    pg.fill('#gq-r-body', 'A draft for later.'); pg.click('[data-act="gq-draft"]'); pg.wait_for_timeout(300)
+    check(pg.evaluate('window.__drafts.length') == 1 and pg.evaluate('window.__gsent') == 1, 'Save as Gmail draft makes a draft and sends nothing')
+    # ---------- team save + backup tab ----------
+    pg.wait_for_timeout(2500)
+    for _ in range(30):
+        if 'backed up' in (pg.evaluate("(window.__es.state().line||{}).t") or ''): break
+        pg.wait_for_timeout(300)
+    line = pg.evaluate("(window.__es.state().line||{}).t") or ''
+    check(pg.evaluate('window.__pub') > pg.evaluate('window.__pub0'), 'saved for the team through the enquiry save')
+    check('gmailEnquiries' in pg.evaluate('window.__html||""') and 'm-out-1' in pg.evaluate('window.__html||""'), 'published page holds the Gmail enquiries and the sent reply')
+    check(line == 'Saved · backed up', 'status line: ' + line)
+    ids = pg.evaluate('window.__es.state().ids') or {}
+    sheet = ids.get('sheet')
+    tabs = pg.evaluate("(window.__books[%s]||{tabs:[]}).tabs.map(t=>t.title)" % json.dumps(sheet or ''))
+    check('Gmail enquiries' in tabs and 'Enquiries' in tabs and tabs.index('Gmail enquiries') < tabs.index('Read me'), 'backup sheet has a "Gmail enquiries" tab ' + str(tabs))
+    hdr = pg.evaluate("window.__cells[%s]" % json.dumps((sheet or '') + "|'Gmail enquiries'|1")) or []
+    check(hdr[:3] == ['Gmail enquiry id', 'Type', 'Received'] and 'Gmail thread id' in hdr, 'Gmail tab columns ' + str(hdr[:6]))
+    rws = [pg.evaluate("window.__cells[%s]" % json.dumps((sheet or '') + "|'Gmail enquiries'|%d" % k)) for k in (2, 3, 4)]
+    check(all(rws) and sorted(r[1] for r in rws) == ['Build enquiry', 'Build enquiry', 'Open house RSVP'], 'one row per Gmail enquiry with its type')
+    wr = {c[2].get('spreadsheetId') for c in calls(pg, 'Google Sheets') if c[1] in ('update_values', 'update_spreadsheet', 'batch_clear_values', 'append_values')}
+    check(wr == {sheet}, 'only the calculator\'s own backup sheet is written ' + str(wr))
+    check(pg.evaluate("window.__co.curDiff?window.__co.curDiff().list.some(x=>/Sales settings changed/.test(JSON.stringify(x))):false") is False, 'unsaved-changes list does not call Gmail data "Sales settings"')
+    # ---------- bulk: source choice ----------
+    pg.click('[data-act="gq-back"]'); pg.wait_for_timeout(200)
+    pg.click('.gq-tabs [data-v="tf"]'); pg.wait_for_timeout(200)
+    opts = pg.evaluate("[...document.querySelectorAll('#bm-qp option')].map(o=>o.value)")
+    check('gm:rsvp' in opts and 'gm:all' in opts and 'src:all' in opts, 'Quick pick offers Gmail enquiries, open house RSVPs and all enquiries')
+    pg.select_option('#bm-qp', 'gm:rsvp'); pg.wait_for_timeout(200)
+    check(pg.evaluate('window.__bulk.sel()') == [r1['id']], 'Quick pick "Gmail: open house RSVPs" picks the RSVP')
+    pg.select_option('#bm-qp', 'src:all'); pg.wait_for_timeout(200)
+    check(len(pg.evaluate('window.__bulk.sel()')) == 5, 'Quick pick "All enquiries" picks Typeform + Gmail (5)')
+    pg.evaluate("window.__bulk.setGap(40)")
+    pg.click('[data-act="bm-open"]'); pg.wait_for_timeout(300)
+    check(pg.locator('.gq-whobox').count() == 1 and pg.locator('[data-act="gq-bsrc"]').count() == 3, 'Bulk email window: Who gets it (Typeform / Gmail / All)')
+    allb = pg.locator('[data-act="gq-bsrc"][data-v="all"]').inner_text()
+    check('5 people' in allb, 'All enquiries button counts people once ' + allb.replace('\n', ' '))
+    pg.click('[data-act="gq-bsrc"][data-v="gm"]'); pg.wait_for_timeout(200)
+    check(sorted(pg.evaluate('window.__bulk.state().C.ids')) == sorted(e['id'] for e in L2), 'Gmail enquiries picked in the window')
+    pg.click('[data-act="gq-bqp"][data-v="rsvp"]'); pg.wait_for_timeout(200)
+    check(pg.evaluate('window.__bulk.state().C.ids') == [r1['id']], 'Quick pick chip: Open house RSVPs')
+    check('reply in their own email conversation' in pg.locator('#comodal').inner_text(), 'note: Gmail enquiries get it in their own conversation')
+    pg.screenshot(path=SHOTS + '/bulk-1300.png')
+    pg.fill('#bm-sub', 'Open house reminder'); pg.fill('#bm-body', 'Hi {first name}, see you Saturday.')
+    pg.click('[data-act="bm-review"]'); pg.wait_for_timeout(200)
+    check(pg.locator('#bm-go').inner_text().strip() == 'Send 1 email', 'confirm step states the count')
+    check(pg.evaluate('window.__gsent') == 1, 'nothing sent before the confirm')
+    pg.click('#bm-go'); pg.wait_for_timeout(1200)
+    sm = calls(pg, 'Gmail', 'send_message')
+    check(len(sm) == 2 and sm[1][2]['to'] == ['casey.s@example.com'] and sm[1][2].get('replyThreadId') == 'th-r1' and 'Casey' in sm[1][2]['body'], 'bulk email to the RSVP, in their thread, filled in')
+    check('STOP' in sm[1][2]['body'] if len(sm) > 1 else False, 'Reply STOP line kept')
+    er = pg.evaluate("window.__gq.get('%s')" % r1['id'])
+    check(any(m.get('kind') == 'bulk' for m in er['emails']) and er['messages'][-1]['ours'], 'bulk email logged on the Gmail enquiry')
+    check(pg.evaluate('window.__bulk.CAP') == 100, 'bulk cap still 100')
+    pg.click('[data-act="bm-close"]'); pg.wait_for_timeout(200)
+    # STOP reply marks Do not email
+    pg.evaluate("window.__T['th-r1'].push({id:'m-r1-9',sender:'Casey Sample <casey.s@example.com>',labelIds:['INBOX'],date:new Date().toISOString(),subject:'Re: Open house reminder',plaintextBody:'STOP'})")
+    pg.evaluate('window.__gq.sync()'); pg.wait_for_timeout(1200)
+    check(pg.evaluate("window.__gq.get('%s').noEmail" % r1['id']) is True, 'a STOP reply marks the Gmail enquiry Do not email')
+    check(pg.evaluate("window.__bulk.split([%s]).skip.length" % json.dumps(r1['id'])) == 1, 'Do not email: left out of bulk email')
+    # ---------- hide: not an enquiry ----------
+    pg.evaluate("window.__gq.open(%s)" % json.dumps(b2['id'])); pg.wait_for_timeout(300)
+    pg.select_option('#gq-type-sel', 'hide'); pg.wait_for_timeout(300)
+    pg.click('[data-act="gq-back"]'); pg.wait_for_timeout(200)
+    check(pg.locator('#v-enq .gq-tr:not(.gq-th)').count() == 2 and pg.locator('[data-act="gq-ft"][data-v="hide"]').count() == 1, '"Not an enquiry" hides it (Hidden chip)')
+    pg.evaluate('window.__gq.sync()'); pg.wait_for_timeout(1200)
+    check(len(gl(pg)) == 3 and pg.evaluate("window.__gq.get('%s').type" % b2['id']) == 'hide', 'a hidden thread is not added again')
+    # ---------- settings page ----------
+    pg.click('[data-act="gq-set"]'); pg.wait_for_timeout(200)
+    check('Gmail enquiries settings' in pg.locator('#enq-h').inner_text(), 'settings page opens')
+    pg.fill('#gq-s-rsvpWords', 'RSVP, open house, show home, viewing day')
+    pg.click('[data-act="gq-sback"]'); pg.wait_for_timeout(200)
+    check(pg.locator('#dmodal').is_visible(), 'leaving changed settings: Save / Discard / Go back popup')
+    pg.click('#d-keep'); pg.wait_for_timeout(100)
+    pg.screenshot(path=SHOTS + '/settings-1300.png', full_page=True)
+    pg.click('[data-act="gq-ssave"]'); pg.wait_for_timeout(200)
+    check('viewing day' in pg.evaluate('window.__gq.set().rsvpWords') and 'viewing day' in pg.evaluate('window.__gq.query()'), 'settings saved; the search catches the new RSVP words')
+    # ---------- daily auto sync ----------
+    n0 = len(calls(pg, 'Gmail', 'search_threads'))
+    pg.evaluate("(()=>{const s=window.__co.store();s.billing=s.billing||{};s.billing.settings=s.billing.settings||{};s.billing.settings.replyCheck=Object.assign({},s.billing.settings.replyCheck||{},{time:'00:00'});const g=s.salesSettings.gmail;g.lastSync=new Date(Date.now()-864e5*1.5).toISOString();})()")
+    check(pg.evaluate('window.__gq.due()') is True, 'daily sync due when the last sync was before today\'s time')
+    pg.evaluate('window.__gq.tick()'); pg.wait_for_timeout(1200)
+    check(len(calls(pg, 'Gmail', 'search_threads')) == n0 + 1 and len(gl(pg)) == 3, 'daily sync ran once, no duplicates')
+    check(pg.evaluate('window.__gq.due()') is False, 'not due again the same day')
+    pg.evaluate("window.__co.store().salesSettings.gmail.lastSync=new Date(Date.now()-864e5*1.5).toISOString();window.__co.store().salesSettings.gmail.autoOn=false")
+    check(pg.evaluate('window.__gq.due()') is False, 'daily sync off: not due')
+    check(not pg.errs, 'no page errors ' + str(pg.errs[:2]))
+    pg.close()
+
+
+    # ---------- one person = one enquiry: merge, To check, decisions, incremental sync ----------
+    pg = page(br)
+    pg.evaluate(r"""(()=>{const iso=(d,h)=>{const x=new Date();x.setDate(x.getDate()-d);x.setHours(h||10,0,0,0);return x.toISOString();};const B='We own a lot in Sample Heights and want a two storey custom home with a basement suite and a big kitchen. Could you send a rough quote and a timeline please?';
+      window.__T={
+       'th-a1':[{id:'a1',sender:'Priya Example <priya.e@example.com>',labelIds:['INBOX'],date:iso(6),subject:'Custom home enquiry',plaintextBody:B+'\nThanks, Priya\nPhone: 555-010-1111'}],
+       'th-a2':[{id:'a2',sender:'Priya Example <priya.e@example.com>',labelIds:['INBOX'],date:iso(5),subject:'Following up on my build',plaintextBody:'Just checking you got my email about the build.'}],
+       'th-a3':[{id:'a3',sender:'P Home <p.home@example.com>',labelIds:['INBOX'],date:iso(4),subject:'Build quote again',plaintextBody:'Sorry, sending again from my other email. Call me on 555 010 1111.'}],
+       'th-a4':[{id:'a4',sender:'Priya Example <priya.work@example.com>',labelIds:['INBOX'],date:iso(3),subject:'Custom home enquiry',plaintextBody:B}],
+       'th-a5':[{id:'a5',sender:'Priya Example <priya.other@example.com>',labelIds:['INBOX'],date:iso(2),subject:'Kitchen ideas',plaintextBody:'We want a big kitchen and a basement suite in the new home, plus a garden shed and solar panels on the roof.'}],
+       'th-a6':[{id:'a6',sender:'Lee Neighbour <lee.n@example.com>',labelIds:['INBOX'],date:iso(2),subject:'Hello',plaintextBody:'Are you free for coffee next week? Cheers'}],
+       'th-a7':[{id:'a7',sender:'Avery Quill <avery.quill@example.com>',labelIds:['INBOX'],date:iso(1),subject:'Quote for my build',plaintextBody:'Writing by email too about my custom home quote.'}]};})()""")
+    pg.click('.gq-tabs [data-v="gm"]'); pg.wait_for_timeout(200)
+    pg.click('[data-act="gq-sync"]'); pg.wait_for_timeout(1500)
+    L = gl(pg); byT = lambda th: [e for e in gl(pg) if th in (e.get('threadIds') or [e['threadId']])]
+    p1 = byT('th-a1')[0]
+    check(set(p1['threadIds']) >= {'th-a1', 'th-a2'}, 'same sender, different subject, new thread: merged into one enquiry ' + str(p1['threadIds']))
+    check('th-a3' in p1['threadIds'], 'other email address, same phone: merged')
+    check('th-a4' in p1['threadIds'], 'same name and very similar message: merged')
+    a5 = byT('th-a5')[0]
+    check(a5.get('review') == 'check' and a5.get('matchId') == p1['id'] and 'similar' in a5.get('reviewWhy', ''), 'low confidence: To check with a reason (%s)' % a5.get('reviewWhy'))
+    a6 = byT('th-a6')[0]
+    check(a6.get('review') == 'check' and a6.get('reviewWhy') == 'Not sure this is an enquiry', 'unsure email: To check "Not sure this is an enquiry"')
+    a7 = byT('th-a7')[0]
+    check(a7.get('tfId') and pg.evaluate("window.__co.store().enquiries.some(e=>e.id===%s)" % json.dumps(a7['tfId'])), 'matches a Typeform enquiry by email: linked (Also in Typeform)')
+    check(len(L) == 4, 'one person = one enquiry: 4 records for 7 threads (%d)' % len(L))
+    chk = pg.locator('[data-act="gq-ft"][data-v="check"]')
+    check(chk.count() == 1 and chk.inner_text().strip().endswith('2'), 'To check chip with count: ' + (chk.inner_text() if chk.count() else ''))
+    check(pg.locator('#v-enq .gq-tr:not(.gq-th)').count() == 2, 'To check items are not in the main list')
+    check(pg.evaluate("window.__bulk.split([%s]).skip[0][1]" % json.dumps(a5['id'])) == 'Waiting in To check', 'To check items are left out of bulk email')
+    # bulk all: the Typeform-linked Gmail enquiry counts once
+    pg.click('.gq-tabs [data-v="tf"]'); pg.wait_for_timeout(200); pg.select_option('#bm-qp', 'src:all'); pg.wait_for_timeout(200)
+    selall = pg.evaluate('window.__bulk.sel()')
+    check(len(selall) == 3 and a7['id'] not in selall, 'All enquiries: the Gmail enquiry that is also in Typeform is picked once (%d)' % len(selall))
+    pg.evaluate("window.__bulk.state().sel.clear()"); pg.click('.gq-tabs [data-v="gm"]'); pg.wait_for_timeout(200)
+    chk.click(); pg.wait_for_timeout(200)
+    t = pg.locator('#v-enq').inner_text()
+    check('we remember and never ask again' in t and 'How syncing avoids duplicates' in t and 'Existing enquiry' in t, 'To check screen: intro, existing enquiry box, how-it-works note')
+    check(pg.locator('[data-act="gq-rv"][data-v="merge"]').count() == 1 and pg.locator('[data-act="gq-rv"][data-v="keep"]').count() == 2 and pg.locator('[data-act="gq-rv"][data-v="not"]').count() == 2, 'buttons: Same person — merge / Keep as new enquiry / Not an enquiry')
+    pg.screenshot(path=SHOTS + '/tocheck-1300.png', full_page=True)
+    pg.click('[data-act="gq-rv"][data-v="merge"][data-id="%s"]' % a5['id']); pg.wait_for_timeout(200)
+    pg.click('[data-act="gq-rv"][data-v="not"][data-id="%s"]' % a6['id']); pg.wait_for_timeout(200)
+    p1 = [e for e in gl(pg) if e['id'] == p1['id']][0]
+    check('th-a5' in p1['threadIds'] and not pg.evaluate("window.__gq.get(%s)" % json.dumps(a5['id'])), 'Same person — merge: moved into the enquiry')
+    check(pg.evaluate("window.__gq.get(%s).review" % json.dumps(a6['id'])) == 'rejected', 'Not an enquiry: remembered')
+    check(pg.locator('[data-act="gq-ft"][data-v="check"]').count() == 0, 'To check chip gone when empty')
+    # detail: every conversation, reply to the latest
+    pg.evaluate("window.__gq.open(%s)" % json.dumps(p1['id'])); pg.wait_for_timeout(300)
+    t = pg.locator('#v-enq').text_content()
+    check('5 conversations' in t and 'Conversation 1' in t and 'replies go here' in t, 'detail shows every conversation')
+    pg.screenshot(path=SHOTS + '/detail-merged-1300.png', full_page=True)
+    pg.fill('#gq-r-body', 'Hi Priya, thanks for all your emails.'); pg.click('[data-act="gq-send"]'); pg.wait_for_timeout(500)
+    sm = calls(pg, 'Gmail', 'send_message')
+    check(sm and sm[-1][2]['replyThreadId'] == 'th-a5' and sm[-1][2].get('replyToMessageId') == 'a5', 'reply goes to the latest conversation ' + json.dumps(sm[-1][2] if sm else {})[:120])
+    pg.evaluate("window.__gq.open(%s)" % json.dumps(a7['id'])); pg.wait_for_timeout(300)
+    check(pg.locator('[data-act="gq-tfopen"]').count() == 1, '"Also in Typeform" link on the detail')
+    # sync again: nothing re-added, rejected thread not read again
+    n0 = len(calls(pg, 'Gmail', 'get_thread'))
+    pg.evaluate('window.__gq.sync()'); pg.wait_for_timeout(1500)
+    gt = [c[2]['threadId'] for c in calls(pg, 'Gmail', 'get_thread')[n0:]]
+    check(len(gl(pg)) == 3 and 'th-a6' not in gt, 'sync again: nothing re-added; the "Not an enquiry" thread is not read again (%d records)' % len(gl(pg)))
+    check(not [k for k in gt if k == 'th-x'], 'no unknown threads')
+    # incremental: search window from the last sync minus one day; known threads re-checked even if search finds nothing
+    last = pg.evaluate('window.__gq.set().lastSync')
+    q = calls(pg, 'Gmail', 'search_threads')[-1][2]['query']
+    exp = pg.evaluate("(()=>{const d=new Date(new Date(%s).getTime()-864e5);return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0');})()" % json.dumps(last))
+    pg.evaluate("window.__T['th-a7'].push({id:'a7b',sender:'Avery Quill <avery.quill@example.com>',labelIds:['INBOX'],date:new Date().toISOString(),subject:'Re: Quote for my build',plaintextBody:'Any news?'});window.__searchEmpty=true")
+    pg.evaluate('window.__gq.sync()'); pg.wait_for_timeout(1500)
+    check(any(m['id'] == 'a7b' for m in pg.evaluate("window.__gq.get(%s).messages" % json.dumps(a7['id']))), 'known conversation re-checked: new reply found even when the search finds nothing')
+    sq = calls(pg, 'Gmail', 'search_threads')[-1][2]['query']
+    exp = pg.evaluate("(()=>{const d=new Date(new Date(%s).getTime()-864e5);return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0');})()" % json.dumps(pg.evaluate("window.__lastBefore||null") or last))
+    check(('after:' + exp) in sq, 'search window: last sync minus one day (%s in %s)' % (exp, sq[-20:]))
+    last2 = pg.evaluate('window.__gq.set().lastSync')
+    pg.evaluate("window.__failThread='th-a1';window.__T['th-a1'].push({id:'a1c',sender:'Priya Example <priya.e@example.com>',labelIds:['INBOX'],date:new Date().toISOString(),subject:'Re',plaintextBody:'x'})")
+    pg.wait_for_timeout(50); pg.evaluate('window.__gq.sync()'); pg.wait_for_timeout(1500)
+    check(pg.evaluate('window.__gq.set().lastSync') == last2, 'last sync time kept only after a run with no errors')
+    hdr = pg.evaluate("Object.keys(window.__cells).filter(k=>k.endsWith(\"|'Gmail enquiries'|1\")).map(k=>window.__cells[k])[0]||[]")
+    check(not hdr or ('Review' in hdr and 'All Gmail thread ids' in hdr), 'backup columns: Review and all thread ids ' + str(hdr[-6:]))
+    check(not pg.errs, 'no page errors (dedupe) ' + str(pg.errs[:2]))
+    pg.close()
+
+    # ---------- not connected ----------
+    pg = page(br)
+    pg.evaluate("window.__gmFail='server_not_connected'")
+    pg.click('.gq-tabs [data-v="gm"]'); pg.wait_for_timeout(200); pg.click('[data-act="gq-sync"]'); pg.wait_for_timeout(600)
+    check('not connected' in pg.locator('#v-enq').inner_text() and len(gl(pg)) == 0, 'Gmail not connected: plain message, nothing changed')
+    pg.close()
+
+    # ---------- screens: 375/390/768/1300, light + dark ----------
+    SEED = '''(()=>{window.__gq.sync();})()'''
+    for W, dark in ((1300, False), (1300, True), (768, False), (768, True), (390, False), (390, True), (375, False), (375, True)):
+        tag = '%d%s' % (W, '-dark' if dark else '')
+        pg = page(br, W, dark)
+        pg.evaluate("localStorage.setItem('ec-gq-src','gm')"); pg.click('.gq-tabs [data-v="gm"]'); pg.wait_for_timeout(200)
+        pg.evaluate(SEED); pg.wait_for_timeout(1200)
+        pg.evaluate("(()=>{const L=window.__gq.list();window.__bulk.state().sel.add(L[0].id);window.__gq.draw();})()"); pg.wait_for_timeout(200)
+        layout(pg, 'list ' + tag); pg.screenshot(path=SHOTS + '/list-%s.png' % tag, full_page=True)
+        pg.evaluate("window.__gq.open(window.__gq.list()[0].id)"); pg.wait_for_timeout(300)
+        layout(pg, 'detail ' + tag); pg.screenshot(path=SHOTS + '/detail-%s.png' % tag, full_page=True)
+        pg.click('[data-act="gq-back"]'); pg.wait_for_timeout(200); pg.click('[data-act="gq-set"]'); pg.wait_for_timeout(200)
+        layout(pg, 'settings ' + tag); pg.screenshot(path=SHOTS + '/settings-%s.png' % tag, full_page=True)
+        pg.click('[data-act="gq-sback"]'); pg.wait_for_timeout(200); pg.click('[data-act="gq-bmopen"]'); pg.wait_for_timeout(300)
+        layout(pg, 'bulk ' + tag); pg.screenshot(path=SHOTS + '/bulk-%s.png' % tag)
+        check(not pg.errs, 'no page errors ' + tag + ' ' + str(pg.errs[:2]))
+        pg.close()
+    br.close()
+print('ALL PASSED' if F == 0 else '%d FAILED' % F)
+sys.exit(1 if F else 0)

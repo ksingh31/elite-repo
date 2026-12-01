@@ -170,7 +170,7 @@ with sync_playwright() as p:
     check(len(fo) == 1 and len(sh) == 1 and sh[0]['title'] == 'Enquiries backup' and sh[0]['parent'] == fo[0]['id'], 'a "Enquiries backup" sheet made in a new "Sales" folder in the backup folder')
     check(sv['salesSettings'].get('backup', {}).get('sheet') == sid, 'a sheet id saved in salesSettings.backup (team copy)')
     tabs = [t['title'] for t in pg.evaluate("window.__books['%s'].tabs" % sid)]
-    check(tabs == ['Enquiries', 'Emails sent', 'Replies', 'Status history', 'Read me'], 'a tabs %s' % tabs)
+    check(tabs == ['Enquiries', 'Emails sent', 'Replies', 'Status history', 'Gmail enquiries', 'Read me'], 'a tabs %s' % tabs)  # gmenq adds the Gmail enquiries tab
     en = cells_wait(pg, sid, 'Enquiries')
     check(len(en) == 341 and 'Form: How did you hear about Example Homes?' in en[0] and 'Lot status' in en[0] and 'Typeform response id' in en[0] and 'Converted project' in en[0], 'a Enquiries tab: header + 340 rows, form answers as columns')
     r0 = next(r for r in en if r and r[0] == e0['id']); hdr = en[0]
@@ -398,7 +398,7 @@ with sync_playwright() as p:
     # the live state: Enquiries tab already 37 columns wide (an earlier backup), data narrower now -> clear only inside the grid
     pg.evaluate("window.__grid['%s|Enquiries'].c=37" % sid)
     pg.evaluate("(()=>{const s=window.__co.store();s.enquiries.pop();window.__es.persist();})()"); pg.wait_for_timeout(800); idle(pg, 30000)
-    last = calls(pg, 'Google Sheets', 'batch_clear_values')[-5][2]['ranges']
+    last = [c for c in calls(pg, 'Google Sheets', 'batch_clear_values') if any("'Enquiries'!" in a for a in c[2]['ranges'])][-1][2]['ranges']  # gmenq: one more tab, so find the Enquiries tidy-up by name
     check('Saved · backed up' in line(pg) and len(cells(pg, sid, 'Enquiries')) == 6, 'k one enquiry fewer: old last row cleared (%d rows, %r)' % (len(cells(pg, sid, 'Enquiries')), line(pg)))
     check(any(':AK' in a for a in last) and not any(':ZZ' in a for a in last), 'k tidy clears up to column AK of a 37-column tab %s' % last)
     # one more column than the tab has (the "Assigned to" column on a 37-column tab): the grid is grown before the write

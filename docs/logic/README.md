@@ -20,6 +20,7 @@ Precise enough to re-implement the app. Read with [../data-model.md](../data-mod
 | 13 | [13-find-and-history.md](13-find-and-history.md) | Find panel, in-app Back / Forward |
 | 14 | [14-sales-enquiries.md](14-sales-enquiries.md) | Sales view: Typeform import via Zapier, statuses, follow-ups, Gmail send, Assigned to, AI email writer, Enquiries backup sheet, morning check |
 | 15 | [15-client-invoice-email.md](15-client-invoice-email.md) | Client invoices: autosave, Drive backup, Gmail send, Resend / Send reminder / Mark as sent, invoice reply check, inbox check settings |
+| 16 | [16-gmail-enquiries.md](16-gmail-enquiries.md) | Gmail enquiries: source tabs, sync (incremental, daily), duplicates and To check, reply in the same thread, bulk email source, backup tab |
 
 Also: Job budget grouped table, search and paid receipt in 03 (3.11 to 3.13); dropdowns and payment badges in 08;
 the single unsaved-changes list in 06 (6.8).

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-01 - Gmail enquiries (logic/16)
+* **Enquiries office: Typeform enquiries | Gmail enquiries.** The Typeform page is unchanged. Gmail enquiries are read from
+  the inbox (search + read only), one enquiry per person: chips All / Build enquiries / Open house RSVPs / To check, Sync
+  Gmail now plus the daily morning sync (from the last sync, one day overlap, recorded threads re-checked).
+* **Duplicates:** same email, then phone, then name + similar message merge into one enquiry; unsure ones go to To check
+  (Same person — merge / Keep as new enquiry / Not an enquiry), remembered.
+* **Reply in the same Gmail conversation**, templates and AI writer; **bulk email** to Typeform, Gmail or all enquiries.
+* Saved for the team; backed up on a new "Gmail enquiries" tab of the enquiry backup sheet.
+
 ## 2026-11-30 - CI green, backup and layout fixes
 * **Budget table**: category and total figures step down a size when the font draws wider digits than the column was sized for
   (Public Sans with a 17 px Windows scrollbar), instead of being cut off.
