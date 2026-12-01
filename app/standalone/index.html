@@ -13717,7 +13717,12 @@ function gqNameFromAddr(a){const l=String(a||'').split('@')[0].replace(/[0-9]+/g
   return l.split(/\s+/).map(w=>w[0].toUpperCase()+w.slice(1).toLowerCase()).join(' ');}
 const GQ_NOREPLY=/no-?reply|do-?not-?reply|notification|wordpress|website|forms?@|mailer|wix|squarespace|webflow|hubspot/i;
 // "Label: value" lines, as website form notifications send them (RSVP form, contact form)
-function gqFields(body){const o={};String(body||'').split(/\r?\n/).forEach(l=>{const m=l.match(/^\s*\**\s*(first name|last name|full name|your name|name|e-?mail(?: address)?|phone(?: number)?|mobile|cell|telephone|tel)\s*\**\s*[:\-]\s*(.+?)\s*$/i);if(!m)return;
+// form emails in plain text come as "Label: value", "Label<tab>value" or the label on one line and the value on the next
+const GQ_LAB='first name|last name|full name|your name|name|e-?mail(?: address)?|phone(?: number)?|mobile|cell|telephone|tel';
+function gqFormLines(body){const L=String(body||'').split(/\r?\n/),only=new RegExp('^\\s*\\**\\s*('+GQ_LAB+')\\s*\\**\\s*:?\\s*$','i'),sp=new RegExp('^(\\s*\\**\\s*(?:'+GQ_LAB+')\\s*\\**)(?:\\t+\\s*|\\s{2,})(?=\\S)','i'),out=[];
+  for(let i=0;i<L.length;i++){const l=L[i];if(only.test(l)){let j=i+1;while(j<L.length&&!L[j].trim())j++;if(j<L.length&&!only.test(L[j])&&j-i<=2){out.push(l.trim().replace(/:$/,'')+': '+L[j].trim());i=j;continue;}}out.push(l.replace(sp,'$1: '));}
+  return out;}
+function gqFields(body){const o={};gqFormLines(body).forEach(l=>{const m=l.match(/^\s*\**\s*(first name|last name|full name|your name|name|e-?mail(?: address)?|phone(?: number)?|mobile|cell|telephone|tel)\s*\**\s*[:\-]\s*(.+?)\s*$/i);if(!m)return;
   const k=m[1].toLowerCase(),v=m[2].replace(/\*+/g,'').trim();if(!v)return;
   if(/^first/.test(k))o.first=o.first||v;else if(/^last/.test(k))o.last=o.last||v;else if(/name/.test(k))o.name=o.name||v;
   else if(/mail/.test(k)){const a=gqAddr(v);if(a)o.email=o.email||a;}else o.phone=o.phone||v;});
@@ -13769,10 +13774,12 @@ function gqFromThread(th,raw,S,mine,ex){const msgs=raw.filter(m=>m&&m.id&&!(m.la
   msgs.forEach(m=>{if(m.ours&&m.from)mine.add(m.from);});msgs.forEach(m=>{if(!m.ours&&m.from&&mine.has(m.from))m.ours=true;});
   const first=msgs[0];
   if(!ex){// only threads someone else started; Typeform notifications and threads already on a Typeform enquiry are left out
+    // the website RSVP form can send from our own address: that is still a client's RSVP
+    if(first.ours&&gqFormRsvp(first,S)){first.ours=false;first.form=true;}
     if(first.ours)return {skip:'ours'};
     if(gqSkipped(first.from,first.fromName,S))return {skip:'from'};
     if(enqList().some(e=>enqThread(e)===th))return {skip:'typeform'};}
-  const F=gqFields(first.body),noRep=GQ_NOREPLY.test(first.from)||GQ_NOREPLY.test(first.fromName);
+  const F=gqFields(first.body),noRep=!!first.form||GQ_NOREPLY.test(first.from)||GQ_NOREPLY.test(first.fromName);
   const email=(noRep&&F.email)||F.email&&!first.from?F.email:(noRep&&F.email?F.email:first.from);
   const name=(noRep&&F.name)||first.fromName||F.name||gqNameFromAddr(email)||email||'Gmail enquiry';
   const theirs=msgs.filter(m=>!m.ours);let phone=F.phone||'';if(!phone)for(const m of theirs){phone=gqPhone(m.body);if(phone)break;}
@@ -13891,6 +13898,11 @@ async function gqSummarize(e,o){o=o||{};const fb=()=>{e.summary=gqExcerpt(e);e.s
 /* ---------- sync ---------- */
 const gqDay=d=>{const x=new Date(d);return x.getFullYear()+'/'+String(x.getMonth()+1).padStart(2,'0')+'/'+String(x.getDate()).padStart(2,'0');};
 // from the last successful sync, one day of overlap; the first sync looks back the set number of days
+// a website RSVP form email: an RSVP subject plus "Label: value" form lines or a "sent from the ... page/form" footer
+function gqFormRsvp(m,S){if(gqType(m.subject,m.body,S)!=='rsvp')return false;const F=gqFields(m.body);return !!(F.name||F.email||F.phone)||/sent from the .{1,40}(page|form|website)|coming on|guests\s*[:\n]/i.test(String(m.body||''));}
+// RSVP form emails can come from our own address, so they get their own search without -from:me
+function gqRsvpQuery(S){const since=S.lastSync?new Date(new Date(S.lastSync).getTime()-864e5):new Date(Date.now()-Math.max(1,Math.min(365,+S.days||30))*864e5);
+  return '(subject:rsvp OR subject:"open house" OR subject:"show home" OR subject:showhome OR subject:"private viewing") after:'+gqDay(since);}
 function gqQuery(S){const since=S.lastSync?new Date(new Date(S.lastSync).getTime()-864e5):new Date(Date.now()-Math.max(1,Math.min(365,+S.days||30))*864e5);
   return (String(S.query||'').trim()||gqBuilt(S))+' after:'+gqDay(since);}
 function gqPaint(){try{if(enqIsSales())enqDraw();}catch(_){}}
@@ -13898,15 +13910,15 @@ async function gqSync(o){o=o||{};if(GQ.busy)return null;
   if(!gqHas()){GQ.msg='Gmail can’t be reached here, so nothing was read. Sign in to Claude (top right) or open this in the Claude app, and make sure Gmail is connected in your Claude settings. Then press Sync Gmail now.';gqPaint();return null;}
   GQ.busy=true;GQ.msg=o.auto?'':'Reading Gmail…';GQ.sum.off=false;gqPaint();
   const S=gqSet(),query=gqQuery(S),mine=gqMine(),skip=gqSeen().skip;let added=0,upd=0,merged=0,toCheck=0,err='',nc=false,ai=0,aic=0,skipped=0,notCli=0;const ids=[];
-  try{let tok='';for(let pg=0;pg<GQ_PAGES;pg++){const inp={query,pageSize:50};if(tok)inp.pageToken=tok;
+  try{for(const q of [query,gqRsvpQuery(S)]){let tok='';for(let pg=0;pg<GQ_PAGES;pg++){const inp={query:q,pageSize:50};if(tok)inp.pageToken=tok;
       const r=await mcp.callTool('Gmail','search_threads',inp),x=enqUnwrap(r);
       if(x&&typeof x==='object'&&!Array.isArray(x)&&(x.error||x.isError)){throw {code:enqErr(x.error||x.message||'error')};}
-      const T=gqThreads(x);T.threads.forEach(t=>{if(!ids.includes(t.id))ids.push(t.id);});if(!T.next||!T.threads.length)break;tok=T.next;}}
+      const T=gqThreads(x);T.threads.forEach(t=>{if(!ids.includes(t.id))ids.push(t.id);});if(!T.next||!T.threads.length)break;tok=T.next;}}}
   catch(e){err=enqErr(e);nc=enqNotConn(err);}
   // every conversation already recorded is read again for new replies (not the ones marked Not an enquiry)
   if(!err)gqList().forEach(e=>{gqFix(e);if(e.type==='hide')return;e.threadIds.forEach(th=>{if(!ids.includes(th))ids.push(th);});});
   const seenNow={};
-  if(!err){for(const th of ids){const ex=gqByThread(th);if(ex?ex.type==='hide':skip[th])continue;
+  if(!err){for(const th of ids){const ex=gqByThread(th);if(ex?ex.type==='hide':(skip[th]&&skip[th]!=='ours'))continue;
       let raw;try{const r=await mcp.callTool('Gmail','get_thread',{threadId:th,messageFormat:'PLAIN_TEXT'});raw=enqMsgs(enqUnwrap(r));}
       catch(e){const c=enqErr(e);if(enqNotConn(c)){err=c;nc=true;break;}err=err||c;continue;}
       const P=gqFromThread(th,raw,S,mine,ex);if(!P)continue;if(P.skip){skipped++;seenNow[th]=P.skip;continue;}

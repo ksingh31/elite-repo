@@ -25,7 +25,7 @@ const u=window.claude.use;window.claude.use=n=>{if(n==='sample')return Promise.r
   if(s==='Zapier'){window.__calls.push([s,t,i]);if(t==='inspect_zapier_actions')return {payload:{content:[{type:'text',text:JSON.stringify([{params:[{key:'formId',dynamic_enum_values:[{value:'FORM1',label:'Website quote request'}]}]}])}]}};
     if(t==='execute_zapier_read_action')return {payload:{results:[{total_items:2,items:R1}]}};return {payload:{}};}
   if(s==='Gmail'){window.__calls.push([s,t,i]);if(window.__gmFail)throw {code:window.__gmFail,message:window.__gmFail};
-    if(t==='search_threads'){if(window.__searchEmpty)return {payload:{threads:[]}};if(/-from:me/.test(i.query))return {payload:{threads:Object.keys(window.__T).map(id=>({id,messages:window.__T[id].slice(0,1)}))}};return {payload:{threads:[]}};}
+    if(t==='search_threads'){if(window.__searchEmpty)return {payload:{threads:[]}};const own=window.__own||[];if(/-from:me/.test(i.query))return {payload:{threads:Object.keys(window.__T).filter(id=>!own.includes(id)).map(id=>({id,messages:window.__T[id].slice(0,1)}))}};if(/subject:rsvp/.test(i.query))return {payload:{threads:own.map(id=>({id,messages:(window.__T[id]||[]).slice(0,1)}))}};return {payload:{threads:[]}};}
     if(t==='get_thread'&&window.__failThread===i.threadId)throw {code:'tool_error',message:'temporary error'};
     if(t==='get_thread')return {payload:{id:i.threadId,messages:window.__T[i.threadId]||[]}};
     if(t==='send_message'){window.__gsent++;const th=i.replyThreadId||('th-new-'+window.__gsent),id='m-out-'+window.__gsent;(window.__T[th]=window.__T[th]||[]).push({id,sender:'Sales <sales@builder.example>',labelIds:['SENT'],date:new Date().toISOString(),subject:i.subject,plaintextBody:i.body});return {payload:{id,threadId:th}};}
@@ -238,7 +238,7 @@ with sync_playwright() as p:
     pg.evaluate("(()=>{const s=window.__co.store();s.billing=s.billing||{};s.billing.settings=s.billing.settings||{};s.billing.settings.replyCheck=Object.assign({},s.billing.settings.replyCheck||{},{time:'00:00'});const g=s.salesSettings.gmail;g.lastSync=new Date(Date.now()-864e5*1.5).toISOString();})()")
     check(pg.evaluate('window.__gq.due()') is True, 'daily sync due when the last sync was before today\'s time')
     pg.evaluate('window.__gq.tick()'); pg.wait_for_timeout(1200)
-    check(len(calls(pg, 'Gmail', 'search_threads')) == n0 + 1 and len(gl(pg)) == 3, 'daily sync ran once, no duplicates')
+    check(len(calls(pg, 'Gmail', 'search_threads')) == n0 + 2 and len(gl(pg)) == 3, 'daily sync ran once (main search + RSVP search), no duplicates')
     check(pg.evaluate('window.__gq.due()') is False, 'not due again the same day')
     pg.evaluate("window.__co.store().salesSettings.gmail.lastSync=new Date(Date.now()-864e5*1.5).toISOString();window.__co.store().salesSettings.gmail.autoOn=false")
     check(pg.evaluate('window.__gq.due()') is False, 'daily sync off: not due')
@@ -438,6 +438,24 @@ with sync_playwright() as p:
     pg.evaluate("window.__gmFail='server_not_connected'")
     pg.click('.gq-tabs [data-v="gm"]'); pg.wait_for_timeout(200); pg.click('[data-act="gq-sync"]'); pg.wait_for_timeout(600)
     check('not connected' in pg.locator('#v-enq').inner_text() and len(gl(pg)) == 0, 'Gmail not connected: plain message, nothing changed')
+    pg.close()
+
+    # ---------- RSVP form email sent from our own address (website form uses the company Gmail) ----------
+    pg = page(br)
+    pg.evaluate(r"""(()=>{const iso=new Date(Date.now()-3600e3).toISOString();
+      window.__T={'th-own':[{id:'own1',sender:'Sample Show Home <info@builder.example>',labelIds:['INBOX','SENT'],date:iso,subject:'Open house RSVP: Sunday, December 6 \u00b7 1 guest \u00b7 Pat Visitor \u00b7 designer meet and greet',
+        plaintextBody:'Open house RSVP\nComing on: Sunday, December 6, 1:00 PM \u2013 3:00 PM\nGuests: 1\nDesigner meet and greet: Yes, asked for one\nName: Pat Visitor\nExpected so far: Sunday, December 6: 1 guests\nSent from the show home page. Contact details are optional on this form.'}],
+        'th-own2':[{id:'own2',sender:'Sample Show Home <info@builder.example>',labelIds:['INBOX'],date:iso,subject:'Open house RSVP: Saturday, December 5 \u00b7 2 guests',plaintextBody:'Open house RSVP\n\nComing on\nSaturday, December 5, 1:00 PM\n\nGuests\n2\n\nName\nLee Visitor\n\nSent from the show home page.'}],
+        'th-ours':[{id:'ours1',sender:'Sales <info@builder.example>',labelIds:['SENT'],date:iso,subject:'Your quote',plaintextBody:'Here is the quote.'}]};
+      window.__own=['th-own','th-own2','th-ours'];window.__T['th-ours'][0].sender='Sales <info@builder.example>';})()""")
+    pg.click('.gq-tabs [data-v="gm"]'); pg.wait_for_timeout(200); pg.click('[data-act="gq-sync"]'); pg.wait_for_timeout(1500)
+    L = gl(pg)
+    own = [e for e in L if e.get('threadId') == 'th-own']
+    check(len(own) == 1 and own[0].get('type') == 'rsvp' and own[0].get('name') == 'Pat Visitor', 'RSVP form email sent from our own address is pulled as an Open house RSVP (name from the form) %s' % [(e.get('type'), e.get('name')) for e in own])
+    o2 = [e for e in L if e.get('threadId') == 'th-own2']
+    check(len(o2) == 1 and o2[0].get('type') == 'rsvp' and o2[0].get('name') == 'Lee Visitor', 'RSVP form with each label on its own line: name read from the next line %s' % [(e.get('type'), e.get('name')) for e in o2])
+    check(not [e for e in L if e.get('threadId') == 'th-ours'], 'a normal email we sent is still left out')
+    check(any('subject:rsvp' in c[2]['query'] and '-from:me' not in c[2]['query'] for c in calls(pg, 'Gmail', 'search_threads')), 'a second search finds RSVP emails from our own address')
     pg.close()
 
     # ---------- screens: 375/390/768/1300, light + dark ----------
