@@ -20,7 +20,7 @@ window.__T={
  'th-us':[{id:'m-us-1',sender:'Sales <sales@builder.example>',labelIds:['SENT'],date:iso(4,8),subject:'Quote for your build',plaintextBody:'Here is the quote you asked for.'}]};
 const R1=[{response_id:'r-001',submitted_at:'2026-11-20T21:41:00Z',answers:[{field:{id:'f1',ref:'full_name',type:'short_text',title:'Your name'},type:'text',text:'Avery Quill'},{field:{id:'f2',ref:'email',type:'email',title:'Email'},type:'email',email:'avery.quill@example.com'},{field:{id:'f8',ref:'msg',type:'long_text',title:'Tell us about your project'},type:'text',text:'Three bedrooms.'}]},
  {response_id:'r-002',submitted_at:'2026-11-22T10:00:00Z',answers:[{field:{id:'f1',ref:'full_name',type:'short_text',title:'Your name'},type:'text',text:'Blake Fennimore'},{field:{id:'f2',ref:'email',type:'email',title:'Email'},type:'email',email:'blake.f@example.com'}]}];
-const S=async(input,o)=>{window.__samp=(window.__samp||0)+1;const t='Wants a two storey custom home with a suite. Asked for a rough quote and is waiting on us.';if(o&&o.onText)o.onText({text:t,delta:t});return {text:t,truncated:false};};
+const S=async(input,o)=>{window.__samp=(window.__samp||0)+1;if(/Answer with JSON only/.test(String(input))){window.__clsN=(window.__clsN||0)+1;const j=window.__aiCls?window.__aiCls(String(input)):null;if(!j)throw {code:'unavailable',message:'x'};return {text:JSON.stringify(j),truncated:false};}const t='Wants a two storey custom home with a suite. Asked for a rough quote and is waiting on us.';if(o&&o.onText)o.onText({text:t,delta:t});return {text:t,truncated:false};};
 const u=window.claude.use;window.claude.use=n=>{if(n==='sample')return Promise.resolve(window.__sampleOn?S:null);return u(n).then(x=>{if(n!=='mcp')return x;return {callTool:async(s,t,i)=>{
   if(s==='Zapier'){window.__calls.push([s,t,i]);if(t==='inspect_zapier_actions')return {payload:{content:[{type:'text',text:JSON.stringify([{params:[{key:'formId',dynamic_enum_values:[{value:'FORM1',label:'Website quote request'}]}]}])}]}};
     if(t==='execute_zapier_read_action')return {payload:{results:[{total_items:2,items:R1}]}};return {payload:{}};}
@@ -256,7 +256,7 @@ with sync_playwright() as p:
        'th-a4':[{id:'a4',sender:'Priya Example <priya.work@example.com>',labelIds:['INBOX'],date:iso(3),subject:'Custom home enquiry',plaintextBody:B}],
        'th-a5':[{id:'a5',sender:'Priya Example <priya.other@example.com>',labelIds:['INBOX'],date:iso(2),subject:'Kitchen ideas',plaintextBody:'We want a big kitchen and a basement suite in the new home, plus a garden shed and solar panels on the roof.'}],
        'th-a6':[{id:'a6',sender:'Lee Neighbour <lee.n@example.com>',labelIds:['INBOX'],date:iso(2),subject:'Hello',plaintextBody:'Are you free for coffee next week? Cheers'}],
-       'th-a7':[{id:'a7',sender:'Avery Quill <avery.quill@example.com>',labelIds:['INBOX'],date:iso(1),subject:'Quote for my build',plaintextBody:'Writing by email too about my custom home quote.'}]};})()""")
+       'th-a7':[{id:'a7',sender:'Avery Quill <avery.quill@example.com>',labelIds:['INBOX'],date:iso(1),subject:'Quote for my build',plaintextBody:'Writing by email too about the quote for our lot and our budget.'}]};})()""")
     pg.click('.gq-tabs [data-v="gm"]'); pg.wait_for_timeout(200)
     pg.click('[data-act="gq-sync"]'); pg.wait_for_timeout(1500)
     L = gl(pg); byT = lambda th: [e for e in gl(pg) if th in (e.get('threadIds') or [e['threadId']])]
@@ -267,7 +267,7 @@ with sync_playwright() as p:
     a5 = byT('th-a5')[0]
     check(a5.get('review') == 'check' and a5.get('matchId') == p1['id'] and 'similar' in a5.get('reviewWhy', ''), 'low confidence: To check with a reason (%s)' % a5.get('reviewWhy'))
     a6 = byT('th-a6')[0]
-    check(a6.get('review') == 'check' and a6.get('reviewWhy') == 'Not sure this is an enquiry', 'unsure email: To check "Not sure this is an enquiry"')
+    check(a6.get('review') == 'check' and a6.get('reviewWhy') == 'Not sure this is a client', 'unsure email: To check "Not sure this is a client"')
     a7 = byT('th-a7')[0]
     check(a7.get('tfId') and pg.evaluate("window.__co.store().enquiries.some(e=>e.id===%s)" % json.dumps(a7['tfId'])), 'matches a Typeform enquiry by email: linked (Also in Typeform)')
     check(len(L) == 4, 'one person = one enquiry: 4 records for 7 threads (%d)' % len(L))
@@ -324,6 +324,113 @@ with sync_playwright() as p:
     hdr = pg.evaluate("Object.keys(window.__cells).filter(k=>k.endsWith(\"|'Gmail enquiries'|1\")).map(k=>window.__cells[k])[0]||[]")
     check(not hdr or ('Review' in hdr and 'All Gmail thread ids' in hdr), 'backup columns: Review and all thread ids ' + str(hdr[-6:]))
     check(not pg.errs, 'no page errors (dedupe) ' + str(pg.errs[:2]))
+    pg.close()
+
+
+    # ---------- who is a client: rules, RSVP forms, AI, reset once, start over ----------
+    pg = page(br)
+    pg.evaluate(r"""(()=>{const iso=(d)=>{const x=new Date();x.setDate(x.getDate()-d);return x.toISOString();};let n=0;const m=(sender,subject,body)=>[{id:'c'+(++n),sender,labelIds:['INBOX'],date:iso(1),subject,plaintextBody:body}];
+      window.__T={
+       'v1':m('Sam Siding <sam@exterior-sample.test>','Exterior Construction Services for Upcoming Custom Home Projects','Hi, we are a siding and roofing company. We provide exterior services for your projects and would love to quote your next custom home build.'),
+       'v2':m('Example Inspections <billing@inspect-sample.test>','Invoice 9062 from Example Inspections','Please find attached invoice 9062 for the new build home inspection. Payment is due in 30 days.'),
+       'v3':m('Example Inspections <office@inspect-sample.test>','Appointment Reminder: New (Build) Home Inspection is on Tuesday at 12:30pm','This is a reminder of your new build home inspection appointment on Tuesday at 12:30pm.'),
+       'v4':m('Pat Lens <pat@studio-sample.test>','Introduction - Sample Builders - photoshoot','Hello, I am a photographer and would love to do a photoshoot of your latest custom home.'),
+       'v5':m('Alex Ventures <alex@ventures-sample.test>','Collaborative Opportunity','We would like to explore a collaborative opportunity with your building company.'),
+       'v6':m('Reel Example <hello@reel-sample.test>','Video shoot','We make videos for home builders. Can we schedule a video shoot of your next build?'),
+       'v7':m('Cabinet Example <sales@cabinet-sample.test>','A designer-led cabinet partner - Example Kitchens','We are a designer-led cabinet partner for builders. Our services include custom kitchens for your clients.'),
+       'k1':m('Morgan Client <morgan.c@example.com>','New home','We just bought a lot in Sample Park and want to build a 2-storey with a suite, what would it cost?'),
+       'k2':m('Taylor Home <taylor.h@example.com>','Bungalow','Thinking about a knock-down rebuild of our bungalow. Could you give us a rough idea of cost?'),
+       'r1':m('Website <no-reply@builder.example>','Open house RSVP: Jane Example','Name: Jane Example\nEmail: jane.e@example.com\nPhone: 555-010-3001\nGuests: 2'),
+       'r2':m('Website <no-reply@builder.example>','Show Home RSVP','Form: Show Home RSVP\nName: Kim Sample\nEmail: kim.s@example.com\nPhone: 555-010-3002'),
+       'r3':m('Website <no-reply@builder.example>','RSVP - Saturday open house','Name: Lou Test\nEmail: lou.t@example.com'),
+       'n1':m('Shop <no-reply@shop-sample.test>','Your order has shipped','Your order confirmation and shipping details.'),
+       'v8':m('No Reply Aws <no-reply-aws@cloud-sample.test>','RE:[CASE 179603976600829] SES: Production Access','Hello, your support case about production access was updated. Thanks for building with us.'),
+       'v9':m('Quote <quote@lumber-sample.test>','Quote 4471','Please find our quote for the lumber package for your custom home build.'),
+       'v10':m('Aguito <aguito@stairs-sample.test>','Stairs for your next build','Hi, we build custom stairs and railings for new homes. We would like to quote your next custom home.'),
+       'p1':m('Jordan Buyer <jordan.buyer@gmail.test>','Presale question','Hi, we are interested in the presale at Sample Lakeview. Is the lot on Sample Way still for sale and what is the price?'),
+       'p2':m('Lee Biz <lee@acme-sample.test>','Show home','Is the show home for sale? Our clients may want it.')};})()""")
+    pg.click('.gq-tabs [data-v="gm"]'); pg.wait_for_timeout(200); pg.click('[data-act="gq-sync"]'); pg.wait_for_timeout(1800)
+    L = gl(pg); byT = lambda th: ([e for e in gl(pg) if th in (e.get('threadIds') or [e['threadId']])] or [None])[0]
+    for th in ('v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'n1', 'v8', 'v9', 'v10', 'p2'):
+        e = byT(th)
+        check(e is None or (e.get('review') == 'check'), 'not a client, not a Build enquiry: %s -> %s' % (th, 'left out' if e is None else 'To check: ' + e.get('reviewWhy', '')))
+    skipm = pg.evaluate('window.__co.store().salesSettings.gmailSeen.skip')
+    check(sum(1 for k in ('v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7') if k in skipm) >= 6 and all(str(skipm.get(k, 'other')).startswith('other') for k in ('v1', 'v2')), 'left-out emails recorded with the reason ' + str({k: skipm.get(k) for k in ('v1', 'v2', 'v4')}))
+    k1, k2 = byT('k1'), byT('k2')
+    check(k1 and k1['type'] == 'build' and k1.get('review') != 'check', 'client: "We just bought a lot ... want to build" -> Build enquiry')
+    check(k2 and k2['type'] == 'build' and k2.get('review') != 'check', 'client: "knock-down rebuild of our bungalow" -> Build enquiry')
+    for th, em in (('r1', 'jane.e@example.com'), ('r2', 'kim.s@example.com'), ('r3', 'lou.t@example.com')):
+        e = byT(th)
+        check(e and e['type'] == 'rsvp' and e.get('review') != 'check' and e['email'] == em, 'RSVP form from a no-reply sender: %s -> Open house RSVP, email %s' % (th, e and e['email']))
+    check(pg.locator('#v-enq .gq-tb.gq-t-rsvp').count() == 3, 'RSVP badges shown')
+    p1 = byT('p1')
+    check(p1 and p1['type'] == 'presale' and p1.get('review') != 'check', 'a person asking about the presale / a lot for sale -> Pre-sale enquiry')
+    check(pg.locator('#v-enq .gq-tb.gq-t-presale').count() == 1 and pg.locator('[data-act="gq-ft"][data-v="presale"]').inner_text().strip().endswith('1'), 'Pre-sale badge and chip with count')
+    for th in ('v8', 'v9', 'v10'): check(str(pg.evaluate("window.__co.store().salesSettings.gmailSeen.skip[%s]||''" % json.dumps(th))).startswith('other') or (byT(th) or {}).get('review') == 'check', 'support case / supplier quote / trade supplier left out: %s (%s)' % (th, pg.evaluate("window.__co.store().salesSettings.gmailSeen.skip[%s]||''" % json.dumps(th))))
+    pg.click('.gq-tabs [data-v="tf"]'); pg.wait_for_timeout(200)
+    check('gm:presale' in pg.evaluate("[...document.querySelectorAll('#bm-qp option')].map(o=>o.value).join(',')"), 'bulk Quick pick: Gmail pre-sale enquiries')
+    pg.select_option('#bm-qp', 'gm:presale'); pg.wait_for_timeout(200)
+    check(pg.evaluate('window.__bulk.sel()') == [p1['id']], 'Quick pick picks the pre-sale enquiry')
+    pg.evaluate("window.__bulk.state().sel.clear()"); pg.click('.gq-tabs [data-v="gm"]'); pg.wait_for_timeout(200)
+    pg.screenshot(path=SHOTS + '/sorted-1300.png', full_page=True)
+    check(pg.evaluate("window.__gq.rules('Invoice 9062','Payment due','billing@x.test').type") == 'other', 'rules: invoice is not a client')
+    check(pg.evaluate("window.__gq.rules('Custom home','We build custom homes','a@x.test').type") == 'other' and pg.evaluate("window.__gq.rules('Custom home','We build custom homes','a@x.test').conf") == 'low', '"build" / "custom home" alone is not enough')
+    # reply goes to the form's email
+    pg.evaluate("window.__gq.open(%s)" % json.dumps(byT('r1')['id'])); pg.wait_for_timeout(300)
+    pg.fill('#gq-r-body', 'Hi Jane, see you Saturday.'); pg.click('[data-act="gq-send"]'); pg.wait_for_timeout(400)
+    sm = calls(pg, 'Gmail', 'send_message')
+    check(sm and sm[-1][2]['to'] == ['jane.e@example.com'] and sm[-1][2]['replyThreadId'] == 'r1', 'reply to an RSVP form goes to the form email, in the same thread')
+    # sync again: left-out emails are not read again
+    n0 = len(calls(pg, 'Gmail', 'get_thread')); pg.evaluate('window.__gq.sync()'); pg.wait_for_timeout(1500)
+    gt = [c[2]['threadId'] for c in calls(pg, 'Gmail', 'get_thread')[n0:]]
+    check(not [t for t in gt if t in skipm], 'left-out threads are never read again as new')
+    # AI path
+    pg.evaluate(r"""(()=>{window.__sampleOn=true;window.__aim.reset();const iso=new Date().toISOString();
+      window.__T['a1']=[{id:'ai1',sender:'Drew Vendor <drew@vendor-sample.test>',labelIds:['INBOX'],date:iso,subject:'Quick question about your homes',plaintextBody:'Hello, I had a look at your homes and have a question.'}];
+      window.__T['a2']=[{id:'ai2',sender:'Robin Prospect <robin.p@example.com>',labelIds:['INBOX'],date:iso,subject:'Question',plaintextBody:'Hello, can we talk about a house for our family on the acreage?'}];
+      window.__T['a3']=[{id:'ai3',sender:'Casey Maybe <casey.m@example.com>',labelIds:['INBOX'],date:iso,subject:'Hi',plaintextBody:'Hello there, a question for you.'}];
+      window.__aiCls=p=>/Drew Vendor/.test(p)?{type:'other',confidence:0.95,reason:'A supplier asking for business'}:/Robin Prospect/.test(p)?{type:'client_build',confidence:0.9,reason:'Wants a house built for their family'}:{type:'client_build',confidence:0.4,reason:'Unclear'};})()""")
+    pg.evaluate('window.__gq.sync()'); pg.wait_for_timeout(1800)
+    check(pg.evaluate('window.__clsN||0') >= 3, 'the AI helper is asked to sort new emails (%d)' % pg.evaluate('window.__clsN||0'))
+    check(byT('a1') is None and 'supplier' in str(pg.evaluate("window.__co.store().salesSettings.gmailSeen.skip['a1']")), 'AI says other with high confidence: left out, reason kept')
+    a2 = byT('a2'); check(a2 and a2['type'] == 'build' and a2.get('review') != 'check', 'AI says client: Build enquiry (rules alone were not sure)')
+    a3 = byT('a3'); check(a3 and a3.get('review') == 'check' and 'Not sure' in a3.get('reviewWhy', ''), 'AI not confident: To check (%s)' % (a3 and a3.get('reviewWhy')))
+    # start over button
+    pg.evaluate("window.__pub0=window.__pub")
+    pg.evaluate("window.__gq.state().C=null"); pg.click('[data-act="gq-back"]'); pg.wait_for_timeout(200); pg.click('[data-act="gq-set"]'); pg.wait_for_timeout(200)
+    pg.click('[data-act="gq-clear-all"]'); pg.wait_for_timeout(200)
+    check(pg.locator('#qmodal').is_visible() and 'Gmail itself is not changed' in pg.locator('#qmodal').inner_text(), 'Clear and start over: confirm popup says Gmail is not changed')
+    pg.click('#qmok'); pg.wait_for_timeout(300)
+    st = pg.evaluate('window.__co.store().salesSettings')
+    check(len(st.get('gmailEnquiries') or []) == 0 and not st.get('gmailSeen') and not st['gmail'].get('lastSync') and st['gmail'].get('clientWords'), 'cleared: no Gmail enquiries, nothing remembered, settings kept')
+    for _ in range(20):
+        if pg.evaluate('window.__pub') > pg.evaluate('window.__pub0'): break
+        pg.wait_for_timeout(300)
+    check(pg.evaluate('window.__pub') > pg.evaluate('window.__pub0') and '"gmailEnquiries":[]' in pg.evaluate('window.__html||""'), 'the clear is saved for the team')
+    check(not pg.errs, 'no page errors (sorting) ' + str(pg.errs[:2]))
+    pg.close()
+    # reset once: a store from the earlier version is cleared on load, saved for the team, and not again
+    pg = br.new_page(viewport={'width': 1300, 'height': 900}); pg.errs = []; pg.on('pageerror', lambda e: pg.errs.append(str(e)))
+    pg.add_init_script(INIT); pg.add_init_script(WRAP)
+    pg.add_init_script(r"""(()=>{const u=window.claude.use;window.__old=true;})()""")
+    html = open(APP).read()
+    import re as _re
+    m = _re.search(r'(<script id="store" type="application/json">)([\s\S]*?)(</script>)', html)
+    st = json.loads(m.group(2)); ss = st.setdefault('salesSettings', {})
+    ss['gmail'] = {'buildWords': 'enquiry, inquiry, custom home, build, quote, new home, renovation', 'rsvpWords': 'RSVP, open house, show home', 'lastSync': '2026-11-30T15:00:00Z', 'lastSyncN': 7, 'skipFrom': 'typeform, newsletter, mailchimp', 'days': 60}
+    ss['gmailEnquiries'] = [{'id': 'gmeold1', 'source': 'gmail', 'threadId': 'old-1', 'name': 'Old Vendor', 'subject': 'Video shoot', 'type': 'build', 'status': 'new', 'messages': []}]
+    ss['gmailSeen'] = {'skip': {'x': 'ours'}}
+    old = os.path.join(SHOTS, 'old-store.html'); open(old, 'w').write(html[:m.start(2)] + json.dumps(st).replace('<', '\\u003c') + html[m.end(2):])
+    pg.goto('file://' + old + '#enq'); pg.wait_for_timeout(2500)
+    s2 = pg.evaluate('window.__co.store().salesSettings')
+    check(len(s2.get('gmailEnquiries') or []) == 0 and not s2.get('gmailSeen') and not s2['gmail'].get('lastSync') and s2['gmail'].get('resetV') == 2, 'reset once: Gmail enquiries from the earlier version cleared on load')
+    check(s2['gmail'].get('days') == 60 and 'buildWords' not in s2['gmail'] and 'private viewing' in s2['gmail'].get('rsvpWords', ''), 'reset keeps the settings and moves old default lists to the new ones')
+    for _ in range(20):
+        if pg.evaluate('window.__pub') > 0: break
+        pg.wait_for_timeout(300)
+    check(pg.evaluate('window.__pub') >= 1 and '"resetV":2' in pg.evaluate('window.__html||""'), 'reset reaches the team save')
+    check(pg.evaluate('window.__gq.resetOnce()') is False, 'reset does not run again')
+    check(not pg.errs, 'no page errors (reset) ' + str(pg.errs[:2]))
     pg.close()
 
     # ---------- not connected ----------

@@ -35,10 +35,25 @@ Decisions in To check are kept on the record (`review`: `check` / `kept` / `reje
 
 **Daily sync**: at the morning-check time (the irep/morning time and time zone), once a day, every 10 minutes while the page is open, and only after a first sync by hand. It waits while the morning run is busy. It also runs once when the Gmail list opens if the last sync is more than an hour old.
 
+## Who counts as a client (sorting new emails)
+Only prospective clients are added: someone building or renovating their own home (custom home, infill, rebuild, renovation, a quote for their lot, house plans, a site visit), someone buying one of our homes or lots (**Pre-sale enquiry**), and **Open house RSVPs**. Each new thread that is not the same person as an existing enquiry (email or phone) is sorted:
+1. RSVP comes first. RSVP words (RSVP, open house, show home, showhome, private viewing, book a viewing) are matched in the subject or body, ignoring case and punctuation. Website form notifications ("Label: value" bodies) count even from a no-reply sender. Name, email and phone come from the form fields, and the reply goes to the form email. "Show home" together with a sale word and no RSVP word means pre-sale, not RSVP.
+2. These are left out: automated or no-reply senders (unless it is the website form); support case, ticket, account, billing and security subjects; business senders whose domain or name sounds like a trade or supplier (lumber, stairs, cabinets, kitchens, windows, doors, flooring, roofing, concrete, plumbing, electric, HVAC, inspections, supply, millwork, trusses and so on); quotes or invoices sent to us (`quote@`, `sales@`… addresses, or a "Quote/Estimate/Invoice…" subject with no client words); newsletters and bulk mail; and emails with "Not a client" words but no client words.
+3. Client words make it a Build enquiry: two or more, or one plus a website form. "Build" or "custom home" alone is never enough. Pre-sale words (presale, for sale, buy, purchase, listing, price…) count only from a person, meaning a free email service or the website form. A business address needs two client words and the person talking about their own home or lot.
+4. Mixed or weak signals go to **To check** with the reason ("Looks like a supplier offering services, but it also mentions …", "Not sure this is a client").
+5. The AI helper (same consent and cap as the summary, at most 40 per sync, the email fenced as untrusted data) answers `{type: client_build|presale|rsvp|other, confidence, reason}`. A confident answer (≥ 0.7) decides when the rules were weak. A clash with a strong rules result, or confidence below 0.7, goes to To check.
+6. Left-out threads are recorded in `gmailSeen.skip` as `other: <reason>` and are never read again as new.
+
+Settings: Client words, Not a client (skip) words, RSVP words, Skip emails from, lookback, daily sync, "Use AI to sort emails and write a short summary", Advanced search (the standard search is broad on purpose). At the bottom is **Clear Gmail enquiries and start over**. It asks to confirm, empties `gmailEnquiries`, `gmailSeen` and the last-sync fields, and keeps the settings. Gmail itself is never changed.
+
+**One-time reset (`gmail.resetV = 2`)**: on load, a store that has Gmail data from the earlier version is cleared the same way. Old default word lists move to the new defaults, Gmail ids are taken out of the bulk selection, and the change goes through the enquiry-only team save. A store with no Gmail data is left alone, so nothing is published on load for teams that never used Gmail enquiries. It runs only once.
+
+Types: Build enquiry, Pre-sale enquiry (green badge, "Pre-sale" chip, bulk Quick pick "Gmail: pre-sale enquiries" and a chip in the Bulk email window, its own value in the backup Type column), Open house RSVP, Not an enquiry (hide).
+
 ## Data (additive, inside `store.salesSettings`, so the existing enquiry-only save covers it)
-- `gmail`: `{buildWords, rsvpWords, skipFrom, query, days, autoOn, aiSum, lastSync, lastSyncN, lastSyncU}`
-- `gmailSeen`: `{skip:{threadId:'ours'|'from'|'typeform'}}`
-- `gmailEnquiries[]`: `{id:'gme…', source:'gmail', threadId, threadIds[], createdAt, name, email, phone, subject, description, summary, summaryBy, summaryAt, type:'build'|'rsvp'|'hide', typeBy, msgCount, lastAt, lastFrom:'them'|'us', lastFromName, status (Typeform statuses), assignee (assign.js team id), owner, needsReply, review, reviewWhy, matchId, score, tfId, merged[], messages[{id,at,from,fromName,to,subject,body≤4000,ours,viewUrl,thread,bulk?}], emails[] (sent from the app, bulk ones with kind 'bulk'), notes[], statusHistory[], draft?, noEmail…, convertedProjectId?}`
+- `gmail`: `{clientWords, notWords, rsvpWords, skipFrom, query, days, autoOn, aiSum, lastSync, lastSyncN, lastSyncU, resetV}`
+- `gmailSeen`: `{skip:{threadId:'ours'|'from'|'typeform'|'other: <reason>'}}`
+- `gmailEnquiries[]`: `{id:'gme…', source:'gmail', threadId, threadIds[], createdAt, name, email, phone, subject, description, summary, summaryBy, summaryAt, type:'build'|'presale'|'rsvp'|'hide', cls:{by,reason}, typeBy, msgCount, lastAt, lastFrom:'them'|'us', lastFromName, status (Typeform statuses), assignee (assign.js team id), owner, needsReply, review, reviewWhy, matchId, score, tfId, merged[], messages[{id,at,from,fromName,to,subject,body≤4000,ours,viewUrl,thread,bulk?}], emails[] (sent from the app, bulk ones with kind 'bulk'), notes[], statusHistory[], draft?, noEmail…, convertedProjectId?}`
 
 `store.enquiries` is never touched. The unsaved-changes list shows "New Gmail enquiry: …", "Gmail enquiry … changed", "Gmail checked for enquiries" and "Gmail enquiry settings changed", not "Sales settings changed".
 

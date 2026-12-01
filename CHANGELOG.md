@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-01 - Gmail enquiries: client-only sorting
+* Only prospective clients are added: **Build enquiry**, new **Pre-sale enquiry**, **Open house RSVP** (checked first; website
+  form RSVPs from a no-reply sender count, the form email is used for replies). Suppliers/trades, automated and support-case
+  emails, invoices, reminders, partnership and photo/video offers are left out and remembered; unsure ones go to To check.
+  Rules first, then the AI helper ({type, confidence, reason}). Settings: Client words / Not a client words.
+* One-time clear of Gmail enquiries pulled by the earlier version (settings kept); "Clear Gmail enquiries and start over".
+
 ## 2026-12-01 - Gmail enquiries (logic/16)
 * **Enquiries office: Typeform enquiries | Gmail enquiries.** The Typeform page is unchanged. Gmail enquiries are read from
   the inbox (search + read only), one enquiry per person: chips All / Build enquiries / Open house RSVPs / To check, Sync
