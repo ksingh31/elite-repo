@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-01 - Light mode by default
+* The app opens in Light mode on every device again (the device's dark setting is no longer followed, as logic/08 says);
+  Dark only when picked in the header / More menu, kept on that device. Tests: a dark-mode browser stands for a Dark pick.
+
 ## 2026-12-01 - Gmail enquiries: client-only sorting
 * Only prospective clients are added: **Build enquiry**, new **Pre-sale enquiry**, **Open house RSVP** (checked first; website
   form RSVPs from a no-reply sender count, the form email is used for replies). Suppliers/trades, automated and support-case

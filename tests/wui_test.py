@@ -13,10 +13,11 @@ def ok(c, n):
     else: F += 1; fails.append(n); print('FAIL', n)
 errs = []
 
-def page(b, w=1300, h=900, dark=False, hsh='#home', pre=''):
+def page(b, w=1300, h=900, dark=False, hsh='#home', pre='', real=False):
     pg = b.new_page(viewport={'width': w, 'height': h}, color_scheme='dark' if dark else 'light')
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.on('dialog', lambda d: d.dismiss())
+    if real: pg.add_init_script('window.__realTheme=1')
     pg.add_init_script(INIT)
     if pre: pg.add_init_script(pre)
     pg.goto(URL + hsh); pg.wait_for_timeout(900)
@@ -32,20 +33,17 @@ FIRST_PAINT = "document.addEventListener('DOMContentLoaded',()=>{window.__fp=doc
 with sync_playwright() as p:
     b = p.chromium.launch()
 
-    # ---------- 1. colour mode follows the device until the user picks ----------
-    pg = page(b, 390, dark=True, pre=FIRST_PAINT)
-    ok(pg.evaluate("window.__fp") == 'dark', 'dark device, no pick: dark already at first paint (no flash)')
-    ok(pg.evaluate("document.documentElement.dataset.theme") == 'dark', 'dark device, no pick: dark after load')
-    ok(pg.evaluate("localStorage.getItem('ec-theme')") is None, 'following the device stores nothing')
-    pg.emulate_media(color_scheme='light'); pg.wait_for_timeout(200)
-    ok(pg.evaluate("document.documentElement.dataset.theme") == 'light', 'device switches to light: app follows live')
-    pg.emulate_media(color_scheme='dark'); pg.wait_for_timeout(200)
-    ok(pg.evaluate("document.documentElement.dataset.theme") == 'dark', 'device back to dark: app follows live')
-    pg.click('#hmorebtn'); pg.click('#hmenu [data-theme-set=light]'); pg.wait_for_timeout(150)
-    ok(pg.evaluate("localStorage.getItem('ec-theme')") == 'light' and pg.evaluate("document.documentElement.dataset.theme") == 'light', 'More menu Light pick is kept')
+    # ---------- 1. colour mode: light by default, Dark only when picked (the device setting is not followed) ----------
+    pg = page(b, 390, dark=True, pre=FIRST_PAINT, real=True)
+    ok(pg.evaluate("window.__fp") == 'light', 'dark device, no pick: light at first paint')
+    ok(pg.evaluate("document.documentElement.dataset.theme") == 'light', 'dark device, no pick: light after load')
+    ok(pg.evaluate("localStorage.getItem('ec-theme')") is None, 'no pick: nothing stored')
     pg.emulate_media(color_scheme='light'); pg.emulate_media(color_scheme='dark'); pg.wait_for_timeout(200)
-    ok(pg.evaluate("document.documentElement.dataset.theme") == 'light', 'after a pick, device changes are ignored')
-    ok(pg.evaluate("document.querySelector('#hmenu [data-theme-set=light]').getAttribute('aria-pressed')") == 'true', 'menu shows the pick as pressed')
+    ok(pg.evaluate("document.documentElement.dataset.theme") == 'light', 'device changes are ignored')
+    pg.click('#hmorebtn'); pg.click('#hmenu [data-theme-set=dark]'); pg.wait_for_timeout(150)
+    ok(pg.evaluate("localStorage.getItem('ec-theme')") == 'dark' and pg.evaluate("document.documentElement.dataset.theme") == 'dark', 'More menu Dark pick is kept')
+    pg.evaluate("document.querySelector('#hmenu [data-theme-set=light]').click()"); pg.wait_for_timeout(150)
+    ok(pg.evaluate("document.documentElement.dataset.theme") == 'light' and pg.evaluate("document.querySelector('#hmenu [data-theme-set=light]').getAttribute('aria-pressed')") == 'true', 'switching back to Light works, menu shows it pressed')
     pg.close()
     pg = page(b, 390, dark=True, pre="try{localStorage.setItem('ec-theme','light')}catch(e){}" + FIRST_PAINT)
     ok(pg.evaluate("window.__fp") == 'light' and pg.evaluate("document.documentElement.dataset.theme") == 'light', 'saved Light pick wins over a dark device at first paint')

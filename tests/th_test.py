@@ -7,13 +7,13 @@ def chk(n,c,d=''):(ok if c else bad).append(n);print(('PASS ' if c else 'FAIL ')
 OV="document.documentElement.scrollWidth-innerWidth"
 with sync_playwright() as p:
   b=p.chromium.launch()
-  # 1. OS dark, nothing picked -> follows the device (dark, wui); toggle -> dark; reload -> dark; toggle back -> light
+  # 1. OS dark, nothing picked -> light (the device is not followed); toggle -> dark; reload -> dark; toggle back -> light
   c=b.new_context(viewport={'width':390,'height':844},color_scheme='dark');pg=c.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
   pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
-  pg.add_init_script(TCI);pg.goto(URL);pg.wait_for_timeout(700)
+  pg.add_init_script('window.__realTheme=1');pg.add_init_script(TCI);pg.goto(URL);pg.wait_for_timeout(700)
   th=lambda:pg.evaluate("[document.documentElement.dataset.theme,getComputedStyle(document.documentElement).colorScheme,getComputedStyle(document.body).backgroundColor]")
-  t=th();chk('OS dark, nothing picked: follows the device (dark)',t[0]=='dark' and t[1]=='dark' and t[2]=='rgb(11, 19, 30)',t)
-  chk('dark pressed',pg.get_attribute('[data-theme-set=dark]','aria-pressed')=='true' and pg.get_attribute('[data-theme-set=light]','aria-pressed')=='false')
+  t=th();chk('OS dark, nothing picked: light by default',t[0]=='light' and t[2]=='rgb(242, 245, 247)',t)
+  chk('light pressed',pg.get_attribute('[data-theme-set=light]','aria-pressed')=='true' and pg.get_attribute('[data-theme-set=dark]','aria-pressed')=='false')
   chk('nothing stored until the user picks',pg.evaluate("localStorage.getItem('ec-theme')") is None)
   pg.click('#hmorebtn');pg.wait_for_timeout(100)
   for s in ['light','dark']:

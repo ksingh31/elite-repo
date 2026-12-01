@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light"><head><script src="config.js"></script><script src="platform.js"></script><meta charset="utf-8">
-<script>/* colour mode: the pick from the More menu on this device, otherwise the device's own light / dark setting; set before first paint, never in the team store */(function(){var t=null;try{t=localStorage.getItem('ec-theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-theme',t)})()</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* colour mode: light unless this device chose dark; set before first paint, never in the team store */(function(){var t=null;try{t=localStorage.getItem('ec-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})()</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Project planner &amp; budget tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -9854,7 +9854,7 @@ try{renderNbar();}catch(_){}
 try{window.__wn={lost:wnLost,ask:wnAsk,askDiscard:(f,u)=>askDiscard(f,u)};}catch(_){}
 /* ==================== MODULE: wui ==================== */
 /* wui: small UI fixes from the walkthrough (display only; no data, saving or Sheets logic changed).
-   1 colour mode follows the device until the user picks Light or Dark in the More menu
+   1 colour mode: light by default; Dark only when picked in the More menu (kept on this device)
    2 messages (toasts): at most 2, newest replaces oldest, short time for ok messages, kept clear of the yellow bar
      and the main action buttons
    3 collapsed side menu: page name shows beside the icon on hover and keyboard focus
@@ -9862,12 +9862,11 @@ try{window.__wn={lost:wnLost,ask:wnAsk,askDiscard:(f,u)=>askDiscard(f,u)};}catch
    5 "New project" asks for a name first (Cancel = nothing made)
    6 a project with no selling price shows a neutral note instead of a red profit */
 
-/* ---------- 1. colour mode: follow the device while the user has not picked one ---------- */
+/* ---------- 1. colour mode: light unless this device picked Dark ---------- */
 function wuiPicked(){try{const t=localStorage.getItem('ec-theme');return t==='dark'||t==='light'?t:null;}catch(_){return null;}}
-try{const mq=matchMedia('(prefers-color-scheme: dark)');
-  const follow=()=>{if(wuiPicked())return;document.documentElement.setAttribute('data-theme',mq.matches?'dark':'light');try{thSync();}catch(_){}};
-  follow();
-  if(mq.addEventListener)mq.addEventListener('change',follow);else if(mq.addListener)mq.addListener(follow);}catch(_){}
+// light by default; Dark only when this device picked it in the More menu (the device's own setting is not followed)
+let wuiTheme=null;
+try{document.documentElement.setAttribute('data-theme',wuiPicked()==='dark'?'dark':'light');try{thSync();}catch(_){}}catch(_){}
 
 /* ---------- 2. messages ---------- */
 const WUI_OK_MS=3500,WUI_MAX=2;

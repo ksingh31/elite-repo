@@ -1,3 +1,6 @@
+/* tests: a browser in dark mode stands for a user who picked Dark in the More menu (the app is light unless Dark is picked).
+   Set window.__realTheme=1 in an init script added before this one to test the app's own default instead. */
+try{if(!window.__realTheme&&matchMedia('(prefers-color-scheme: dark)').matches&&!localStorage.getItem('ec-theme'))localStorage.setItem('ec-theme','dark');}catch(_){}
 try{localStorage.setItem('ec-cats','open');}catch(_){}
 // window.claude mock used by every Playwright suite: artifact.publish counts publishes, downloads.save is a no-op,
 // mcp.callTool emulates the Google Sheets / Drive connectors in memory (window.__books, window.__cells).
