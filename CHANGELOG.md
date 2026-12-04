@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 — Find: jump straight to the item
+- Opening a Find match scrolls to the actual line / invoice / payment and highlights it (amber outline).
+- Any popup still open from the previous jump is closed first (unsaved changes still ask first).
+- The highlight goes on the next jump, a click elsewhere, or closing the popup. Budget-line jumps clear the line
+  filter and table search and open the category so the row is visible. Tests: `tests/fdjump_test.py`.
+
 ## 2026-12-04 — Everything saves to the company Estimates folder
 - New module `drvroot`: backups, budget sheets, the company sheet, daily snapshots, the Enquiries backup and client
   invoices (sheet + PDFs) now go under the company folder (admin account › Elite Craft › Company › Project Budget ›

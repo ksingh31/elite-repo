@@ -18,9 +18,15 @@ the user clicks through matches; on phones it closes when a match is opened.
   Ask button is hidden and typing still works.
 - **Result list**: type chip, title, line · budget · date · paid state, amount; first 12, "Show all N". One kind of
   money row only → shows the total.
-- **Open a match**: project → Inputs with that project; budget → Budget; vendor → its vendor card; customer invoice
-  → Billing detail; invoice / payment / line → Budget of that line with the line's invoices window open (search box
-  pre-filled with the invoice number or vendor).
+- **Open a match** (`fdGo`): first every popup still open (from the last jump or anything else) is closed with
+  its normal close (`requestClose`), so unsaved changes still ask Save / Discard / Go back; while that question shows,
+  the jump stops. Then: project → Inputs with that project; budget → Budget; vendor → its vendor card (header
+  highlighted); customer invoice → Billing detail; **line** → its row in the Job budget table: the line filter
+  (Over budget / Still owed / Not finished) and the table search are cleared and its category is opened, then the
+  row is scrolled to the middle of the screen and highlighted; **invoice / payment** → the line's invoices window,
+  no search filter, scrolled to that invoice card or payment row and highlighted.
+- **Highlight** (`.fd-flash`, amber outline + light fill, dark-mode tint): one at a time. It goes on the next jump,
+  any click outside it (not in the Find panel) and when the invoices window closes. Display only.
 
 ## 13.2 Back / Forward
 Two round buttons beside Find. The page keeps its own list (max 60) of places: tab hash + current project + current

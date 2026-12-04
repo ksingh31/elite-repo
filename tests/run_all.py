@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REGRESSION = ['bk_test', 'sheetsync_test', 'sync_test', 'inv_test', 'modal_test', 'cp_test', 'bc_test', 'save_test', 'audit', 'report_test_src']
 FEATURES = ['tc_test','tc_dup_test','home_test', 'reopen_test', 'noreload_test', 'move_test', 'up_test', 'up_sheet_test', 'lay_test', 'th_test']
 # later modules; they run against the same app (sample store) and seed their own made-up data where needed
-MODULES = ['drvroot_test', 'gtab_test', 'gmenq_test', 'pick_test', 'bsearch_test', 'paynow_test', 'tfix_test', 'enq_test', 'enqsave_test', 'aimail_test',
+MODULES = ['fdjump_test', 'drvroot_test', 'gtab_test', 'gmenq_test', 'pick_test', 'bsearch_test', 'paynow_test', 'tfix_test', 'enq_test', 'enqsave_test', 'aimail_test',
            'assign_test', 'bulk_test', 'sandbox_test', 'morning_test', 'gmail_test', 'irep_test', 'irset_test', 'dirty_test', 'invsave_test', 'invarch_test']
 SMOKE = ['standalone_smoke']
 GROUPS = {'regression': REGRESSION, 'features': FEATURES, 'modules': MODULES, 'smoke': SMOKE}

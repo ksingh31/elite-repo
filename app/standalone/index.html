@@ -2103,6 +2103,13 @@ body:has(#v-billing.on .bil-actbar) .fd,body:has(#v-billing.on .bil-actbar) .nh{
 .nh button{width:46px;height:48px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 6px 18px rgba(10,20,32,.2)}
 .nh button[disabled]{opacity:.4;cursor:default;box-shadow:none}.nh button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @media print{.nh{display:none}}
+/* Find: the item you jumped to */
+.fd-flash{outline:3px solid #e0a800;outline-offset:2px;border-radius:8px;background:#fff6cc!important;transition:background .3s}
+tr.fd-flash{outline:3px solid #e0a800;outline-offset:-3px;border-radius:10px}
+tr.fd-flash>td{background:#fff6cc!important}
+:root[data-theme=dark] .fd-flash{background:rgba(224,168,0,.18)!important}
+:root[data-theme=dark] tr.fd-flash>td{background:rgba(224,168,0,.14)!important}
+@media print{.fd-flash,tr.fd-flash>td{outline:none;box-shadow:none;background:none!important}}
 /* ==== MODULE: hdr ==== */
 .top.h2{padding:0;position:relative}
 .top.h2>.brandrow,.top.h2>.toprow{display:none}
@@ -8601,14 +8608,42 @@ async function fdAsk(){const q=FD.q.trim();if(!q||FD.busy)return;if(!FD.ai){FD.f
     if(FD.f&&!fdRun(FD.f).length){const lf=fdParse(q);if(fdRun(lf).length){FD.f=lf;FD.say='';}}}
   catch(e){if(FD.ctl!==ctl)return;FD.f=null;FD.say='';if(e&&e.code==='not_granted'){FD.ai=null;const a=$('#fd-ask');if(a)a.remove();}else if(e&&e.name!=='AbortError')status(e&&e.code==='rate_limited'?'Too many questions for now. The matches below are from the words you typed.':'Could not ask right now. The matches below are from the words you typed.','warn');}
   FD.busy=false;FD.ctl=null;FD.more=false;fdDraw(true);}
+/* Jump to a found item: first close any popup still open from before (the usual close, so unsaved changes still ask
+   Save / Discard / Go back; if that question is showing, stay put), clear the last highlight, go there, scroll the item
+   into the middle of the screen and highlight it. The highlight goes on the next jump, a click elsewhere, or closing
+   the popup. Budget line: its row in the Job budget table (filters and the table search are cleared, its category is
+   opened). Invoice / payment: the line's invoices and payments popup, scrolled to that invoice or payment. */
+const FD_MODALS=['pmodal','modal','tmodal','vmodal','mvmodal','chmodal','dmodal','qmodal','bkmodal','comodal'];
+function fdUnflash(){document.querySelectorAll('.fd-flash').forEach(n=>n.classList.remove('fd-flash'));FD.flash=null;}
+function fdFlash(el){fdUnflash();if(!el)return false;el.classList.add('fd-flash');FD.flash=el;
+  try{el.scrollIntoView({block:'center'});}catch(_){el.scrollIntoView();}return true;}
+function fdCloseAll(){const vis=id=>{const m=document.getElementById(id);return !!(m&&!m.hidden);};
+  for(const id of FD_MODALS){if(!vis(id))continue;try{requestClose(id);}catch(e){console.error(e);}
+    if(vis(id)||vis('cmodal')||vis('dmodal'))return false;}   // a Save / Discard / Go back question is showing: stay put
+  return true;}
+// wait (up to ~1.5 s) for an element to be drawn, then highlight it
+function fdFlashWhen(sel,tries){const el=document.querySelector(sel);if(el){fdFlash(el);return;}if((tries||0)<15)setTimeout(()=>fdFlashWhen(sel,(tries||0)+1),100);}
+function fdShowLine(id){const b=curBud&&curBud();let it=null;(b&&b.versions||[]).slice().reverse().some(v=>(it=(v.items||[]).find(i=>i.id===id)));
+  if(!it)return;let re=false;
+  if(typeof bflt!=='undefined'&&bflt){bflt='';re=true;}
+  if(typeof BS!=='undefined'&&BS.q){bsSet('');re=true;}
+  if(typeof gtCatOpen==='function'&&!gtCatOpen(it.cat)){gtCatSet(it.cat,true);re=true;}
+  if(re)renderBudget();fdFlashWhen('tr.bitem[data-iid="'+CSS.escape(id)+'"]');}
 function fdGo(x){if(!x)return;const phone=innerWidth<=768,after=fn=>setTimeout(()=>{try{fn();}catch(e){console.error(e);}},60);
+  fdUnflash();if(!fdCloseAll())return;
   const go=()=>{switch(x.t){
     case 'project':hmGo('#inputs',null,x.id);break;
     case 'budget':hmGo('#budget',x.id);break;
-    case 'vendor':hmGo('#vendors');after(()=>venGo('card',x.vendor));break;
+    case 'vendor':hmGo('#vendors');after(()=>{venGo('card',x.vendor);fdFlashWhen('#ven-ch');});break;
     case 'custinv':hmGo('#billing');after(()=>bilOpen(x.id));break;
-    default:hmGo('#budget',x.budId);after(()=>{if(curView!=='budget')return;openPay(x.lineId);if(x.t!=='line'&&(x.no||x.vendor)){pQ=x.no||x.vendor;renderPay();}});}};
+    case 'line':hmGo('#budget',x.budId);after(()=>{if(curView==='budget')fdShowLine(x.lineId);});break;
+    default:hmGo('#budget',x.budId);after(()=>{if(curView!=='budget')return;openPay(x.lineId);
+      if(x.t==='invoice'){pFocusInv=x.id;renderPay();fdFlashWhen('#pmodal [data-pbi="'+CSS.escape(x.id)+'"]');}
+      else if(x.t==='payment')fdFlashWhen('#pmodal [data-pbp="'+CSS.escape(x.id)+'"]');});}};
   if(phone)fdClose();go();}
+// a click away from the highlighted item (not in the Find box) removes the highlight
+document.addEventListener('pointerdown',e=>{if(!FD.flash)return;const t=e.target;if(t.closest&&(t.closest('.fd-flash')||t.closest('#fdbox')))return;fdUnflash();},true);
+{const _cp=closePay;closePay=function(){fdUnflash();return _cp.apply(this,arguments);};}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#fdbox [data-fdact],#fdbox .fd-hit');if(!t)return;
   if(t.classList.contains('fd-hit')){fdGo((FD.hits||[])[+t.dataset.fd]);return;}
   const a=t.dataset.fdact;if(a==='open')fdOpen();else if(a==='close')fdClose();else if(a==='more'){FD.more=true;fdDraw(true);}});
@@ -8617,7 +8652,7 @@ document.addEventListener('submit',e=>{if(e.target&&e.target.classList&&e.target
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FD.open&&e.target.closest&&e.target.closest('#fdbox')){e.stopPropagation();fdClose();return;}
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.key==='k'||e.key==='K')){e.preventDefault();if(FD.open){const i=$('#fd-q');if(i)i.focus();}else fdOpen();}});
 try{fdDraw();}catch(_){}
-try{window.__fd={state:()=>FD,parse:fdParse,run:fdRun,clean:fdClean,index:fdIndex,setAi:x=>{FD.ai=x;},open:fdOpen};}catch(_){}
+try{window.__fd={go:fdGo,state:()=>FD,parse:fdParse,run:fdRun,clean:fdClean,index:fdIndex,setAi:x=>{FD.ai=x;},open:fdOpen};}catch(_){}
 /* ---- Back / Forward inside the app (next to Find). The page keeps its own list of places visited: tab (URL #hash) +
    project + budget. It works the same wherever the page is shown, including inside Claude where the browser's own
    Back button belongs to the outer page. Device-only, not saved. */
