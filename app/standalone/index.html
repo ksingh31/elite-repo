@@ -10172,6 +10172,8 @@ function gtApply(){const t=document.querySelector('#v-budget table.btable');if(!
   t.querySelectorAll('tr.uprow').forEach(r=>r.classList.add('gt-up'));
   gtSize();
   if(wrap&&typeof ResizeObserver==='function'){if(!gtRO)gtRO=new ResizeObserver(()=>gtSize());gtRO.disconnect();gtRO.observe(wrap);}}
+// web fonts that arrive after the table was measured (slow network) draw wider: measure again once they are in
+try{if(document.fonts){document.fonts.addEventListener('loadingdone',()=>{try{gtSize();}catch(_){}});document.fonts.ready.then(()=>{try{gtSize();}catch(_){}});}}catch(_){}
 {const _rb=renderBudget;renderBudget=function(){const r=_rb.apply(this,arguments);try{gtApply();}catch(e){console.error(e);}return r;};}
 // "+ note" / note text: open the note input (the input itself saves through data-b as before)
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v-budget [data-act="gt-note"]');if(!b)return;

@@ -215,7 +215,9 @@ with sync_playwright() as p:
             tag = '%s %d' % (scheme, w)
             settings(pg); pg.click('[data-act="aim-try"]'); pg.wait_for_timeout(1000)
             layout(pg, 'settings ' + tag, '#v-enq .aim-card button,#v-enq .aim-card input,#v-enq .aim-card textarea')
-            pg.locator('.aim-card').scroll_into_view_if_needed()
+            for _ in range(5):  # the card can be redrawn (backup status arriving) while it is scrolled to
+                try: pg.locator('.aim-card').scroll_into_view_if_needed(timeout=3000); break
+                except Exception: pg.wait_for_timeout(300)
             pg.locator('.aim-card').screenshot(path='%s/card-%s-%d.png' % (SHOTS, scheme, w))
             open_enq(pg, 'enqB'); pg.click('[data-act="enq-send"][data-tpl="reply"]'); wait_ai(pg)
             layout(pg, 'compose ' + tag, '#comodal:not([hidden]) .enq-m button,#comodal:not([hidden]) .enq-m input')
