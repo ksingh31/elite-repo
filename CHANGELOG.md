@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-04 — Everything saves to the company Estimates folder
+- New module `drvroot`: backups, budget sheets, the company sheet, daily snapshots, the Enquiries backup and client
+  invoices (sheet + PDFs) now go under the company folder (admin account › Elite Craft › Company › Project Budget ›
+  Invoices › Estimates), in labelled sub-folders: Budget sheets, Company records, Daily snapshots, Enquiries,
+  Client invoices.
+- One-time tidy-up: the old folder's sub-folders are renamed (Sales → Enquiries, Company → Company records) and moved
+  into the company folder when this account can add files there. Ids stay the same; nothing is deleted.
+- If the signed-in Google account can't open the company folder, saving uses the old folder and the Backups window
+  says to ask admin for Editor access. Tests: `tests/drvroot_test.py`.
+
 ## 2026-12-01 - Send confirmation everywhere; staged dropdowns; backup sheet link
 * Every email sent right away asks "Send this email?" first (To, Cc, Subject, attachment, first lines; Go back is the default):
   Typeform enquiry email, Gmail enquiry reply, client invoice Send now, bulk test send. Bulk campaigns keep their own step.

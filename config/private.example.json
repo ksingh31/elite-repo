@@ -1,5 +1,6 @@
 {
   "BACKUP_FOLDER_ID": "your-google-drive-backup-folder-id",
+  "OLD_BACKUP_FOLDER_ID": "your-previous-backup-folder-id-optional",
   "INVOICE_SHEET_ID": "your-invoice-sheet-id-read-only",
   "MASTER_SHEET_ID": "your-retired-master-sheet-id",
   "EXTRA_DENY_SHEET_IDS": [],

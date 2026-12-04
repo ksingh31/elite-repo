@@ -7,6 +7,24 @@ invoice sheet and the retired master sheet are never written (`TC_RO`, and the s
 is no master backup sheet any more (`opt.main` code path is kept but unused). The company records (customer invoices,
 company payments, vendors, payables) have one more backup sheet, `Company – backup` (7.8).
 
+**Where (company folder):** since Dec 2026 the backup folder is the company's own Drive folder (admin account:
+My Drive › Elite Craft › Company › Project Budget › Invoices › Estimates; `BACKUP_FOLDER`/`ADMIN_FOLDER`, repo
+placeholder `YOUR_BACKUP_FOLDER_ID`). The previous folder is `OLD_BACKUP_FOLDER` (`YOUR_OLD_BACKUP_FOLDER_ID`). Module
+`drvroot`, once per page load when the connector is ready:
+1. `get_file_metadata` on the company folder. Reachable with `canAddChildren` → it is used. Drive says not found /
+   no permission, or `canAddChildren:false` → the old folder is used for this session and the Backups window shows
+   *"This Google account can't add files to the company Estimates folder yet … Ask admin@elitecraftbuilders.com to
+   share the Estimates folder with you (Editor), then reload."* Any other error keeps the company folder.
+2. Tidy-up of the old folder (folders directly inside it only, nothing deleted): `Sales` → `Enquiries`,
+   `Company` → `Company records`, and when the company folder is usable every sub-folder Drive lets us move
+   (`canMoveItemWithinDrive`) is moved into it with `update_file parentId`. Ids do not change, so every remembered
+   sheet and folder keeps working.
+3. `bkFolder`, `sheetFor`, `esIds`, `iaIds` wait for steps 1–2 (at most 25 s) so nothing is made in the wrong place.
+
+Final layout under the company folder: `Budget sheets`, `Company records`, `Daily snapshots`, `Enquiries`
+(`Enquiries backup` sheet, 14), `Client invoices` (`Client invoices backup` sheet + `Invoice PDFs`, 15).
+Files keep their creator as owner (Drive rule); the company folder's sharing decides who can open them.
+
 **Folders (structured):** inside the backup folder the app and the daily task keep three sub-folders, found by title with
 Drive `search_files` (`parentId = '<folder>' and title = '<name>' and trashed = false and mimeType =
 'application/vnd.google-apps.folder'`) and made with `create_file` (folder mime type) when missing:
@@ -14,7 +32,7 @@ Drive `search_files` (`parentId = '<folder>' and title = '<name>' and trashed = 
 | Sub-folder | Holds | Store field |
 |---|---|---|
 | `Budget sheets` | new per-budget sheets (`sheetFor` creates them here; older sheets stay in the root and are still found there first) | `store.bkFolders.budgets` |
-| `Company` | `Company – backup` | `store.bkFolders.company` (sheet id: `store.coSheet`) |
+| `Company records` | `Company – backup` | `store.bkFolders.company` (sheet id: `store.coSheet`) |
 | `Daily snapshots` | `planner-snapshot-YYYY-MM-DD-HHMM.json` files (7.9) | `store.bkFolders.snapshots` |
 
 Folder and sheet ids are additive store fields, saved like `budget.sheetId` (a new id = unsaved change, "click Save for

@@ -80,8 +80,8 @@ Won / Lost set `closedAt`. Every status change is a timeline note and a `statusH
   One publish at a time across the app (shared lock with the client invoice autosave; Save for team and item types wait).
 * **Discard** keeps the enquiries. A sent email is also kept in a local pending record until a save holds it, so it is
   put back even if the device copy is lost.
-* **Backup sheet**: after each save the "Enquiries backup" Google Sheet is rewritten. It lives in a "Sales" folder inside
-  the calculator backup folder; the app makes both itself. Tabs: **Enquiries** (last column Assigned to), **Emails sent**,
+* **Backup sheet**: after each save the "Enquiries backup" Google Sheet is rewritten. It lives in an "Enquiries" folder inside
+  the company backup folder (7, was "Sales"); the app makes both itself. Tabs: **Enquiries** (last column Assigned to), **Emails sent**,
   **Replies**, **Status history**, **Read me**. Only the sheet this module made (or found in its own folder with its own
   Read me) is written. Queued and coalesced, resumes after a reload, Retry on failure; a deleted sheet is made again.
   Ids in `salesSettings.backup {folder, sheet}`. Text that starts with `= + - @` is written as plain text.

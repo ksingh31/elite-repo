@@ -8,7 +8,7 @@
   check    <file>...                        fail if a file contains a value from config/private.json (needs it)
 
 private.json (NEVER commit; see config/private.example.json):
-  {"BACKUP_FOLDER_ID": "...", "INVOICE_SHEET_ID": "...", "MASTER_SHEET_ID": "...", "NAME_HINT": "...", "NOTE_HINT": "..."}
+  {"BACKUP_FOLDER_ID": "...", "OLD_BACKUP_FOLDER_ID": "...", "INVOICE_SHEET_ID": "...", "MASTER_SHEET_ID": "...", "NAME_HINT": "...", "NOTE_HINT": "..."}
 """
 import json, re, sys
 
@@ -16,6 +16,7 @@ STORE_RE = re.compile(r'(<script id="store" type="application/json">)([\s\S]*?)(
 # placeholder -> (key in private.json, literal used in the app code)
 PLACEHOLDERS = {
     'YOUR_BACKUP_FOLDER_ID': 'BACKUP_FOLDER_ID',
+    'YOUR_OLD_BACKUP_FOLDER_ID': 'OLD_BACKUP_FOLDER_ID',
     'YOUR_INVOICE_SHEET_ID': 'INVOICE_SHEET_ID',
     'YOUR_RETIRED_MASTER_SHEET_ID': 'MASTER_SHEET_ID',
 }

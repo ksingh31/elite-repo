@@ -166,8 +166,8 @@ with sync_playwright() as p:
     check(len(sv.get('enquiries', [])) == 340, 'a the team copy holds all 340')
     BF = pg.evaluate("document.documentElement.outerHTML.match(/BACKUP_FOLDER='([^']+)'/)[1]")
     D = pg.evaluate('window.__drive'); sid = sheet_id(pg)
-    fo = [f for f in D if f['title'] == 'Sales' and f['parent'] == BF]; sh = [f for f in D if f['id'] == sid]
-    check(len(fo) == 1 and len(sh) == 1 and sh[0]['title'] == 'Enquiries backup' and sh[0]['parent'] == fo[0]['id'], 'a "Enquiries backup" sheet made in a new "Sales" folder in the backup folder')
+    fo = [f for f in D if f['title'] == 'Enquiries' and f['parent'] == BF]; sh = [f for f in D if f['id'] == sid]
+    check(len(fo) == 1 and len(sh) == 1 and sh[0]['title'] == 'Enquiries backup' and sh[0]['parent'] == fo[0]['id'], 'a "Enquiries backup" sheet made in a new "Enquiries" folder in the backup folder')
     check(sv['salesSettings'].get('backup', {}).get('sheet') == sid, 'a sheet id saved in salesSettings.backup (team copy)')
     tabs = [t['title'] for t in pg.evaluate("window.__books['%s'].tabs" % sid)]
     check(tabs == ['Enquiries', 'Emails sent', 'Replies', 'Status history', 'Gmail enquiries', 'Read me'], 'a tabs %s' % tabs)  # gmenq adds the Gmail enquiries tab
@@ -328,7 +328,7 @@ with sync_playwright() as p:
     idle(pg)
     # send ok, save fails: pending record, reload, nothing lost
     pg.evaluate('window.__pubFail=true'); p0 = pub(pg)
-    send(pg, B, 'Must not be lost'); pg.wait_for_timeout(900)
+    send(pg, B, 'Must not be lost'); pg.wait_for_function("/Couldn.t save/.test((document.querySelector('#v-enq')||{}).innerText||'')", timeout=8000)
     check(pub(pg) == p0 and 'Couldn’t save' in line(pg) and pg.locator('#v-enq .es-retry').count() == 1, 'e save failed: status line Couldn’t save + Retry (%r)' % line(pg))
     pend = pg.evaluate('window.__es.pend()')
     check(B in pend and any(m['body'] == 'Must not be lost' for m in pend[B]['emails']), 'e the sent email is kept in a pending record on this device')

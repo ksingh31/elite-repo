@@ -76,10 +76,10 @@ with sync_playwright() as p:
     calls = pg.evaluate("window.__calls.slice(%d).map(c=>[c[0],c[1],c[2]])" % n0)
     st = pg.evaluate('({f:window.__co.store().bkFolders,co:window.__co.store().coSheet,saved:window.__co.store().savedAt})')
     created = [c[2] for c in calls if c[1] == 'create_file']
-    chk('"Company" folder created under the backup folder', any(c['title'] == 'Company' and c['parentId'] == ROOT and c['contentMimeType'].endswith('folder') for c in created), created)
+    chk('"Company records" folder created under the backup folder', any(c['title'] == 'Company records' and c['parentId'] == ROOT and c['contentMimeType'].endswith('folder') for c in created), created)
     chk('"Company – backup" sheet created in the Company folder', any(c['title'] == 'Company – backup' and c['parentId'] == st['f'].get('company') for c in created), created)
     fold = [c for c in created if c.get('contentMimeType') == 'application/vnd.google-apps.folder']
-    chk('company data: the 3 sub-folders are created under the backup folder', sorted(c['title'] for c in fold) == ['Budget sheets', 'Company', 'Daily snapshots'] and all(c['parentId'] == ROOT for c in fold), fold)
+    chk('company data: the 3 sub-folders are created under the backup folder', sorted(c['title'] for c in fold) == ['Budget sheets', 'Company records', 'Daily snapshots'] and all(c['parentId'] == ROOT for c in fold), fold)
     chk('folder ids remembered in store.bkFolders', all(st['f'].get(k) for k in ('budgets', 'company', 'snapshots')), st['f'])
     CO = st['co']
     chk('store.coSheet remembered', bool(CO))

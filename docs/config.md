@@ -5,7 +5,8 @@ in places that are never committed:
 
 | Value | What it is | Where it goes |
 |---|---|---|
-| Backup Drive folder id | folder holding one backup sheet per budget | `config/private.json` → `BACKUP_FOLDER_ID` (build replaces `YOUR_BACKUP_FOLDER_ID` in the app; deploy passes it to Lambda env `BACKUP_FOLDER_ID`) |
+| Backup Drive folder id | the company folder (Estimates) holding every backup, in sub-folders | `config/private.json` → `BACKUP_FOLDER_ID` (build replaces `YOUR_BACKUP_FOLDER_ID` in the app; deploy passes it to Lambda env `BACKUP_FOLDER_ID`) |
+| Previous backup folder id | fallback when the signed-in account can't open the company folder; its sub-folders are moved out once | `config/private.json` → `OLD_BACKUP_FOLDER_ID` (replaces `YOUR_OLD_BACKUP_FOLDER_ID`) |
 | Invoice sheet id | the team's own invoice sheet: **read-only forever** | `config/private.json` → `INVOICE_SHEET_ID` (replaces `YOUR_INVOICE_SHEET_ID` in `TC_RO`; deploy adds it to `DENY_SHEET_IDS`) |
 | Retired master sheet id | old combined backup sheet: never written | `config/private.json` → `MASTER_SHEET_ID` (same as above) |
 | Name hints | example names in the To check "Your name" field and note placeholder | `config/private.json` → `NAME_HINT`, `NOTE_HINT` (public copy says "e.g. Alex" / "Checked with Jordan") |
@@ -14,7 +15,7 @@ in places that are never committed:
 | Team store | real projects, budgets, invoices | S3 data bucket (AWS) / the artifact page (Claude) / Google `Backup data` restore points |
 | Artifact slug | the live Claude artifact | team notes only |
 | Typeform form, inbox mailbox, Sales team and AI writer names | picked or typed in the app (Sales settings, Inbox check settings) | inside the team store (`salesSettings.formId`, `billing.settings.replyCheck.mailbox`, `salesSettings.team`, `salesSettings.ai`), never in code |
-| Client invoices / Enquiries backup ids | the app's own sheets in "Client invoices" and "Sales" folders under the backup folder | inside the team store (`billing.settings.drive`, `salesSettings.backup`) |
+| Client invoices / Enquiries backup ids | the app's own sheets in "Client invoices" and "Enquiries" folders under the backup folder | inside the team store (`billing.settings.drive`, `salesSettings.backup`) |
 | Scheduled daily report task | optional task that reads the saved page and sends a summary | team notes only (prompt, recipients, ids) |
 
 `config/private.example.json` shows the format. `.gitignore` excludes `config/private.json`, `*.key.json`, `data/`,

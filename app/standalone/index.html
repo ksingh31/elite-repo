@@ -4197,7 +4197,7 @@ li.bm-cap{display:list-item}
   <section class="bksec"><h3>Restore points</h3><p class="note bknote">Each one is a full copy of the calculator (all budgets and projects) at that time, newest first. Times are Edmonton time.</p><div id="bklist"></div></section>
   <div class="syncbox"><h3 style="margin:0 0 4px">Bring changes back from this budget's sheet</h3><p class="note" style="margin:0 0 8px">Edited the sheet in Google Sheets? Check it against the calculator, pick what to keep, and it loads here as unsaved changes. You can change amounts, dates, vendors, invoice numbers, amount paid and notes, move a row to another type tab, or add a new row (budget item name in Category, Row id empty).</p>
   <div class="ctrl"><button class="btn" data-act="sync-go" id="syncgo">Check for changes</button></div><div id="syncres"></div></div>
-  <a class="bkfolder" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/YOUR_BACKUP_FOLDER_ID">Open the backup folder ↗</a><section class="bksec bk-where" id="bkwhere"></section></div></div>
+  <a class="bkfolder" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/YOUR_OLD_BACKUP_FOLDER_ID">Open the backup folder ↗</a><section class="bksec bk-where" id="bkwhere"></section></div></div>
 <div id="dmodal" class="modal" hidden><div class="mbox" role="alertdialog" aria-modal="true" aria-labelledby="dmt"><h2 id="dmt">Discard what you typed?</h2><p id="dmx">You started filling in a form in this window. If you close it now, what you typed there is lost. Changes you already made are kept.</p><div class="ctrl"><button class="btn pri" data-act="d-discard" id="d-discard">Discard and close</button><button class="ghost" data-act="d-undo" id="d-undo" hidden>Undo my changes and close</button><button class="ghost" data-act="d-keep" id="d-keep">Keep editing</button></div></div></div>
 <div id="modal" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle"><h2 id="mtitle">Save your changes?</h2><p id="mtext"></p>
   <div class="ctrl"><button class="btn pri" data-act="m-save">Save for team</button><button class="ghost" data-act="m-discard">Discard</button><button class="ghost" data-act="m-cancel">Go back</button></div></div></div>
@@ -5505,7 +5505,8 @@ function bkErr(e){const c=String(e&&(e.code||e.message)||'');
   if(/denied|not_granted|consent/.test(c))return 'Permission to use Google Sheets wasn’t given.';
   if(e&&e.step)return 'The backup '+(e.budget?'of '+e.budget+' ':'')+'stopped while '+e.step+': '+(e.message||e.code||'unknown error')+'. Your sheet still has the previous backup; nothing was lost.';
   return 'Google Sheets didn’t accept the request ('+errText(e)+'). Your sheet still has the previous backup.';}
-const BACKUP_FOLDER='YOUR_BACKUP_FOLDER_ID',FOLDER_URL='https://drive.google.com/drive/folders/'+BACKUP_FOLDER;
+let BACKUP_FOLDER='YOUR_BACKUP_FOLDER_ID',FOLDER_URL='https://drive.google.com/drive/folders/'+BACKUP_FOLDER;
+const ADMIN_FOLDER=BACKUP_FOLDER,OLD_BACKUP_FOLDER='YOUR_OLD_BACKUP_FOLDER_ID';
 const sheetUrl=id=>'https://docs.google.com/spreadsheets/d/'+id+'/edit';
 const tabsOf=r=>{const pl=r&&r.payload,shs=(pl&&(pl.sheets||(pl.content&&pl.content.sheets)))||[];return shs.map(s=>s.properties||s).filter(p=>p&&p.title!=null);};
 async function sheetsCall(tool,input){const go=()=>mcp.callTool('Google Sheets',tool,input);let last;
@@ -8339,7 +8340,7 @@ try{window.__bil={B:()=>bilB(),settings:bilSettings,go:bilGo,blank:bilBlank,iv:i
    writeBackup) or by the daily task; otherwise a backup only looks them up (a new budget sheet goes into "Budget sheets"
    when that folder exists, else into BACKUP_FOLDER as before).
    Any folder problem falls back to BACKUP_FOLDER: a backup is never blocked by the folders. */
-const BK_SUB={budgets:'Budget sheets',company:'Company',snapshots:'Daily snapshots'};
+const BK_SUB={budgets:'Budget sheets',company:'Company records',snapshots:'Daily snapshots'};
 const BK_FOLDER_MIME='application/vnd.google-apps.folder';
 let bkIdsChanged=false,bkCoLast=null,bkCoErr='',bkWhereSeq=0;
 const bkQ=s=>String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
@@ -8385,7 +8386,7 @@ async function bkCompany(source,data,when){bkCoErr='';let info;
   catch(e){const x=e&&typeof e==='object'?e:{message:String(e)};x.budget='the company sheet';bkCoErr=bkErr(x);return '. '+bkCoErr;}}
 // Backups window: where the backups are kept
 function bkWhere(){const el=$('#bkwhere');if(!el)return;const F=store.bkFolders||{},fu=id=>'https://drive.google.com/drive/folders/'+id;
-  const L=[['Backup folder',FOLDER_URL,'everything below is in here']];
+  const L=[[BACKUP_FOLDER===ADMIN_FOLDER?'Company folder (Estimates)':'Backup folder',FOLDER_URL,'everything below is in here']];
   L.push(['Budget sheets',F.budgets?fu(F.budgets):'',F.budgets?'one sheet per budget':'made at the next backup']);
   L.push(['Company sheet',store.coSheet?sheetUrl(store.coSheet):'',store.coSheet?'customer invoices, company payments, vendors, payables':'made at the next backup with company data']);
   L.push(['Daily snapshots',F.snapshots?fu(F.snapshots):'',F.snapshots?'a full copy each day, kept 30 days':'made by the daily backup']);
@@ -11621,7 +11622,7 @@ try{window.__dirty={list:()=>curDiff().list.map(x=>x.g+' · '+x.t),dirty:()=>dir
    5. Status history (additive): store.enquiries[].statusHistory [{at,from,to,by,why,noteId}].
    Data written (additive only): enquiries[].statusHistory, salesSettings.backup {folder,sheet}, salesSettings.importedAt/importN. */
 const ES_RE='ec-es-reopen',ES_LSK='ec-es',ES_PK='ec-es-pend',ES_TYPE=2000,ES_SOON=350,ES_WIN=120000;
-const ES_FOLDER='Sales',ES_SHEET='Enquiries backup',ES_DIR='application/vnd.google-apps.folder',ES_SS='application/vnd.google-apps.spreadsheet';
+const ES_FOLDER='Enquiries',ES_SHEET='Enquiries backup',ES_DIR='application/vnd.google-apps.folder',ES_SS='application/vnd.google-apps.spreadsheet';
 const ES_TABS=['Enquiries','Emails sent','Replies','Status history','Read me'],ES_MAXC=45000,ES_OLD=30;
 /* Typeform questions are matched to enquiry fields by their wording (no form or field ids are built in).
    Two extra fields (additive on each enquiry): lotStatus and heardAbout. */
@@ -11879,8 +11880,8 @@ let esOkAt=0;
 async function esIds(){if(esOk&&Date.now()-esOkAt<6e5)return esOk;esOk=null;const D=esStored(),L=esLs();let folder='',sheet='',remade=false;
   // made on this device a moment ago: Drive search may not list it yet
   if(D.sheet&&D.folder&&L.madeAt&&Date.now()-L.madeAt<6e5&&L.ids&&L.ids.sheet===D.sheet){folder=D.folder;sheet=D.sheet;}
-  else{const fs=await step('finding the Sales folder',()=>esList(BACKUP_FOLDER,ES_FOLDER,ES_DIR));
-    folder=fs.includes(D.folder)?D.folder:fs[0]||await step('making the Sales folder',()=>esMake(BACKUP_FOLDER,ES_FOLDER,ES_DIR));
+  else{const fs=await step('finding the Enquiries folder',()=>esList(BACKUP_FOLDER,ES_FOLDER,ES_DIR));
+    folder=fs.includes(D.folder)?D.folder:fs[0]||await step('making the Enquiries folder',()=>esMake(BACKUP_FOLDER,ES_FOLDER,ES_DIR));
     const ss=await step('finding the enquiries backup sheet',()=>esList(folder,ES_SHEET,ES_SS));
     if(D.sheet&&ss.includes(D.sheet))sheet=D.sheet;
     else{for(const id of ss){if(id!==D.sheet&&!esTaken(id)&&await esMine(id)){sheet=id;break;}}
@@ -14566,6 +14567,47 @@ try{window.__gq={sync:o=>gqSync(o),list:()=>gqList(),get:id=>gqGet(id),set:()=>g
   rows:()=>gqRows(gqList()),clearAll:()=>gqClearAll(),resetOnce:()=>gqResetOnce(),setS:(k,v)=>{gqSetW()[k]=v;},recheckOnce:()=>gqRecheckOnce(),rules:(subj,body,from)=>{const S=gqSet(),F=gqFields(body);return gqRules({subject:subj,description:gqClean(body),body,fields:F,noRep:GQ_NOREPLY.test(from||''),first:{from:from||'',fromName:''}},S);},stopScan:()=>gqStopScan(),TAB:GQ_TAB,QUERY:GQ_QUERY};}catch(_){}
 }
 __gmMod();
+/* ==================== MODULE: drvroot ==================== */
+/* drvroot: where the app keeps its Google files.
+   All backups, sheets and PDFs go under the company folder ADMIN_FOLDER
+   (admin account: My Drive › Elite Craft › Company › Project Budget › Invoices › Estimates), in labelled sub-folders:
+   Budget sheets · Company records · Daily snapshots · Enquiries · Client invoices (with Invoice PDFs inside).
+   The signed-in Google account must be able to add files to that folder. If Drive says it can't open it
+   (not shared with this account), saving uses the old backup folder instead so nothing is lost,
+   and the Backups window says what to ask for. Any other error keeps the company folder. */
+const DR={state:'checking',why:''};
+function drUse(ok,why){BACKUP_FOLDER=ok?ADMIN_FOLDER:OLD_BACKUP_FOLDER;FOLDER_URL='https://drive.google.com/drive/folders/'+BACKUP_FOLDER;
+  DR.state=ok?'ok':'noaccess';DR.why=why||'';}
+const DR_RENAME={'Sales':'Enquiries','Company':'Company records'};
+let drDone;DR.ready=new Promise(r=>{drDone=r;});setTimeout(()=>drDone(),25000);
+const drFiles=r=>{const p=r&&r.payload;return (p&&(p.files||(p.content&&p.content.files)))||[];};
+// one-time tidy-up of the old backup folder: give the sub-folders their new names and, when the company folder
+// can be used, move them into it (ids stay the same, so every remembered sheet keeps working). Only folders
+// directly inside the old backup folder are touched; nothing is ever deleted.
+async function drMigrate(){const moved=[];
+  let fs=[];try{fs=drFiles(await mcp.callTool('Google Drive','search_files',{query:"parentId = '"+OLD_BACKUP_FOLDER+"' and trashed = false and mimeType = 'application/vnd.google-apps.folder'",pageSize:50,excludeContentSnippets:true}));}catch(_){return moved;}
+  for(const f of fs){if(!f||!f.id)continue;const c=f.capabilities||{},inp={fileId:String(f.id)};
+    if(DR_RENAME[f.title]&&c.canEdit!==false)inp.title=DR_RENAME[f.title];
+    if(DR.state==='ok'&&c.canMoveItemWithinDrive!==false)inp.parentId=ADMIN_FOLDER;
+    if(!inp.title&&!inp.parentId)continue;
+    try{await mcp.callTool('Google Drive','update_file',inp);moved.push(inp);}catch(e){console.warn('drvroot: could not tidy '+f.title,e);}}
+  return moved;}
+async function drCheck(){
+  try{const r=await mcp.callTool('Google Drive','get_file_metadata',{fileId:ADMIN_FOLDER,excludeContentSnippets:true});
+    const p=r&&r.payload,c=p&&(p.capabilities||(p.content&&p.content.capabilities));
+    if(c&&c.canAddChildren===false)drUse(false,'view only');else drUse(true);}
+  catch(e){const t=errText(e);if(/not ?found|404|permission|forbidden|403|insufficient|access/i.test(t))drUse(false,t);else{DR.state='unknown';DR.why=t;}}
+  try{DR.moved=await drMigrate();}catch(e){console.warn(e);}
+  drDone();try{bkWhere();}catch(_){}}
+{let n=0;const t=setInterval(()=>{if(mcp){clearInterval(t);drCheck();}else if(++n>120){clearInterval(t);DR.state='nomcp';drDone();}},500);}
+// Drive look-ups wait (at most 25 s) for the check above, so nothing is made in the wrong place meanwhile
+const drWait=o=>async function(){await DR.ready;return o.apply(this,arguments);};
+bkFolder=drWait(bkFolder);sheetFor=drWait(sheetFor);esIds=drWait(esIds);iaIds=drWait(iaIds);
+{const _w=bkWhere;bkWhere=function(){_w.apply(this,arguments);const el=$('#bkwhere');if(!el||DR.state!=='noaccess')return;
+  const p=document.createElement('p');p.className='note bk-coerr dr-warn';
+  p.textContent='This Google account can’t add files to the company Estimates folder yet, so backups are going to the old backup folder. Ask admin@elitecraftbuilders.com to share the Estimates folder with you (Editor), then reload.';
+  el.insertBefore(p,el.children[1]||null);};}
+try{window.__dr={state:()=>DR.state,why:()=>DR.why,root:()=>BACKUP_FOLDER,check:drCheck,moved:()=>DR.moved||[]};}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}
