@@ -87,3 +87,19 @@ The header chip, the yellow bar and the "Your unsaved changes" popup all go by t
 Device-only state (open project, open budget) is not a change for the team. Client invoices and enquiries save on their
 own (see [15.1](15-client-invoice-email.md#151-autosave), [14.6](14-sales-enquiries.md#146-saving-and-the-enquiries-backup-sheet-enqsave))
 and are kept by Discard. Tests (build workspace): `dirty_test.py`.
+
+## 6.9 Several people at once (`sync` + `coedit`)
+Every save publishes a new version of the page and the host reloads every open copy (the saver's too).
+- **Unsaved work survives the reload** (`sync`): this person's changes are put back on top of the new team copy
+  (fields only they changed keep their value; a field both changed keeps theirs and is listed in the note).
+- **Nobody is reloaded mid-word** (`coedit`, `room` capability): each open copy tells the others when it is typing
+  (presence `typing:true`, cleared 6 s after the last key). Any save (Save for team or automatic) waits while someone
+  else typed in the last 12 s, at most 90 s, with the note *"Someone else is typing. Your changes will save as soon as
+  they pause."* A copy that just opened and has not been touched waits 15 s before an automatic save while others are
+  here (no re-save loops).
+- **Automatic saves wait for the person to finish** (`coedit`): client invoice and enquiry autosaves no longer fire
+  ~2 s after the last key; they go when the person leaves the text field (clicks outside, closes the window, presses
+  Save), at most 5 minutes in one field. Search boxes don't count. Budget lines etc. are saved only with Save for team.
+- **Leaving the page** commits the field being typed in (`change` on `pagehide`), so it is in the device copy.
+- Nothing about what is saved changes: one shared copy, same data. Without `room` (signed out / public link) only the
+  field rule applies.

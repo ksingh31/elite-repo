@@ -169,7 +169,7 @@ with sync_playwright() as p:
         check(exp.strftime('%b') in due and str(exp.day) in due, '%d g due date = invoice date + 30 (%s)' % (w, due))
         pg.select_option('#bil-cust', 'c1'); pg.wait_for_timeout(700)
         check(pub(pg) == p0 + 1 and not dirty(pg), '%d b choosing the client creates the draft and saves it' % w)
-        # typing: no save while typing, one save 2 s after the last key, focus and caret stay
+        # typing: no save while typing or while still in the field; one save once the field is left
         p1 = pub(pg)
         pg.click('#bil-job')
         for ch in 'Pot lights':
@@ -177,9 +177,12 @@ with sync_playwright() as p:
         check(pub(pg) == p1, '%d b no save while typing (publish +%d)' % (w, pub(pg) - p1))
         check('Saving' in stline(pg), '%d b status line says Saving… while waiting (%r)' % (w, stline(pg)))
         pg.wait_for_timeout(2600)
-        check(pub(pg) == p1 + 1 and not dirty(pg), '%d b saved 2 s after the last key (publish +%d)' % (w, pub(pg) - p1))
-        check(pg.evaluate("document.activeElement.id") == 'bil-job' and pg.input_value('#bil-job') == 'Pot lights', '%d b typing not interrupted: focus and text kept' % w)
-        pg.keyboard.type(' in basement', delay=20)
+        check(pub(pg) == p1, '%d b still in the field: no save yet, even after a pause (publish +%d)' % (w, pub(pg) - p1))
+        pg.evaluate("document.activeElement.blur()")   # clicks outside the field
+        pg.wait_for_timeout(2600)
+        check(pub(pg) == p1 + 1 and not dirty(pg), '%d b saved once the field is left (publish +%d)' % (w, pub(pg) - p1))
+        check(pg.input_value('#bil-job') == 'Pot lights', '%d b text kept after the save' % w)
+        pg.click('#bil-job'); pg.keyboard.press('End'); pg.keyboard.type(' in basement', delay=20)
         check(pg.input_value('#bil-job') == 'Pot lights in basement', '%d b can keep typing after the save' % w)
         pg.click('[data-bilf="l.0.d"]'); pg.keyboard.type('Pot lights (6)', delay=3)
         pg.click('[data-bilf="l.0.p"]'); pg.keyboard.type('900', delay=3)
@@ -218,7 +221,9 @@ with sync_playwright() as p:
     pg = page(br)
     pg.evaluate("window.__bil.go('edit','iv7')"); pg.wait_for_timeout(200)
     check(ivof(pg, 'iv7')['terms'] == 15, 'g an old draft keeps its 15 days')
-    pg.click('#bil-job'); pg.keyboard.press('End'); pg.keyboard.type(' now', delay=20); pg.wait_for_timeout(2700)
+    pg.click('#bil-job'); pg.keyboard.press('End'); pg.keyboard.type(' now', delay=20); pg.wait_for_timeout(600)
+    pg.evaluate("window.__co2.state().field=null")   # as if the 5-minute wait in one field ran out: the save goes while still typing
+    pg.wait_for_timeout(2700)
     open(PUBF, 'w', encoding='utf-8').write(pg.evaluate('window.__html'))
     pg.goto('file://' + PUBF + '#billing'); pg.wait_for_timeout(1500)
     check(pg.evaluate(BV + '.view') == 'edit' and pg.evaluate(BV + '.id') == 'iv7' and pg.evaluate('document.activeElement.id') == 'bil-job', 'f after a reload from a draft save: back in the draft, cursor in the field')
@@ -247,6 +252,7 @@ with sync_playwright() as p:
         pg.evaluate("document.querySelectorAll('#bil-settings details').forEach(d=>d.open=true)")
         pg.click('[data-bilf="co.phone"]'); pg.keyboard.press('End'); pg.keyboard.type('9', delay=30); pg.wait_for_timeout(900)
         check(pg.evaluate("window.__is.queued()"), 'b settings typing: save waits for the typing to stop')
+        pg.evaluate("document.activeElement.blur()")   # leaves the field: now it saves
     saved_after('invoice settings', settings, 2800)
     mclick(pg, '#comodal [data-act="bil-setdone"]'); pg.wait_for_timeout(200)
     def client():

@@ -14645,6 +14645,59 @@ bkFolder=drWait(bkFolder);sheetFor=drWait(sheetFor);esIds=drWait(esIds);iaIds=dr
   p.textContent='This Google account can’t add files to the company Estimates folder yet, so backups are going to the old backup folder. Ask admin@elitecraftbuilders.com to share the Estimates folder with you (Editor), then reload.';
   el.insertBefore(p,el.children[1]||null);};}
 try{window.__dr={state:()=>DR.state,why:()=>DR.why,root:()=>BACKUP_FOLDER,check:drCheck,moved:()=>DR.moved||[]};}catch(_){}
+/* ==================== MODULE: coedit ==================== */
+/* coedit: several people (or devices) with the planner open at once.
+   Every save publishes a new version and the host reloads every open copy. Unsaved work survives that reload (module
+   sync puts this person's changes back on the new version), but the reload itself cut people off mid-word, and
+   automatic saves (client invoices, enquiries) fired ~2 s after the last key, so two people working at once kept
+   reloading each other.
+   1. Don't reload someone mid-word. With the room capability each open copy tells the others when it is typing.
+      A save (manual or automatic) waits while someone else is typing (up to 90 s), with a note saying so.
+      A copy that just opened and has not been touched yet waits 15 s before any automatic save while others are here,
+      so two copies can never keep re-saving each other in a loop.
+   2. Automatic saves also wait while THIS person is still in a text field: they go once the person clicks outside it,
+      closes the window or presses Save (at most 5 minutes in one field). Budget lines and the rest were already saved
+      only with Save for team.
+   3. Leaving the page (a reload included) first commits the field being typed in, so it is part of the device copy.
+   Data, calculations and what is saved are unchanged: one shared copy, as before. */
+const CO={room:null,typing:false,typeAt:0,tm:null,acted:false,t0:Date.now(),waiting:false};
+const CO_TYPE_IDLE=6000,CO_BUSY=12000,CO_MAXWAIT=90000,CO_FRESH=15000,CO_MINEMAX=300000,CO_HOLDMAX=15000;
+/* ---------- 2. who is typing ---------- */
+const coEditable=t=>!!(t&&t.matches&&t.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,[contenteditable="true"],[contenteditable=""]'));
+function coPres(p){try{if(CO.room)CO.room.presence(p).catch(()=>{});}catch(_){}}
+function coKey(t){CO.acted=true;CO.typeAt=Date.now();if(t)CO.field=t;
+  if(!CO.typing||Date.now()-(CO.sent||0)>3000){CO.typing=true;CO.sent=Date.now();coPres({typing:true,at:CO.sent});}
+  clearTimeout(CO.tm);CO.tm=setTimeout(()=>{CO.typing=false;coPres({typing:false,at:Date.now()});},CO_TYPE_IDLE);}
+document.addEventListener('input',e=>{if(coEditable(e.target))coKey(e.target);},true);
+document.addEventListener('keydown',e=>{if(coEditable(e.target)&&e.key&&e.key.length===1)coKey(e.target);},true);
+['pointerdown','click'].forEach(k=>document.addEventListener(k,()=>{CO.acted=true;},true));
+function coOthers(){try{return (CO.room&&CO.room.peers()||[]).filter(p=>p&&!p.sameTab&&p.kind==='viewer');}catch(_){return [];}}
+function coBusy(){const now=Date.now();return coOthers().some(p=>p.presence&&p.presence.typing===true&&now-(p.updatedAt||0)<CO_BUSY);}
+// still filling in a field here: wait until they click outside it / close the window / press Save (focus leaves the field)
+// (only a field typed in since it was last left: focus put back in an empty box after Add doesn't count)
+const coMine=()=>{const a=document.activeElement;return !!CO.field&&a===CO.field&&coEditable(a)&&!(a.closest&&a.closest('#fdbox,.bs-wrap,[role=search]'))&&a.type!=='search';};
+document.addEventListener('focusout',e=>{if(e.target===CO.field)CO.field=null;},true);
+document.addEventListener('change',e=>{if(e.target===CO.field&&document.activeElement!==e.target)CO.field=null;},true);
+async function coGate(){const t0=Date.now();let said=false;
+  // a save that holds the screen (Save for team, item types: busy overlay) never waits on this person's own field,
+  // and waits at most 15 s for someone else
+  const hold=typeof saving!=='undefined'&&!!saving;
+  for(;;){const others=coOthers(),busy=coBusy(),fresh=others.length&&!CO.acted&&Date.now()-CO.t0<CO_FRESH,mine=!hold&&coMine();
+    if((!busy&&!fresh&&!mine)||Date.now()-t0>(hold?CO_HOLDMAX:mine&&!busy?CO_MINEMAX:CO_MAXWAIT))break;
+    if(mine&&!busy){await new Promise(r=>setTimeout(r,250));if(!coMine())await new Promise(r=>setTimeout(r,600));continue;}
+    if(busy&&!said){said=true;CO.waiting=true;try{status('Someone else is typing. Your changes will save as soon as they pause.','warn');}catch(_){}}
+    await new Promise(r=>setTimeout(r,400));}
+  if(said){CO.waiting=false;try{status('Saving…');}catch(_){}}}
+const CO_MINE=new WeakSet();
+// every publish goes through the gate, outside sync's one-at-a-time wrapper (wrapped after it)
+{let n=0;const t=setInterval(()=>{if(++n>200){clearInterval(t);return;}if(!artifact||CO_MINE.has(artifact))return;if(typeof SY_WRAPPED!=='undefined'&&!SY_WRAPPED.has(artifact)&&n<60)return;clearInterval(t);
+  const real=artifact;artifact={publish:async h=>{await coGate();return real.publish(h);}};CO_MINE.add(artifact);try{if(typeof SY_WRAPPED!=='undefined')SY_WRAPPED.add(artifact);}catch(_){}},50);}
+if(window.claude&&claude.use){claude.use('room').then(r=>{if(!r)return;CO.room=r;try{r.onPeers(()=>{},()=>{});}catch(_){}
+  coPres({typing:false,at:Date.now()});}).catch(()=>{});}
+
+/* ---------- 3. leaving: commit the field being typed in ---------- */
+window.addEventListener('pagehide',()=>{try{const a=document.activeElement;if(coEditable(a)){a.dispatchEvent(new Event('change',{bubbles:true}));}}catch(_){}});
+try{window.__co2={dirty:()=>dirty,persist:()=>persist(),save:()=>saveTeam(),pub:h=>artifact.publish(h),state:()=>CO,busy:coBusy,others:coOthers};}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07 — Several people at once: no more reload while typing
+- Saves wait while someone else is typing (room presence), with a note; a freshly opened copy doesn't auto-save for
+  15 s while others are here.
+- Client invoice / enquiry autosaves wait until the person leaves the field (click outside, close, Save) instead of
+  firing 2 s after the last key (that reload cut off the typist's own page too).
+- Leaving the page commits the field being typed in. Same shared data as before. Tests: `tests/coedit_test.py`.
+
 ## 2026-12-04 — Find: jump straight to the item
 - Opening a Find match scrolls to the actual line / invoice / payment and highlights it (amber outline).
 - Any popup still open from the previous jump is closed first (unsaved changes still ask first).
