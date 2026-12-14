@@ -16,8 +16,15 @@ def tab(pg,name):
 def f(x):
   try:return float(x)
   except:return 0.0
+def bk_settle(pg,ms=20000):
+  # a background Sheets backup may still be swapping the " (updating)" tabs on a busy machine: wait until it is done
+  for _ in range(ms//200):
+    if pg.evaluate("(()=>{const B=(window.__books||{})['%s'];return !!B&&!B.tabs.some(t=>/\\(updating\\)/.test(t.title))&&/^Done/.test((document.querySelector('#bkmsg')||{}).textContent||'')})()"%K):break
+    pg.wait_for_timeout(200)
+  pg.wait_for_timeout(300)
 def backup(pg):
   pg.click('[data-act="bk-open"]');pg.wait_for_timeout(300);pg.select_option('#bkbud','b-demo');pg.click('[data-act="bk-now"]');pg.wait_for_timeout(2500)
+  bk_settle(pg)
   return pg.inner_text('#bkmsg')
 def sync(pg):
   pg.evaluate(f"""(()=>{{const T={{}};Object.entries(window.__cells).forEach(([k,v])=>{{const m=k.match(/^{K}\\|'(.*)'\\|(\\d+)$/);if(!m)return;(T[m[1]]=T[m[1]]||[])[+m[2]-1]=v.map(x=>typeof x==='string'&&x[0]==="'"?x.slice(1):x);}});Object.values(T).forEach(a=>{{for(let i=0;i<a.length;i++)if(!a[i])a[i]=[];}});window.__T=T;}})()""")
@@ -39,14 +46,19 @@ with sync_playwright() as p:
     pg.click('#v-budget tr.uprow [data-act="b-uprm"]');pg.wait_for_timeout(300)
     r=pg.locator(f'#v-budget tr.bitem[data-iid="{iid}"]')
     chk(f'{w}: removing the last upgrade collapses the panel',pg.locator('#v-budget tr.uprow').count()==0)
-    chk(f'{w}: chip back to + Upgrade, collapsed and focused','+ Upgrade' in r.locator('.uchip').inner_text() and r.locator('.uchip').get_attribute('aria-expanded')=='false' and pg.evaluate("document.activeElement.dataset.act")=='b-ups')
+    chk(f'{w}: chip back to + Upgrade, collapsed and focused','+ Upgrade' in ' '.join(r.locator('.uchip').text_content().split()) and r.locator('.uchip').get_attribute('aria-expanded')=='false' and pg.evaluate("document.activeElement.dataset.act")=='b-ups')
     chk(f'{w}: line not marked Edited after add + delete','Edited' not in r.inner_text() and not r.evaluate("e=>e.classList.contains('chg')"))
     chk(f'{w}: no unsaved changes after add + delete',not pg.evaluate("__D()") and not pg.locator('#nbar').is_visible())
     pg.screenshot(path=f'{OUT}/upbug_{w}_after.png')
     pg.close()
   # ---- 2. sheet with several upgrades ----
   pg=b.new_page(viewport={'width':1300,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
-  pg.add_init_script(INIT);pg.goto(URL+'#budget');pg.wait_for_timeout(500);pg.evaluate(SEED);pg.reload();pg.wait_for_timeout(800)
+  pg.add_init_script(INIT);pg.goto(URL+'#budget');pg.wait_for_timeout(500)
+  # SEED puts the upgrades in the device draft (localStorage), which the reload loads. localStorage writes are committed
+  # async, so give it time and check the draft really loaded (a reload too soon can miss it on a busy machine)
+  for _ in range(4):
+    pg.evaluate(SEED);pg.wait_for_timeout(1200);pg.reload();pg.wait_for_timeout(800)
+    if pg.evaluate("__S().budgets.find(b=>b.id==='b-demo').versions.at(-1).items.some(i=>(i.ups||[]).length)"):break
   ups0=pg.evaluate("JSON.stringify(__S().budgets.find(b=>b.id==='b-demo').versions.at(-1).items.map(i=>i.ups||null))")
   base=pg.evaluate("__S().budgets.find(b=>b.id==='b-demo').versions.at(-1).items.reduce((t,i)=>t+(+i.amt||0),0)")
   chk('backup with upgrades done',backup(pg).startswith('Done'))

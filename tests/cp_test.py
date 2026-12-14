@@ -7,7 +7,7 @@ def ok(n,c,d=''):res.append(c);print(('PASS ' if c else 'FAIL ')+n,'' if c else 
 num=lambda t:float(re.sub(r'[^0-9.\-]','',t) or 0)
 with sync_playwright() as p:
   b=p.chromium.launch();pg=b.new_page(viewport={'width':1300,'height':900});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-  pg.add_init_script(INIT);pg.goto(APP_URL);pg.wait_for_timeout(700)
+  pg.add_init_script(INIT);pg.goto(APP_URL+'#inputs');pg.wait_for_timeout(700)
   before=pg.evaluate("[...document.querySelectorAll('#usebox .opt small')].map(x=>x.textContent)")
   ok('five options shown incl Cash + Private',pg.locator('#usebox .opt').count()==5 and 'Cash + Private' in pg.inner_text('#usebox'))
   pg.click('#usebox input[value="cp"]');pg.wait_for_timeout(400)

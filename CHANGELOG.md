@@ -1,5 +1,214 @@
 # Changelog
 
+## 2026-12-13 — Client invoice money, display and PDFs (bug-fix batch billmoney: C6 C7 C8 C11 C12 C13 C16)
+- Invoice money in whole cents (GST on $20.70 = $1.04) (C7); quantity and unit price keep up to 4 decimals, only the
+  line total is rounded (C8). New invoices get `cents: 1` at Issue; invoices numbered before keep their old totals.
+- Overpaid invoices say "Overpaid / credit $X" in the list, detail and PDF; same-amount same-day payments are flagged
+  "Possible duplicate" (C6). Home "Customers owe us" uses the same invoice total as the invoices strip (C13).
+- The logo is used only when it is a picture data URL, and escaped (C11). Deleting a corrected copy says the original
+  stays void and offers Keep the copy (C12). Drive invoice PDFs come from the last team save and a saved payment or
+  void makes a new PDF named "(paid …)" / "(void)" (C16). Tests: `tests/fix_billmoney_test.py`; `tests/invarch_test.py`
+  now expects those PDF names.
+
+## 2026-12-13 — Budget table figures and small budget windows (bug-fix batch budtab)
+- A project pinned to an older version keeps that version's budget amounts but counts the latest invoices (B6, also in the
+  backup). To check shows item names, vendors, labels and dates as text (B7); its Odd date guess is a real date (B15) and
+  a split over more than 6 lines works (B14).
+- Still owed adds up per line; overpaid / paid ahead money is shown apart (B8). Compare shows lines removed since the
+  compared version (B9). Back / Forward / Find ask about typed text before switching budget (B12).
+- Upgrades: a status other than Approved turns Yes off, negative prices show −$ (B16); Move line preview counts Yes
+  upgrades (B19); Show upgrades off keeps the budget box (U12).
+- Undo on the message after removing an upgrade or a line (U5). Lines added / edited under a filter or search stay in
+  view, marked (U9). Lines with no budget show an empty box and have a "No budget yet" filter (U13).
+  Tests: `tests/fix_budtab_test.py`.
+
+## 2026-12-13 — Bills to pay and Trades & suppliers (bug-fix batch vendors: V1–V8)
+- Renaming or merging a vendor keeps payments matched by their note: notes are matched against the old names too (V1).
+- Record payment, "Pay more than owed" with a typed row amount: the invoice gets what it owes, the rest is a payment not
+  matched to an invoice (V2); for invoices with no vendor name that extra has no vendor, never "(No vendor)" (V8).
+- "We owe vendors" (Bills to pay, Home, strip) adds up the vendors listed; typed costs with no invoice, overpaid vendors and
+  payments with no vendor name are shown as their own lines, not netted (V3). Trades "Unpaid invoices" adds only vendors
+  still owed; overpaid vendors are their own line (V4).
+- CSV cells starting with = + - @ get an apostrophe (V5). The "Showing" label resets to the whole company when leaving the
+  filtered Vendors page (V6). The statement check counts each placeholder for one vendor only (V7).
+  Tests: `tests/fix_vendors_test.py`; `tests/wmoney_test.py` updated to the new V3/V4 figures.
+
+## 2026-12-13 — Combining people's copies after a reload (bug-fix batch merge: S4 S6 S8 S9 S10 S11 S12 S15 U10 O6)
+- Invoiced is worked out again from the invoices after every merge (S6). Invoices/payments added to a version that is no
+  longer current are copied to the current one; two "v2"s become v2 + v3 (S4).
+- The clash note shows each place with its on-screen name and Yours / Theirs values, with Use theirs; the other person is
+  told when their saved value was changed; the number of others in the planner is shown (S8, U10).
+- A deleted line/budget that comes back asks Keep it / Remove it again; the budget is linked to its projects again (S9).
+- Likely duplicate invoices, overpaid invoices and same-name lines are flagged after a merge, with a one-click fix for
+  your own copy; a warning on entry (S10, S12). Lists without ids keep both people's entries (S11). Two tabs end with the
+  newer value (S15). The same Gmail conversation synced twice becomes one record (O6). Tests: `tests/fix_merge_test.py`.
+
+## 2026-12-13 — Sales and email tools (bug-fix batch sales: O1 O2 O3 O4 O5 O7 O8 S13)
+- AI writer: typing or Stop while it says "Getting the AI writer ready" keeps your text; the AI no longer writes over it
+  (Send email, Bulk email, Gmail reply) (O1). `$` in the company or rep name reaches the AI as typed (O7).
+- Campaigns: "Send to the N not sent" with a bigger "Who gets it?" group adds the new people to the campaign and emails
+  everyone (O2). A campaign change on its own (say every email failed) autosaves with the enquiries (O3).
+- Sync Gmail now is never left stuck on "Syncing…" after an unexpected error (O4). The morning run stops before reading
+  anything on a view-only copy and is not retried there that day (O5).
+- Collapsed side menu: pages lay out for the menu's real width (72 px) on wide windows (O8).
+- Convert to project / Make it a project: the new project is saved together with the Won enquiry, so teammates see Open
+  project, never Convert to project again (S13). Tests: `tests/fix_sales_test.py`; `tests/enqsave_test.py` part f updated.
+
+## 2026-12-13 — Profit calculator edge cases (bug-fix batch engine: P2–P10)
+- Months below 0 count as 0 in every calculation (P2). The draw loan can't start before the lot is bought: counted as lot
+  held + build, with a warning (P3). First realtor rate only on the price up to the tier (P4).
+- Cash needed leaves out a Cash + Private draw after the sale (P5) and counts only the drawn share when A Lender + Private
+  draws add up to under 100 % (P6). Time ranges typed high-to-low read as low-to-high (P7, also in the backup Summary).
+- ROI shows "n/a" when cash needed is 0 or less (P8). Red loss styling checks both ends of a range (P9). Formula overhead
+  with 0/blank/negative projects per year keeps the flat charge and warns (P10). P11, P12 left for the owner.
+- Normal projects give exactly the same numbers (checked against the frozen old engine). Tests: `tests/fix_engine_test.py`.
+
+## 2026-12-13 — Backups (bug-fix batch backups: K1 K2 K4 K5 K6)
+- Restore points of any size: the Backup data tab is sized to the number of 40,000-character pieces, restore reads all
+  of them (old 9-piece rows still restore), a missing piece says so, and a restore copy over 1.6 M characters warns (K1).
+- Every piece starts with an apostrophe, so Sheets never reads one as a formula (K2).
+- One Save for team restore point per day and budget sheet again: a same-day save replaces that day's row (K4).
+- The company backup makes a new sheet when its sheet was deleted; ids found by the background backup are kept (K5).
+- Backup tables: Budget items include Yes upgrades; payments with no method count as "Not recorded" (K6).
+  Tests: `tests/fix_backups_test.py`.
+
+## 2026-12-13 — Client invoice numbers and email sending records (bug-fix batch billsend)
+- No invoice number used twice by two people: the number is checked again right before numbering, an unsent invoice
+  whose number a teammate's saved invoice already has gets the next one after the reload, and any number used twice is
+  flagged in the list and on the invoice, with Send held until it is fixed (C1).
+- A Gmail send cut off by a page reload is noted on the device: the invoice / enquiry asks the user to look in Gmail Sent
+  before Send is offered again, and can record it (C2). The Send window can't be closed while sending; the record
+  always goes on the right invoice (C3).
+- Reminders and receipts go to the client's current email, with a note when the last send went elsewhere (C5).
+- Mark as sent and send dates use the local day, not UTC (C9). A mistyped address stops the Gmail send (C10).
+- A failed automatic inbox check no longer counts as the day's check for everyone (C14). Staff note / Mark handled no
+  longer say "Not saved for the team yet" (C15). Tests: `tests/fix_billsend_test.py`; `tests/invsave_test.py` d now
+  expects the client's current email instead of the last recipient.
+
+## 2026-12-13 — Budget, version and project actions (bug-fix batch budact)
+- New / Duplicate budget and Duplicate project work again with unsaved changes (B1, B2). New project starts empty (P1).
+- New budgets ask for a unique name; rename refuses a used one (U8). Version names stay unique (B18).
+- New version from an older version and Delete version keep invoices and payments on the current lines (B3, B4).
+- Copied budgets get new line ids; Edited markers only on the changed budget/version line (B17).
+- Ask before adding to the shared category / item-type list; remove an empty category (B11).
+- "Mark all lines with invoices finished" asks first with the before/after projected cost (U7).
+  Tests: `tests/fix_budact_test.py`.
+
+## 2026-12-13 — Save path fixes (bug log batch "save": S2 S3 S5 S7 S14 S16 S17 K3 C4)
+- Follow-up: an enquiry backup interrupted by the host's reload runs again (its note is mirrored in sessionStorage).
+- Follow-up: ids found by the background backup (K5) no longer leave the page with unsaved changes; they are kept
+  on the device and in the last team copy and go out with the next save.
+- A save made from an older copy can no longer silently wipe your last save: it is kept on your device and put back
+  as unsaved changes with a note; a copy that knows a newer one is open elsewhere refuses to save (S2).
+- Client invoice / enquiry / item-type saves build their page when the save really goes, from the newest copy (S3).
+- Invoices and payments and New version windows come back with what was typed after a colleague's save; an open form
+  with typed text holds others' saves like typing (S5). A change made while saving stays unsaved (S7).
+- View-only copies stop retrying, Discard drops their changes, sending/numbering is off with a reason (S14); the same
+  while a restore point is showing, plus no inbox check (C4). No background backup after a failed save (K3).
+- Typing gate and tab lock are one wrapper, installed whenever the host answers (S16); the published page is a clean
+  copy (no device colour mode or extension nodes) (S17). Tests: `tests/fix_save_test.py`.
+
+## 2026-12-13 — Money boxes and the Invoices and payments forms (bug log B5 B10 B13 U1 U2 U4 U6 U11 U14)
+- One money parser for every money box: `1500,50`, `1.5k`, `12abc`… are refused with a warning and the box is marked red;
+  nothing is saved as a different figure. Rounded to cents; "Is $X right?" at $250,000 or more. Editing an invoice or
+  payment gets the same checks as adding one.
+- "Refund / credit note" box on the invoice, payment and Home quick-add forms (phone keypads have no minus key).
+- + Pay fills in what is left on the invoice (no separate Pay remaining button); errors look like warnings with a note
+  under the field; plain Delete / Cancel for one payment or a $0 line; the window fits the visible phone screen; Home
+  quick add keeps Paid in full when the Budget changes; Enter adds a payment / category. Tests: `tests/fix_money_test.py`.
+
+## 2026-12-07 — Several people at once: no more reload while typing
+- Saves wait while someone else is typing (room presence), with a note; a freshly opened copy doesn't auto-save for
+  15 s while others are here.
+- Client invoice / enquiry autosaves wait until the person leaves the field (click outside, close, Save) instead of
+  firing 2 s after the last key (that reload cut off the typist's own page too).
+- Leaving the page commits the field being typed in. Same shared data as before. Tests: `tests/coedit_test.py`.
+
+## 2026-12-04 — Find: jump straight to the item
+- Opening a Find match scrolls to the actual line / invoice / payment and highlights it (amber outline).
+- Any popup still open from the previous jump is closed first (unsaved changes still ask first).
+- The highlight goes on the next jump, a click elsewhere, or closing the popup. Budget-line jumps clear the line
+  filter and table search and open the category so the row is visible. Tests: `tests/fdjump_test.py`.
+
+## 2026-12-04 — Everything saves to the company Estimates folder
+- New module `drvroot`: backups, budget sheets, the company sheet, daily snapshots, the Enquiries backup and client
+  invoices (sheet + PDFs) now go under the company folder (admin account › Elite Craft › Company › Project Budget ›
+  Invoices › Estimates), in labelled sub-folders: Budget sheets, Company records, Daily snapshots, Enquiries,
+  Client invoices.
+- One-time tidy-up: the old folder's sub-folders are renamed (Sales → Enquiries, Company → Company records) and moved
+  into the company folder when this account can add files there. Ids stay the same; nothing is deleted.
+- If the signed-in Google account can't open the company folder, saving uses the old folder and the Backups window
+  says to ask admin for Editor access. Tests: `tests/drvroot_test.py`.
+
+## 2026-12-01 - Send confirmation everywhere; staged dropdowns; backup sheet link
+* Every email sent right away asks "Send this email?" first (To, Cc, Subject, attachment, first lines; Go back is the default):
+  Typeform enquiry email, Gmail enquiry reply, client invoice Send now, bulk test send. Bulk campaigns keep their own step.
+* Gmail enquiry: Status / Assigned to / Type / details / Do not email wait for Save changes (Discard; leave popup).
+  Typeform enquiry Assigned to waits for Save too.
+* Chip counts follow the Owner / Assigned to / search filters (Typeform and Gmail lists).
+* "Open backup sheet" link on the Enquiries status line; "Google Sheets backup" card in Sales settings.
+* Tests: tests/sc_auto.js presses "Send email" for suites that send (the app has no bypass).
+
+## 2026-12-01 - Gmail: AI check before listing; theme fix
+* Every new Gmail email is checked by the AI (Claude) before it is listed ("Checked by AI" on the row, the reason on the
+  enquiry). If the AI cannot run, it waits in To check. Records listed before are checked once on the next sync; not a
+  client -> hidden (never deleted). Setting: "Check every email with AI (Claude) before it is listed" (on).
+* Newsletters and promotions are never Open house RSVPs; one-time recheck hides ones already pulled.
+* Light / Dark: the page's own choice wins when the Claude app is in dark mode (color-scheme !important).
+
+## 2026-12-01 - Light mode by default
+* The app opens in Light mode on every device again (the device's dark setting is no longer followed, as logic/08 says);
+  Dark only when picked in the header / More menu, kept on that device. Tests: a dark-mode browser stands for a Dark pick.
+
+## 2026-12-01 - Gmail enquiries: client-only sorting
+* Only prospective clients are added: **Build enquiry**, new **Pre-sale enquiry**, **Open house RSVP** (checked first; website
+  form RSVPs from a no-reply sender count, the form email is used for replies). Suppliers/trades, automated and support-case
+  emails, invoices, reminders, partnership and photo/video offers are left out and remembered; unsure ones go to To check.
+  Rules first, then the AI helper ({type, confidence, reason}). Settings: Client words / Not a client words.
+* One-time clear of Gmail enquiries pulled by the earlier version (settings kept); "Clear Gmail enquiries and start over".
+
+## 2026-12-01 - Gmail enquiries (logic/16)
+* **Enquiries office: Typeform enquiries | Gmail enquiries.** The Typeform page is unchanged. Gmail enquiries are read from
+  the inbox (search + read only), one enquiry per person: chips All / Build enquiries / Open house RSVPs / To check, Sync
+  Gmail now plus the daily morning sync (from the last sync, one day overlap, recorded threads re-checked).
+* **Duplicates:** same email, then phone, then name + similar message merge into one enquiry; unsure ones go to To check
+  (Same person — merge / Keep as new enquiry / Not an enquiry), remembered.
+* **Reply in the same Gmail conversation**, templates and AI writer; **bulk email** to Typeform, Gmail or all enquiries.
+* Saved for the team; backed up on a new "Gmail enquiries" tab of the enquiry backup sheet.
+
+## 2026-11-30 - CI green, backup and layout fixes
+* **Budget table**: category and total figures step down a size when the font draws wider digits than the column was sized for
+  (Public Sans with a 17 px Windows scrollbar), instead of being cut off.
+* **Enquiry backup**: a backup left pending when the page closed keeps retrying on open until it runs.
+* **CI**: the modules job installs Inter as the fallback font; tests poll instead of fixed sleeps; the morning test takes
+  Edmonton's offset from the browser (Alberta moved to permanent UTC-6 in Nov 2026, tzdata 2026c); `run_all.py` keeps each
+  suite's full output in `tests/out/logs`.
+
+## 2026-11-29 - Docs: recent features
+* **Job budget grouped table** (logic/03.11): Item, Plan, Invoices, Done, Payments, Status, Actions; category rows in the
+  fold style with totals on the name line; + Upgrade beside the budget input; the budget figure shown once
+  ("Budget $X · +$Y upgrades" only when upgrades differ); each filter (All lines / Over budget / Still owed / Not
+  finished) keeps its own open / closed categories.
+* **Budget search** (03.12): matches categories, items, notes, upgrades, invoices, payments and amounts inside the chosen
+  filter, with a "Matches:" hint; the saved fold state comes back when the search is cleared.
+* **Paid receipt and Paid in full** (03.13): invoice and payment in one step, one change-list line, method remembered
+  per vendor on the device.
+* **Payment badges** (08) in the Invoices and payments window, Bills to pay, Trades and suppliers and Client invoices.
+* **Dropdowns** (08): app-styled list everywhere; on phones a tap opens only the app's list, not the native picker too.
+* **Client invoices** (logic/15): autosave for the team, Drive backup (sheet + PDFs), Send now from Gmail, Resend / Send
+  reminder in the same thread, Mark as sent; invoice reply check (read only, never sends), Daily inbox check on Home and
+  the Inbox check settings popup.
+* **Sales view** (logic/14): enquiries from Typeform through Zapier (form picked in settings, no id in code), full
+  import, Enquiries backup sheet (Enquiries, Emails sent, Replies, Status history, Read me), statuses and follow-ups,
+  Gmail send (never automatic), Assigned to and Sales team, AI email writer (`sample`, `{company}` / `{rep}`), morning
+  check after 8 AM Edmonton, optional scheduled daily report task.
+* **Unsaved changes** (06.8): the chip, the yellow bar and the popup use one list; an empty list clears the dirty flag.
+* Data model: additive `enquiries[]`, `salesSettings` (team, ai, morning, backup, ...), `emailTemplates.sales`,
+  invoice `replies` / `replyState`, `billing.replyRuns`, `billing.settings.replyCheck` / `drive`, `project.client`.
+  No schema change (the schema allows these keys).
+* architecture.md: module build order and host capabilities (Sheets, Drive, Gmail, Zapier, `sample`); rebuild runbook
+  updated.
+
 ## 2026-11-26 — Light/Dark switch, light by default
 * Header **Light / Dark** switch; the app opens in **light** by default and no longer follows the OS
   `prefers-color-scheme`. The choice is saved per device in `localStorage['ec-theme']` (not in the team store or backups)

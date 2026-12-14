@@ -52,10 +52,18 @@ payments, upgrades, versions, item types) and the set of changed item ids (row m
 2. Busy overlay (`setBusy`: all save/backup/discard buttons disabled; double clicks ignored).
 3. If Google Sheets is available: **back up first** (`writeBackup('Save for team', store)`); a backup failure is only a
    warning toast — the save continues.
-4. `savedAt = now ISO`; `json = JSON.stringify({...store, savedAt})` with `<` escaped as `<`;
-   `html = TEMPLATE` with the store script replaced → `artifact.publish(html)`.
-5. Success: `store.savedAt = savedAt; PRISTINE = json;` clear diff cache, `dirty = false`, `restoreMark = null`, remove draft /
-   undo / stale → "Saved for the team. Everyone now sees these numbers."
+   (Since the background backup (`fastsave`) only budgets without a sheet are backed up first; the message on failure is
+   "The Google Sheets backup didn't work: …" — nothing is "saved" yet.)
+4. `artifact.publish(build)`: the page is built by `build()` **when the save really goes** — inside the save lock,
+   after any typing wait (6.9) — from the newest copy: `savedAt = now ISO`; `json = JSON.stringify({...store, savedAt})`
+   with `<` escaped; `html = TEMPLATE` with the store script replaced. The publish wrapper (6.9) turns it into a clean
+   page before it goes. Manage item types (`saveTypes`) and the client invoice / enquiry autosaves build the same way.
+5. Success: `store.savedAt = savedAt; PRISTINE = json;` clear diff cache, `restoreMark = null`, remove undo / stale.
+   If the store still equals what was saved: `dirty = false`, draft removed → "Saved for the team. Everyone now sees
+   these numbers." Otherwise (something changed while it saved) it stays an unsaved change (`persist()`), with
+   "Saved for the team. A change made while it was saving is not saved yet: click Save for team again." (S7)
+   Only now does the background Google Sheets backup start, with the copy that was saved; a failed save starts no
+   backup (K3).
 6. Errors: `not_granted|not_writer` → "You can view this calculator but not save it"; `conflict` → "Someone saved at the
    same time. The page reloads to their version." (the AWS adapter reloads after 2.5 s; the draft then becomes a stale
    draft with Download); otherwise "Save failed. Your changes are still on this device."
@@ -64,8 +72,10 @@ AWS build: `publish(html)` extracts the JSON and `PUT /api/store {store, baseVer
 saves safe (409 → `conflict`). See [../architecture.md](../architecture.md).
 
 ## 6.6 Restore and Undo restore
-Backups window → restore point → `askQ('Are you sure?' …)` → `loadBackup(row)`: reads `'Backup data'!A<row>:L<row>`,
-joins parts `D..` (count in C; tolerates a leading `'`), requires `v === 4` and `projects[]`, keeps sheet ids the current
+Backups window → restore point → `askQ('Are you sure?' …)` → `loadBackup(row)`: reads `'Backup data'!A<row>:<last>`
+(`L` for up to 9 parts, wider for more: the part count from the list's column C, re-read wider if C says more), joins
+parts `D..` (count in C; each part's leading `'` is removed when the plain join is not JSON; a row with a missing part
+says "This restore point is incomplete … Pick an earlier one."), requires `v === 4` and `projects[]`, keeps sheet ids the current
 budgets know, saves the current screen (incl. unsaved edits) to `ec-calc5-undo`, keeps `savedAt` (so it is a draft on top of
 the current team copy), migrates, keeps the selected project/budget when they exist, sets `restoreMark = {when, source}`,
 persists → yellow bar. **Undo restore** puts back exactly the previous screen (dirty or clean). Nothing reaches the team
@@ -74,3 +84,99 @@ until Save for team.
 ## 6.7 Checkbox rule
 Global handler: only the checkbox box itself toggles; clicking label text does nothing (applies to all current and future
 checkboxes). Boxes are enlarged for touch instead of making labels clickable.
+
+## 6.8 One list for "Unsaved changes" (`dirtyfix`)
+The header chip, the yellow bar and the "Your unsaved changes" popup all go by the same list (`curDiff()`).
+1. `diffStores` gets a last pass that writes a plain line for every saved change the other parts do not describe
+   (client invoice details, invoice numbering, Google Drive / Sheets links, spent amounts, ...). If the two copies still
+   differ and nothing was written, one "Other saved details changed" line is added, so nothing real is hidden.
+   Null, empty and missing values count as the same.
+2. When that list is empty (and no restore point is shown) the device copy is the team copy: the dirty flag and the kept
+   draft are cleared and the chip says "All changes saved".
+3. With no changes the popup shows only the message and Close.
+Device-only state (open project, open budget) is not a change for the team. Client invoices and enquiries save on their
+own (see [15.1](15-client-invoice-email.md#151-autosave), [14.6](14-sales-enquiries.md#146-saving-and-the-enquiries-backup-sheet-enqsave))
+and are kept by Discard. Tests (build workspace): `dirty_test.py`.
+
+## 6.9 Several people at once (`sync` + `coedit`)
+Every save publishes a new version of the page and the host reloads every open copy (the saver's too).
+- **Unsaved work survives the reload** (`sync`): this person's changes are put back on top of the new team copy
+  (fields only they changed keep their value; a field both changed keeps yours and is
+  listed in the note with both values and a **Use theirs** button — see 6.10).
+- **Nobody is reloaded mid-word** (`coedit`, `room` capability): each open copy tells the others when it is typing
+  (presence `typing:true`, cleared 6 s after the last key). Any save (Save for team or automatic) waits while someone
+  else typed in the last 12 s, at most 90 s, with the note *"Someone else is typing. Your changes will save as soon as
+  they pause."* A copy that just opened and has not been touched waits 15 s before an automatic save while others are
+  here (no re-save loops).
+- **Automatic saves wait for the person to finish** (`coedit`): client invoice and enquiry autosaves no longer fire
+  ~2 s after the last key; they go when the person leaves the text field (clicks outside, closes the window, presses
+  Save), at most 5 minutes in one field. Search boxes don't count. Budget lines etc. are saved only with Save for team.
+- **Leaving the page** commits the field being typed in (`change` on `pagehide`), so it is in the device copy.
+- **An open form counts as typing** (S5): while the Invoices and payments window has typed text in its new invoice /
+  payment form, or the New version window has a typed note, the presence stays `typing:true`.
+- **Windows come back after the reload** (S5, `coedit`): the Invoices and payments window (line, version, open form,
+  everything typed, focus) and the New version window are kept in `sessionStorage['ec-win-reopen']` (on typing, on
+  open / close, on `pagehide`) and reopened on the next load within 2 minutes, with a note — only when its form had
+  typed text (what a reload would lose). A window closed on purpose, or left open with nothing typed, is not reopened;
+  a line that no longer exists is not.
+- **One publish wrapper** (`sync`, S16): set on `artifact` the moment the host answers (and re-checked every 0.2 s for as
+  long as the page is open: no fixed time after which it gives up). In order: the typing gate (`coGate`), one save at a
+  time across tabs (Web Locks), then the caller's `build()` (S3), then:
+  - **refuse a stale save** (S2): presence also carries `ver` (this copy's team save) and `chain` (the saves it was built
+    on). If another open copy's chain holds this copy's `ver`, this save is refused as `conflict`; the change stays
+    unsaved and is merged after the host's reload.
+  - **clean page** (S17): the page is the app as written, not the live page: `<html>` gets its written attributes back
+    (`window.__ecH0`, `data-theme="light"`, no `style`), and nodes the app never writes are dropped (elements beside
+    head/body, custom elements, scripts with attributes other than the data block, extension links/styles).
+  - **which copy it was built on**: `<script id="ec-pub" type="application/json">{base, chain}</script>` right after the
+    store script (not part of the data).
+  - **the last save is kept on this device** (S2): `localStorage[<key>:last] = {at, base, ops, t}` (what this save
+    changed). On a later load: our save is the team copy → keep; the team copy was built on it (chain) or holds those
+    changes → drop; otherwise (someone saved over it from an older copy) the changes are put back as unsaved changes
+    with the note *"Your last save was replaced. … Press Save for team to save them again."* Kept at most 7 days.
+- **View only** (S14): the first `not_granted / not_writer / consent_required / capability_*` refusal marks the copy
+  view only: client invoice and enquiry autosaves stop (no retries), Discard drops their changes, and Send / Mark as
+  sent / numbering / bulk and Gmail-reply sends / the inbox check are off with a short reason.
+- **Restore point showing** (C4): the same actions are off ("A restore point is showing. Sending, marking as sent and
+  numbering are off until you click Save for team or Undo restore."), so no send record or invoice number is made on
+  the restored copy and the inbox check does not run against old data.
+- Tests: `tests/fix_save_test.py` (S2, S3, S5, S7, S14, C4, K3, S16, S17; 2 and 3 people).
+- Nothing about what is saved changes: one shared copy, same data. Without `room` (signed out / public link) only the
+  field rule applies.
+
+## 6.10 Combining copies after a reload (`sync`, batch merge: S4 S6 S8 S9 S10 S11 S12 S15 U10 O6)
+After the merge in 6.9 (`syApply`), `syPost` tidies the merged copy and makes the "Please check" notes. Nothing is
+published on load; everything below is an unsaved change until Save for team.
+- **Invoiced** (S6): every line whose invoices or Invoiced either side changed gets Invoiced = the sum of its invoices
+  (as the Invoices and payments window keeps it). "Invoiced" clashes on such lines are not listed (worked out again).
+- **New version made meanwhile** (S4): invoices and payments added (by anyone, since the copy this person started from)
+  to a version that is no longer the current one are **copied** to the current version (same line id, else same
+  category + item, else a new $0 line), with a note. Other changes to the old version stay there and are listed.
+  Both made a new version: this person's goes last (current) and gets a free name (`v3`), with a note.
+- **Places changed by both** (S8, U10): the note lists each place as "Budget › version › line: on-screen field name"
+  (budget amount, invoiced, notes, invoice no., send history, status history…; never internal keys) with
+  **Yours / Theirs** values and a **Use theirs** button (puts the team value back; when nothing differs any more the copy
+  is clean and the note closes). The note says how many others have the planner open (room presence; no names, which
+  the room does not give — owner decision for a full presence list).
+- **The other person is told** (S8, S9): `:last` (our last save; now also in sessionStorage, and saves built straight on
+  it add to it) is compared with the next team copy built on it: a value we saved that is now different is listed
+  ("someone else changed it after you saved", Yours / Theirs, **Use yours**); a line or budget we deleted that is back
+  is listed (**Delete it again**). Within 6 hours of our save.
+- **Deleted but changed here** (S9): the line / budget comes back (as before) and the note asks **Keep it** /
+  **Remove it again**. A budget that comes back is linked again to the projects that used it on this device.
+- **Likely duplicates** (S10, S12): on the current version, the same invoice twice on a line (vendor + number, or
+  vendor + amount + date without a number), an invoice paid over its amount, and two lines with the same category and
+  item, where one came from each person, are listed with **Delete my copy** / **Remove my payment** / **Remove my
+  line** (only for this person's record, and only when nothing hangs on it). On entry, adding an invoice already on the
+  line, or a payment that takes an invoice over its amount, adds a warning note (the record is still added).
+- **Lists without ids** (S11: send history, status history, invoice lines, investors, draws, loans…): when both
+  changed one, it is merged entry by entry (same length: position by position; otherwise their list + the entries
+  this person added − the ones removed). Saved shape unchanged; a real clash (same entry edited by both) is listed.
+- **Two tabs, same field, same moment** (S15): each tab message carries a time; a tab keeps its own change when it is
+  newer (same moment: the tab id decides, the same way in both), so both tabs end with the same value.
+- **Gmail** (O6): two Gmail enquiry records for the same conversation become one (the team's), with both sets of emails,
+  notes and status history; enquiry replies with the same Gmail id and client invoice replies with the same message id
+  are kept once; the morning run marker keeps the finished run, else the one that started first.
+- The device copy is also kept in this tab's sessionStorage (`<key>:mine`), because the localStorage copy can be lost in
+  the reload; it is only read by the merge.
+- Tests: `tests/fix_merge_test.py` (2 and 3 people, two tabs, banner at 375/390/768/1300 light + dark).

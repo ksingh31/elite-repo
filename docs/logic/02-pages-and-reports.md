@@ -36,6 +36,10 @@ Cards (in order):
 
 Field types (`F(label, path, t)`): `t` text, `m` money (commas shown), `p` percent (stored /100), `n` number, `o` optional
 money (blank = null). Inline check `fieldIssue()` never blocks typing; it says how the value will be read.
+Inputs warnings filled by `refreshForm()`: `#schedwarn` (draw loan set to start before the lot is bought: counted as lot
+held + build), `#ohwarn` (formula overhead with projects per year 0/blank/negative: the flat charge is used),
+`#drawwarn` (draws not 100 %; under 100 % Cash needed counts only the drawn share), `#cpwarn` (a Cash + Private draw after
+the sale closes is left out). Projects per year ≤ 0 also gets the field note "Must be more than 0".
 Removing a row: `×` button `data-act="rm"`; adding: `data-act="add"` with `blank` templates
 (`extras {label:'',amount:0,up:1}`, `investors {name:'',amount:0}`, `loans {label:'Private loan',amount:0,fee:0,rate:0.1,months:6}`, `cpd {at:0,v:0}`).
 
@@ -52,6 +56,9 @@ columns; rows: Draw loan amount, Lot mortgage, Fixed fees, Lot mortgage interest
 ROI on peak cash, **Annualized ROI on cash needed**, Annualized ROI on peak cash, Interest per extra month) with profit
 bars, the selected option's draw schedule, Settlement on the selected option (Party / Cash in / Earnings / Payout / Return /
 Annualized for each investor and the company: investors earn `rate0`, company gets `coNet`).
+A loss is red (`.neg`) in the bars, the Profit row and the company earnings cell when **either end** of a range is
+below 0 (`ngv`, the same check as the sidebar). Every ROI is "n/a" when cash needed (or peak cash) is 0 or less
+(engine gives `null`; `pcn()` / `nan()` print it), in the option list, sidebar, comparison buttons, table and report.
 
 ## 2.3 Investor report (`#v-investors`, `renderInvestor`)
 Report header "ELITECRAFT / REAL ESTATE · Investor return report · <project> | Returns on project profit only, no
@@ -80,6 +87,6 @@ Builder cash in, Builder earnings, Return on builder cash, Annualized return), B
   tooltip when `downloads` is unavailable. `tests/report_test_src.py` checks text extraction of the generated PDFs.
 
 ## 2.6 Projects
-`New project` (copies company defaults into `co`), Duplicate, Delete (typed confirmation), Rename (inline input,
+`New project` (copies company defaults into `co`; starts empty: no budget link, no client / enquiry — P1), Duplicate (runs straight away with unsaved changes — B2), Delete (typed confirmation), Rename (inline input,
 Enter/Escape/blur), "Make these the default for new projects" (`setdef`), "Reset to company defaults" (`resetco`).
 Project picker `#proj` (switching asks to save/discard when dirty).

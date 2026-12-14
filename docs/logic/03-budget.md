@@ -39,6 +39,13 @@ estimate is below what is already invoiced ("Consider Projected").
 
 The backup's `buildBackup.resolve` repeats this logic (upgrades included) for the Projects tab.
 
+**Pinned version (B6, `btPinItems`).** A project pinned to an older version ("vN · date (stays)") keeps that version's
+budget amounts (and Yes upgrades), but its invoiced amounts and Finished ticks come from the latest version: each pinned
+line is matched to a latest line by id, else by category + name (as Compare does); latest lines with invoices that the
+pinned version doesn't have count with no budget. So "Invoiced so far" = the latest version's invoices, and "Expected
+final cost" = per line max(pinned budget, latest invoiced) (invoiced when finished). Budget only = the pinned amounts, as
+before. Latest / build options are unchanged. The backup's own `resolve` does the same (inline, self-contained).
+
 ## 3.4 Budget page (`#v-budget`, `renderBudget`)
 * **Toolbar** (`#budbar`): budget picker `#bsel`, Rename budget, New budget (from template `BTEMPLATE`: 7 categories,
   52 items, amounts blank), Duplicate (new budget with a copy of the latest version), Delete budget (typed confirm; linked
@@ -64,11 +71,39 @@ The backup's `buildBackup.resolve` repeats this logic (upgrades included) for th
 ## 3.5 Invoices & payments window (`#pmodal`, `renderPay`)
 Per line: header totals (invoiced, paid, owed), "By type" chips (Trade / Material / Service / Other), invoice cards
 (vendor with autocomplete from all vendors, invoice no., date, type, amount, note; paid status `PAID` / `$x DUE`),
-per-invoice **Pay** (pre-selects the invoice; amount placeholder = remaining; "Pay the rest" `#pn-rest`), payments list
+per-invoice **Pay** (pre-selects the invoice; the amount box is filled with what is left on it, selected so typing
+replaces it; `data-auto` marks it as filled in, so it doesn't count as "typed"), payments list
 (date, method from `METHODS`, amount, reference, linked invoice or "not tied to an invoice"), add invoice / add payment
 forms, inline edit with **Cancel** (snapshot on entering edit `pEditStart`, restore on Cancel/Esc `pEditCancel`), delete
 invoice (typed confirm; its payments become unlinked), **Move** buttons. Any change runs `syncAct`. Closing with typed but
 not added values asks (`requestClose`).
+
+### 3.5.1 Money boxes (bug log batch "money", module `fixmoney`)
+* **One parser** `moneyParse(x)` → `{ok, v, empty}` (next to `numIn`, which now returns `moneyParse(x).v`). Accepts digits,
+  one dot, proper thousands commas (`1,234.50`), `$`, spaces and a leading minus (also `−`). Refuses everything else
+  (`1500,50`, `1.5k`, `2.000,00`, `12abc`, `(100)`, `1e5`, `1,23`): `ok:false, v:0`. Rounded to cents (`10.555` → 10.56).
+* Used by every money box: budget line amount / invoiced, upgrade price, design line amounts and prices, + Add invoice,
+  + Add payment, Paid receipt, inline Edit invoice / payment, the old typed "invoiced", Home "Add a vendor invoice".
+  A refused amount is **not saved**: amber warning ("… isn’t an amount. Use numbers only, with a dot for cents, e.g.
+  1500.50."), the box is marked red (`aria-invalid`) with the same short note under it (`small.fm-x`). Inline edits:
+  **Done** waits while a box is red. Edit invoice / payment also refuse 0 and a blank vendor (same checks as Add).
+  Budget lines stay 0 or more; invoices, payments and upgrades may be negative.
+* At or above **$250,000** (`FM_BIG`) for one line, invoice, payment or upgrade: "Is $X right?" first (Yes adds it,
+  Cancel leaves the old value). Unchanged values don't ask.
+* **Refund / credit note** box (`#pn-refund`, `#in-refund`, `#hm-refund`): ticked, the amount is saved negative (same
+  as typing a minus: Refund badge, Credit note, `Refund / credit` method instead of Cheque, totals as before). A typed
+  minus still works.
+* **+ Add payment** pre-selects the oldest invoice with money owing (`wmoney`), and the amount follows the chosen invoice
+  until the user types their own figure. No separate "Pay remaining" button.
+* Error messages (`Enter…`, `Type…`, `Pick…`, `Choose…`, `… is already in …`) show as amber warnings; on phones the
+  message box moves above the on-screen keyboard (`visualViewport`).
+* Deleting **one payment** or a line with **no money** (no amount, invoices, payments or priced upgrades) asks with a plain
+  Delete / Cancel (`confirmBox(..., plain)`); budgets, versions, invoices and lines with money still need "delete" typed.
+* Phones (≤ 640 px): the window sits on the bottom of the screen and is never taller than the visible screen
+  (`100dvh` / `--fm-vvh` = visual viewport height), so Close is never under the browser bar.
+* Enter / Go in the payment amount or reference adds the payment; in New category adds the category. Budget boxes are
+  read as "Budget amount" / "Invoiced amount" by screen readers. Payment methods default to Cheque everywhere when this
+  device has no memory for the vendor (Paid receipt and Paid in full used Visa).
 
 ## 3.6 Move entries (`moveEntry(o)`, `#mvmodal`)
 Moves an **invoice** (with its linked payments), a **single payment**, or a **whole line** (to another category and/or item
@@ -94,3 +129,171 @@ shows "Saved for the team". Failure keeps the change as an unsaved change. Witho
 ## 3.8 Inline edit rules
 Money inputs show thousands separators and are never truncated; numbers parse by stripping `$ , % spaces`. Budget cell
 edits use `data-b="item:<id>:<field>"` → `setB()`; version fields `v:<field>`. Every edit is an unsaved change.
+
+## 3.9 Designs (`b.designs`, `b.built`, `project.budget.design`)
+Designs are the different homes that could be built (e.g. Bungalow, 2 storey front garage), compared **before**
+building. Versions (3.4) stay exactly as before: revisions over time of the budget that is being built. All fields are
+additive and optional; a budget without `designs` looks and works as before.
+
+* `budget.designs[] = {id, name, note, above, base, rate, sell?, cats[], items[{id, cat, name, amt, note, ups?}]}`;
+  `budget.built` = id of the design the budget was made from.
+* **Designs card** (`dCard`, above Versions; entry point "+ Compare designs" in the Versions header when there are none):
+  one card per design (total, lowest, per sq ft above grade, selling price − budget, Edit, Build this design / Switch to
+  this), "+ Add design" (start from current budget, a copy of a design, or the empty template), editor (`dEditor`: fields
+  + lines by category, add/remove line, Delete design, Done; `data-d` inputs → `dSet`), and the **Compare designs** table
+  (`dCmp`: category totals, tap to show lines, "Lines that differ"/"All lines", Total with lowest, per sq ft, selling
+  price, selling price − budget). Open by default until a design is built, then folds to "Building: <name>".
+* **Build this design** (`dBuild`, asks first via `askQ`): when the budget has one empty version (no amounts, invoices,
+  payments, upgrades, finished), the design's lines replace it; otherwise a new version vN+1 is made from the design and
+  invoices, payments, upgrades, finished ticks and typed actuals of the latest version are **copied** to matching lines
+  (cat + name; missing lines added at $0). The previous version is unchanged. `built` is set, projects' `design` picks
+  are cleared (they follow the latest version as usual).
+* **Projects before building**: the Version dropdown (Inputs and Used by) has a "Designs (before building)" group;
+  `project.budget.design` makes `resolveBudget` (and the backup's resolve) use that design's lines. Ignored once built.
+* **Compare with** defaults to No comparison; lines are matched by id, else by category + name.
+* **Actual invoiced** cell: a button (`b-payinv`) that opens the Invoices & payments window with the invoice form; amounts
+  are no longer typed in the table.
+* Upgrades stay on each version's lines ("Upgrades in vN"); building a design copies the design lines' upgrades.
+* Design `lot?` (lot price): cards, editor and compare show **Gross return** = selling price − lot − budget (falls back
+  to "Selling price − budget" when no design has a lot price).
+* The Designs card stays open after building (built design outlined, "Switch to this" on the others); the editor opens
+  under all cards. While no design is built and the budget is empty (`dEmpty`), the Versions/tiles/Items cards are hidden
+  behind a "No design is built yet" note. Building adds every catalog item type missing from the design at $0. Version
+  cards show "Design: <name>" for versions made from a design. Discard resets the Designs card state.
+* Compare designs shows all lines of an opened category (differing lines bold); the checkbox "Show only lines that
+  differ" (`#bddiff`) filters. Columns have fixed widths. App title: "Project planner & budget tracker".
+
+## 3.10 Budget page usability (Nov 28)
+* Tiles sit at the top of the page (hidden while `dEmpty`). "Still owed" and the new "Projected vs budget" tile use a
+  warning colour when above 0; Still owed notes payments not tied to an invoice. Projected final cost stays the last tile.
+* Items: filter chips All / Over budget / Still owed / Not finished (`bflt`; subtotals and Total always cover every line);
+  "Open/Close all categories" (`b-catall`, remembered per device in `localStorage ec-cats`); categories start closed on
+  widths ≤ 768 unless that preference says open.
+* Invoices & payments window: search (vendor / invoice no.) and "Unpaid only" when a line has more than 5 invoices; the
+  title row with Close stays visible while scrolling. Enter adds the invoice / creates the version / adds the design.
+* Amounts and sq ft reject letters and negatives and are rounded to cents; version names cannot be blank or duplicated.
+* After an edit re-render, focus moves to the next control instead of being lost.
+* `guard()` treats the app as clean when the store equals the last team save (e.g. a value typed back).
+* Duplicate budget copies budget lines and upgrades only (no invoices, payments, actuals or Finished ticks).
+* **Budget, version and category actions (bug-fix batch budact, Dec 2026)**:
+  * New budget / Duplicate budget run straight away when there are unsaved changes (the changes stay unsaved); only text
+    typed but not added still asks "Discard what you typed?" first (B1). Both ask for the budget's name in the shared
+    question window (`bNameAsk`, prefilled with a free name such as "New budget 2" / "X (copy)"); a name another budget
+    already has (any case) is refused with a message and the window stays open. Rename budget refuses a used name too (U8).
+  * Duplicate budget gives every copied line a new id (B17). Versions keep their line ids on purpose (compare, client
+    invoices for upgrades and invoice carry-over match lines by id).
+  * "Edited" markers are keyed by budget + version + line (`diffStores` adds `budgetId|versionId|lineId` keys next to the
+    plain line ids), so a change shows only on the line that changed, not on copies in another budget or version (B17).
+  * New version: the suggested name is the first unused `vN`; a used name is refused (B18). Copying amounts from an
+    **older** version takes budget amounts (and its upgrades) from that version, but invoices, payments, typed spent
+    amounts and Finished ticks from the current (latest) lines (`bvCarry`): matched by line id, else category + name;
+    a current line with money that the older version lacks is added at a $0 budget; upgrades the older version lacks
+    are kept. The window shows a note with the counts (`#vm-carry`) (B3).
+  * Delete version: its invoices, payments and Finished ticks move to the matching lines of the previous version (same
+    rule; lines missing there are added at $0). The typed confirm states the counts and where they go (B4).
+  * Adding a new category or a new item type that is not yet in the shared list asks first ("… for all budgets?":
+    every new budget starts with it). An empty category in the editable version has "Remove empty category"; if it was
+    added since the last team save and nothing else uses it, it also leaves the shared list (B11).
+  * "Mark all N lines with invoices finished" asks first, listing the lines (invoiced of budget) and the projected final
+    cost before → after (U7). "Mark the fully paid lines finished" is unchanged.
+
+
+**Wording:** designs are called **Build options** everywhere in the UI (data keys stay `designs` / `design`; the backup sheet tab stays `Designs`). In Inputs, a project linked to a budget with build options and none built shows a **Pick a build option** block (one button per option with its total, plus None); it sets `project.budget.design` through the same path as the Version select. The Budget dropdown shows “N build options from $X” instead of $0 for such a budget.
+
+### Build options: current wording and flow (Nov 2026)
+
+On screen "design" reads **build option** (rename at build time; code names keep `design`/`d*`).
+
+* Each option card: **Edit** (hidden on all cards once one is being built), **Build this option**, or on others
+  **Switch to this option**. The built card shows "You are building X…" with **Go to budget lines** and **Stop building**.
+* **Stop building** (`fxUnbuild`, asks first): removes the version made from the option (or zeroes v1 if it replaced the
+  empty one) and clears `built`. Blocked with a dialog when invoices, payments, finished ticks or budget-added upgrades
+  exist on the lines. Upgrades that came from the option itself do not block (they stay on the option).
+* After building, the Items filter resets so all lines show.
+* **Upgrades on option lines** (fixup module): the option editor has Upgrades and Line total columns using the same
+  upgrade chip and panel as the budget. Option totals, compare and Home count upgrades set to Yes (`lineTot`).
+  Building copies them (new ids); switching keeps the option's upgrades and adds ones carried from the budget, without
+  doubles (same name and amount). "See what changed" lists upgrade changes on option lines.
+
+## 3.11 Job budget grouped table (`gtab`, Nov 2026)
+Display only: the table from `renderBudget()` is kept (every `data-b`, `data-done`, `data-act`, `data-id`, `tr.bitem`,
+`tr.cat`, `tr.tot`, `td.c-*` stays) and decorated after each render, so handlers, saving, filters, compare and the To
+check flag work unchanged. No figure is worked out differently: each one is the cell's own text or the same sums
+`renderBudget` uses (`amt`, `act`, `paid()`, `lineTot()`, `upYes()`).
+* **Columns**: Item · Plan · Invoices · Done · Payments · Status · Actions, top-aligned, with a header band and 3 px
+  separators between categories. The Item column wraps the name (label over the item select), the note shows under the
+  name ("+ note" opens the note input), the Done tick sits before the name, and a status chip is drawn from data
+  attributes. Rows become cards when the columns would not fit at their minimum (Item 170 px, money columns sized for
+  7-digit figures); under 1000 px the rows are a little tighter.
+* **Category rows** use the page fold style (chevron, title, muted summary with done counts) and show the category
+  totals on the name line.
+* **Upgrade beside the input**: "+ Upgrade" sits on the same line as the budget input with the Line total right-aligned
+  in the Plan panel. Tried in order, the same for every line: button beside the input; compact button (icon over a short
+  label, still 44 px); (rows only) Line total drops under the button; else the older layout (button on its own line).
+  Only positions are measured.
+* **Budget figure shown once**: category and total rows show the total (budget + upgrades set to Yes) with
+  "Budget $X" under it. When the two are the same only the total shows; when they differ the sub-line reads
+  "Budget $X · +$Y upgrades" and the row's own Upgrades cell is hidden (it would say the same again).
+* **Filters** All lines / Over budget / Still owed / Not finished (`bflt`, unchanged rules; subtotals and Total always
+  cover every line).
+* **Fold state per filter**: "All lines" keeps the existing state (`bopen` + the saved Open all / Close all choice).
+  Each other filter keeps its own state while switching filters (`gtFO[bflt] = {all, cats}`; starts open so a filter
+  shows its matching lines; Open all / Close all and category clicks change only that filter). Before, any filter forced
+  every category open and hid Open all / Close all.
+  The per-filter state lives in memory for the open page only.
+* Tests (build workspace): `gtab_test.py`.
+
+## 3.12 Budget search (`bsearch`)
+A search box in the Items toolbar beside the filters. Filters the grouped table live, **inside** the selected filter.
+* Matches (case-insensitive, extra spaces ignored): category name (then all its lines show), item name, line note,
+  budget amount, upgrades (name, note, requested by, amount), invoices (vendor, invoice no., note, date, amount) and
+  payments (reference / cheque no., method, note, date, amount, payee = the vendor of the paid invoice). A number like
+  "245" or "245.10" finds those amounts.
+* Matches are highlighted and a "Matches:" hint says what was found. Esc, the × button or "Clear search" clears it;
+  "/" jumps to the box; focus and caret stay while typing.
+* Categories with matches are shown open while searching, in a fold state of its own: `gtCatOpen` / `gtCatSet` and
+  `bopen` are not touched, so the saved open / closed state (All lines and each filter) comes back when the search is
+  cleared.
+* Display only: category and total rows keep their real totals; no data or saving changes.
+* Tests (build workspace): `bsearch_test.py`.
+
+## 3.13 Paid receipt and Paid in full (`paynow`)
+A receipt paid on the spot (hardware store, card at the counter) is entered in one step.
+* Invoices & payments window: **+ Paid receipt** next to + Add invoice, and a **Paid now** box in the New invoice form.
+  Ticked, "Add invoice and payment" adds the invoice (same shape as `addInv`) and a payment linked to it (same shape as
+  `addPay`, `inv` = the invoice id, same amount) with one `persist()`, so it is one change: Discard and the window's
+  Discard undo both together.
+* **Paid in full** on an unpaid invoice card asks first (amount, method, date), then adds the payment for what is left.
+* The last method used per vendor is kept on this device only (`localStorage ec-paynow`) and prefills the method. A
+  vendor last paid on the spot gets Paid now ticked, with a note saying why. Home "Add a vendor invoice" uses the same
+  memory for "Paid already?" and "Paid by".
+* Change list: the two lines become one ("Line: added <vendor> invoice #123 $245.10, paid by Visa"; a payment that pays
+  off an invoice reads "... marked paid in full ($245.10, Visa)").
+* No new data fields; amounts and sums are unchanged. Payment badges in this window: [08-ui.md](08-ui.md#payment-badges).
+* Tests (build workspace): `paynow_test.py`.
+
+## 3.14 Budget table fixes (bug log batch "budtab", module `budtab`)
+* **Still owed (B8).** "Still owed on invoices", the category and Total rows' Paid cells and the grouped table's category
+  summary add up what is owed line by line (`btOwed`: each line's invoiced − paid when above 0), so a deposit or an
+  overpayment on one line no longer cancels what is owed on another. Money paid ahead on other lines is shown apart
+  (tile note "Not taken off: $X paid ahead or overpaid on other lines"; rows "$X owed · $Y overpaid"). This now agrees with
+  the Still owed filter. Bills to pay keeps its own total (all invoices − all payments).
+* **Compare (B9).** Lines that are only in the compared version get a row "Removed in vN" (struck-through name, compared
+  amount, change −$X "removed"); category change and subtotal of the compared version include them. A category that only
+  the compared version has gets its header row (no Add item there). Not shown while a filter or search is on.
+* **Upgrades (B16, U12).** A status other than Approved turns Yes off; Yes makes the status Approved. Prices keep their
+  sign everywhere (`btPl`: "−$500.00", never "+-$500.00"). With Show upgrades off the budget box stays; under it
+  "+$X upgrades · total $Y".
+* **No budget yet (U13).** A line whose budget is 0 shows an empty box ("No budget"); a 0 typed on purpose is kept as 0 and
+  marked with the optional line field `zero:true` (removed when another amount, or nothing, is typed). Totals read the
+  amount as before (empty = 0). Filter chip **No budget yet** (`bflt='nob'`) lists lines with 0 and no `zero` mark; the
+  filter row also shows when there are no invoices yet.
+* **Kept in view (U9).** A line added or edited while a filter or the table search is on stays on screen with a "Kept in
+  view" tag, until a filter chip or the search text is changed (that starts a clean list).
+* **Undo (U5).** Removing an upgrade (×) or deleting a line shows a message with **Undo** (12 s): it puts back just that
+  line's upgrades, or the deleted line at its place, as an unsaved change (`persistClean`). Other actions keep "Discard".
+* **Move line (B19).** The preview's category subtotals and moved amount use line totals (Yes upgrades included).
+* **Back / Forward / Find (B12).** With typed text on the page (new category, new item type, build option name) or in an
+  open window, the "Discard what you typed?" question comes BEFORE the budget or project changes; Go back leaves
+  everything on the current budget. Applies to the app's Back / Forward, Find jumps and every `hmGo` link.
+* Tests: `tests/fix_budtab_test.py`.

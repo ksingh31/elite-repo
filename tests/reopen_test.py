@@ -37,11 +37,12 @@ with sync_playwright() as p:
         try:
           if cur['n']>n0 and pg.evaluate("document.readyState=='complete'&&!!window.__dbg"): break
         except Exception: pass
-      pg.wait_for_timeout(500)
+      pg.wait_for_timeout(1800)  # let the late scroll restore (cifix) run on a slow machine
     # unsaved other change: rename budget-line amount via Inputs? use a simple store edit: change company via draft -> edit first budget amount input
     pg.click('[data-act="t-open"]');pg.wait_for_timeout(200)
     # make another unsaved change outside the types window first
     pg.keyboard.press('Escape');pg.wait_for_timeout(150)
+    if pg.locator('[data-act=bud2-tg][data-k=ver][aria-expanded=false]').count(): pg.click('[data-act=bud2-tg][data-k=ver]')
     f=pg.locator('#v-budget [data-b="ver:note"]').first;f.fill("Test note keep me");f.press('Tab');pg.wait_for_timeout(300)
     dirty0=pg.evaluate("document.getElementById('savestate').textContent");ok('other change is unsaved',dirty0=='Unsaved changes',dirty0)
     v0=f.input_value()

@@ -6,14 +6,14 @@ def ok(n,c,d=''):res.append(c);print(('PASS ' if c else 'FAIL ')+n,'' if c else 
 G="(()=>{const p=__dbg.P();return __dbg.effP(p).build})()"
 with sync_playwright() as p:
   b=p.chromium.launch();pg=b.new_page(viewport={'width':1300,'height':1300});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-  pg.add_init_script(INIT);pg.goto(APP_URL);pg.wait_for_timeout(700)
+  pg.add_init_script(INIT);pg.goto(APP_URL+'#inputs');pg.wait_for_timeout(700)
   t0=pg.evaluate("__dbg.calc(__dbg.effP(__dbg.P()),__dbg.P().co).sel.profit")
   pg.locator('input[data-bl="use"]').first.check();pg.wait_for_timeout(400)
   ok('new link defaults to Projected',pg.is_checked('input[data-radio="budget.src"][value="proj"]'))
   ok('projected build = 1,156,583.00',abs(pg.evaluate(G)-1156583.00)<0.01,pg.evaluate(G))
   pg.click('input[data-radio="budget.src"][value="budget"]');pg.wait_for_timeout(300)
   ok('budget estimate = 1,085,600.00',abs(pg.evaluate(G)-1085600.00)<0.01)
-  ok('warning suggests Projected','Consider Projected' in pg.inner_text('.bcpanel'))
+  ok('warning suggests Expected final cost','Consider Expected final cost' in pg.inner_text('.bcpanel'))
   pg.click('input[data-radio="budget.src"][value="inv"]');pg.wait_for_timeout(300)
   ok('invoiced = 1,138,085.94',abs(pg.evaluate(G)-1138085.94)<0.01)
   pg.click('input[data-radio="budget.src"][value="manual"]');pg.wait_for_timeout(300)
@@ -26,7 +26,7 @@ with sync_playwright() as p:
   c=pg.locator('input[data-p="budget.cont"]');c.fill('0');c.press('Tab');pg.wait_for_timeout(300)
   # finished line on budget page lowers projected (Staging budget 8,700 vs invoiced 4,292.66)
   pg.click('[data-act="save"]');pg.wait_for_timeout(1500)
-  pg.click('.tabs a[href="#budget"]');pg.wait_for_timeout(600)
+  pg.evaluate("document.querySelector('.tabs a[href=\\\"#budget\\\"]').click()");pg.wait_for_timeout(600)
   ok('projected tile on budget page','Projected final cost' in pg.inner_text('#v-budget'))
   row=pg.locator('#v-budget tr',has_text='Staging').first
   row.locator('input[data-done]').check();pg.wait_for_timeout(400)

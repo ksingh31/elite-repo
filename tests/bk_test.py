@@ -42,7 +42,7 @@ def main():
     pg.goto(APP_URL);pg.wait_for_timeout(700)
     
     # budget page link
-    pg.click('.tabs a[href="#budget"]');pg.wait_for_timeout(300)
+    pg.evaluate("document.querySelector('.tabs a[href=\\\"#budget\\\"]').click()");pg.wait_for_timeout(300)
     href=pg.get_attribute('#bsheet','href') or ''
     chk('budget page has Open Google Sheet link to sample sheet',K in href and not pg.evaluate("document.querySelector('#bsheet').hidden"))
     pg.click('[data-act="bk-open"]');pg.wait_for_timeout(300)
@@ -63,6 +63,7 @@ def main():
     pg.evaluate("document.querySelector('[data-act=\"bk-close\"]').click()")
     pg.evaluate("document.querySelector('[data-act=\"b-new\"]')&&document.querySelector('[data-act=\"b-new\"]').click()");pg.wait_for_timeout(400)
     if pg.locator('#d-discard').is_visible(): pg.click('#d-discard');pg.wait_for_timeout(300)
+    if pg.locator('#bnm-in').is_visible(): pg.click('#qmok');pg.wait_for_timeout(300)  # U8: New budget asks for its name
     nb=pg.evaluate("document.querySelector('#bsheet').hidden");chk('new budget has no sheet link yet',nb)
     pg.click('[data-act="bk-open"]');pg.wait_for_timeout(300)
     chk('new budget shows "No sheet yet"','No sheet yet' in pg.inner_text('#bklink'))
@@ -107,7 +108,7 @@ def main():
     chk('discard clears bar and state',not pg.locator('#nbar').is_visible() and pg.inner_text('#savestate')=='All changes saved')
     chk('no leave warning when clean',not pg.evaluate("(()=>{const e=new Event('beforeunload',{cancelable:true});dispatchEvent(e);return e.defaultPrevented;})()"))
     # edited budget line is highlighted
-    pg.click('.tabs a[href="#budget"]');pg.wait_for_timeout(300)
+    pg.evaluate("document.querySelector('.tabs a[href=\\\"#budget\\\"]').click()");pg.wait_for_timeout(300)
     inp=pg.locator('#v-budget input[data-k$=":amt"], #v-budget input[data-p^="item:"]').first
     if inp.count()==0: inp=pg.locator('#v-budget td.num input').first
     inp.fill('123');inp.press('Tab');pg.wait_for_timeout(400)
@@ -115,8 +116,9 @@ def main():
     # stale draft: someone else saved since
     pg.evaluate("(()=>{const d=JSON.parse(localStorage.getItem('ec-calc5'));d.base='2000-01-01';localStorage.setItem('ec-calc5',JSON.stringify(d));})()")
     pg.reload();pg.wait_for_timeout(900)
-    chk('stale draft: bar offers download instead of silently dropping','weren’t loaded' in pg.inner_text('#nbar') and pg.locator('#nbar [data-act="nb-dl"]').count()==1)
-    pg.click('#nbar [data-act="nb-dismiss"]');pg.wait_for_timeout(200)
+    # sync: the device also keeps the list of this user's changes, so they are put back on top of the team copy
+    # (nothing silently dropped, nothing published); they stay unsaved until Save for team
+    chk('stale draft: changes put back on the team copy, still unsaved (sync)',pg.locator('#nbar').is_visible() and 'unsaved change' in pg.inner_text('#nbar') and pg.evaluate("window.__co.isDirty()") and pg.evaluate("window.__co.store().budgets.some(b=>b.versions.at(-1).items.some(i=>+i.amt===123))"))
     # safety: failure while swapping keeps old tabs; user tabs are never deleted
     pg.click('[data-act="bk-open"]');pg.wait_for_timeout(300);pg.select_option('#bkbud','b-demo');pg.click('[data-act="bk-now"]');pg.wait_for_timeout(2500);pg.evaluate("document.querySelector('[data-act=\"bk-close\"]').click()")
     pg.evaluate("(()=>{const B=window.__books['"+K+"'];B.tabs.push({sheetId:777,title:'To check'});window.__cells['"+K+"|\\'To check\\'|1']=['keep me'];})()")

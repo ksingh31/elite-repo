@@ -1,8 +1,10 @@
 # EliteCraft project profit calculator
 
 Internal tool for a home builder: per-project profit and returns under five financing options, investor and builder
-reports (with PDF), budgets with invoices / payments / upgrades, Google Sheets backups with restore points, and a
-"To check" review page. It is **one self-contained HTML file** that runs today as a Claude artifact; this repository
+reports (with PDF), budgets with invoices / payments / upgrades, Google Sheets backups with restore points, a
+"To check" review page, bills to pay, trades and suppliers, client invoices (Gmail send, reply check, Drive backup) and
+a Sales view for website enquiries (Typeform via Zapier, follow-ups, AI-written email drafts; nothing is sent without a
+person pressing Send). It is **one self-contained HTML file** that runs today as a Claude artifact; this repository
 holds everything needed to restore it 1:1, deploy it to AWS, and rebuild it from scratch.
 
 > This repo is public. It contains **made-up sample data** and placeholder ids only. Real data and ids live in the
@@ -68,9 +70,9 @@ Google setup (service account, share only the backup folder): [docs/config.md](d
 ## Documentation
 | | |
 |---|---|
-| [docs/architecture.md](docs/architecture.md) | hosts, code map of the single file, diagrams, cost |
+| [docs/architecture.md](docs/architecture.md) | hosts, code map of the single file, module build order, capabilities, diagrams, cost |
 | [docs/data-model.md](docs/data-model.md) | every store field, defaults, migrate rules |
-| [docs/logic/](docs/logic/README.md) | each section's logic and formulas (engine, pages, budget, upgrades, To check, save model, backups, UI) |
+| [docs/logic/](docs/logic/README.md) | each section's logic and formulas (engine, pages, budget, upgrades, To check, save model, backups, UI, bills, vendors, client invoices, Home, Find, Sales enquiries, client invoice email) |
 | [docs/operations.md](docs/operations.md) | AWS plan/deploy/rollback/drift/teardown + parameters, backups, restore, users, troubleshooting |
 | [docs/daily-backup-task.md](docs/daily-backup-task.md) | the Claude scheduled task prompt (verbatim) and its AWS twin |
 | [docs/config.md](docs/config.md) | where ids and secrets go |

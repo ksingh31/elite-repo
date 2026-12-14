@@ -5,13 +5,14 @@ res=[]
 def ok(n,c,d=''):res.append(c);print(('PASS ' if c else 'FAIL ')+n,'' if c else d)
 with sync_playwright() as p:
   b=p.chromium.launch();pg=b.new_page(viewport={'width':1300,'height':900});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-  pg.add_init_script(INIT+";window.__pubDelay=1500;");pg.goto(APP_URL);pg.wait_for_timeout(700)
+  pg.add_init_script(INIT+";window.__pubDelay=1500;");pg.goto(APP_URL+'#inputs');pg.wait_for_timeout(700)
   i=pg.locator('input[data-p="sell"]');i.fill('2700000');i.press('Tab');pg.wait_for_timeout(300)
   for tab in ['builder','investors','budget']:
-    pg.click(f'.tabs a[href="#{tab}"]');pg.wait_for_timeout(250)
-    ok(f'unsaved: switching to {tab} asks first',pg.locator('#modal').is_visible())
-    pg.click('#modal [data-act="m-cancel"]');pg.wait_for_timeout(150)
-  ok('still on Inputs after cancel',pg.evaluate("location.hash")in('','#inputs'))
+    pg.evaluate("document.querySelector('.tabs a[href=\\\"#%s\\\"]').click()"%tab);pg.wait_for_timeout(250)
+    # wnav: unsaved changes are kept on this device, so changing page needs no Save / Discard popup
+    ok(f'unsaved: switching to {tab} goes straight through, changes kept',not pg.locator('#modal').is_visible() and not pg.locator('#dmodal').is_visible() and pg.evaluate("location.hash")=='#'+tab and pg.evaluate("window.__co.isDirty()"))
+  pg.evaluate("document.querySelector('.tabs a[href=\\\"#inputs\\\"]').click()");pg.wait_for_timeout(250)
+  ok('back on Inputs with the change kept',pg.evaluate("location.hash")=='#inputs' and pg.locator('input[data-p="sell"]').input_value().replace(',','')=='2700000')
   # click nbar save while an input is focused (blur re-render must not swallow the click)
   i=pg.locator('input[data-p="lot"]');i.fill('890000')
   pg.click('#nbar [data-act="save"]');pg.wait_for_timeout(200)
