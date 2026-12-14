@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-14 — Retest batch rbudget (budget screens: R29 R33 R34 R35; R32 kept as is, owner decision)
+- R29: a new item type asks Only this budget (one-off) / Every new budget; Manage item types has a "New budgets" box
+  per type (additive `catalog[i].once`); new budgets start with the standard types only. Rename category (every line,
+  every budget, shared list; Undo, Discard; shared by Save for team, merged for other people).
+- R33: To check bulk answers act only on the selected rows the filter shows.
+- R34: small windows stay inside the screen and scroll (phones too).
+- R35: one reusable search mark (`hlMark` / `hlClear`): kept after clicks and redraws until a new search or Esc; the
+  budget search "Matches: ..." marks the matching invoice / payment (Activity row or By invoice card).
+  Tests: `tests/fix_rbudget_test.py`; `tests/fdjump_test.py` now expects the mark to stay after a click (R35).
+
 ## 2026-12-14 — Job budget on phones (redesign batch mobud: M1–M7)
 - Phones: 4 summary tiles, category chips (screen only), compact category cards with one bar, an opened category with
   its summary and two-row lines that open the full line card. Figures wrap inside their cards (the "$27,078.14 owed ·

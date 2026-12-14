@@ -16,7 +16,7 @@
     "catalog": {
       "type": "array",
       "description": "Item types (Manage item types): budget categories and the item names offered in each. migrate() builds it from the built-in template (7 categories) when missing and adds any category / item name used in a budget.",
-      "items": { "type": "object", "required": ["cat", "items"], "properties": { "cat": { "type": "string" }, "items": { "type": "array", "items": { "type": "string" } } }, "additionalProperties": false }
+      "items": { "type": "object", "required": ["cat", "items"], "properties": { "cat": { "type": "string" }, "items": { "type": "array", "items": { "type": "string" } }, "once": { "type": "array", "items": { "type": "string" }, "description": "One-off item types (R29): offered in the dropdowns, but new budgets do not start with them. Missing = all standard." } }, "additionalProperties": false }
     }
   },
   "additionalProperties": true,
