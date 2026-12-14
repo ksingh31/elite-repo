@@ -146,6 +146,7 @@ with sync_playwright() as p:
         pg = page(w, 800, q='b=b-karan', hsh='budget')
         pg.click('[data-act="b-pay"][aria-label*="Lumber + truss package"] >> nth=0'); pg.wait_for_timeout(300)
         pg.click('#pbody [data-act="p-showpay"]'); pg.wait_for_timeout(150)
+        pg.fill('#pbody #pn-amt', '')  # the box is filled with what is left on the chosen invoice (bug log U2)
         for _ in range(3):
             pg.click('#pbody [data-act="p-add"]'); pg.wait_for_timeout(120)
         pg.wait_for_timeout(250)

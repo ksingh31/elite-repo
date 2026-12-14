@@ -64,11 +64,39 @@ The backup's `buildBackup.resolve` repeats this logic (upgrades included) for th
 ## 3.5 Invoices & payments window (`#pmodal`, `renderPay`)
 Per line: header totals (invoiced, paid, owed), "By type" chips (Trade / Material / Service / Other), invoice cards
 (vendor with autocomplete from all vendors, invoice no., date, type, amount, note; paid status `PAID` / `$x DUE`),
-per-invoice **Pay** (pre-selects the invoice; amount placeholder = remaining; "Pay the rest" `#pn-rest`), payments list
+per-invoice **Pay** (pre-selects the invoice; the amount box is filled with what is left on it, selected so typing
+replaces it; `data-auto` marks it as filled in, so it doesn't count as "typed"), payments list
 (date, method from `METHODS`, amount, reference, linked invoice or "not tied to an invoice"), add invoice / add payment
 forms, inline edit with **Cancel** (snapshot on entering edit `pEditStart`, restore on Cancel/Esc `pEditCancel`), delete
 invoice (typed confirm; its payments become unlinked), **Move** buttons. Any change runs `syncAct`. Closing with typed but
 not added values asks (`requestClose`).
+
+### 3.5.1 Money boxes (bug log batch "money", module `fixmoney`)
+* **One parser** `moneyParse(x)` → `{ok, v, empty}` (next to `numIn`, which now returns `moneyParse(x).v`). Accepts digits,
+  one dot, proper thousands commas (`1,234.50`), `$`, spaces and a leading minus (also `−`). Refuses everything else
+  (`1500,50`, `1.5k`, `2.000,00`, `12abc`, `(100)`, `1e5`, `1,23`): `ok:false, v:0`. Rounded to cents (`10.555` → 10.56).
+* Used by every money box: budget line amount / invoiced, upgrade price, design line amounts and prices, + Add invoice,
+  + Add payment, Paid receipt, inline Edit invoice / payment, the old typed "invoiced", Home "Add a vendor invoice".
+  A refused amount is **not saved**: amber warning ("… isn’t an amount. Use numbers only, with a dot for cents, e.g.
+  1500.50."), the box is marked red (`aria-invalid`) with the same short note under it (`small.fm-x`). Inline edits:
+  **Done** waits while a box is red. Edit invoice / payment also refuse 0 and a blank vendor (same checks as Add).
+  Budget lines stay 0 or more; invoices, payments and upgrades may be negative.
+* At or above **$250,000** (`FM_BIG`) for one line, invoice, payment or upgrade: "Is $X right?" first (Yes adds it,
+  Cancel leaves the old value). Unchanged values don't ask.
+* **Refund / credit note** box (`#pn-refund`, `#in-refund`, `#hm-refund`): ticked, the amount is saved negative (same
+  as typing a minus: Refund badge, Credit note, `Refund / credit` method instead of Cheque, totals as before). A typed
+  minus still works.
+* **+ Add payment** pre-selects the oldest invoice with money owing (`wmoney`), and the amount follows the chosen invoice
+  until the user types their own figure. No separate "Pay remaining" button.
+* Error messages (`Enter…`, `Type…`, `Pick…`, `Choose…`, `… is already in …`) show as amber warnings; on phones the
+  message box moves above the on-screen keyboard (`visualViewport`).
+* Deleting **one payment** or a line with **no money** (no amount, invoices, payments or priced upgrades) asks with a plain
+  Delete / Cancel (`confirmBox(..., plain)`); budgets, versions, invoices and lines with money still need "delete" typed.
+* Phones (≤ 640 px): the window sits on the bottom of the screen and is never taller than the visible screen
+  (`100dvh` / `--fm-vvh` = visual viewport height), so Close is never under the browser bar.
+* Enter / Go in the payment amount or reference adds the payment; in New category adds the category. Budget boxes are
+  read as "Budget amount" / "Invoiced amount" by screen readers. Payment methods default to Cheque everywhere when this
+  device has no memory for the vendor (Paid receipt and Paid in full used Visa).
 
 ## 3.6 Move entries (`moveEntry(o)`, `#mvmodal`)
 Moves an **invoice** (with its linked payments), a **single payment**, or a **whole line** (to another category and/or item
