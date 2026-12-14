@@ -9,7 +9,8 @@ store differ).
 1. `cp config/private.example.json config/private.json` and fill the real ids (team password manager / notes).
 2. Get the real store: latest restore point in any budget's backup sheet (`Backup data` tab, row with the newest date,
    columns D… joined = JSON), or the S3 data bucket (`store/store.json`, any version), or an Export file.
-   Quick extraction from a sheet: copy cells D..L of the row into a text file and join them (no separators).
+   Quick extraction from a sheet: copy cells D onwards of the row (column C says how many) into a text file and join
+   them (no separators); drop a leading `'` from each cell if it is there.
 3. ```bash
    python3 tools/store_tool.py privatize app/artifact/index.html config/private.json /tmp/live.html
    python3 tools/store_tool.py inject /tmp/live.html real-store.json /tmp/live.html

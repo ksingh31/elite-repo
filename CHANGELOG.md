@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-13 — Backups (bug-fix batch backups: K1 K2 K4 K5 K6)
+- Restore points of any size: the Backup data tab is sized to the number of 40,000-character pieces, restore reads all
+  of them (old 9-piece rows still restore), a missing piece says so, and a restore copy over 1.6 M characters warns (K1).
+- Every piece starts with an apostrophe, so Sheets never reads one as a formula (K2).
+- One Save for team restore point per day and budget sheet again: a same-day save replaces that day's row (K4).
+- The company backup makes a new sheet when its sheet was deleted; ids found by the background backup are kept (K5).
+- Backup tables: Budget items include Yes upgrades; payments with no method count as "Not recorded" (K6).
+  Tests: `tests/fix_backups_test.py`.
+
 ## 2026-12-13 — Budget, version and project actions (bug-fix batch budact)
 - New / Duplicate budget and Duplicate project work again with unsaved changes (B1, B2). New project starts empty (P1).
 - New budgets ask for a unique name; rename refuses a used one (U8). Version names stay unique (B18).

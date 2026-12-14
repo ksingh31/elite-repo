@@ -4349,12 +4349,12 @@ function buildBackup(store,calc,source,when){
         "=SUMIFS(Payments!G:G,Payments!A:A,A"+r+",Payments!B:B,B"+r+")","=J"+r+"-K"+r,"=IF(F"+r+"+G"+r+"=0,0,I"+r+"/(F"+r+"+G"+r+"))","=IF(F"+r+"=0,0,(I"+r+"-G"+r+"*H"+r+")/F"+r+")",v===L?txt(used):'']);
       const cats=[...(v.cats||[]),...[...new Set(v.items.map(i=>i.cat))].filter(c=>!(v.cats||[]).includes(c))];
       cats.forEach(c=>v.items.filter(i=>i.cat===c).forEach(i=>{const q=IT.length+2;
-        IT.push([txt(b.name),txt(v.label),txt(c),txt(i.name),n(i.amt),n(i.act),"=IF(F"+q+"=0,0,F"+q+"-E"+q+")","=IF(OR(E"+q+"=0,F"+q+"=0),0,G"+q+"/E"+q+")",
+        IT.push([txt(b.name),txt(v.label),txt(c),txt(i.name),n(i.amt)+(Array.isArray(i.ups)?i.ups:[]).reduce((t,u)=>t+(u&&u.yes?n(u.amt):0),0),n(i.act),"=IF(F"+q+"=0,0,F"+q+"-E"+q+")","=IF(OR(E"+q+"=0,F"+q+"=0),0,G"+q+"/E"+q+")",
           "=SUMIFS(Payments!G:G,Payments!A:A,A"+q+",Payments!B:B,B"+q+",Payments!C:C,C"+q+",Payments!D:D,D"+q+")","=F"+q+"-I"+q,txt(i.note||'')]);
         const ivs=i.invs||[],lab=iv=>iv?[iv.vendor||'',iv.no?'#'+iv.no:''].filter(Boolean).join(' · '):'';
         ivs.forEach(iv=>{const q2=IV.length+2,pd=(i.pays||[]).reduce((t,p)=>t+(p.inv===iv.id?n(p.amt):0),0);
           IV.push([txt(b.name),txt(v.label),txt(c),txt(i.name),txt(iv.vendor||''),(/^[\d.\-\/ ]+$/.test(iv.no||'')?"'"+iv.no:txt(iv.no||'')),iv.date||'',iv.kind||'Other',n(iv.amt),Math.round(pd*100)/100,'=I'+q2+'-J'+q2]);});
-        (i.pays||[]).forEach(py=>PAY.push([txt(b.name),txt(v.label),txt(c),txt(i.name),py.date||'',py.method||'',n(py.amt),txt(py.ref||''),txt(lab(ivs.find(x=>x.id===py.inv)))]));}));});});
+        (i.pays||[]).forEach(py=>PAY.push([txt(b.name),txt(v.label),txt(c),txt(i.name),py.date||'',py.method||'Not recorded',n(py.amt),txt(py.ref||''),txt(lab(ivs.find(x=>x.id===py.inv)))]));}));});});
   // Summary: fixed blocks. Projects rows 6-45, budgets rows 49-78 (+ total 79), methods rows 83-92 (+ total 93)
   const SP=P.slice(0,40).map((_,k)=>{const r=k+2;return ['=Projects!A'+r,'=Projects!B'+r,'=Projects!N'+r,'=Projects!O'+r,
     '=IF(Projects!P'+r+'="","",IF(Projects!P'+r+'=Projects!Q'+r+',TEXT(Projects!P'+r+',"0.00%"),TEXT(Projects!Q'+r+',"0.00%")&" to "&TEXT(Projects!P'+r+',"0.00%")))',
@@ -4365,7 +4365,7 @@ function buildBackup(store,calc,source,when){
   const METHODS=['Cheque','E-transfer','Visa','Mastercard','Amex','Debit','Cash','Refund / credit','Other','Not recorded'];
   const SM=METHODS.map((mt,k)=>{const row=83+k;return [mt,cur.length?'='+cur.map(r=>'SUMIFS(Payments!G:G,Payments!F:F,A'+row+',Payments!A:A,Budgets!A'+r+',Payments!B:B,Budgets!B'+r+')').join('+'):0];});
   const head='Last backup: '+when+' ('+source+')';
-  const json=JSON.stringify(store),parts=[];for(let i=0;i<json.length;i+=40000)parts.push(json.slice(i,i+40000));
+  const json=JSON.stringify(store),parts=[];for(let i=0;i<json.length;i+=40000)parts.push("'"+json.slice(i,i+40000));
   return {head,
     summary:{head:[[head]],projects:SP,budgets:SB,budgetTotal:[SBT],methods:SM,methodTotal:[['All methods','=SUM(B83:B92)']]},
     projects:P,investors:INV,budgets:B,items:IT,payments:PAY,invoices:IV,
@@ -4532,8 +4532,12 @@ function buildSheets(store,calc,source,when,existing,opt,files){
   if(!opt.main){const s0=ex.find(s=>s.sheetId===0);if(s0&&s0.title!=='Read me')structure.push({updateSheetProperties:{properties:{sheetId:0,title:'Read me'},fields:'title'}});}
   tabs.forEach(t=>structure.push({addSheet:{properties:{sheetId:idMap[t.id],title:t.title+STG,hidden:true,gridProperties:{rowCount:Math.max(50,t.rows.length+20),columnCount:Math.max(10,...t.rows.map(r=>r.length)),frozenRowCount:t.frozenRows,frozenColumnCount:t.frozenCols},...(t.color?{tabColorStyle:{rgbColor:t.color}}:{})}}}));
   const extra=[];
-  if(!opt.main){[['Backup log',90,['When','What triggered it','Projects','Budgets','Payments','Data size (characters)','Calculator saved at']],['Backup data',91,['When','What triggered it','Parts','Data part 1','Data part 2','Data part 3','Data part 4','Data part 5','Data part 6','Data part 7','Data part 8','Data part 9']]].forEach(([tt,id,hd])=>{
-    if(!ex.some(s=>s.title===tt)){let i2=id;while(usedIds.has(i2))i2+=5000;usedIds.add(i2);structure.push({addSheet:{properties:{sheetId:i2,title:tt,hidden:true,gridProperties:{rowCount:2000,columnCount:12}}}});extra.push({title:tt,range:"'"+tt+"'!A1:"+String.fromCharCode(64+hd.length)+'1',values:[hd],requests:[]});}});}
+  const dataW=Math.max(12,...(bk.data||[]).map(r=>r.length)),dataHd=['When','What triggered it','Parts'];for(let k=1;dataHd.length<dataW;k++)dataHd.push('Data part '+k);
+  const colA=k=>{let s='';while(k>0){const r=(k-1)%26;s=String.fromCharCode(65+r)+s;k=(k-1-r)/26;}return s;};
+  if(!opt.main){[['Backup log',90,['When','What triggered it','Projects','Budgets','Payments','Data size (characters)','Calculator saved at']],['Backup data',91,dataHd]].forEach(([tt,id,hd])=>{
+    if(!ex.some(s=>s.title===tt)){let i2=id;while(usedIds.has(i2))i2+=5000;usedIds.add(i2);structure.push({addSheet:{properties:{sheetId:i2,title:tt,hidden:true,gridProperties:{rowCount:2000,columnCount:Math.max(12,hd.length)}}}});extra.push({title:tt,range:"'"+tt+"'!A1:"+colA(hd.length)+'1',values:[hd],requests:[]});}});
+    const bd=ex.find(s=>s.title==='Backup data'),bdC=bd&&bd.gridProperties&&+bd.gridProperties.columnCount;
+    if(bd&&(bdC?bdC<dataW:dataW>12))structure.push({updateSheetProperties:{properties:{sheetId:bd.sheetId,gridProperties:{columnCount:bdC?dataW:Math.max(dataW,60)}},fields:'gridProperties.columnCount'}});}
   const finalize=[];
   oldOwn.forEach(s=>finalize.push({deleteSheet:{sheetId:s.sheetId}}));
   tabs.forEach((t,k)=>finalize.push({updateSheetProperties:{properties:{sheetId:idMap[t.id],title:t.title,hidden:false,index:1+k},fields:'title,hidden,index'}}));
@@ -5676,7 +5680,7 @@ async function listBackups(){const el=$('#bklist'),b=bkBudget();
   if(!mcp||!b||!b.sheetId){el.textContent='';return;}
   el.textContent='Loading restore points…';
   try{const v=vals(await sheetsCall('get_values',{spreadsheetId:b.sheetId,range:"'Backup data'!A1:C"}));
-    bkRows=v.map((x,k)=>({row:k+1,when:String(x[0]||''),source:String(x[1]||''),sid:b.sheetId})).filter(x=>/^\d{4}-\d{2}-\d{2}/.test(x.when)).reverse().slice(0,30);
+    bkRows=v.map((x,k)=>({row:k+1,when:String(x[0]||''),source:String(x[1]||''),sid:b.sheetId,parts:+x[2]||0})).filter(x=>/^\d{4}-\d{2}-\d{2}/.test(x.when)).reverse().slice(0,30);
     if(!bkRows.length){el.textContent='No restore points in this sheet yet.';return;}
     el.innerHTML='<ul class="bkpts">'+bkRows.map((x,k)=>'<li data-row="'+x.row+'"><span class="bkwhen"><b>'+esc(x.when)+'</b>'+(k===0?' <span class="tag rec">Latest</span>':'')+'<small>'+esc(x.source||'Backup')+'</small></span><button class="btn pri bkgo" data-act="bk-load" aria-label="Restore the copy from '+esc(x.when)+'">Restore this copy</button></li>').join('')+'</ul>';}
   catch(e){el.textContent=bkErr(e);}}
@@ -5686,8 +5690,10 @@ function openBackups(budgetId){const sel=$('#bkbud');const L=store.budgets||[];
   $('#bkmsg').textContent=mcp?'':bkErr({code:'unavailable'});$('#bkmodal').hidden=false;bkUpdate();}
 async function loadBackup(row){const x=bkRows.find(r=>r.row===row);if(!x)return;
   const go=async()=>{$('#bkmsg').textContent='Loading the restore point from '+x.when+'…';
-    try{const v=vals(await sheetsCall('get_values',{spreadsheetId:x.sid,range:"'Backup data'!A"+row+':L'+row}))[0]||[];
-      const n=+v[2]||0,parts=v.slice(3,3+n).map(String);let d;
+    try{const rd=async w=>vals(await sheetsCall('get_values',{spreadsheetId:x.sid,range:"'Backup data'!A"+row+':'+colL(Math.max(12,3+w))+row}))[0]||[];
+      let v=await rd(x.parts||9);const n=+v[2]||0;if(n>Math.max(9,x.parts||0))v=await rd(n);
+      const parts=v.slice(3,3+n).map(c=>String(c==null?'':c));let d;
+      if(!n||parts.length<n||parts.some(p=>!p))throw {msg:'This restore point is incomplete ('+parts.filter(Boolean).length+' of '+n+' pieces could be read), so it can’t be loaded. Pick an earlier one.'};
       try{d=JSON.parse(parts.join(''));}catch(_){d=JSON.parse(parts.map(p=>p.replace(/^'/,'')).join(''));}
       if(d.v!==4||!Array.isArray(d.projects))throw {msg:'This restore point isn’t in a format this calculator reads.'};
       const ids={};(store.budgets||[]).forEach(b=>{if(b.sheetId)ids[b.id]=b.sheetId;});(d.budgets||[]).forEach(b=>{if(!b.sheetId&&ids[b.id])b.sheetId=ids[b.id];});
@@ -8465,7 +8471,7 @@ async function bkFolder(key,data,make){data=data||store;const F=data.bkFolders&&
 // set up the whole folder structure (only when there is company data; never throws)
 async function bkEnsureFolders(data){try{if(!mcp||!coBackupInfo(data).has)return;for(const k of Object.keys(BK_SUB))await bkFolder(k,data,true);}catch(e){console.warn(e);}}
 // find a Google Sheet by title (root folder first, for sheets made before the folders existed, then the sub-folder); else make it in the sub-folder
-async function bkSheetIn(title,key,label){const folder=await bkFolder(key,store,key==='company');
+async function bkSheetIn(title,key,label,data){const folder=await bkFolder(key,data||store,key==='company');
   for(const parent of folder===BACKUP_FOLDER?[BACKUP_FOLDER]:[BACKUP_FOLDER,folder]){
     try{const r=await mcp.callTool('Google Drive','search_files',{query:"parentId = '"+parent+"' and title = '"+bkQ(title)+"' and trashed = false",pageSize:5,excludeContentSnippets:true});
       const f=bkFiles(r).find(x=>x&&x.id);if(f)return {id:String(f.id),isNew:true};}catch(_){}}
@@ -8474,14 +8480,20 @@ async function bkSheetIn(title,key,label){const folder=await bkFolder(key,store,
     try{drive=await mcp.callTool('Google Drive','create_file',{title,contentMimeType:'application/vnd.google-apps.spreadsheet',parentId:parent});if(bkIdOf(drive))break;}catch(e){err=e;drive=null;}}
   if(!drive)throw {code:'Could not create a sheet for '+label+' ('+String(err&&(err.code||err.message)||'')+'). Is the Google Drive connector on?'};
   const id=bkIdOf(drive);if(!id)throw {code:'Google Drive did not return a sheet for '+label};return {id:String(id),isNew:true};}
+// Google says this sheet no longer exists (deleted for good)
+const bkGone=e=>/not.?found|404|does not exist|no longer exists|has been deleted|entity was not found/i.test(errText(e)+' '+String(e&&(e.code||e.status)||''));
 // company sheet: "Company – backup" in "Company". Never throws: returns a short message for the caller.
 async function bkCompany(source,data,when){bkCoErr='';let info;
   try{info=coBackupInfo(data);}catch(e){bkCoErr='the company data could not be read';return '. The company sheet was not backed up ('+bkCoErr+')';}
   if(!info.has)return '';
-  try{const f=data.coSheet?{id:data.coSheet,isNew:false}:await step('finding the company sheet',()=>bkSheetIn('Company – backup','company','the company records'));
+  try{let f=data.coSheet?{id:data.coSheet,isNew:false}:await step('finding the company sheet',()=>bkSheetIn('Company – backup','company','the company records',data));
     if(data.coSheet!==f.id){data.coSheet=f.id;bkIdsChanged=true;}
     // up to date? same calculator save AND same company data as the last logged backup
-    let last=null;try{last=vals(await sheetsCall('get_values',{spreadsheetId:f.id,range:"'Backup log'!A1:G"})).filter(r=>/^\d{4}-\d{2}-\d{2}/.test(String(r[0]||''))).pop()||null;}catch(_){}
+    let last=null,lerr=null;try{last=vals(await sheetsCall('get_values',{spreadsheetId:f.id,range:"'Backup log'!A1:G"})).filter(r=>/^\d{4}-\d{2}-\d{2}/.test(String(r[0]||''))).pop()||null;}catch(e){lerr=e;}
+    // K5: the remembered sheet was deleted: find or make a new one (and remember it) instead of failing every time
+    if(lerr&&!f.isNew){let gone=bkGone(lerr);if(!gone)try{await sheetsCall('get_spreadsheet',{spreadsheetId:f.id,fields:['properties.title']});}catch(e){gone=bkGone(e);}
+      if(gone){f=await step('finding the company sheet',()=>bkSheetIn('Company – backup','company','the company records',data));
+        if(f.id===data.coSheet)throw {step:'finding the company sheet',message:'the company sheet can’t be opened'};data.coSheet=f.id;bkIdsChanged=true;}}
     if(last&&String(last[5]||'')===info.hash&&String(last[6]||'')===String(data.savedAt||'')){bkCoLast={when:String(last[0]),id:f.id};return '. Company sheet already up to date';}
     const ex=tabsOf(await step('reading the company sheet',()=>sheetsCall('get_spreadsheet',{spreadsheetId:f.id,fields:['sheets.properties.sheetId','sheets.properties.title']})));
     const plan=buildCompanySheets(data,source,when,ex);
@@ -9674,19 +9686,43 @@ writePlan=async function(id,plan){if(bksOld)return bksWP0(id,plan);
   const finals=new Set(staged.map(t=>t.final));
   const reqs=cur.filter(s=>s.sheetId!==0&&finals.has(s.title)).map(s=>({deleteSheet:{sheetId:s.sheetId}})).concat(plan.finalize.filter(r=>!r.deleteSheet));
   await step('swapping in the new tabs',()=>sheetsCall('update_spreadsheet',{spreadsheetId:id,requests:reqs}));};
+// K4: one "Save for team" restore point per day and sheet: when the sheet's last restore point is a Save for team from
+// the same day (Edmonton date), this save's copy replaces it (that row only, padded so no older piece is left behind).
+// Anything else (Back up now, the daily backup, a new day, or a server that only allows appends) adds a row as before.
+async function bksSaveData(id,data,source,when){
+  if(source==='Save for team'&&data&&data.length===1){let rows=null;
+    try{rows=vals(await sheetsCall('get_values',{spreadsheetId:id,range:"'Backup data'!A1:C"}));}catch(_){rows=null;}
+    let k=rows?rows.length-1:-1;while(k>=0&&!/^\d{4}-\d{2}-\d{2}/.test(String((rows[k]||[])[0]||'')))k--;
+    const L=k>=0?rows[k]:null;
+    if(L&&String(L[0]).slice(0,10)===String(when).slice(0,10)&&String(L[1]||'')==='Save for team'){
+      const row=k+1,nw=data[0].slice();while(nw.length<3+(+L[2]||0))nw.push('');
+      try{await sheetsCall('update_values',{spreadsheetId:id,range:"'Backup data'!A"+row+':'+colL(nw.length)+row,values:[nw]});return 'replaced';}
+      catch(e){console.warn('restore point: replacing the same-day row was refused, adding a row instead',e);}}}
+  await sheetsCall('append_values',{spreadsheetId:id,range:"'Backup data'!A1",values:data});return 'added';}
+// K1: a restore copy this big still works, but tell someone before it grows much more
+const BKS_BIG=1600000;
+// K5: ids found or made while backing up a copy of the store (the background backup after Save for team) are kept in
+// the store too, so they are saved with the next Save for team and the same folder / sheet is never made twice
+function bksKeepIds(data,coWas){if(!data||data===store)return false;let got=0;
+  const F=data.bkFolders&&typeof data.bkFolders==='object'?data.bkFolders:null;
+  if(F){const S0=store.bkFolders&&typeof store.bkFolders==='object'?store.bkFolders:{},add={};Object.keys(F).forEach(k=>{if(F[k]&&!S0[k])add[k]=F[k];});
+    if(Object.keys(add).length){store.bkFolders={...S0,...add};got++;}}
+  if(data.coSheet&&data.coSheet!==store.coSheet&&(!store.coSheet||store.coSheet===coWas)){store.coSheet=data.coSheet;got++;}
+  return got>0;}
 // one budget: the same steps as the old loop body
 async function bksOne(b,source,data,when,force,S){
   const f=await bksLock(()=>step('finding the '+b.name+' sheet',()=>sheetFor(b)));if(f.isNew||b.sheetId!==f.id){b.sheetId=f.id;S.created++;}
   try{
     let sig=null;try{sig=bksSig(data,source,b);}catch(e){console.warn('backup check skipped',e);sig=null;}
     if(!force&&sig&&!f.isNew&&await bksUnchanged(f.id,b,sig)){S.skipped++;return;}
-    const ex=tabsOf(await step('reading the sheet',()=>sheetsCall('get_spreadsheet',{spreadsheetId:f.id,fields:['sheets.properties.sheetId','sheets.properties.title']})));
+    const ex=tabsOf(await step('reading the sheet',()=>sheetsCall('get_spreadsheet',{spreadsheetId:f.id,fields:['sheets.properties.sheetId','sheets.properties.title','sheets.properties.gridProperties']})));
     const plan=buildSheets(data,calc,source,when,ex,{budget:b.id});
     await writePlan(f.id,plan);
     const cv=vals(await step('checking the result',()=>sheetsCall('get_values',{spreadsheetId:f.id,range:"'Summary'!A2"})));
     if(!String((cv[0]||[])[0]||'').includes(when))throw {step:'checking the result',message:'the Summary tab doesn’t show this backup. Try Back up now again'};
-    await step('saving the restore point',()=>sheetsCall('append_values',{spreadsheetId:f.id,range:"'Backup data'!A1",values:plan.data}));
+    await step('saving the restore point',()=>bksSaveData(f.id,plan.data,source,when));
     await step('saving the backup log',()=>sheetsCall('append_values',{spreadsheetId:f.id,range:"'Backup log'!A1",values:plan.log}));S.head=plan.head;S.done.push(b.id);
+    S.size=Math.max(S.size||0,+((plan.log[0]||[])[5])||0);
     bksRemember(f.id,b.id,sig,plan.log[0]);
   }catch(e){bksForget(f.id);if(e&&typeof e==='object')e.budget=b.name;throw e;}}
 writeBackup=async function(source,data){if(bksOld)return bksWB0(source,data);
@@ -9695,7 +9731,7 @@ writeBackup=async function(source,data){if(bksOld)return bksWB0(source,data);
   if(!list.length)throw {code:'There is no budget to back up yet'};
   if(bkBusy)throw {step:'starting',message:'a backup is already running in this window. Wait for it to finish'};
   const force=source!=='Save for team';
-  bkBusy=true;const S={created:0,skipped:0,head:'',done:[]};let bErr=null,coMsg='';bkIdsChanged=false;try{await bkEnsureFolders(data);
+  bkBusy=true;const S={created:0,skipped:0,head:'',done:[]},coWas=data.coSheet||null,fWas=JSON.stringify(store.bkFolders||{});let bErr=null,coMsg='';bkIdsChanged=false;try{await bkEnsureFolders(data);
     let hasCo=false;try{hasCo=!!coBackupInfo(data).has;}catch(_){hasCo=true;}
     const tasks=list.map(b=>({b}));tasks.push({co:true});
     const total=list.length+(hasCo?1:0);let next=0,fin=0,stop=false;bksProgress(source,0,total);
@@ -9710,9 +9746,13 @@ writeBackup=async function(source,data){if(bksOld)return bksWB0(source,data);
     await Promise.all(Array.from({length:n},(_,k)=>lane(k)));
   }finally{bkBusy=false;}
   if((S.created||bkIdsChanged)&&data===store)persist();
+  else if(data!==store&&bkIdsChanged&&(bksKeepIds(data,coWas)||JSON.stringify(store.bkFolders||{})!==fWas)){persist();
+    try{status('Backed up. A new Google backup folder or sheet was found or made: click Save for team so the calculator remembers it.','warn');}catch(_){}}
+  const big=S.size>=BKS_BIG?'. The restore copy is now '+S.size.toLocaleString('en-CA')+' characters; it still works, but ask for the backups to be checked before it passes 2,000,000':'';
+  if(big){console.warn('restore point size',S.size);if(source==='Save for team'&&!bErr)try{status('Backed up'+big+'.','warn');}catch(_){}}
   if(bErr){if(typeof bErr==='object'&&coMsg)bErr.coMsg=coMsg;throw bErr;}
   const head=S.head||(S.skipped?'Nothing changed since the last backup':'');
-  return head+(S.created?'. A new sheet was made for '+S.created+' budget'+(S.created>1?'s':'')+'; click Save for team so the calculator remembers it':'')+coMsg;};
+  return head+(S.created?'. A new sheet was made for '+S.created+' budget'+(S.created>1?'s':'')+'; click Save for team so the calculator remembers it':'')+coMsg+big;};
 try{window.__bkspeed={sig:(id,src)=>{const b=(store.budgets||[]).find(x=>x.id===id);return b?bksSig(store,src||'Save for team',b):null;},
   run:src=>writeBackup(src||'Back up now',store),lanes:n=>{if(n)BKS_LANES=n;return BKS_LANES;},rate:()=>bksRateHit,old:on=>{bksOld=!!on;return bksOld;},key:id=>bksGet(id)};}catch(_){}
 /* ==================== MODULE: wbud ==================== */

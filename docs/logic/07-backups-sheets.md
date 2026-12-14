@@ -62,8 +62,18 @@ earnings), investors, budgets/items/payments/invoices tables (with SUMIFS formul
 layout; today only `log` and `data` of it are used by the per-budget sheets:
 * `log` row: `[when, source, #projects, #budgets, #payments, json length, store.savedAt]` → **Backup log** tab
   (header: When, What triggered it, Projects, Budgets, Payments, Data size (characters), Calculator saved at).
-* `data` row: `[when, source, partsCount, part1, part2, …]` = the **whole store JSON** split in 40,000-character parts →
-  **Backup data** tab (a restore point; header When, What triggered it, Parts, Data part 1…9).
+* `data` row: `[when, source, partsCount, part1, part2, …]` = the **whole store JSON** split in 40,000-character parts,
+  **each part prefixed with `'`** so Sheets always keeps it as text (a connector that writes "as typed" drops the
+  apostrophe itself; restore removes it otherwise) → **Backup data** tab (a restore point; header When, What triggered
+  it, Parts, Data part 1…N). No limit on the number of parts: `buildSheets` makes a new Backup data tab
+  `max(12, 3+parts)` columns wide, and widens an existing one with `updateSheetProperties gridProperties.columnCount`
+  when `existing[].gridProperties.columnCount` is smaller (never narrows; when the caller doesn't pass the size and
+  more than 12 columns are needed it widens to `max(3+parts, 60)`). The app, the Lambda and the daily task ask
+  `get_spreadsheet` for `sheets.properties.gridProperties` too. A restore copy of 1,600,000+ characters still works
+  (tested to 1.7 M / 43 parts) but the backup message warns "The restore copy is now N characters; … ask for the
+  backups to be checked before it passes 2,000,000".
+* Budget items (historical table): amount = base + Yes upgrades; Payments: a blank method is written as `Not recorded`
+  (so it counts in the methods summary).
 
 Text cells that start with `= + - @` are prefixed with `'` (`txt`) so Sheets never treats them as formulas; `uv()` also
 quotes numeric-looking strings / leading zeros, keeps `YYYY-MM-DD` and `=HYPERLINK(`.
@@ -119,6 +129,11 @@ and reference sensibly); Notes = invoice note unless it repeats the mode/ref.
    every `finalize` request except deletes (rename staged tabs to final names, unhide, order them from index 1, move other
    tabs after them).
 6. Verify `'Summary'!A2` contains `when`; append `data` to `'Backup data'!A1` and `log` to `'Backup log'!A1`.
+   **One Save for team restore point per day** (app, `bksSaveData`): when the sheet's last dated Backup data row is a
+   `Save for team` row of the same Edmonton date and this backup is a Save for team, that row is replaced
+   (`update_values 'Backup data'!A<r>:<col><r>`, padded with blanks to the old width so no older part is left).
+   Back up now, the daily backup, a new day, or a refused update (the AWS guard keeps Backup data append-only) append a
+   row as before. The Backup log always gets a row.
 Only these six data tabs (and their "(updating)" copies) are ever deleted. "To check", "Read me", "Backup log", "Backup
 data" and any team tab are left alone.
 
@@ -194,6 +209,12 @@ table). No conditional formats (they would pile up). `finalize` is `null`.
 | Vendors | every vendor record plus every vendor name on budget invoices, unmatched payments and company payments: Vendor, Type, Contact, Phone, Email, GST no., WCB clearance, Insurance expires, Pay by, Invoiced (projects), Paid (projects, incl. unmatched payments with that vendor), Owed, Company payments, Projects |
 | Payables | unpaid budget invoices (owed > $0.005): Vendor, Budget, Budget line, Invoice no., Date, Age (days, to the backup date), Amount, Paid, Owed + total; **Who we owe, by vendor**; **Payments not matched to an invoice** (Vendor, Budget, Budget line, Date, Amount, Method, Reference) |
 | Backup log (hidden) | When, What triggered it, Customer invoices, Company payments, Vendors, Data check (hash), Calculator saved at |
+
+**Deleted sheet (app):** when the remembered company sheet can't be read and Google says it no longer exists
+(not found / 404), the backup finds or makes a new `Company – backup` (same search as above) and remembers its id.
+Folder ids and the company sheet id found while backing up the copy taken at Save for team (background backup) are
+copied into the store (unsaved change, "click Save for team so the calculator remembers it"), and that backup looks
+folders up in its own copy, so nothing is made twice.
 
 **Up to date:** the app skips the company sheet when the last dated Backup log row has the same hash (F) **and** the same
 `savedAt` (G) ("Company sheet already up to date"). The daily task / Lambda skip when F matches and G matches or the row
