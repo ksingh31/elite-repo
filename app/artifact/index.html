@@ -3141,7 +3141,6 @@ button.add{min-height:44px!important}
 #v-budget #gt-t.mb .mb-l{font-size:11.5px;font-weight:600;color:var(--mute)}
 #v-budget #gt-t.mb .mb-g4 b{font-size:14px;font-weight:800;color:var(--ink);white-space:nowrap}
 #v-budget #gt-t.mb .mb-note{font-size:12.5px;line-height:1.4;color:var(--mute);overflow-wrap:anywhere}
-#v-budget #gt-t.mb tr.cat:not(.gt-shut){margin-bottom:6px!important}
 /* M5 chips: categories that don't match are hidden on this screen */
 #v-budget #gt-t.mb tr.mb-hide{display:none!important}
 
@@ -3154,8 +3153,6 @@ button.add{min-height:44px!important}
 /* the To check flag and the Edited / Kept in view tags stay on the short row */
 #v-budget #gt-t.mb tr.bitem.mb-li:not(.mb-x)>td.c-name>.tcchipw:not(:empty){margin:-4px 12px 10px!important}
 #v-budget #gt-t.mb tr.bitem.mb-li:not(.mb-x)>td.c-name>.tag{display:inline-block;margin:-4px 0 10px 12px!important}
-#v-budget #gt-t.mb tr.cat+tr.mb-li:not(.mb-x),#v-budget #gt-t.mb tr:not(.mb-li)+tr.mb-li:not(.mb-x),#v-budget #gt-t.mb tr.mb-x+tr.mb-li:not(.mb-x){border-top-left-radius:12px!important;border-top-right-radius:12px!important}
-#v-budget #gt-t.mb tr.mb-li:not(.mb-x):not(:has(+tr.mb-li:not(.mb-x))){border-bottom-left-radius:12px!important;border-bottom-right-radius:12px!important;margin-bottom:10px!important}
 #v-budget #gt-t.mb tr.mb-li.chg:not(.mb-x){box-shadow:inset 4px 0 #e0a100!important}
 #v-budget #gt-t.mb tr.uprow.mb-uh{display:none!important}
 #v-budget #gt-t.mb .mb-lb{display:flex;flex-direction:column;gap:4px;width:100%;min-height:44px;margin:0;padding:11px 12px;border:0;border-radius:inherit;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
@@ -3171,7 +3168,6 @@ button.add{min-height:44px!important}
 #v-budget #gt-t.mb .mb-r2 .mb-nob{font-style:italic}
 /* an opened line: its full card (the existing phone card), the short row on top closes it; invoices and payments
    boxes get the whole width so long figures ("$27,078.14 owed · $1,423.80 overpaid") have room */
-#v-budget #gt-t.mb tr.bitem.mb-x{margin:0 0 10px!important;border-color:var(--teal)!important}
 #v-budget #gt-t.mb tr.bitem.mb-x .mb-lb{padding:2px 0 10px;margin:0 0 8px;border-bottom:1px solid var(--line);border-radius:0;min-height:44px}
 #v-budget #gt-t.mb tr.bitem.mb-x .mb-lb:hover{background:transparent}
 #v-budget #gt-t.mb tr.bitem.mb-x .mb-r2{display:none}
@@ -3207,6 +3203,43 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* category and Total cards: each owed / overpaid part on its own line, no lone "·" */
 #v-budget #gt-t.gt-card tr.cat>td.c-paid .psep,#v-budget #gt-t.gt-card tr.tot>td.c-paid .psep{display:none!important}
 #v-budget #gt-t.gt-card tr.cat>td.c-paid small .owed,#v-budget #gt-t.gt-card tr.cat>td.c-paid small .paidok,#v-budget #gt-t.gt-card tr.tot>td.c-paid small .owed,#v-budget #gt-t.gt-card tr.tot>td.c-paid small .paidok{display:block!important}
+
+/* ===== mobud round 2: an opened category reads as ONE outlined section (owner feedback Dec 14) =====
+   The header card and every row of the category (short lines, an opened line, its upgrades panel, + Add item) share
+   one outer border; the rows inside are separated by thin inset dividers; an opened line sits in a subtle inner
+   panel. gtab.js marks the rows: mb-in (inside an open category), mb-last (the row that closes the section). */
+:root{--mb-sec:light-dark(#cfd8df,#33465e);--mb-div:light-dark(#e3e9ee,#25364b);--mb-inner:light-dark(#f4f7f9,#132235)}
+#v-budget #gt-t.mb tr.cat:not(.gt-shut){margin:0!important;border-color:var(--mb-sec)!important;border-bottom:0!important;border-radius:14px 14px 0 0!important}
+#v-budget #gt-t.mb tr.cat:not(.gt-shut) .gt-tg{border-radius:14px 14px 0 0}
+#v-budget #gt-t.mb tr.cat:not(.gt-shut):has(+tr.mb-hide),#v-budget #gt-t.mb tr.cat.mb-last{border-bottom:1px solid var(--mb-sec)!important;border-radius:14px!important;margin-bottom:10px!important}
+#v-budget #gt-t.mb tr.mb-in.mb-in.mb-in.mb-in{margin:0!important;border:0!important;border-left:1px solid var(--mb-sec)!important;border-right:1px solid var(--mb-sec)!important;border-radius:0!important;background:var(--card)!important;box-shadow:none!important}
+#v-budget #gt-t.mb tr.mb-in.mb-in.mb-in.mb-last{border-bottom:1px solid var(--mb-sec)!important;border-radius:0 0 14px 14px!important;margin-bottom:12px!important}
+/* short lines: thin divider, inset from the outline */
+#v-budget #gt-t.mb tr.bitem.mb-in:not(.mb-x){padding:0 10px!important}
+#v-budget #gt-t.mb tr.bitem.mb-in:not(.mb-x)>td.c-name{border-top:1px solid var(--mb-div)!important}
+#v-budget #gt-t.mb tr.bitem.mb-in:not(.mb-x) .mb-lb{padding:11px 4px;border-radius:8px}
+#v-budget #gt-t.mb tr.bitem.mb-in.mb-last:not(.mb-x){padding-bottom:4px!important}
+#v-budget #gt-t.mb tr.bitem.mb-in.chg:not(.mb-x)>td.c-name{box-shadow:inset 3px 0 #e0a100}
+/* an opened line: its full card nested in a subtle inner panel */
+#v-budget #gt-t.mb tr.bitem.mb-in.mb-x{isolation:isolate;padding:10px 18px 12px!important}
+#v-budget #gt-t.mb tr.bitem.mb-in.mb-x::after{content:"";grid-column:1/-1;grid-row:1/span 12;align-self:stretch;margin:-4px -8px -4px;border-radius:12px;background:var(--mb-inner);border:1px solid var(--mb-div);z-index:-1;position:relative;pointer-events:none}
+#v-budget #gt-t.mb tr.bitem.mb-in.mb-x>td.c-x{margin:10px -8px -2px!important;padding:10px 8px 0!important;border-top-color:var(--mb-div)!important}
+#v-budget #gt-t.mb tr.bitem.mb-in.mb-x .mb-lb{border-bottom-color:var(--mb-div)}
+#v-budget #gt-t.mb tr.uprow.mb-in{padding:0 10px 10px!important}
+/* + Add item: inside the section, last row */
+#v-budget #gt-t.mb tr.baddrow.mb-in{padding:6px 10px 10px!important}
+#v-budget #gt-t.mb tr.baddrow.mb-in>td{border-top:1px solid var(--mb-div);padding-top:8px!important}
+/* snappy: rows of a category just opened slide in; the chevron turns; an opened line's card fades in */
+@keyframes mbIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes mbChevO{from{transform:rotate(0)}to{transform:rotate(90deg)}}
+@keyframes mbChevC{from{transform:rotate(90deg)}to{transform:rotate(0)}}
+@keyframes mbDdO{from{transform:rotate(0)}to{transform:rotate(180deg)}}
+#v-budget #gt-t.mb tr.mb-anim{animation:mbIn .18s ease-out both}
+#v-budget #gt-t.mb tr.cat.mb-animo .mb-h .gt-chev{animation:mbChevO .18s ease-out}
+#v-budget #gt-t.mb tr.cat.mb-animc .mb-h .gt-chev{animation:mbChevC .18s ease-out}
+#v-budget #gt-t.mb tr.bitem.mb-x.mb-xin>td:not(.c-name),#v-budget #gt-t.mb tr.bitem.mb-x.mb-xin>td.c-name>*:not(.mb-lb){animation:mbIn .16s ease-out both}
+#v-budget #gt-t.mb .mb-lb .gt-dd{transition:transform .16s ease-out}
+@media(prefers-reduced-motion:reduce){#v-budget #gt-t.mb tr.mb-anim,#v-budget #gt-t.mb tr.cat .mb-h .gt-chev,#v-budget #gt-t.mb tr.bitem.mb-x.mb-xin>td,#v-budget #gt-t.mb tr.bitem.mb-x.mb-xin>td.c-name>*{animation:none!important}#v-budget #gt-t.mb .mb-lb .gt-dd{transition:none}}
 /* ==== MODULE: pick ==== */
 /* pick: one look for every dropdown (<select>) and the app's own open list (see mods/pick.js) */
 
@@ -10916,7 +10949,7 @@ document.addEventListener('focusout',e=>{const i=e.target;if(!i||!i.classList||!
    - Each line: a short two-row button; tapping it opens the line's full card (every existing control: item type,
      note, budget, upgrades, invoices and payments, finished, move, remove). Which lines are open is screen only.
    Figures come from the same sums renderBudget uses (lineTot, act, paid(), btOwed); nothing is saved. */
-let mbF='';const mbX=new Set();let mbPrev=null;
+let mbF='';const mbX=new Set();let mbPrev=null,mbAnim=null;
 function mbMode(t,ph){const on=!!ph&&!t.classList.contains('cmp');t.classList.toggle('mb',on);
   const c=t.closest('.card');if(c)c.classList.toggle('mb-on',on);}
 function mbFig(its){const o=btOwed(its);return {n:its.length,L:its.reduce((s,i)=>s+lineTot(i),0),A:its.reduce((s,i)=>s+(+i.act||0),0),P:its.reduce((s,i)=>s+paid(i),0),owed:o.owed,ahead:o.ahead};}
@@ -10976,17 +11009,31 @@ function mbApply(t,v,ed){const ic=t.closest('.card');if(!ic)return;
   if(bshowAct&&cats.length){const lg=document.createElement('div');lg.className='mb-leg';lg.setAttribute('aria-hidden','true');
     lg.innerHTML='<span><i class="mb-bp"></i>Paid</span><span><i class="mb-bo"></i>Owed</span><span><i class="mb-bl"></i>Budget left</span><span><i class="mb-bx"></i>Over</span>';
     const w=t.closest('.gt-wrap')||t;w.before(lg);}
-  t.__mbF=F;mbFilter(t);}
+  t.__mbF=F;mbFilter(t);mbMark(t);
+  if(mbAnim){const ct=[...t.querySelectorAll('tr.cat')].find(r=>r.dataset.mbc===mbAnim.c);
+    if(ct&&!matchMedia('(prefers-reduced-motion: reduce)').matches){ct.classList.add(mbAnim.o?'mb-animo':'mb-animc');
+      if(mbAnim.o)t.querySelectorAll('tr.mb-in').forEach(r=>{if(r.dataset.mbc===mbAnim.c)r.classList.add('mb-anim');});}
+    mbAnim=null;}}
+// rows of an open category form one outlined section: mb-in on its rows, mb-last on the row that closes it
+function mbMark(t){t=t||document.getElementById('gt-t');if(!t)return;const rows=[...t.querySelectorAll('tbody>tr')];let cat=null,last=null;
+  const close=()=>{if(cat){(last||cat).classList.add('mb-last');}cat=null;last=null;};
+  rows.forEach(r=>{r.classList.remove('mb-in','mb-last');
+    if(r.classList.contains('cat')){close();if(!r.classList.contains('gt-shut'))cat=r;return;}
+    if(r.classList.contains('tot')){close();return;}
+    if(cat&&r.dataset.mbc===cat.dataset.mbc){r.classList.add('mb-in');if(!r.classList.contains('mb-uh'))last=r;}});
+  close();}
 // chips: hide the categories that don't match (this screen only)
 function mbFilter(t){t=t||document.getElementById('gt-t');if(!t)return;const F=t.__mbF||{},ok=c=>!mbF||(mbF==='over'?F[c]&&F[c].A-F[c].L>0.5:F[c]&&F[c].owed>0.5);
   let shown=0;t.querySelectorAll('tbody tr[data-mbc]').forEach(tr=>{const y=ok(tr.dataset.mbc);tr.classList.toggle('mb-hide',!y);if(y&&tr.classList.contains('cat'))shown++;});
   const ic=t.closest('.card');if(!ic)return;ic.querySelectorAll('.mb-chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===mbF)));
   const no=ic.querySelector('.mb-none');if(no){no.hidden=!(mbF&&!shown);no.textContent=mbF==='over'?'No category is over budget.':'Nothing is still owed in any category.';}}
 function mbToggleLine(tr,o){const id=tr.dataset.iid;if(o)mbX.add(id);else mbX.delete(id);tr.classList.toggle('mb-x',o);
+  tr.classList.toggle('mb-xin',o);if(o)setTimeout(()=>tr.classList.remove('mb-xin'),260);
   const b=tr.querySelector('.mb-lb');if(b){b.setAttribute('aria-expanded',String(o));const n=b.querySelector('.mb-ln');b.setAttribute('aria-label',(o?'Close ':'Open ')+(n?n.textContent:''));}
   let u=tr.nextElementSibling;while(u&&u.classList.contains('uprow')&&u.dataset.iid===id){u.classList.toggle('mb-uh',!o);u=u.nextElementSibling;}
-  try{gtSize();}catch(_){}}
-document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('#v-budget [data-act="mb-line"],#v-budget [data-act="mb-flt"],#v-budget [data-act="b-additem"]');if(!el)return;
+  try{mbMark();gtSize();}catch(_){}}
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('#v-budget [data-act="mb-line"],#v-budget [data-act="mb-flt"],#v-budget [data-act="b-additem"],#gt-t.mb .catbtn');if(!el)return;
+  if(el.classList.contains('catbtn')){mbAnim={c:el.dataset.cat,o:el.getAttribute('aria-expanded')!=='true'};return;}
   const a=el.dataset.act;
   if(a==='b-additem'){try{const b=curBud(),vs=b.versions,v=vs.find(x=>x.id===bview)||vs[vs.length-1];mbPrev=new Set(v.items.map(i=>i.id));}catch(_){}return;}
   e.preventDefault();
