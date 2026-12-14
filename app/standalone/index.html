@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light"><head><script src="config.js"></script><script src="platform.js"></script><meta charset="utf-8">
-<script>/* colour mode: light unless this device chose dark; set before first paint, never in the team store */(function(){var t=null;try{t=localStorage.getItem('ec-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})()</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* colour mode: light unless this device chose dark; set before first paint, never in the team store */(function(){try{window.__ecH0=[].map.call(document.documentElement.attributes,function(a){return [a.name,a.value]})}catch(e){}var t=null;try{t=localStorage.getItem('ec-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})()</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Project planner &amp; budget tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -5678,17 +5678,25 @@ let saving=false;
 function setBusy(on,t,sub){saving=!!on;const b=$('#busy');if(!b)return;b.hidden=!on;if(on){$('#busyt').textContent=t||'Saving for the team…';$('#busys').textContent=sub||'Please wait. Don’t close or refresh this page.';}
   document.querySelectorAll('[data-act="save"],[data-act="ch-save"],[data-act="m-save"],[data-act="bk-now"],[data-act="sync-go"],[data-act="nb-discard"],[data-act="m-discard"]').forEach(x=>x.disabled=!!on);}
 async function saveTeam(){if(saving)return;if(!artifact){status('Team save is not available in this view. Changes stay on this device.');return;}
-  setBusy(true,'Saving for the team…','This takes a few seconds. Don’t close or refresh this page.');let fsSnap=mcp?structuredClone(store):null;try{
-    if(fsSnap&&(store.budgets||[]).some(b=>b.versions&&b.versions.length&&!b.sheetId)){fsSnap=null;setBusy(true,'Saving for the team…','Making the Google Sheets backup for a new budget first. Don’t close or refresh this page.');try{await writeBackup('Save for team',store);}catch(e){status('Saved, but the Google Sheets backup didn’t work: '+bkErr(e),'warn');}}
+  setBusy(true,'Saving for the team…','This takes a few seconds. Don’t close or refresh this page.');let fsSnap=mcp?structuredClone(store):null,fsGo=false;try{
+    if(fsSnap&&(store.budgets||[]).some(b=>b.versions&&b.versions.length&&!b.sheetId)){fsSnap=null;setBusy(true,'Saving for the team…','Making the Google Sheets backup for a new budget first. Don’t close or refresh this page.');try{await writeBackup('Save for team',store);}catch(e){status('The Google Sheets backup didn’t work: '+bkErr(e),'warn');}}
     if(false){try{await writeBackup('Save for team',store);}catch(e){status('Saved, but the Google Sheets backup didn\u2019t work: '+bkErr(e),'warn');}}
-    const savedAt=new Date().toISOString(),json=JSON.stringify({...store,savedAt}).replace(/</g,'\\u003c');
-    const html=TEMPLATE.replace(/(<script id="store" type="application\/json">)[\s\S]*?(<\/script>)/,(_,x,y)=>x+json+y);
-    try{await artifact.publish(html);
+    let savedAt='',json='';
+    // the page is built when the save really goes (inside the save lock, after any wait), from the newest copy
+    const build=()=>{savedAt=new Date().toISOString();json=JSON.stringify({...store,savedAt}).replace(/</g,'\\u003c');
+      return TEMPLATE.replace(/(<script id="store" type="application\/json">)[\s\S]*?(<\/script>)/,(_,x,y)=>x+json+y);};
+    try{await artifact.publish(build);
       // the saved copy is now the baseline: "See what changed", Discard and the device draft compare against it (whether or not the page reloads)
       store.savedAt=savedAt;PRISTINE=json;_dc={k:null,v:null};draftLoaded=false;
-      dirty=false;restoreMark=null;try{localStorage.removeItem('ec-calc5');localStorage.removeItem('ec-calc5-undo');localStorage.removeItem('ec-calc5-stale');}catch(_){}markDirty();status('Saved for the team. Everyone now sees these numbers.');return true;}
+      restoreMark=null;try{localStorage.removeItem('ec-calc5-undo');localStorage.removeItem('ec-calc5-stale');}catch(_){}
+      if(fsSnap){try{fsSnap=JSON.parse(json);}catch(_){}fsGo=true;}
+      // a change made while the save ran is not in the saved copy: it stays an unsaved change
+      let same=true;try{same=JSON.stringify({...store,savedAt:0})===JSON.stringify({...JSON.parse(json),savedAt:0});}catch(_){}
+      if(same){dirty=false;try{localStorage.removeItem('ec-calc5');}catch(_){}markDirty();status('Saved for the team. Everyone now sees these numbers.');}
+      else{persist();status('Saved for the team. A change made while it was saving is not saved yet: click Save for team again.','warn');}
+      return true;}
     catch(err){const c=err&&(err.code||err.message)||'';status(/not_granted|not_writer/.test(c)?'You can view this calculator but not save it. Ask the owner for edit access.':/conflict/.test(c)?'Someone saved at the same time. The page reloads to their version.':'Save failed. Your changes are still on this device.');}
-  }finally{setBusy(false);if(fsSnap)fsBackup(fsSnap);}return false;}
+  }finally{setBusy(false);if(fsSnap&&fsGo)fsBackup(fsSnap);}return false;}
 function budgetAct(a,b){const bud=curBud();
   if(a.startsWith('b-ds-')){if(bud)dAct(a.slice(5),b,bud);return;}
   if(/^b-up/.test(a)){upAct(a,b);return;}
@@ -5883,12 +5891,13 @@ async function saveTypes(mut,msg,focus){if(saving){status('Still saving. Try aga
   mut(store);const st0=tState(focus),after=()=>{try{renderTypes();renderBudget();refresh();}catch(_){}if(!$('#tmodal').hidden)tRestore({...st0,typed:{}});};
   if(!artifact){persist();tSnap=snapNow();after();status(msg+' Team save is not available in this view, so it stays on this device.');return false;}
   setBusy(true,'Saving item types…','Saving the item type list for the team. Don’t close or refresh this page.');
-  try{const base=migrate(JSON.parse(PRISTINE));mut(base);const savedAt=new Date().toISOString(),json=JSON.stringify({...base,savedAt}).replace(/</g,'\\u003c');
-    const same=JSON.stringify({...store,savedAt})===JSON.stringify({...base,savedAt}),okMsg=msg+' Saved for the team.'+(same?'':' Your other changes are still unsaved.');
+  try{let base,savedAt,json,same,okMsg;
+    await artifact.publish(()=>{base=migrate(JSON.parse(PRISTINE));mut(base);savedAt=new Date().toISOString();json=JSON.stringify({...base,savedAt}).replace(/</g,'\\u003c');
+    same=JSON.stringify({...store,savedAt})===JSON.stringify({...base,savedAt});okMsg=msg+' Saved for the team.'+(same?'':' Your other changes are still unsaved.');
     // if the host reloads the page from the new HTML, the device draft must already point at the new save, or the other unsaved changes would be set aside as stale
     try{if(same)localStorage.removeItem('ec-calc5');else localStorage.setItem('ec-calc5',JSON.stringify({base:savedAt,data:{...store,savedAt},at:new Date().toISOString(),restore:restoreMark}));
       sessionStorage.setItem(T_RE,JSON.stringify({...st0,savedAt,msg:okMsg}));}catch(_){}
-    await artifact.publish(TEMPLATE.replace(/(<script id="store" type="application\/json">)[\s\S]*?(<\/script>)/,(_,x,y)=>x+json+y));
+    return TEMPLATE.replace(/(<script id="store" type="application\/json">)[\s\S]*?(<\/script>)/,(_,x,y)=>x+json+y);});
     PRISTINE=json;_dc={k:null,v:null};store.savedAt=savedAt;base.savedAt=savedAt;
     if(same){dirty=false;try{localStorage.removeItem('ec-calc5');localStorage.removeItem('ec-calc5-stale');}catch(_){}markDirty();}else persist();
     tSnap=snapNow();status(okMsg,'ok');return true;}
@@ -10334,7 +10343,8 @@ let isSt='idle',isErr='',isTm=null,isRunP=null,isAgain=false,isPendAt=null,isTyp
 const isBJ=b=>JSON.stringify(b==null?null:b);
 function isSavedBJ(){if(isSavedK!==PRISTINE){isSavedK=PRISTINE;try{isSavedV=isBJ(migrate(JSON.parse(PRISTINE)).billing);}catch(_){isSavedV='';}}return isSavedV;}
 const isChanged=()=>!!store.billing&&isBJ(store.billing)!==isSavedBJ();
-const isCan=()=>!!artifact&&!restoreMark&&!!store.billing;
+// not for a copy the host has said is view only (S14): nothing to retry, Discard drops the drafts
+const isCan=()=>!!artifact&&!restoreMark&&!!store.billing&&!(typeof syViewOnly==='function'&&syViewOnly());
 const isIdle=()=>new Promise(res=>{const t0=Date.now();(function w(){if(!saving||Date.now()-t0>180000)return res();setTimeout(w,150);})();});
 const isQuiet=fn=>{isMute++;try{return fn();}finally{isMute--;}};
 
@@ -10361,16 +10371,24 @@ async function isPublish(){if(!artifact||restoreMark)return false;
   if(!isChanged())return true;
   // Drive ids found on this device go with the save (additive, same as invarch does for Save for team)
   try{if(iaOk&&store.billing.settings){const d=store.billing.settings.drive||{};if(d.folder!==iaOk.folder||d.sheet!==iaOk.sheet||d.pdfs!==iaOk.pdfs)store.billing.settings.drive=Object.assign({},d,iaOk);}}catch(_){}
-  let base;try{base=migrate(JSON.parse(PRISTINE));}catch(_){isSt='fail';isErr='The last team copy could not be read.';isPaint();return false;}
-  base.billing=structuredClone(store.billing);
-  const savedAt=new Date().toISOString(),json=JSON.stringify({...base,savedAt}).replace(/</g,'\\u003c');
-  const same=JSON.stringify({...store,savedAt:0})===JSON.stringify({...base,savedAt:0});
-  isSt='saving';isErr='';isPaint();
-  // if the host reloads the page from the new HTML, the device copy must already point at the new save
-  isPendAt=savedAt;try{if(same)localStorage.removeItem('ec-calc5');else isDraftAt(savedAt);}catch(_){}
-  isLastPub=Date.now();isNote(savedAt);
-  try{iaLsSet({pend:savedAt});}catch(_){}
-  try{await artifact.publish(TEMPLATE.replace(/(<script id="store" type="application\/json">)[\s\S]*?(<\/script>)/,(_,x,y)=>x+json+y));}
+  // the page is built when the save really goes (inside the save lock, after any typing wait), from the newest team copy (S3)
+  let base=null,savedAt='',json='',bad=false;
+  const build=()=>{if(restoreMark||!isChanged())return null;
+    try{base=migrate(JSON.parse(PRISTINE));}catch(_){bad=true;return null;}
+    base.billing=structuredClone(store.billing);
+    savedAt=new Date().toISOString();json=JSON.stringify({...base,savedAt}).replace(/</g,'\\u003c');
+    const same=JSON.stringify({...store,savedAt:0})===JSON.stringify({...base,savedAt:0});
+    isSt='saving';isErr='';isPaint();
+    // if the host reloads the page from the new HTML, the device copy must already point at the new save
+    isPendAt=savedAt;try{if(same)localStorage.removeItem('ec-calc5');else isDraftAt(savedAt);}catch(_){}
+    isLastPub=Date.now();isNote(savedAt);
+    try{iaLsSet({pend:savedAt});}catch(_){}
+    return TEMPLATE.replace(/(<script id="store" type="application\/json">)[\s\S]*?(<\/script>)/,(_,x,y)=>x+json+y);};
+  let r=null;
+  try{r=await artifact.publish(build);
+    if(restoreMark&&!base)return false;
+    if(bad){isSt='fail';isErr='The last team copy could not be read.';isPaint();return false;}
+    if(!base||(r&&r.skipped))return true;}
   catch(err){isPendAt=null;const c=String(err&&(err.code||err.message)||'');try{iaLsSet({pend:null});}catch(_){}isForget();
     // put the device copy back on the old save (the change stays an unsaved change)
     isQuiet(()=>persist());
@@ -11704,7 +11722,8 @@ const esPart=s=>({enquiries:s?s.enquiries:undefined,salesSettings:s?s.salesSetti
 const esJ=s=>JSON.stringify(esPart(s));
 function esSavedJ(){if(ESS.savedK!==PRISTINE){ESS.savedK=PRISTINE;try{ESS.savedV=esJ(migrate(JSON.parse(PRISTINE)));}catch(_){ESS.savedV='';}}return ESS.savedV;}
 const esChanged=()=>esJ(store)!==esSavedJ();
-const esCan=()=>!!artifact&&!restoreMark;
+// not for a copy the host has said is view only (S14): nothing to retry, Discard drops the changes
+const esCan=()=>!!artifact&&!restoreMark&&!(typeof syViewOnly==='function'&&syViewOnly());
 const esIdle=()=>new Promise(res=>{const t0=Date.now();(function w(){if(!saving||Date.now()-t0>180000)return res();setTimeout(w,150);})();});
 const esQuiet=fn=>{ESS.mute++;try{return fn();}finally{ESS.mute--;}};
 function esLs(){try{const o=JSON.parse(localStorage.getItem(ES_LSK)||'{}');return o&&typeof o==='object'?o:{};}catch(_){return {};}}
@@ -11737,19 +11756,27 @@ function esDraftAt(base){try{localStorage.setItem('ec-calc5',JSON.stringify({bas
 async function esPublish(){if(!esCan())return false;
   if(saving){ESS.st='saving';esPaint();await esIdle();}
   if(!esChanged())return true;
-  let base;try{base=migrate(JSON.parse(PRISTINE));}catch(_){ESS.st='fail';ESS.err='The last team copy could not be read.';esPaint();return false;}
-  const P=esPart(store);
-  if(P.enquiries!==undefined)base.enquiries=structuredClone(P.enquiries);
-  if(P.salesSettings!==undefined)base.salesSettings=structuredClone(P.salesSettings);
-  if(P.sales!==undefined)base.emailTemplates=Object.assign({},base.emailTemplates&&typeof base.emailTemplates==='object'?base.emailTemplates:{},{sales:structuredClone(P.sales)});
-  const savedAt=new Date().toISOString(),json=JSON.stringify({...base,savedAt}).replace(/</g,'\\u003c');
-  const same=JSON.stringify({...store,savedAt:0})===JSON.stringify({...base,savedAt:0});
-  ESS.st='saving';ESS.err='';esPaint();
-  // if the host reloads the page from the new HTML, the device copy must already point at the new save
-  ESS.pendAt=savedAt;try{if(same)localStorage.removeItem('ec-calc5');else esDraftAt(savedAt);}catch(_){}
-  const bk0=esLs().bkPend||null;esLsSet({bkPend:savedAt});esNote(savedAt);
-  try{await artifact.publish(TEMPLATE.replace(/(<script id="store" type="application\/json">)[\s\S]*?(<\/script>)/,(_,x,y)=>x+json+y));}
-  catch(err){try{console.error('[enqsave] enquiry save failed:',err&&err.code,err&&err.message,err);}catch(_){}ESS.pendAt=null;esLsSet({bkPend:bk0});esForget();const c=String(err&&(err.code||err.message)||'');
+  // the page is built when the save really goes (inside the save lock, after any typing wait), from the newest team copy (S3)
+  let base=null,savedAt='',json='',bad=false,bk0=null;
+  const build=()=>{if(restoreMark||!esChanged())return null;
+    try{base=migrate(JSON.parse(PRISTINE));}catch(_){bad=true;return null;}
+    const P=esPart(store);
+    if(P.enquiries!==undefined)base.enquiries=structuredClone(P.enquiries);
+    if(P.salesSettings!==undefined)base.salesSettings=structuredClone(P.salesSettings);
+    if(P.sales!==undefined)base.emailTemplates=Object.assign({},base.emailTemplates&&typeof base.emailTemplates==='object'?base.emailTemplates:{},{sales:structuredClone(P.sales)});
+    savedAt=new Date().toISOString();json=JSON.stringify({...base,savedAt}).replace(/</g,'\\u003c');
+    const same=JSON.stringify({...store,savedAt:0})===JSON.stringify({...base,savedAt:0});
+    ESS.st='saving';ESS.err='';esPaint();
+    // if the host reloads the page from the new HTML, the device copy must already point at the new save
+    ESS.pendAt=savedAt;try{if(same)localStorage.removeItem('ec-calc5');else esDraftAt(savedAt);}catch(_){}
+    bk0=esLs().bkPend||null;esLsSet({bkPend:savedAt});esNote(savedAt);
+    return TEMPLATE.replace(/(<script id="store" type="application\/json">)[\s\S]*?(<\/script>)/,(_,x,y)=>x+json+y);};
+  let r=null;
+  try{r=await artifact.publish(build);
+    if(restoreMark&&!base)return false;
+    if(bad){ESS.st='fail';ESS.err='The last team copy could not be read.';esPaint();return false;}
+    if(!base||(r&&r.skipped))return true;}
+  catch(err){try{console.error('[enqsave] enquiry save failed:',err&&err.code,err&&err.message,err);}catch(_){}ESS.pendAt=null;if(savedAt)esLsSet({bkPend:bk0});esForget();const c=String(err&&(err.code||err.message)||'');
     esQuiet(()=>persist());// the device copy goes back on the old save: the change stays an unsaved change
     ESS.st='fail';ESS.err=/not_granted|not_writer/.test(c)?'You can view this calculator but not save it. Ask the owner for edit access.':/conflict/.test(c)?'Someone saved at the same time. The page reloads to their version.':'Couldn\u2019t save the enquiries for the team. They are kept on this device and saved again in a moment.';
     esPaint();status(ESS.err,'warn');return false;}
@@ -11800,6 +11827,7 @@ function esPendRestore(){const o=esPend(),ids=Object.keys(o);if(!ids.length)retu
       if(keep.sales!==undefined)store.emailTemplates=Object.assign({},store.emailTemplates&&typeof store.emailTemplates==='object'?store.emailTemplates:{},{sales:keep.sales});kept=true;}
     // a project made from an enquiry and never saved is gone now: the enquiry stays Won, its link is cleared with a note
     enqList().forEach(e=>{if(e.convertedProjectId&&!store.projects.some(p=>p.id===e.convertedProjectId)){e.convertedProjectId='';enqNote(e,'The project made from this enquiry was discarded before it was saved for the team. Use Convert to project to make it again.','status');kept=true;}});
+    if(typeof syViewOnly==='function'&&syViewOnly())esPendPut({});
     const back=esPendRestore();
     if(kept){persist();const bil=typeof isChanged==='function'&&isChanged();status('Changes discarded. '+(bil?'Client invoices and enquiries are':'Enquiries are')+' saved on their own, so they were kept.');}
     else if(back)void 0;
@@ -13179,6 +13207,9 @@ function syBan(kind,conf){SY.ban=kind?{kind,conf:conf||[]}:null;syPaint();}
 function syPaint(){const el=syBanEl();if(!el)return;const b=SY.ban;if(!b){el.hidden=true;el.innerHTML='';return;}
   const x='<button type="button" class="sync-x" data-act="sync-x" aria-label="Close this note">Close</button>';
   if(b.kind==='info'){el.className='sync-ban';el.innerHTML='<span class="sync-t"><b>Someone else saved changes.</b> You now see their latest version.</span>'+x;el.hidden=false;return;}
+  if(b.kind==='lost'){const w=b.conf[0]&&b.conf[0].t?' at '+esc(b.conf[0].t):'';el.className='sync-ban sync-warn';
+    el.innerHTML='<span class="sync-t"><b>Your last save was replaced.</b> Someone saved from an older copy, so what you saved'+w+' was undone for the team. Your changes are back here as unsaved changes. Press Save for team to save them again.</span>'+
+      '<span class="sync-b"><button type="button" class="sync-p" data-act="save">Save for team</button><button type="button" data-act="ch-open">See what changed</button>'+x+'</span>';el.hidden=false;return;}
   const C=b.conf,n=C.length;
   const list=n?'<details class="sync-d"><summary>'+n+' place'+(n===1?' was':'s were')+' changed by both of you. We kept yours.</summary><ul>'+C.slice(0,12).map(c=>'<li>'+esc(c.t)+'</li>').join('')+(n>12?'<li>…and '+(n-12)+' more</li>':'')+'</ul></details>':'';
   el.className='sync-ban'+(n?' sync-warn':'');
@@ -13222,7 +13253,7 @@ function syChanged(){if(SY.busy)return;const j=JSON.stringify(store);
     SY.tab={j,o:JSON.parse(j),base:store.savedAt,dirty:!!dirty};}
   else if(SY.tab.dirty!==!!dirty){SY.tab.dirty=!!dirty;sySend({t:'ops',base:store.savedAt||'',ops:[],dirty:!!dirty,at:draftAt||null,rm:restoreMark||null});}
   syRecord();
-  if(SY.ban&&SY.ban.kind==='merged'&&!dirty)syBan(null);
+  if(SY.ban&&(SY.ban.kind==='merged'||SY.ban.kind==='lost')&&!dirty)syBan(null);
   syWrite(':seen',store.savedAt||'',true);}
 {const syMD0=markDirty;markDirty=function(){const r=syMD0.apply(this,arguments);try{syChanged();}catch(e){console.error(e);}return r;};}
 /* ---------- another tab changed something ---------- */
@@ -13235,11 +13266,11 @@ function syGot(m){if(!m||m.from===SY_TAB)return;SY.got++;
     if(m.t==='saved'){if(!m.json||m.savedAt===(store.savedAt||''))return;let P;try{P=migrate(JSON.parse(m.json));}catch(_){return;}
       SY.busy++;try{const B=syBase(),mineOps=B?syDiff(B,store,[],[],true):[],M=syClone(P);if(mineOps.length)syApply(M,mineOps,'merge',store);
         // move this tab onto the new team copy in place (open editors keep their objects)
-        syApply(store,syDiff(store,M,[],[],true),'force',null);store.savedAt=m.savedAt;PRISTINE=m.json;try{_dc={k:null,v:null};}catch(_){}
+        syApply(store,syDiff(store,M,[],[],true),'force',null);store.savedAt=m.savedAt;PRISTINE=m.json;try{_dc={k:null,v:null};}catch(_){}if(Array.isArray(m.chain))SY.chain={at:m.savedAt,list:m.chain.map(String)};
         dirty=!sySame(store,P);if(!dirty)restoreMark=null;draftLoaded=false;}
       finally{SY.busy--;}
       SY.tab={j:JSON.stringify(store),o:syClone(store),base:store.savedAt,dirty:!!dirty};syRecord(true);syWrite(':seen',store.savedAt||'',true);
-      if(SY.ban&&SY.ban.kind==='merged'&&!dirty)SY.ban=null;syRedraw();return;}}
+      if(SY.ban&&(SY.ban.kind==='merged'||SY.ban.kind==='lost')&&!dirty)SY.ban=null;syRedraw();return;}}
   catch(e){console.error(e);}}
 // redraw now, or when the tab is shown again / the field being typed in is left (typing is never interrupted)
 function syTyping(){const a=document.activeElement;return !!(a&&a.matches&&a.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,select,[contenteditable="true"]'));}
@@ -13250,16 +13281,80 @@ function syRedraw(){if(document.hidden||syTyping()){SY.need=true;try{markDirty()
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SY.need)syRedraw();});
 document.addEventListener('focusout',()=>{if(SY.need)setTimeout(()=>{if(SY.need&&!syTyping())syRedraw();},0);});
 /* ---------- every publish goes through here ---------- */
-// the host's artifact object may be frozen, a Proxy that refuses unknown names, or use private fields: it is never
-// changed, never asked for names it does not have (no "__sy" on it), and its methods are always called on itself
+// The host's artifact object may be frozen, a Proxy that refuses unknown names, or use private fields: it is never
+// changed, never asked for names it does not have (no "__sy" on it), and its methods are always called on itself.
+// ONE wrapper does everything, in this order (S16: installed the moment the host answers, never given up on):
+//   1. the typing gate (module coedit: wait while someone is typing / this person is still in a field),
+//   2. one save at a time across tabs (Web Locks),
+//   3. the page is built NOW, inside the lock and after the waits, from the newest copy (S3): callers pass a
+//      function that returns the page (or nothing, when there is nothing left to save),
+//   4. a save built on a copy that is no longer the newest one open elsewhere is refused (S2, page side),
+//   5. the page is a clean copy of the app (S17): never the live page with this device's colour mode or nodes a
+//      browser extension or the host added; it carries which team copy it was built on (#ec-pub), and the last
+//      save is kept on this device until a later copy shows it is included (S2).
 const SY_WRAPPED=new WeakSet();
+const SY_ROCODE=/not_granted|not_writer|consent_required|capability_disabled|capability_removed|not_declared/;
+const SY_LOSTMAX=7*24*3600*1000;
 function syLocks(){try{const L=navigator.locks;return L&&typeof L.request==='function'?L:null;}catch(_){return null;}}
-function syWrapArt(){let a0=artifact,f=null;if(!a0||SY_WRAPPED.has(a0))return;try{f=a0.publish;}catch(_){f=null;}if(typeof f!=='function')return;
-  const pub=async function(html){const args=arguments;let P=null,json=null;
-    try{const mm=String(html).match(/<script id="store" type="application\/json">([\s\S]*?)<\/script>/);if(mm){json=mm[1];P=JSON.parse(json);}}catch(_){P=null;}
-    const sAt=P&&P.savedAt||null;
-    if(sAt){try{syPubAdd(sAt);SY.pend={base:sAt,P:migrate(syClone(P))};syRecord(true);}catch(e){console.error(e);}}
-    let ran=false;const go=()=>{ran=true;return f.apply(a0,args);};
+/* ----- S14: after the first "view only" refusal this copy is view only ----- */
+let SY_RO=false;
+function syViewOnly(){return SY_RO;}
+function sySetRO(){if(SY_RO)return;SY_RO=true;try{document.documentElement.classList.add('sy-ro');}catch(_){}
+  try{if(typeof isTm!=='undefined'){clearTimeout(isTm);isTm=null;}}catch(_){}try{if(typeof ESS!=='undefined'){clearTimeout(ESS.tm);ESS.tm=null;clearTimeout(ESS.retryTm);}}catch(_){}
+  try{if(typeof isPaint==='function')isPaint();}catch(_){}try{if(typeof esPaint==='function')esPaint();}catch(_){}}
+// sending, numbering and the inbox check: off for a view-only copy (S14) and while a restore point is shown (C4)
+function syNoSend(){if(SY_RO)return 'This is a view-only copy: you can’t send, mark as sent or number invoices here. Ask the owner for edit access.';
+  if(restoreMark)return 'A restore point is showing. Sending, marking as sent and numbering are off until you click Save for team or Undo restore.';return '';}
+/* ----- which team copy a page was built on ----- */
+const SY_META=(()=>{try{const e=document.getElementById('ec-pub');const o=e?JSON.parse(e.textContent):null;return o&&typeof o==='object'?o:null;}catch(_){return null;}})();
+SY.chain={at:(()=>{try{return syBase().savedAt||'';}catch(_){return '';}})(),list:SY_META&&Array.isArray(SY_META.chain)?SY_META.chain.map(String):[]};
+// the team copies the copy saved at `at` was built on (oldest first), when known
+function syChainOf(at){return SY.chain&&SY.chain.at===at?SY.chain.list:[];}
+function syVer(){let at='';try{at=syBase().savedAt||'';}catch(_){}return {ver:at,chain:syChainOf(at).slice(-12)};}
+/* ----- S17: a clean copy of the app ----- */
+let SY_CLEAN=null;
+function syClean(){if(SY_CLEAN!==null)return SY_CLEAN;let t=TEMPLATE;
+  try{const d=new DOMParser().parseFromString(TEMPLATE,'text/html'),H=d.documentElement;
+    // <html>: the attributes it was written with; the colour mode and anything the host set are per device
+    const A0=Array.isArray(window.__ecH0)?window.__ecH0:null;
+    if(A0){[...H.attributes].forEach(a=>H.removeAttribute(a.name));A0.forEach(a=>{try{H.setAttribute(a[0],a[1]);}catch(_){}});}
+    H.removeAttribute('style');
+    if(H.hasAttribute('data-theme'))H.setAttribute('data-theme','light');
+    // nodes the app never writes: anything beside <head>/<body>, custom elements, scripts with attributes (the app's own
+    // scripts have none, except the data block), extension styles and links
+    [...H.children].forEach(c=>{if(c!==d.head&&c!==d.body)c.remove();});
+    d.querySelectorAll('*').forEach(e=>{if(e.localName.indexOf('-')>=0)e.remove();});
+    d.querySelectorAll('script').forEach(e=>{if(e.id==='store')return;if(e.id==='ec-pub'||e.attributes.length)e.remove();});
+    d.querySelectorAll('link,style').forEach(e=>{const h=e.getAttribute('href')||'';if(/^[a-z-]*extension:/i.test(h)||(e.localName==='style'&&e.attributes.length))e.remove();});
+    [...d.body.attributes].forEach(a=>{if(!/^(class|id|lang|dir)$/.test(a.name))d.body.removeAttribute(a.name);});
+    const c='<!DOCTYPE html>\n'+H.outerHTML;
+    if(c.indexOf('<script id="store" type="application/json">')>=0&&c.indexOf("const TEMPLATE='<!DOCTYPE html>")>=0)t=c;}
+  catch(e){console.error(e);}
+  // (by position, never by a text search over the whole page: the app's own code holds these words too)
+  {const o='<script id="ec-pub" type="application/json">',i=t.indexOf(o),k=t.indexOf("const TEMPLATE='<!DOCTYPE html>");if(i>=0&&k>i){const j=t.indexOf('<\/script>',i);if(j>i&&j<k)t=t.slice(0,i)+t.slice(j+9);}}
+  SY_CLEAN=t;return t;}
+function syPage(json,meta){const mj=JSON.stringify(meta).replace(/</g,'\\u003c');
+  return syClean().replace(/(<script id="store" type="application\/json">)[\s\S]*?(<\/script>)/,(_,x,y)=>x+json+y+'<script id="ec-pub" type="application/json">'+mj+'<\/script>');}
+/* ----- S2: refuse a save built on a copy that someone else has already built a newer one on ----- */
+function syStale(){try{if(typeof coOthers!=='function')return false;const me=syVer().ver;if(!me)return false;
+  return coOthers().some(p=>{const q=p&&p.presence;return !!(q&&q.ver&&q.ver!==me&&Array.isArray(q.chain)&&q.chain.indexOf(me)>=0);});}catch(_){return false;}}
+function syWrapArt(a0){if(!a0||SY_WRAPPED.has(a0))return a0;let f=null;try{f=a0.publish;}catch(_){f=null;}if(typeof f!=='function')return a0;
+  const pub=async function(x){
+    try{if(typeof coGate==='function')await coGate();}catch(e){console.error(e);}
+    let ran=false,sAt=null,json=null,P=null,last=null,meta=null;
+    const go=async()=>{ran=true;
+      let html=typeof x==='function'?x():x;
+      if(html==null||html===false)return {skipped:true};
+      html=String(html);
+      try{const mm=html.match(/<script id="store" type="application\/json">([\s\S]*?)<\/script>/);if(mm){json=mm[1];P=JSON.parse(json);}}catch(_){P=null;}
+      sAt=P&&P.savedAt||null;
+      if(P&&syStale()){const e=new Error('A newer team copy is open elsewhere');e.code='conflict';e.stale=true;throw e;}
+      if(sAt){const B=syBase(),bAt=B&&B.savedAt||'';
+        meta={base:bAt,chain:[...syChainOf(bAt),bAt].filter(Boolean).slice(-40)};
+        html=syPage(json,meta);
+        try{let PM=P;try{PM=migrate(syClone(P));}catch(_){}last={at:sAt,base:bAt,ops:B?syDiff(B,PM,[],[],true):[],t:Date.now()};}catch(e){console.error(e);last=null;}
+        try{syPubAdd(sAt);SY.pend={base:sAt,P:migrate(syClone(P))};syRecord(true);}catch(e){console.error(e);}}
+      return f.call(a0,html);};
     // Web Locks keep tabs from saving at the same moment; where the page may not use them (sandboxed frame), or the lock
     // is not given within 20 s (a stuck tab), save directly
     const run=async()=>{const L=syLocks();if(!L)return go();
@@ -13267,19 +13362,66 @@ function syWrapArt(){let a0=artifact,f=null;if(!a0||SY_WRAPPED.has(a0))return;tr
       try{return await (opt?L.request(SY_K+':pub',opt,go):L.request(SY_K+':pub',go));}
       catch(e){if(ran)throw e;console.warn('[sync] saving without the tab lock:',e&&e.name,e&&e.message);return go();}};
     try{const r=await run();
-      SY.pend=null;try{if(sAt&&json)sySend({t:'saved',savedAt:sAt,json});}catch(_){}
+      if(r&&r.skipped)return r;
+      SY.pend=null;
+      if(sAt){if(meta)SY.chain={at:sAt,list:meta.chain};
+        // kept until a later load shows it is included (S2)
+        if(last)syWrite(':last',last);
+        try{if(json)sySend({t:'saved',savedAt:sAt,json,chain:meta?meta.chain:[]});}catch(_){}
+        try{if(typeof coPres==='function')coPres({typing:false,at:Date.now()});}catch(_){}}
       if(SY.ban)SY.ban=null;setTimeout(()=>{try{syRecord(true);syPaint();}catch(_){}},0);return r;}
-    catch(err){SY.pend=null;try{syRecord(true);}catch(_){}throw err;}};
+    catch(err){SY.pend=null;try{syRecord(true);}catch(_){}
+      try{const c=String(err&&(err.code||err.message)||'');if(SY_ROCODE.test(c))sySetRO();}catch(_){}
+      throw err;}};
   // a Proxy over a plain stand-in (not over the host object), so the frozen-object rules of Proxy never apply
   const get=k=>{if(k==='publish')return pub;if(k==='__sy')return true;let v;try{v=a0[k];}catch(_){return undefined;}return typeof v==='function'?v.bind(a0):v;};
   let w;try{w=new Proxy(Object.create(null),{get:(t,k)=>get(k),has:(t,k)=>{if(k==='publish'||k==='__sy')return true;try{return k in a0;}catch(_){return false;}},
     set:(t,k,v)=>{try{a0[k]=v;}catch(_){}return true;},ownKeys:()=>{try{return Reflect.ownKeys(a0).filter(k=>typeof k!=='string'||k!=='publish').concat(['publish']);}catch(_){return ['publish'];}},
     getOwnPropertyDescriptor:(t,k)=>{const has=k==='publish'||(()=>{try{return Object.prototype.hasOwnProperty.call(a0,k);}catch(_){return false;}})();return has?{value:get(k),writable:true,enumerable:true,configurable:true}:undefined;}});}
   catch(_){w={publish:pub,__sy:true};}
-  SY_WRAPPED.add(a0);SY_WRAPPED.add(w);artifact=w;}
-{let n=0;const t=setInterval(()=>{if(artifact){syWrapArt();clearInterval(t);}else if(++n>600)clearInterval(t);},100);}
+  SY_WRAPPED.add(a0);SY_WRAPPED.add(w);return w;}
+// the app sets `artifact` through syWrapArt when the host answers; anything that sets it another way is wrapped here
+// (checked for as long as the page is open: no fixed time after which the protections are given up)
+if(artifact&&!SY_WRAPPED.has(artifact))artifact=syWrapArt(artifact);
+setInterval(()=>{if(artifact&&!SY_WRAPPED.has(artifact))artifact=syWrapArt(artifact);},200);
+/* ----- S2: our last save, kept on this device until a later team copy shows it is included ----- */
+function syLostCheck(){const L=syRead(':last');if(!L||!L.at)return;const T=syBase();if(!T)return;const cur=T.savedAt||'';
+  if(cur===L.at)return;
+  const drop=()=>syWrite(':last',null);
+  // built on ours (directly or later on), too old, or a page written before this check existed: nothing to do
+  if(syChainOf(cur).indexOf(L.at)>=0||!(Date.now()-(+L.t||0)<SY_LOSTMAX)||!SY_META||!Array.isArray(L.ops)||!L.ops.length){drop();return;}
+  const M=syClone(T);syApply(M,L.ops,'merge',null);let MM=M;try{MM=migrate(M);}catch(_){}
+  if(sySame(MM,T)){drop();return;}
+  // someone saved over our save from an older copy: put what we saved back as unsaved changes and say so
+  const S=syClone(store),res=syApply(S,L.ops,'merge',null);let SS=S;try{SS=migrate(S);}catch(_){}
+  drop();
+  if(sySame(SS,store))return;
+  SS.savedAt=store.savedAt;store=SS;dirty=true;draftLoaded=false;draftAt=new Date().toISOString();syKeepDraft();
+  let when='';try{when=new Date(L.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});}catch(_){}
+  SY.lost={at:L.at,n:res.n};syBan('lost',[{t:when}]);
+  SY.tab={j:JSON.stringify(store),o:syClone(store),base:store.savedAt};syRecord(true);}
+try{syLostCheck();}catch(e){console.error(e);}
+/* ----- S14 / C4: sending, marking as sent, numbering and the inbox check are off for a view-only copy and while a
+   restore point is shown (a send record made then would be lost by Undo restore, and saving the restore point would
+   roll the numbering back) ----- */
+{const syGuard=(o,quiet)=>function(){const w=syNoSend();if(w){if(!(quiet&&quiet(arguments)))try{status(w,'warn');}catch(_){}return undefined;}return o.apply(this,arguments);};
+  try{if(typeof bilSend==='function')bilSend=syGuard(bilSend);}catch(e){console.error(e);}
+  try{if(typeof bilSendGo==='function')bilSendGo=syGuard(bilSendGo);}catch(e){console.error(e);}
+  try{if(typeof bilSendYes==='function')bilSendYes=syGuard(bilSendYes);}catch(e){console.error(e);}
+  try{if(typeof bilIssueAsk==='function')bilIssueAsk=syGuard(bilIssueAsk);}catch(e){console.error(e);}
+  try{if(typeof bilIssueGo==='function')bilIssueGo=syGuard(bilIssueGo);}catch(e){console.error(e);}
+  try{if(typeof isMarkDlg==='function')isMarkDlg=syGuard(isMarkDlg);}catch(e){console.error(e);}
+  try{if(typeof isMarkGo==='function')isMarkGo=syGuard(isMarkGo);}catch(e){console.error(e);}
+  try{if(typeof enqComposeOpen==='function')enqComposeOpen=syGuard(enqComposeOpen);}catch(e){console.error(e);}
+  try{if(typeof enqComposeGo==='function')enqComposeGo=syGuard(enqComposeGo);}catch(e){console.error(e);}
+  try{if(typeof gqReplyGo==='function')gqReplyGo=syGuard(gqReplyGo);}catch(e){console.error(e);}
+  try{if(typeof bmGo==='function')bmGo=syGuard(bmGo);}catch(e){console.error(e);}
+  try{if(typeof bmTest==='function')bmTest=syGuard(bmTest);}catch(e){console.error(e);}
+  try{if(typeof bmAgain==='function')bmAgain=syGuard(bmAgain);}catch(e){console.error(e);}
+  // the daily inbox check: skipped quietly when it runs on its own, with the reason when clicked
+  try{if(typeof irepRun==='function'){const o=irepRun;irepRun=function(x){const w=syNoSend();if(w){if(!(x&&x.how==='auto'))try{status(w.replace('Sending, marking as sent and numbering are','The inbox check is').replace('you can’t send, mark as sent or number invoices here','the inbox check doesn’t run here'),'warn');}catch(_){}return Promise.resolve(null);}return o.apply(this,arguments);};}}catch(e){console.error(e);}}
 try{window.__sync={key:SY_K,tab:SY_TAB,diff:(a,b)=>syDiff(a,b,[],[],true),apply:(T,o,m,mine)=>syApply(T,o,m||'merge',mine),rec:()=>syRecGet(),
-  boot:()=>SY.boot,ban:()=>SY.ban&&JSON.parse(JSON.stringify(SY.ban)),stats:()=>({sent:SY.sent,got:SY.got,need:SY.need}),pristine:()=>PRISTINE,wrapped:()=>!!(artifact&&SY_WRAPPED.has(artifact)),
+  boot:()=>SY.boot,ban:()=>SY.ban&&JSON.parse(JSON.stringify(SY.ban)),stats:()=>({sent:SY.sent,got:SY.got,need:SY.need}),pristine:()=>PRISTINE,wrapped:()=>!!(artifact&&SY_WRAPPED.has(artifact)),ro:()=>SY_RO,noSend:()=>syNoSend(),last:()=>syRead(':last'),meta:()=>SY_META,chain:()=>SY.chain,lost:()=>SY.lost||null,
   edit:f=>{f(store);persist();},discard:()=>discard()};}catch(_){}
 /* ==================== MODULE: bulk ==================== */
 function __bmMod(){
@@ -14659,15 +14801,24 @@ try{window.__dr={state:()=>DR.state,why:()=>DR.why,root:()=>BACKUP_FOLDER,check:
       closes the window or presses Save (at most 5 minutes in one field). Budget lines and the rest were already saved
       only with Save for team.
    3. Leaving the page (a reload included) first commits the field being typed in, so it is part of the device copy.
+   4. A reload (someone else saved) brings back the Invoices and payments window and the New version window with what
+      was typed in them, and an open form with typed text counts as typing for the others' saves (S5).
+   The gate itself runs inside module sync's one publish wrapper (S16), so both are always installed together.
    Data, calculations and what is saved are unchanged: one shared copy, as before. */
 const CO={room:null,typing:false,typeAt:0,tm:null,acted:false,t0:Date.now(),waiting:false};
 const CO_TYPE_IDLE=6000,CO_BUSY=12000,CO_MAXWAIT=90000,CO_FRESH=15000,CO_MINEMAX=300000,CO_HOLDMAX=15000;
 /* ---------- 2. who is typing ---------- */
 const coEditable=t=>!!(t&&t.matches&&t.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,[contenteditable="true"],[contenteditable=""]'));
-function coPres(p){try{if(CO.room)CO.room.presence(p).catch(()=>{});}catch(_){}}
+// every presence note also says which team copy this page has, so a save built on an older copy can be refused (S2)
+function coPres(p){try{if(CO.room)CO.room.presence(Object.assign({},typeof syVer==='function'?syVer():{},p)).catch(()=>{});}catch(_){}}
+// an open Invoices and payments form or New version window with typed text: still busy (S5)
+function coForm(){try{const pm=document.getElementById('pmodal'),vm=document.getElementById('vmodal');
+  return !!((pm&&!pm.hidden&&typeof payPending==='function'&&payPending())||(vm&&!vm.hidden&&typeof verPending==='function'&&verPending()));}catch(_){return false;}}
 function coKey(t){CO.acted=true;CO.typeAt=Date.now();if(t)CO.field=t;
   if(!CO.typing||Date.now()-(CO.sent||0)>3000){CO.typing=true;CO.sent=Date.now();coPres({typing:true,at:CO.sent});}
-  clearTimeout(CO.tm);CO.tm=setTimeout(()=>{CO.typing=false;coPres({typing:false,at:Date.now()});},CO_TYPE_IDLE);}
+  clearTimeout(CO.tm);CO.tm=setTimeout(function idle(){
+    if(coForm()){CO.typing=true;CO.sent=Date.now();coPres({typing:true,at:CO.sent});CO.tm=setTimeout(idle,CO_TYPE_IDLE);return;}
+    CO.typing=false;coPres({typing:false,at:Date.now()});},CO_TYPE_IDLE);}
 document.addEventListener('input',e=>{if(coEditable(e.target))coKey(e.target);},true);
 document.addEventListener('keydown',e=>{if(coEditable(e.target)&&e.key&&e.key.length===1)coKey(e.target);},true);
 ['pointerdown','click'].forEach(k=>document.addEventListener(k,()=>{CO.acted=true;},true));
@@ -14688,16 +14839,46 @@ async function coGate(){const t0=Date.now();let said=false;
     if(busy&&!said){said=true;CO.waiting=true;try{status('Someone else is typing. Your changes will save as soon as they pause.','warn');}catch(_){}}
     await new Promise(r=>setTimeout(r,400));}
   if(said){CO.waiting=false;try{status('Saving…');}catch(_){}}}
-const CO_MINE=new WeakSet();
-// every publish goes through the gate, outside sync's one-at-a-time wrapper (wrapped after it)
-{let n=0;const t=setInterval(()=>{if(++n>200){clearInterval(t);return;}if(!artifact||CO_MINE.has(artifact))return;if(typeof SY_WRAPPED!=='undefined'&&!SY_WRAPPED.has(artifact)&&n<60)return;clearInterval(t);
-  const real=artifact;artifact={publish:async h=>{await coGate();return real.publish(h);}};CO_MINE.add(artifact);try{if(typeof SY_WRAPPED!=='undefined')SY_WRAPPED.add(artifact);}catch(_){}},50);}
+// every publish goes through the gate: module sync's wrapper calls coGate() first, before its tab lock (S16)
 if(window.claude&&claude.use){claude.use('room').then(r=>{if(!r)return;CO.room=r;try{r.onPeers(()=>{},()=>{});}catch(_){}
   coPres({typing:false,at:Date.now()});}).catch(()=>{});}
 
 /* ---------- 3. leaving: commit the field being typed in ---------- */
 window.addEventListener('pagehide',()=>{try{const a=document.activeElement;if(coEditable(a)){a.dispatchEvent(new Event('change',{bubbles:true}));}}catch(_){}});
-try{window.__co2={dirty:()=>dirty,persist:()=>persist(),save:()=>saveTeam(),pub:h=>artifact.publish(h),state:()=>CO,busy:coBusy,others:coOthers};}catch(_){}
+/* ---------- 4. a reload keeps the Invoices and payments window and the New version window (S5) ---------- */
+const CO_RE='ec-win-reopen',CO_REWIN=120000;
+function coWinNow(){const pm=document.getElementById('pmodal'),vm=document.getElementById('vmodal'),a=document.activeElement;
+  const grab=root=>{const v={};root.querySelectorAll('input[id],select[id],textarea[id]').forEach(e=>{if(e.type==='checkbox'||e.type==='radio')v[e.id]={c:!!e.checked};else if(e.type!=='file')v[e.id]={v:e.value};});return v;};
+  if(pm&&!pm.hidden&&typeof pItem!=='undefined'&&pItem)return {w:'pay',bud:store.curBudget||null,bview:typeof bview!=='undefined'?bview:null,item:pItem,form:pForm||null,inv:pFocusInv||null,
+    vals:grab(document.getElementById('pbody')||pm),focus:a&&pm.contains(a)?a.id||'':''};
+  if(vm&&!vm.hidden)return {w:'ver',bud:store.curBudget||null,vals:grab(vm),focus:a&&vm.contains(a)?a.id||'':''};
+  return null;}
+function coWinSave(){try{const w=coWinNow();if(w){w.at=Date.now();sessionStorage.setItem(CO_RE,JSON.stringify(w));}else sessionStorage.removeItem(CO_RE);}catch(_){}}
+['input','change'].forEach(k=>document.addEventListener(k,e=>{const t=e.target;if(t&&t.closest&&t.closest('#pmodal,#vmodal'))coWinSave();},true));
+document.addEventListener('click',e=>{const t=e.target;if(t&&t.closest&&t.closest('#pmodal,#vmodal'))setTimeout(coWinSave,0);});
+window.addEventListener('pagehide',coWinSave);
+// opened or closed the normal way: the note follows
+try{const mo=new MutationObserver(()=>coWinSave());['pmodal','vmodal'].forEach(id=>{const el=document.getElementById(id);if(el)mo.observe(el,{attributes:true,attributeFilter:['hidden']});});}catch(_){}
+function coWinFill(root,vals){Object.keys(vals||{}).forEach(id=>{const e=root.querySelector('#'+CSS.escape(id));if(!e)return;const x=vals[id];
+  if(x&&'c' in x){e.checked=!!x.c;}else if(x&&'v' in x){if(e.tagName==='SELECT'&&![...e.options].some(o=>o.value===x.v))return;e.value=x.v;}
+  try{e.dispatchEvent(new Event('input',{bubbles:true}));}catch(_){}});}
+function coWinReopen(){let s=null;try{s=JSON.parse(sessionStorage.getItem(CO_RE)||'null');}catch(_){}
+  if(!s||!(Date.now()-(s.at||0)<CO_REWIN))return;
+  const bud=s.bud&&(store.budgets||[]).find(b=>b.id===s.bud);if(!bud)return;
+  const go=()=>{try{store.curBudget=bud.id;
+    if(s.w==='pay'){if(typeof bview!=='undefined'&&s.bview&&bud.versions.some(v=>v.id===s.bview))bview=s.bview;
+      pItem=s.item;if(!payCtx().it){pItem=null;return;}
+      openPay(s.item);pForm=s.form||null;pFocusInv=s.inv||null;renderPay();
+      const pb=document.getElementById('pbody');if(pb)coWinFill(pb,s.vals);}
+    else{budgetAct('b-newver',document.body);const vm=document.getElementById('vmodal');if(vm&&!vm.hidden)coWinFill(vm,s.vals);}
+    const f=s.focus&&document.getElementById(s.focus);if(f){try{f.focus({preventScroll:false});}catch(_){}}
+    coWinSave();if(coForm())coKey(null);
+    try{status(s.w==='pay'?'The page reloaded because someone saved. Your Invoices and payments window is back with what you typed.':'The page reloaded because someone saved. Your New version window is back with what you typed.','ok');}catch(_){}}
+    catch(e){console.error(e);}};
+  if(curView!=='budget'){navOK=true;location.hash='budget';}
+  let t=0;(function w(){if(curView!=='budget'&&++t<30){setTimeout(w,100);return;}go();})();}
+setTimeout(()=>{try{coWinReopen();}catch(e){console.error(e);}},0);
+try{window.__co2={dirty:()=>dirty,persist:()=>persist(),save:()=>saveTeam(),pub:h=>artifact.publish(h),state:()=>CO,form:()=>coForm(),win:()=>coWinNow(),busy:coBusy,others:coOthers};}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}
@@ -14705,7 +14886,7 @@ try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c
 try{window.__dbg={calc,effP,P,pdf:{builder:()=>pdfBytes('builder'),investor:()=>pdfBytes('investor')},repModel};}catch(_){}
 try{const s=JSON.parse(sessionStorage.getItem(T_RE)||'null');if(s&&s.reopen==='types'&&Date.now()-s.at<120000&&viewOf((location.hash||'').slice(1))!=='budget')history.replaceState(null,'','#budget');}catch(_){}
 addEventListener('hashchange',route);route();buildForm();markDirty();tReopen();
-if(window.claude&&claude.use){claude.use('artifact').then(x=>{artifact=x;}).catch(()=>{});claude.use('downloads').then(x=>{downloads=x;pdfBtns();}).catch(()=>{});claude.use('mcp').then(x=>{mcp=x;}).catch(()=>{});}
+if(window.claude&&claude.use){claude.use('artifact').then(x=>{artifact=x&&typeof syWrapArt==='function'?syWrapArt(x):x;}).catch(()=>{});claude.use('downloads').then(x=>{downloads=x;pdfBtns();}).catch(()=>{});claude.use('mcp').then(x=>{mcp=x;}).catch(()=>{});}
 }
 </script>
 </body></html>
