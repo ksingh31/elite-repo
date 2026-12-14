@@ -20,6 +20,19 @@
   budget search "Matches: ..." marks the matching invoice / payment (Activity row or By invoice card).
   Tests: `tests/fix_rbudget_test.py`; `tests/fdjump_test.py` now expects the mark to stay after a click (R35).
 
+## 2026-12-14 — Client invoices and email (retest batch rinv: R2 R19 R22 R23 R28 R30 R31 R37 R38)
+- R2: two people pressing Finish at the same moment no longer get one number: with others on the page, Finish claims the
+  number in the room first (the later one is asked again with the next number); every merge treats one number on two
+  invoices as a clash (the team copy keeps it, the other gets the next free number, history "Number changed", its owner
+  is told). R19: a restore point keeps the client invoices numbered now and the counter.
+- R22: bulk email never resends to people who already got that campaign, whatever "Who gets it?" says. R23: the
+  "may already have been sent" note is written only after Send email is pressed. R38: `isError` from the Gmail tool is a
+  failed send. R37: Mark as sent checks each address after splitting on commas.
+- R28: one local-date helper (`localDay`, `today()`): no next-year number or tomorrow's dates in the Alberta evening.
+- R30: the morning run is claimed in the room; a second editor open at the set time leaves it.
+- R31: "No bulk emails were sent. 1 failed…", a replaced company sheet says to Save for team, a negative upgrade shows
+  "-$500.00" in See what changed. Tests: `tests/fix_rinv_test.py`. Spec: 11.4, 6.6, 15.3, 14.7, 16 (Bulk email), 7.8, 4.
+
 ## 2026-12-14 — Job budget on phones (redesign batch mobud: M1–M7)
 - Phones: 4 summary tiles, category chips (screen only), compact category cards with one bar, an opened category with
   its summary and two-row lines that open the full line card. Figures wrap inside their cards (the "$27,078.14 owed ·

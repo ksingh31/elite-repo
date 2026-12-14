@@ -5087,7 +5087,8 @@ function buildCompanySheets(store,source,when,existing){
 let PRISTINE=$('#store').textContent;
 const BTEMPLATE=[["Soft costs",["New home warranty","Construction insurance","Permit fees","Architecture and rendering","Interior design","Survey Arc","P2P permit","Engineering"]],["Site and foundation",["Demolition + Excavation","Foundation","Weeping Tile + Basement + garage slab + delta wrap","Services"]],["Structure and envelope",["Lumber + truss package","Framing","Stairs","Windows and doors","Roofing","Metal roofing","Siding (stucco, etc.)","Stone","Insulation w material and spray foam"]],["Mechanical and electrical",["Plumbing material","Plumber","Electrician","HVAC + AC","Lighting","Fireplace"]],["Interior finishes",["Drywall/ mudtape","Paint","Kitchen cabinets","Moulding store","Carpenter Finishing","Countertop","Flooring","Carpet/ additional flooring","Mantel","Glass work","Tiles","Tiles installation","Wallpaper/ plaster/ decorative materials","Appliances"]],["Exterior and garage",["Concrete steps","Outside railing","Garage doors","Garage epoxy","Landscaping"]],["Site operations",["Pit stop","Garbage truck","Construction fence","Cleaning","Staging","Miscellaneous"]]];
 const uid=()=>Math.random().toString(36).slice(2,10);
-const today=()=>new Date().toISOString().slice(0,10);
+const localDay=d=>{const x=d instanceof Date?d:new Date(d==null?Date.now():d);return isNaN(x)?'':x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+const today=()=>localDay(new Date());
 // R29: an item type in a category's .once list is a one-off: it stays in the dropdowns, but new budgets don't start with it
 // (nor a category whose every type is a one-off)
 const catStd=c=>(c.items||[]).filter(n=>!(c.once||[]).includes(n));
@@ -6044,11 +6045,11 @@ async function loadBackup(row){const x=bkRows.find(r=>r.row===row);if(!x)return;
       const ids={};(store.budgets||[]).forEach(b=>{if(b.sheetId)ids[b.id]=b.sheetId;});(d.budgets||[]).forEach(b=>{if(!b.sheetId&&ids[b.id])b.sheetId=ids[b.id];});
       // keep exactly what was on screen (including unsaved edits) so Undo can bring it back
       try{localStorage.setItem('ec-calc5-undo',JSON.stringify({data:store,dirty,restore:restoreMark,at:new Date().toISOString()}));}catch(_){}
-      const cur=store.cur,cb=store.curBudget;d.savedAt=store.savedAt;store=migrate(d);
+      const cur=store.cur,cb=store.curBudget,bil0=store.billing;d.savedAt=store.savedAt;store=migrate(d);const bilKept=typeof bsnKeepIssued==='function'?bsnKeepIssued(bil0):0;
       if(store.projects.some(p=>p.id===cur))store.cur=cur;else if(!store.projects.some(p=>p.id===store.cur))store.cur=store.projects[0].id;
       if(store.budgets.some(b=>b.id===cb))store.curBudget=cb;
       restoreMark={when:x.when,source:x.source};persist();rerender();
-      $('#bkmodal').hidden=true;status('Loaded the restore point from '+x.when+'. Nothing is saved yet: use the yellow bar to Undo or Save for team.');}
+      $('#bkmodal').hidden=true;status('Loaded the restore point from '+x.when+'. Nothing is saved yet: use the yellow bar to Undo or Save for team.'+(bilKept?' Client invoices numbered since then ('+bilKept+') are kept as they are now, so no number is used twice.':''));}
     catch(e){$('#bkmsg').textContent=e&&e.msg?e.msg:(e instanceof SyntaxError?'This restore point’s data is damaged and can’t be read.':bkErr(e));}};
   askQ('Are you sure?',
     '<div class="bkq"><p><b>'+(dirty?'Your current changes will be replaced.':'What’s on your screen will be replaced.')+'</b> Everything on your screen (<b>all budgets and projects</b>) is swapped for the copy taken at <b>'+esc(x.when)+'</b> ('+esc(x.source||'Backup')+').</p><p>Nothing changes for the team until you click <b>Save for team</b>. Until then, <b>Undo restore</b> on the yellow bar brings back exactly what you had'+(dirty?', including your unsaved changes':' (you have no unsaved changes right now)')+'.</p></div>',
@@ -6564,11 +6565,11 @@ function diffStores(A,B){const out=[],items=new Set(),J=x=>JSON.stringify(x==nul
         if(oi.cat!==i.cat)add(G,pre+i.name+': moved from '+oi.cat+' to '+i.cat,'',i.id);
         if((oi.note||'')!==(i.note||''))add(G,pre+i.name+': note changed','',i.id);
         {const ua=new Map(upsOf(oi).map(u=>[u.id,u])),ub=new Set(upsOf(i).map(u=>u.id)),un=u=>'upgrade “'+(u.name||'unnamed')+'”',yn=u=>u.yes?'Yes':'No';
-        upsOf(i).forEach(u=>{const o2=ua.get(u.id);if(!o2){add(G,pre+i.name+': new '+un(u)+' +'+m(+u.amt||0)+' ('+yn(u)+')','add',i.id);return;}
+        upsOf(i).forEach(u=>{const o2=ua.get(u.id);if(!o2){add(G,pre+i.name+': new '+un(u)+' '+((+u.amt||0)<0?'':'+')+m(+u.amt||0)+' ('+yn(u)+')','add',i.id);return;}
           const f=[];if((o2.name||'')!==(u.name||''))f.push('renamed from “'+(o2.name||'unnamed')+'”');if((+o2.amt||0)!==(+u.amt||0))f.push('price '+m(+o2.amt||0)+' → '+m(+u.amt||0));if(!!o2.yes!==!!u.yes)f.push(yn(o2)+' → '+yn(u));
           if((o2.status||'')!==(u.status||''))f.push('status '+(o2.status||'none')+' → '+(u.status||'none'));if((o2.by||'')!==(u.by||''))f.push('requested by '+(u.by||'nobody'));if((o2.note||'')!==(u.note||''))f.push('note changed');
           if(f.length)add(G,pre+i.name+': '+un(u)+' — '+f.join(', '),'',i.id);});
-        upsOf(oi).forEach(u=>{if(!ub.has(u.id))add(G,pre+i.name+': removed '+un(u)+' +'+m(+u.amt||0),'del',i.id);});}
+        upsOf(oi).forEach(u=>{if(!ub.has(u.id))add(G,pre+i.name+': removed '+un(u)+' '+((+u.amt||0)<0?'':'+')+m(+u.amt||0),'del',i.id);});}
         const xa=new Map((oi.invs||[]).map(x=>[x.id,x])),xb=new Set((i.invs||[]).map(x=>x.id));
         (i.invs||[]).forEach(x=>{const ox=xa.get(x.id);const fi=!ox&&io.get(x.id);if(fi){const np=(i.pays||[]).filter(y=>y.inv===x.id&&yo.get(y.id)===fi).length;add(G,pre+'Invoice '+inv(x)+(np?' (with '+np+' payment'+(np>1?'s':'')+')':'')+' moved from '+fi.name+' to '+i.name,'',i.id);(items.add(fi.id),items.add(ck+fi.id));return;}if(!ox){add(G,pre+i.name+': new invoice '+inv(x),'add',i.id);return;}
           const f=['vendor','no','date','kind','amt','note'].filter(k=>J(ox[k])!==J(x[k]));
@@ -8271,7 +8272,7 @@ const bilP4=v=>(+v||0).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFr
 const bilCredit=iv=>{const T=bilTot(iv);return T.owing< -0.005?-T.owing:0;};
 function bilDupPays(iv){const g=new Map(),out=new Set();(iv.payments||[]).forEach(p=>{const k=bilC(p.amt)+'|'+String(p.date||'');if(!g.has(k))g.set(k,[]);g.get(k).push(p.id);});
   g.forEach(a=>{if(a.length>1)a.forEach(x=>out.add(x));});return out;}
-function bilAddD(d,n){const t=new Date(d+'T12:00:00');if(isNaN(t))return '';t.setDate(t.getDate()+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');}
+function bilAddD(d,n){const t=new Date(d+'T12:00:00');if(isNaN(t))return '';t.setDate(t.getDate()+n);return localDay(t);}
 const bilDue=iv=>iv.date?bilAddD(iv.date,+iv.terms||0):'';
 function bilDaysTo(d){if(!d)return 0;return Math.round((Date.parse(d+'T12:00:00')-Date.parse(today()+'T12:00:00'))/864e5);}
 const bilLate=iv=>{const d=bilDue(iv);return d?Math.max(0,-bilDaysTo(d)):0;};
@@ -8932,7 +8933,7 @@ async function bkSheetIn(title,key,label,data){const folder=await bkFolder(key,d
 // Google says this sheet no longer exists (deleted for good)
 const bkGone=e=>/not.?found|404|does not exist|no longer exists|has been deleted|entity was not found/i.test(errText(e)+' '+String(e&&(e.code||e.status)||''));
 // company sheet: "Company – backup" in "Company". Never throws: returns a short message for the caller.
-async function bkCompany(source,data,when){bkCoErr='';let info;
+async function bkCompany(source,data,when){bkCoErr='';let info,rep=false;
   try{info=coBackupInfo(data);}catch(e){bkCoErr='the company data could not be read';return '. The company sheet was not backed up ('+bkCoErr+')';}
   if(!info.has)return '';
   try{let f=data.coSheet?{id:data.coSheet,isNew:false}:await step('finding the company sheet',()=>bkSheetIn('Company – backup','company','the company records',data));
@@ -8942,13 +8943,14 @@ async function bkCompany(source,data,when){bkCoErr='';let info;
     // K5: the remembered sheet was deleted: find or make a new one (and remember it) instead of failing every time
     if(lerr&&!f.isNew){let gone=bkGone(lerr);if(!gone)try{await sheetsCall('get_spreadsheet',{spreadsheetId:f.id,fields:['properties.title']});}catch(e){gone=bkGone(e);}
       if(gone){f=await step('finding the company sheet',()=>bkSheetIn('Company – backup','company','the company records',data));
-        if(f.id===data.coSheet)throw {step:'finding the company sheet',message:'the company sheet can’t be opened'};data.coSheet=f.id;bkIdsChanged=true;}}
+        if(f.id===data.coSheet)throw {step:'finding the company sheet',message:'the company sheet can’t be opened'};data.coSheet=f.id;bkIdsChanged=true;rep=true;}}
     if(last&&String(last[5]||'')===info.hash&&String(last[6]||'')===String(data.savedAt||'')){bkCoLast={when:String(last[0]),id:f.id};return '. Company sheet already up to date';}
     const ex=tabsOf(await step('reading the company sheet',()=>sheetsCall('get_spreadsheet',{spreadsheetId:f.id,fields:['sheets.properties.sheetId','sheets.properties.title']})));
     const plan=buildCompanySheets(data,source,when,ex);
     await writePlan(f.id,plan);
     await step('saving the company backup log',()=>sheetsCall('append_values',{spreadsheetId:f.id,range:"'Backup log'!A1",values:plan.log}));
-    bkCoLast={when,id:f.id};return '. Company sheet backed up';}
+    // R31: a replaced company sheet is only remembered once it is saved for the team: say so, as for a new budget sheet
+    bkCoLast={when,id:f.id};return '. Company sheet backed up'+(rep?' (the old one was missing, so a new one was made; click Save for team so the calculator remembers it)':'');}
   catch(e){const x=e&&typeof e==='object'?e:{message:String(e)};x.budget='the company sheet';bkCoErr=bkErr(x);return '. '+bkCoErr;}}
 // Backups window: where the backups are kept
 function bkWhere(){const el=$('#bkwhere');if(!el)return;const F=store.bkFolders||{},fu=id=>'https://drive.google.com/drive/folders/'+id;
@@ -9607,6 +9609,12 @@ function gmPends(){const o={};[localStorage,sessionStorage].forEach(S=>{try{cons
 function gmPendPut(o){const j=JSON.stringify(o),e=!Object.keys(o).length;[localStorage,sessionStorage].forEach(S=>{try{if(e)S.removeItem(GM_PEND);else S.setItem(GM_PEND,j);}catch(_){}});}
 function gmPendSet(id,n){const o=gmPends();o[id]=Object.assign({t:Date.now()},n);gmPendPut(o);}
 function gmPendDel(id){const o=gmPends();if(o[id]){delete o[id];gmPendPut(o);}}
+// R23: the note is written only once the person has said Send email in "Send this email?" (gmenq scWrap runs these right
+// before Gmail is called); a question left open while the page reloads leaves no note, so no false "may have been sent"
+const GM_PRE=[];
+function gmPreAdd(f){GM_PRE.push(f);try{if(!(mcp&&mcp.__sc))gmPreRun();}catch(_){gmPreRun();}return f;}
+function gmPreDel(f){const i=GM_PRE.indexOf(f);if(i>=0)GM_PRE.splice(i,1);}
+function gmPreRun(){GM_PRE.splice(0).forEach(f=>{try{f();}catch(e){console.error(e);}});}
 function gmThreadOf(iv){const h=(iv.hist||[]).filter(x=>x.gmThread);return h.length?h[h.length-1].gmThread:'';}
 
 // default to Gmail when the connector is there
@@ -9641,10 +9649,10 @@ bilSendGo=async function(){if(!bs||bs.how!=='gmail')return gmGo0();
   // C3: what is being sent is kept here, so the record is right even if the window is closed or another one opened meanwhile
   const me=bs,S={id:iv.id,no:iv.no,mode:bs.mode,to:to.join(', '),cc:cc.join(', '),subject:bs.subject,body:bs.body};
   bs.gmBusy=true;bs.gmErr='';bilSendDraw();
-  gmPendSet(S.id,S);
+  const pre=gmPreAdd(()=>gmPendSet(S.id,S));
   let r;
-  try{r=await mcp.callTool(GM_SRV,'send_message',input);gmOk=true;}
-  catch(e){gmPendDel(S.id);const c=String(e&&(e.code||e.message)||e);me.gmBusy=false;if(bs!==me)return;
+  try{r=await mcp.callTool(GM_SRV,'send_message',input);if(r&&r.isError){const t='Gmail reported an error: '+String((Array.isArray(r.content)&&r.content.map(x=>x&&x.text).filter(Boolean).join(' '))||'no reason given').slice(0,200);throw {code:t,message:t,isError:true};}gmOk=true;}// R38
+  catch(e){gmPreDel(pre);gmPendDel(S.id);const c=String(e&&(e.code||e.message)||e);me.gmBusy=false;if(bs!==me)return;
     if(/server_not_connected|not_granted|denied|unauthor|forbidden|consent/i.test(c)){gmOk=false;bs.how='email';bs.gmErr='Gmail is not connected for you here, so nothing was sent. Connect Gmail in your Claude settings, or pick “Send from my email” below.';}
     else bs.gmErr='Gmail did not send it ('+c.slice(0,140)+'). Nothing was marked as sent. Try again, or pick “Send from my email” below.';
     bilSendDraw();return;}
@@ -11299,8 +11307,8 @@ const isAddrs=v=>String(v||'').toLowerCase().split(/[,;\s]+/).filter(Boolean).so
 
 /* ---------- 5b. Mark as sent (already emailed) ---------- */
 IA_HOW.manual='Marked as sent (no email from here)';
-// C9: today's date where the user is (today() is the UTC date, a day ahead in the Alberta evening)
-function isToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+// C9: today's date where the user is (R28: the same local-date helper as today())
+function isToday(){return localDay(new Date());}
 {const isDet0=bilDetail;bilDetail=function(iv){let h=isDet0.apply(this,arguments);
   if(iv&&iv.no&&!iv.void){const mi=`<div class="bil-mi"><button type="button" class="ghost" data-act="is-mark" data-id="${iv.id}">Mark as sent (already emailed)…</button><p>Use this when the client already got it another way. Nothing is emailed.</p></div>`;
     h=h.replace(/(<div class="bil-morepop" id="bil-morepop"[^>]*>)/,'$1'+mi);}
@@ -11320,7 +11328,11 @@ function isMarkGo(id){const iv=bilIv(id);if(!iv||!iv.no||iv.void)return;const d=
   const bad=(t,f)=>{if(er){er.textContent=t;er.hidden=false;}const e=$(f);if(e)e.focus();};
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return bad('Pick the date it was sent.','#is-m-date');
   if(d>isToday())return bad('The date can’t be in the future.','#is-m-date');
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+/.test(to))return bad('Type the email address it was sent to.','#is-m-to');
+  // R37: every address is checked after splitting on commas (and ; or spaces), in Sent to and in CC
+  const okA=x=>/^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/.test(x),parts=v=>String(v||'').split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean);
+  if(!parts(to).length)return bad('Type the email address it was sent to.','#is-m-to');
+  {const b1=parts(to).filter(x=>!okA(x));if(b1.length)return bad('This email address is not valid: '+b1.join(', ')+'. Fix it or take it out.','#is-m-to');}
+  {const b2=parts(cc).filter(x=>!okA(x));if(b2.length)return bad('This CC address is not valid: '+b2.join(', ')+'. Fix it or take it out.','#is-m-cc');}
   const at=d===isToday()?new Date().toISOString():new Date(d+'T12:00:00').toISOString(),T=bilTot(iv);
   iv.hist.push({t:bilSends(iv).length?'resent':'sent',at,to,cc,subject:'',body:'',paidThen:T.paid,no:iv.no,how:'manual'});
   coClose();persist();renderBilling();status(iv.no+' marked as sent on '+bilD(d)+'.','ok');isSaveNow();}
@@ -11468,7 +11480,7 @@ const IR_LEAD={dispute:'Client disputes the invoice',paid:'Client says payment w
 function irSummary(m,k){if(m.auto){const u=irDateIn(m.full);return 'Auto-reply: out of office'+(u?' until '+bilDs(u):'')+'.';}
   if(k==='promise'){const d=irDateIn(m.full);if(d)return 'Client says payment will be sent by '+bilDs(d)+': “'+irFirst(m.full||m.snip)+'”';}
   return IR_LEAD[k]+': “'+irFirst(m.full||m.snip)+'”';}
-const irIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const irIso=d=>localDay(d);
 function irDateIn(t){t=String(t||'');const M=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
   let m=t.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(st|nd|rd|th)?\b/i);
   if(m){const mo=M.indexOf(m[1].slice(0,3).toLowerCase()),y=+today().slice(0,4);let d=new Date(y,mo,+m[2],12);if(d<new Date(Date.now()-60*864e5))d=new Date(y+1,mo,+m[2],12);return irIso(d);}
@@ -11858,7 +11870,7 @@ const enqTplW=k=>{if(!store.emailTemplates||typeof store.emailTemplates!=='objec
 const enqGet=id=>enqList().find(e=>e.id===id);
 const enqFix=e=>{['emails','notes','replies'].forEach(k=>{if(!Array.isArray(e[k]))e[k]=[];});return e;};
 /* dates: local calendar days */
-const enqDay=d=>{const x=d instanceof Date?d:new Date(d||Date.now());if(isNaN(x))return '';return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+const enqDay=d=>localDay(d instanceof Date?d:new Date(d||Date.now()));
 const enqToday=()=>enqDay(new Date());
 const enqAdd=(day,n)=>{const p=String(day||enqToday()).split('-').map(Number);const d=new Date(p[0],p[1]-1,p[2]+(+n||0));return enqDay(d);};
 const enqDiff=(a,b)=>{const pa=String(a).split('-').map(Number),pb=String(b).split('-').map(Number);return Math.round((new Date(pb[0],pb[1]-1,pb[2])-new Date(pa[0],pa[1]-1,pa[2]))/864e5);};
@@ -13112,7 +13124,13 @@ function mnDue(){try{if(mnBusy||!mnHas())return false;if(typeof restoreMark!=='u
 
 /* ---------- the run ---------- */
 const mnWait=async(f,ms)=>{const t0=Date.now();while(f()&&Date.now()-t0<ms)await new Promise(r=>setTimeout(r,250));};
-async function mnRun(){if(!mnDue())return null;mnBusy=true;const c=irCfg(),at=new Date().toISOString();
+async function mnRun(){if(!mnDue())return null;
+  // R30: two editors open at the set time: the run is claimed in the room first (bilsend's claims, with this page's presence);
+  // someone else here claimed today's run first, so this page leaves it to them (their marker reaches everyone with their save)
+  if(typeof bsnHere==='function'&&bsnHere()){const day=irDayIn(irCfg().tz);if(bsnTheirs('mn').some(c=>c.v===day))return null;
+    mnBusy=true;let mine=null;try{mine=bsnClaim('mn',day,MN_STALE);await new Promise(r=>setTimeout(r,1500));}finally{mnBusy=false;}
+    if(bsnTheirs('mn').some(c=>c.v===day&&bsnBeats(c,mine))||!mnDue()){bsnClaim('mn',null);return null;}}
+  mnBusy=true;const c=irCfg(),at=new Date().toISOString();
   const W=enqSetW(),prev=W.morning,M={lastRun:irDayIn(c.tz),by:mnDev(),at,state:'running'};W.morning=M;persist();mnPaint();
   const R={newEnq:0,enqReplies:0,invReplies:0,errs:[],ran:[]};
   // O5: the marker is saved before anything is read, so a view-only copy stops here
@@ -14134,6 +14152,8 @@ function syPost(M,B,T,ops,res,mine){const out=[],touched=new Set();ops=ops||[];r
   res.conf.forEach(c=>{if(!c.back||c.p.length!==2||c.p[0]!=='budgets')return;const id=String(c.p[1].k).slice(2);c.relink=[];
     (M.projects||[]).forEach(pj=>{const mp=mine&&(mine.projects||[]).find(x=>x.id===pj.id);
       if(pj&&pj.budget&&pj.budget.id===id&&!pj.budget.use&&mp&&mp.budget&&mp.budget.use&&mp.budget.id===id){pj.budget.use=true;c.relink.push({id:pj.id,name:pj.name});}});});
+  // R2: two client invoices with one number (finished at the same moment): the team copy's keeps it, mine gets the next (bilsend)
+  try{if(typeof bsnMergeClash==='function')out.push(...bsnMergeClash(M,T));}catch(e){console.error(e);}
   // S6: Invoiced = the sum of the invoices on every line either side changed
   (M.budgets||[]).forEach(b=>(b.versions||[]).forEach(v=>(v.items||[]).forEach(i=>{if(i&&touched.has(String(i.id)))syAct(i);})));
   // O6: the same Gmail conversation saved twice (two people ran the sync): one record, with both sets of emails
@@ -14709,13 +14729,23 @@ function bmCheck(){const C=BM.C,S=bmSplit(C.ids).send;
   const need=[['event date','date','the event date'],['event time','time','the event time'],['event address','addr','the event address']].filter(([k,f])=>bmUses(C.subject+'\n'+C.body,k)&&!String(C.ev[f]||'').trim());
   if(need.length)return 'Fill in '+need.map(x=>x[2]).join(', ')+', or take {'+need.map(x=>x[0]).join('} {')+'} out of the email.';
   return '';}
-function bmConfirmHtml(){const C=BM.C,S=bmSplit(C.ids),go=C.retry?C.retry.slice():S.send.slice(0,BM_CAP).map(e=>e.id),n=go.length,over=C.retry?0:Math.max(0,S.send.length-BM_CAP);
+/* R22: someone who already got this campaign's email never gets it again, whatever "Who gets it?" says now: the campaign's
+   sent list (its recipients) and the person's own sent emails (another device's run) are checked on the confirm step and
+   again right before each run */
+function bmGot(camp,id){if(!camp)return false;if((camp.recipients||[]).some(r=>r&&r.enqId===id&&r.status==='sent'))return true;
+  let e=null;try{e=(typeof gqAny==='function'?gqAny:enqGet)(id);}catch(_){e=enqGet(id);}
+  return !!(e&&Array.isArray(e.emails)&&e.emails.some(m=>m&&m.campaignId===camp.id&&m.t==='sent'));}
+function bmGotDrop(C,ids){const camp=C&&C.campId&&bmCamps().find(x=>x.id===C.campId);if(!camp)return 0;let n=0;
+  for(let k=ids.length-1;k>=0;k--)if(bmGot(camp,ids[k])){ids.splice(k,1);n++;}return n;}
+function bmConfirmHtml(){const C=BM.C,S=bmSplit(C.ids);let all=C.retry?C.retry.slice():S.send.map(e=>e.id);const got=bmGotDrop(C,all);
+  const go=C.retry?all:all.slice(0,BM_CAP),n=go.length,over=C.retry?0:Math.max(0,all.length-BM_CAP);
   C.go=go;const secs=Math.ceil(n*BM.gap/1000);
   return '<div class="enq-mb"><p class="bm-big">You are about to send <b>'+bmPl(n,'email')+'</b> from your Gmail.</p>'
     +'<ul class="bm-facts"><li>Each person gets their own email. Nobody sees anyone else’s address.</li><li>Campaign: <b>'+enqH(C.name)+'</b> ('+enqH(BM_TN[C.type])+')</li><li>Subject: <b>'+enqH(S.send[0]?bmFill(C.subject,S.send[0],C):C.subject)+'</b></li>'
     +'<li>It takes '+(secs<5?'a few seconds':'about '+(secs<90?secs+' seconds':Math.ceil(secs/60)+' minutes'))+'. Keep this page open until it finishes. You can stop at any time.</li>'
     +(over?'<li class="bm-cap">Only '+BM_CAP+' are sent in one go. The other '+over+' stay picked so you can send to them next.</li>':'')
     +(!C.retry&&S.skip.length?'<li>'+bmPl(S.skip.length,'person is','people are')+' left out (no email or Do not email).</li>':'')
+    +(got?'<li class="bm-got">'+bmPl(got,'person','people')+' already got this email and '+(got===1?'is':'are')+' left out.</li>':'')
     +'<li>Each email is added to the person’s enquiry and to Campaigns.</li></ul></div>'
     +'<div class="enq-mf"><button type="button" class="ghost enq-btn" data-act="bm-back">Go back</button><button type="button" class="btn pri enq-pri" data-act="bm-go" id="bm-go">'+enqIc('send',16)+'Send '+bmPl(n,'email')+'</button></div>';}
 function bmSendHtml(){const C=BM.C,R=BM.run;if(!R)return '';const camp=bmCamps().find(c=>c.id===R.campId)||R.camp,rc=camp?camp.recipients:[];
@@ -14809,7 +14839,9 @@ async function bmGo(){const C=BM.C;if(!C||C.step!=='confirm'||(BM.run&&BM.run.ac
   C.starting=true;const gb=$('#bm-go');if(gb){gb.disabled=true;gb.setAttribute('aria-busy','true');gb.textContent='Starting…';}
   try{if(typeof esSaveNow==='function')await esSaveNow();}catch(_){}
   C.starting=false;if(BM.C!==C||C.step!=='confirm')return;
-  const camp=bmCampFor(C);Object.assign(camp,{name:String(C.name||camp.name).trim().slice(0,80)||camp.name,type:C.type,subject:C.subject,body:C.body,footer:!!C.footer,ev:BM_EVT(C.type)?Object.assign({},C.ev):null});ids.forEach(id=>{const r=camp.recipients.find(x=>x.enqId===id);if(r){r.status='pending';r.error='';}});
+  const camp=bmCampFor(C);Object.assign(camp,{name:String(C.name||camp.name).trim().slice(0,80)||camp.name,type:C.type,subject:C.subject,body:C.body,footer:!!C.footer,ev:BM_EVT(C.type)?Object.assign({},C.ev):null});
+  if(bmGotDrop(C,ids)&&!ids.length){C.step='done';C.campId=camp.id;bmDraw();status('Everyone picked already got this email. Nothing was sent.','ok');return;}
+  ids.forEach(id=>{const r=camp.recipients.find(x=>x.enqId===id);if(r){r.status='pending';r.error='';}});
   BM.run={active:true,stop:false,ids,campId:camp.id,camp,note:'',wake:null};C.step='send';C.retry=null;
   let held=false;try{if(typeof ESS==='object'){ESS.mute++;held=true;}}catch(_){}
   persist();bmRunSave();bmDraw();
@@ -14838,7 +14870,8 @@ async function bmGo(){const C=BM.C;if(!C||C.step!=='confirm'||(BM.run&&BM.run.ac
     persist();bmLsSet(BM_RUNK,null);
     if(BM.C===C){C.step='done';C.campId=camp.id;}bmLsSet(BM_DRAFT,null);
     const n=camp.recipients.filter(x=>ids.includes(x.enqId)&&x.status==='sent').length;
-    status(bmPl(n,'bulk email')+' sent from Gmail'+(camp.recipients.some(x=>ids.includes(x.enqId)&&x.status==='failed')?'. Some failed: see the summary.':'.'),n?'ok':'warn');
+    {const nf=camp.recipients.filter(x=>ids.includes(x.enqId)&&x.status==='failed').length,nl=ids.length-n-nf;/* R31: say what was and wasn't sent */
+      status((n?bmPl(n,'bulk email')+' sent from Gmail.':'No bulk emails were sent.')+(nf?' '+nf+' failed: see the summary.':'')+(nl>0?' '+nl+' not sent (stopped or skipped).':''),n&&!nf?'ok':'warn');}
     bmProg();if(enqIsSales())enqDraw();
     try{if(typeof esSaveNow==='function')esSaveNow();}catch(_){}}}
 function bmStop(){const R=BM.run;if(!R||!R.active)return;R.stop=true;if(R.wake){const w=R.wake;R.wake=null;w();}bmProg();}
@@ -14948,7 +14981,7 @@ try{bmRunRestore();}catch(e){console.error(e);}
 try{window.__bulk={state:()=>BM,sel:()=>[...BM.sel],setGap:ms=>{BM.gap=ms;},fill:(s,id,ev)=>{const e=enqGet(id);return e?bmFill(s,e,{ev:ev||{}}):'';},split:ids=>{const S=bmSplit(ids);return {send:S.send.map(e=>e.id),skip:S.skip.map(x=>[x.id,x.why])};},
   open:ids=>bmOpen(ids||[...BM.sel]),camps:()=>bmCamps(),stop:()=>bmStop(),prompt:()=>BM.C?bmAiPrompt(BM.C):'',stopScan:()=>bmStopScan(),CAP:BM_CAP};}catch(_){}
 /* hook for other modules (gmenq): read and replace bulk functions; no behaviour change here */
-try{window.__bmX={BM,BM_RUNK,BM_DRAFT,BM_EVT,get:n=>({bmQpOpts,bmQp,bmWhy,bmPrune,bmSplit,bmAgain,bmGo,bmWriteHtml,bmPickable,bmPl,bmOpen,bmDraw,bmRead,bmCamps,bmCampFor,bmRunSave,bmProg,bmFill,bmBody,bmLsSet})[n],set:(n,f)=>{switch(n){case 'bmQpOpts':bmQpOpts=f;break;case 'bmQp':bmQp=f;break;case 'bmWhy':bmWhy=f;break;case 'bmPrune':bmPrune=f;break;case 'bmSplit':bmSplit=f;break;case 'bmAgain':bmAgain=f;break;case 'bmGo':bmGo=f;break;case 'bmWriteHtml':bmWriteHtml=f;break;}}};}catch(_){}
+try{window.__bmX={BM,BM_RUNK,BM_DRAFT,BM_EVT,get:n=>({bmGotDrop,bmQpOpts,bmQp,bmWhy,bmPrune,bmSplit,bmAgain,bmGo,bmWriteHtml,bmPickable,bmPl,bmOpen,bmDraw,bmRead,bmCamps,bmCampFor,bmRunSave,bmProg,bmFill,bmBody,bmLsSet})[n],set:(n,f)=>{switch(n){case 'bmQpOpts':bmQpOpts=f;break;case 'bmQp':bmQp=f;break;case 'bmWhy':bmWhy=f;break;case 'bmPrune':bmPrune=f;break;case 'bmSplit':bmSplit=f;break;case 'bmAgain':bmAgain=f;break;case 'bmGo':bmGo=f;break;case 'bmWriteHtml':bmWriteHtml=f;break;}}};}catch(_){}
 }
 __bmMod();
 /* ==================== MODULE: cifix ==================== */
@@ -15608,6 +15641,8 @@ bmSet('bmGo',()=>async function(){const C=BM.C;if(!C||C.step!=='confirm'||(BM.ru
   try{if(typeof esSaveNow==='function')await esSaveNow();}catch(_){}
   C.starting=false;if(BM.C!==C||C.step!=='confirm')return;
   const camp=bmCampFor(C);Object.assign(camp,{name:String(C.name||camp.name).trim().slice(0,80)||camp.name,type:C.type,subject:C.subject,body:C.body,footer:!!C.footer,ev:BM_EVT(C.type)?Object.assign({},C.ev):null});
+  // R22: nobody who already got this campaign's email gets it again
+  {const gd=BMX&&BMX.get('bmGotDrop');if(gd&&gd(C,ids)&&!ids.length){C.step='done';C.campId=camp.id;bmDraw();status('Everyone picked already got this email. Nothing was sent.','ok');return;}}
   ids.forEach(id=>{const r=camp.recipients.find(x=>x.enqId===id);if(r){r.status='pending';r.error='';}});
   BM.run={active:true,stop:false,ids,campId:camp.id,camp,note:'',wake:null};C.step='send';C.retry=null;
   let held=false;try{if(typeof ESS==='object'){ESS.mute++;held=true;}}catch(_){}
@@ -15638,7 +15673,8 @@ bmSet('bmGo',()=>async function(){const C=BM.C;if(!C||C.step!=='confirm'||(BM.ru
     if(held){try{ESS.mute--;}catch(_){}}
     persist();bmLsSet(BM_RUNK,null);if(BM.C===C){C.step='done';C.campId=camp.id;}bmLsSet(BM_DRAFT,null);
     const n=camp.recipients.filter(x=>ids.includes(x.enqId)&&x.status==='sent').length;
-    status(bmPl(n,'bulk email')+' sent from Gmail'+(camp.recipients.some(x=>ids.includes(x.enqId)&&x.status==='failed')?'. Some failed: see the summary.':'.'),n?'ok':'warn');
+    {const nf=camp.recipients.filter(x=>ids.includes(x.enqId)&&x.status==='failed').length,nl=ids.length-n-nf;/* R31: say what was and wasn't sent */
+      status((n?bmPl(n,'bulk email')+' sent from Gmail.':'No bulk emails were sent.')+(nf?' '+nf+' failed: see the summary.':'')+(nl>0?' '+nl+' not sent (stopped or skipped).':''),n&&!nf?'ok':'warn');}
     bmProg();if(enqIsSales())enqDraw();try{if(typeof esSaveNow==='function')esSaveNow();}catch(_){}}});
 // "Try the failed again" for a campaign with Gmail enquiries in it (bulk.js only looks in the Typeform list)
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-act="bm-retry"]');if(!t||!BM.C)return;const C=BM.C,camp=bmCamps().find(x=>x.id===C.campId);if(!camp)return;
@@ -15789,9 +15825,14 @@ function scAsk(i){if(SC.pend)return Promise.resolve(false);
       [60,250].forEach(ms=>setTimeout(()=>{if(!done&&!q.hidden&&!q.contains(document.activeElement))try{c.focus();}catch(_){}},ms));}
     // closed any other way (Go back, Esc, the backdrop): not sent
     var ob=new MutationObserver(()=>{if(q.hidden)setTimeout(()=>fin(false),0);});if(q)ob.observe(q,{attributes:true,attributeFilter:['hidden']});});}
+// R38: the Gmail tool can answer with isError (the email was not sent) instead of throwing: every sender treats it as a
+// failed send (it throws here, so each one shows its usual "did not send" message and records nothing as sent)
+function scIsErr(r){if(r&&typeof r==='object'&&r.isError){const c=Array.isArray(r.content)?r.content.map(x=>x&&x.text).filter(Boolean).join(' '):'';
+  const t='Gmail reported an error: '+String(c||r.error||r.message||'no reason given').slice(0,200);throw {code:t,isError:true,message:t};}return r;}
 function scWrap(m){if(!m||m.__sc||typeof m.callTool!=='function')return m;const orig=m.callTool.bind(m);
   const w=Object.create(m);w.__sc=true;w.callTool=function(sv,t,i){
-    if(t==='send_message'&&/gmail/i.test(String(sv))&&!SC.bypass)return scAsk(i||{}).then(ok=>{if(!ok)throw {code:SC.cancel,message:SC.cancel,cancelled:true};return orig(sv,t,i);});
+    if(t==='send_message'&&/gmail/i.test(String(sv))&&!SC.bypass)return scAsk(i||{}).then(ok=>{if(!ok)throw {code:SC.cancel,message:SC.cancel,cancelled:true};try{if(typeof gmPreRun==='function')gmPreRun();}catch(_){}return orig(sv,t,i);}).then(scIsErr);
+    if(t==='send_message'&&/gmail/i.test(String(sv))){try{if(typeof gmPreRun==='function')gmPreRun();}catch(_){}return Promise.resolve(orig(sv,t,i)).then(scIsErr);}
     return orig(sv,t,i);};return w;}
 const scInstall=()=>{try{if(mcp&&!mcp.__sc)mcp=scWrap(mcp);}catch(_){}};
 scInstall();setInterval(scInstall,150);
@@ -16510,8 +16551,8 @@ function bsnNo(id){gmPendDel(id);const iv=bilIv(id);if(!iv){coClose();return;}
 // enquiry emails: the same note around the Gmail call, and the same question before the email window opens again
 {const bsnEG0=enqComposeGo;enqComposeGo=async function(){const C=enqC;if(!C||C.busy)return bsnEG0.apply(this,arguments);
   try{enqComposeRead();}catch(_){}const k='enq:'+C.id;
-  gmPendSet(k,{id:C.id,kind:'enq',to:String(C.to||'').trim(),cc:String(C.cc||'').trim(),subject:C.subject||'',body:C.body||'',tpl:C.tpl||'',after:!!C.after});
-  bsnLive.add(C.id);try{return await bsnEG0.apply(this,arguments);}finally{bsnLive.delete(C.id);gmPendDel(k);}};}
+  const pre=gmPreAdd(()=>gmPendSet(k,{id:C.id,kind:'enq',to:String(C.to||'').trim(),cc:String(C.cc||'').trim(),subject:C.subject||'',body:C.body||'',tpl:C.tpl||'',after:!!C.after}));
+  bsnLive.add(C.id);try{return await bsnEG0.apply(this,arguments);}finally{gmPreDel(pre);bsnLive.delete(C.id);gmPendDel(k);}};}
 function bsnEnqPend(id){const n=bsnPend('enq:'+id);if(!n||bsnLiveEnq(id))return null;const e=enqGet(id);if(!e){gmPendDel('enq:'+id);return null;}
   if((e.emails||[]).some(m=>m.how==='gmail'&&Date.parse(m.at)>=(+n.t||0)-1000&&String(m.subject||'')===String(n.subject||''))){gmPendDel('enq:'+id);return null;}return n;}
 {const bsnED0=enqComposeDraw;enqComposeDraw=function(){if(enqC&&!enqC.busy){const n=bsnEnqPend(enqC.id);if(n){bsnEnqHold(n);return;}}return bsnED0.apply(this,arguments);};}
@@ -16587,6 +16628,77 @@ function bsnFlag(){const V=$('#v-billing');if(!V||curView!=='billing'||!store.bi
   bsnRenum();const nx=bilNext();
   if(shown&&nx.no!==shown){bilIssueAsk();const q=$('#bil-issue .bil-mb');if(q)q.insertAdjacentHTML('afterbegin',`<div class="bil-banner red bsn-ban" role="alert"><b>${esc(shown)} was just used by another invoice.</b> This one gets ${esc(nx.no)} instead.</div>`);return;}
   return bsnIG0.apply(this,arguments);};}
+
+/* ---------- R2: two people press Finish at the same moment ----------
+   1. In the merge (sync.js syPost calls bsnMergeClash for every merge: a reload onto a newer team copy, our save
+      replaced by an older copy, a save from another tab): two client invoices with one number, one of them numbered
+      that way in the team copy: the team copy's keeps it, the other (never sent, no payment) gets the next free number,
+      the counter moves on, the history says "Number changed", and its owner is told (banner + message). Sent or paid:
+      flagged as before (Send waits / "Same number twice").
+   2. Before it numbers, a page with other people here (room presence) says which number it is about to use (a claim,
+      kept 90 s) and waits a moment. Someone else claimed the same number first: this page's Finish is refused and the
+      question comes back with the next number. The next number also skips numbers others have claimed.
+   Runs during syBoot (inside module sync), before this module's const/let exist: no module-level const/let here. */
+function bsnMergeClash(M,T){const out=[],B=M&&M.billing;if(!B||!Array.isArray(B.invoices))return out;
+  const tno=new Map();(((T&&T.billing)||{}).invoices||[]).forEach(x=>{if(x&&x.id&&x.no)tno.set(x.id,String(x.no));});
+  const by=new Map();B.invoices.forEach(iv=>{if(!iv||!iv.no||iv.void)return;const k=String(iv.no);if(!by.has(k))by.set(k,[]);by.get(k).push(iv);});
+  const se=B.settings||(B.settings={});if(!se.counters||typeof se.counters!=='object')se.counters={};
+  const who=iv=>{const c=bilCustOf(iv)||{};return [c.name,iv.job].filter(Boolean).join(' · ');};
+  by.forEach((L,no)=>{if(L.length<2||!L.some(iv=>tno.get(iv.id)===no))return;
+    L.forEach(iv=>{if(tno.get(iv.id)===no)return;const w=who(iv);
+      if(bilSends(iv).length||(iv.payments||[]).length){out.push({k:'invno',t:'Client invoice '+no+(w?' ('+w+')':'')+': a teammate finished another invoice with the same number at the same moment. Yours was already sent or paid, so it keeps the number: open it in Billing to fix it.'});return;}
+      const r=no.match(/^(.*)-(\d{4})-(\d+)$/);if(!r)return;const y=r[2];let top=+se.counters[y]||0;
+      B.invoices.forEach(x=>{const q=x&&x.no&&String(x.no).match(/-(\d{4})-(\d+)$/);if(q&&q[1]===y)top=Math.max(top,+q[2]);});
+      const used=new Set(B.invoices.map(x=>x&&x.no).filter(Boolean));let n=top+1;while(used.has(bilFmtNo(r[1],y,n)))n++;const nn=bilFmtNo(r[1],y,n);
+      se.counters[y]=Math.max(+se.counters[y]||0,n);iv.no=nn;if(!Array.isArray(iv.hist))iv.hist=[];iv.hist.push({t:'renumbered',at:new Date().toISOString(),from:no,no:nn});
+      try{bilHwSet(y,n);}catch(_){}try{const u=bilUns.get(iv.id);if(u)u.no=nn;}catch(_){}
+      const t=no+' was already used by a teammate’s invoice, so your invoice'+(w?' ('+w+')':'')+' is now '+nn+'. It was not sent with the old number.';
+      out.push({k:'invno',t:t+' Press Save for team to keep it.'});
+      setTimeout(()=>{try{status(t.replace(/ \([^)]*\) is now/,' is now')+' Press Save for team to keep it.','warn');}catch(_){}},1500);});});
+  return out;}
+// room claims: {key:{v,at,tab,ttl}} sent with this page's presence note (coedit coPres)
+const BSN_CL={},BSN_TAB=Math.random().toString(36).slice(2,10);
+function bsnClaimsNow(){const o={},now=Date.now();Object.keys(BSN_CL).forEach(k=>{const c=BSN_CL[k];if(now-c.at<c.ttl)o[k]=c;else delete BSN_CL[k];});return o;}
+{const bsnP0=coPres;coPres=function(p){return bsnP0.call(this,Object.assign({claims:bsnClaimsNow()},p||{}));};}
+function bsnClaim(k,v,ttl){if(v==null)delete BSN_CL[k];else BSN_CL[k]={v:String(v),at:Date.now(),tab:BSN_TAB,ttl:ttl||90000};
+  try{coPres({typing:!!(typeof CO!=='undefined'&&CO.typing),at:Date.now()});}catch(_){}return BSN_CL[k]||null;}
+const bsnBeats=(a,b)=>(+a.at||0)<(+b.at||0)||((+a.at||0)===(+b.at||0)&&String(a.tab)<String(b.tab));
+// others' live claims for a key (people who left the page drop out of the room, and so do their claims)
+function bsnTheirs(k){const now=Date.now(),out=[];try{coOthers().forEach(p=>{const c=p&&p.presence&&p.presence.claims&&p.presence.claims[k];
+  if(c&&c.tab!==BSN_TAB&&now-(+c.at||0)<(+c.ttl||90000))out.push(c);});}catch(_){}return out;}
+const bsnHere=()=>{try{return typeof coOthers==='function'&&coOthers().length>0;}catch(_){return false;}};
+// the next number skips numbers someone else here is finishing right now (not the one this page holds and won)
+{const bsnN0=bilNext;bilNext=function(){const r=bsnN0.apply(this,arguments),mine=BSN_CL.bilno;
+  const taken=new Set(bsnTheirs('bilno').filter(c=>!(mine&&c.v===mine.v&&bsnBeats(mine,c))).map(c=>c.v));if(!taken.size)return r;
+  const p=bilSe().prefix,used=new Set(bilB().invoices.map(x=>x.no).filter(Boolean));let n=r.n;while(taken.has(bilFmtNo(p,r.y,n))||used.has(bilFmtNo(p,r.y,n)))n++;
+  return {y:r.y,n,no:bilFmtNo(p,r.y,n)};};}
+{const bsnIG1=bilIssueGo;bilIssueGo=async function(){const iv=bilIv(bv.id);if(!iv||iv.no||bsnBusy||!bsnHere())return bsnIG1.apply(this,arguments);
+  const b=document.querySelector('#bil-issue [data-act="bil-issuego"]'),shown=b?String(b.textContent||'').replace(/^\s*Finish as\s*/,'').trim():'',nx=bilNext();
+  const reask=(was,now)=>{bilIssueAsk();const q=$('#bil-issue .bil-mb');
+    if(q)q.insertAdjacentHTML('afterbegin',`<div class="bil-banner red bsn-ban" role="alert"><b>Someone else is finishing an invoice as ${esc(was)} right now.</b> This one gets ${esc(now)} instead. Nothing was numbered yet.</div>`);};
+  if(shown&&nx.no!==shown){if(bsnTheirs('bilno').some(c=>c.v===shown)){reask(shown,nx.no);return;}return bsnIG1.apply(this,arguments);}// else asked again by the check below it
+  bsnBusy=true;if(b){b.disabled=true;b.textContent='Checking…';}let mine=null;
+  try{mine=bsnClaim('bilno',nx.no);await new Promise(r=>setTimeout(r,1500));}finally{bsnBusy=false;}
+  const lost=mine&&bsnTheirs('bilno').some(c=>c.v===mine.v&&bsnBeats(c,mine));
+  if(lost||!bilIv(bv.id)||bilIv(bv.id).no){bsnClaim('bilno',null);if(!bilIv(bv.id)||bilIv(bv.id).no)return;
+    reask(nx.no,bilNext().no);return;}
+  if(b){b.disabled=false;b.textContent='Finish as '+nx.no;}
+  return bsnIG1.apply(this,arguments);};}
+
+/* ---------- R19: a restore point never takes back a client invoice number ----------
+   Loading a restore point swaps everything on screen for the old copy. Client invoices that are numbered now (in this
+   copy or in the team copy) are kept as they are now (number, history, payments), with their client, and the counter
+   for each year keeps the higher value, so the next invoice never gets a number again. Drafts are restored as before.
+   Returns how many invoices the restore point would have taken back or changed. */
+function bsnKeepIssued(prev){const B=store.billing;if(!B||!Array.isArray(B.invoices))return 0;let team=null;try{team=migrate(JSON.parse(PRISTINE)).billing;}catch(_){}
+  const S=[prev,team].filter(x=>x&&Array.isArray(x.invoices));let n=0;const J=x=>JSON.stringify(x);
+  if(!B.settings||typeof B.settings!=='object')B.settings={};if(!B.settings.counters||typeof B.settings.counters!=='object')B.settings.counters={};if(!Array.isArray(B.customers))B.customers=[];
+  const done=new Set();
+  S.forEach(src=>{const C=(src.settings&&src.settings.counters)||{};Object.keys(C).forEach(y=>{if(+C[y]>(+B.settings.counters[y]||0))B.settings.counters[y]=+C[y];});
+    src.invoices.forEach(iv=>{if(!iv||!iv.no||done.has(iv.id))return;done.add(iv.id);const i=B.invoices.findIndex(x=>x&&x.id===iv.id),cp=JSON.parse(J(iv));
+      if(i<0){B.invoices.push(cp);n++;}else if(J(B.invoices[i])!==J(iv)){B.invoices[i]=cp;n++;}
+      if(iv.cust&&!B.customers.some(c=>c&&c.id===iv.cust)){const c=(src.customers||[]).find(c=>c&&c.id===iv.cust);if(c)B.customers.push(JSON.parse(J(c)));}});});
+  return n;}
 
 /* ---------- the buttons ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act^="bsn-"]');if(!b||b.disabled)return;const a=b.dataset.act,id=b.dataset.id;

@@ -33,7 +33,7 @@ a note; upgrades already on an invoice are disabled), GST 5% (box-only) with GST
 draft is dropped; otherwise "Keep changes and close" / "Undo my changes and close" / "Go back".
 
 ## 11.4 Numbers
-`PREFIX-YYYY-NNNN` (e.g. EC-2026-0001), per-year counter in `settings.counters`, year = year of issue. Given only
+`PREFIX-YYYY-NNNN` (e.g. EC-2026-0001), per-year counter in `settings.counters`, year = year of issue on the user's own calendar (`today()` = `localDay()`, retest R28: on Dec 31 in the evening in Alberta it is still this year's number). Given only
 at Issue, skipping any number already used; never reused; a void keeps its number. Only drafts can be deleted.
 Prefix locks after the first issue. Each device also keeps the highest number it issued per year (localStorage `ec-bill-hw`); the next number is max(counter, highest in store, that mark) + 1, so a number is never reused even if a failed save is discarded (that number is then skipped).
 Two people (bug log C1, module `bilsend`): right before numbering, a save in progress is waited for and the next number is
@@ -43,6 +43,23 @@ the team copy already has, and that was never sent and has no payment, takes the
 `{t:'renumbered', at, from, no}`, "Number changed from … to …", warning toast). Any other two non-void invoices with one
 number are flagged ("Same number twice" in the list, a red note above the list and on the invoice) and the first Send of
 such an invoice opens "Give EC-… its own number first" (Fix a mistake) instead of the Send window.
+Two people pressing Finish at the same moment (retest R2, module `bilsend`):
+* **Room claim before numbering.** With other people on the page (room presence), Finish first announces the number it is
+  about to use (`presence.claims.bilno = {v:no, at, tab, ttl:90 s}`, sent with the presence note) and waits 1.5 s
+  ("Checking…"). Someone else claimed the same number first (earlier `at`, then the lower tab id): nothing is numbered and
+  the question comes back with the next number and a red note "Someone else is finishing an invoice as EC-… right now.
+  This one gets EC-… instead." The next number also skips numbers others here have claimed. Alone on the page: no wait.
+* **The merge treats it as a clash.** Every merge (`sync.js syPost` → `bsnMergeClash`: a reload onto a newer team copy,
+  our save replaced by an older copy, another tab's save) looks for two non-void invoices with one number where one of
+  them has that number in the team copy: the team copy's keeps it; the other (never sent, no payment) gets the next free
+  number, the year's counter moves on, history `{t:'renumbered', at, from, no}` (issued history kept), a "Please check"
+  note in the banner and the toast "EC-… was already used by a teammate's invoice, so your invoice is now EC-…. … Press
+  Save for team to keep it." A sent or paid one keeps its number and is flagged as above.
+
+A **restore point** (retest R19) never takes back a number: loading one keeps every client invoice that is numbered now
+(in this copy or the team copy) as it is now (number, history, payments, its client), and each year's counter keeps the
+higher value; drafts are restored as before. The message adds "Client invoices numbered since then (N) are kept as they
+are now, so no number is used twice."
 
 ## 11.5 Issue
 Confirm dialog: the number is permanent, and issuing saves all unsaved changes for the team now. Needs company

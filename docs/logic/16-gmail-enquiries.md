@@ -65,6 +65,7 @@ The data saves through enqsave's enquiry-only publish (`esPublish`/`ESS`) and it
 ## Bulk email
 The Quick pick in the list adds Gmail: all / build enquiries / open house RSVPs, and All enquiries (Typeform and Gmail). The Bulk email window gets "1. Who gets it?" (Typeform enquiries · Gmail enquiries · All enquiries, people counted once by address, "(K in both)") and Quick pick chips (Open house RSVPs · N, Build enquiries · N, New this month, Gone quiet). Gmail enquiries get the email as a reply in their own newest conversation. Unchanged: the 1.5 s gap, at most 100 per run, Do not email, the STOP line, the confirm step, and never sending on its own. To check and hidden enquiries are left out.
 Campaigns > **Send to the N not sent** with a different "Who gets it?" group: people who were not in that campaign are added to it (pending, or skipped with the reason) before the run, so everyone is emailed and recorded (O2).
+Whatever "Who gets it?" says, people who already got this campaign's email (`sent` in its recipients, or an email with this `campaignId` on their record) are left out on the confirm step ("N people already got this email and are left out", the count on Send N emails) and again right before the run (retest R22). The result message says what was and wasn't sent: "2 bulk emails sent from Gmail. 1 failed: see the summary." / "No bulk emails were sent. 1 failed: see the summary." (R31).
 
 ## Note for merging
 bulk.js keeps its functions inside `__bmMod`, so it needs one hook line (`window.__bmX`, read and replace) for gmenq to extend it.

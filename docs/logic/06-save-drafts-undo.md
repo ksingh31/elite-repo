@@ -79,7 +79,8 @@ says "This restore point is incomplete … Pick an earlier one."), requires `v =
 budgets know, saves the current screen (incl. unsaved edits) to `ec-calc5-undo`, keeps `savedAt` (so it is a draft on top of
 the current team copy), migrates, keeps the selected project/budget when they exist, sets `restoreMark = {when, source}`,
 persists → yellow bar. **Undo restore** puts back exactly the previous screen (dirty or clean). Nothing reaches the team
-until Save for team.
+until Save for team. Client invoices numbered now and the invoice counters are kept as they are now (retest R19, see
+[11.4](11-billing.md#114-numbers)).
 
 ## 6.7 Checkbox rule
 Global handler: only the checkbox box itself toggles; clicking label text does nothing (applies to all current and future

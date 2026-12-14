@@ -229,6 +229,10 @@ types) carries them. That backup looks folders up in its own copy, so nothing is
 `savedAt` (G) ("Company sheet already up to date"). The daily task / Lambda skip when F matches and G matches or the row
 is < 2 h old (a Save for team logs the pre-save `savedAt`).
 
+A remembered company sheet that was deleted in Google is replaced by a new one at the next backup; the message then reads
+"Company sheet backed up (the old one was missing, so a new one was made; click Save for team so the calculator remembers
+it)" (retest R31).
+
 ## 7.9 Daily snapshots and retention (daily task)
 After the sheets, the daily task writes the whole saved store as `planner-snapshot-YYYY-MM-DD-HHMM.json`
 (`snapshotName(when)`, Edmonton time) into `Daily snapshots` when the newest snapshot is older than the store's `savedAt`.
