@@ -134,7 +134,10 @@ with sync_playwright() as p:
     check(it(pg, 5)['amt'] == 777, 'd: own save loaded')
     check(it(pg, 6).get('note') == 'typed during the save', 'd: change typed during the save kept after the reload (%r)' % it(pg, 6).get('note'))
     check(bantext(pg) == '', 'd: no "someone else" note after my own save')
-    check(any('put back' in t for t in pg.locator('#toasts .toast span').all_inner_texts()), 'd: the user is told the change was put back')
+    # the change is either put back from this tab's list (with a note) or, since the S7 fix, still in the device copy
+    # on top of the new save (loaded as a normal draft: the yellow bar shows it as unsaved)
+    tt = pg.locator('#toasts .toast span').all_inner_texts(); bt = pg.evaluate("(()=>{const n=document.getElementById('nbar');return n&&!n.hidden?n.innerText:''})()")
+    check(any('put back' in t for t in tt) or (pg.evaluate('window.__sync.boot().draftLoaded') and 'unsaved change' in bt), 'd: the user is told the change is not saved yet (note or yellow bar)')
     check(pg.evaluate("localStorage.getItem('ec-calc5-stale')") is None, 'd: nothing set aside')
     c.close()
 
