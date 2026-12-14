@@ -5291,7 +5291,7 @@ const get=path=>{const [o,pp]=root(path);return pp.split('.').reduce((a,k)=>a==n
 const set=(path,v)=>{const [o,pp]=root(path);const ks=pp.split('.');const last=ks.pop();ks.reduce((a,k)=>a[k],o)[last]=v;};
 const fmtN=v=>{const x=+v;return isNaN(x)?String(v):x.toLocaleString('en-CA',{maximumFractionDigits:2});};
 const show=(v,t)=>v==null||v===''?'':t==='p'?+(v*100).toFixed(4):(t==='m'||t==='o')?fmtN(v):v;
-const status=(t,kind)=>{if(typeof t==='string')t=t.replace(' for invoice no invoice no.',' for an invoice with no number');const k=kind||(/blocked|failed|not available|cannot|can't|Keep at least|not a calculator|cancelled|Choose a/i.test(t)||/^(Enter|Type|Pick|Choose) |is already in |already called|Use a dot for cents/.test(t)?'warn':'ok');
+const status=(t,kind)=>{if(typeof t==='string')t=t.replace(' for invoice no invoice no.',' for an invoice with no number');const k=kind||(/blocked|failed|not available|cannot|can't|can’t|couldn’t|couldn't|could not|didn’t work|didn't work|try again|not save it|saved at the same time|Keep at least|not a calculator|cancelled|Choose a/i.test(t)||/^(Enter|Type|Pick|Choose) |is already in |already called|Use a dot for cents/.test(t)?'warn':'ok');
   const box=$('#toasts');if(!box)return;const el=document.createElement('div');el.className='toast'+(k==='ok'?'':' '+k);el.setAttribute('role',k==='ok'?'status':'alert');
   const sp=document.createElement('span');sp.textContent=t;const x=document.createElement('button');x.type='button';x.setAttribute('aria-label','Dismiss');x.textContent='×';x.onclick=()=>el.remove();
   el.append(sp,x);box.append(el);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>el.remove(),k==='ok'?5000:8000);};
@@ -5846,7 +5846,7 @@ document.addEventListener('change',e=>{const t=e.target;
     f.text().then(s=>{const d=JSON.parse(s);if(d.v!==4||!Array.isArray(d.projects))throw 0;const nb=(d.budgets||[]).length;
       askQ('Replace everything with this file?','<p>Importing <b>'+esc(f.name)+'</b> ('+pl(d.projects.length,'project')+', '+pl(nb,'budget')+') replaces <b>all '+pl(store.projects.length,'project')+' and '+pl(store.budgets.length,'budget')+'</b> on your screen.</p><p>Nothing changes for the team until you click <b>Save for team</b>. Until then you can undo it with <b>Discard</b>'+(dirty?' (that also throws away the unsaved changes you have now)':'')+'.</p>','Replace with this file',()=>{
         d.savedAt=store.savedAt;store=migrate(d);persist();rerender();status('Imported '+pl(d.projects.length,'project')+' and '+pl(nb,'budget')+'. Save for team to share them, or Discard to undo.');});})
-    .catch(()=>status('That file is not an export from this version of the calculator.'));t.value='';return;}
+    .catch(()=>status('That file is not an export from this version of the calculator.','warn'));t.value='';return;}
   if(t.dataset.radio==='cp.mode'&&t.value!==(P().cp.mode||'pct')){const c=P().cp,A=RL?RL.cp.approved:0,ds=c.draws||[];
     // keep each draw the same money: % of approved <-> fixed $ (so profit doesn't silently change)
     if(t.value==='amt')ds.forEach(d=>{d.v=Math.round((+d.v||0)*A);});else ds.forEach(d=>{d.v=A>0?Math.round((+d.v||0)/A*10000)/10000:0;});
@@ -6054,7 +6054,7 @@ async function syncCheck(){const b=bkBudget(),fid=b&&b.sheetId;const out=$('#syn
     out.innerHTML=src+warn+'<p class="note">'+ch.length+' difference'+(ch.length>1?'s':'')+' found. Tick the ones to bring into the calculator. They load as unsaved changes; click Save for team to keep them, or Discard changes to undo. <button type="button" class="linkbtn" data-act="sync-all">Tick all</button> · <button type="button" class="linkbtn" data-act="sync-none">Untick all</button></p><div class="synclist">'+ch.map((c,k)=>`<label class="syncrow${c.bad?' bad':''}"><input type="checkbox" data-sync="${k}"${c.on?' checked':''}${c.bad?' disabled':''}><span>${esc(c.label)}</span></label>`).join('')+'</div><div class="ctrl" style="margin-top:10px"><button class="btn pri" data-act="sync-apply">Apply selected</button></div>';}
   catch(e){out.textContent=bkErr(e);}}
 function syncApply(){const b=bkBudget();if(!b)return;const v=b.versions[b.versions.length-1];
-  const pick=[...document.querySelectorAll('[data-sync]')].filter(x=>x.checked).map(x=>syncChanges[+x.dataset.sync]);if(!pick.length){status('Nothing selected.');return;}
+  const pick=[...document.querySelectorAll('[data-sync]')].filter(x=>x.checked).map(x=>syncChanges[+x.dataset.sync]);if(!pick.length){status('Nothing selected.','warn');return;}
   const touched=new Set();
   pick.forEach(c=>{if(c.k==='item-amt')c.it.amt=c.to;else if(c.k==='item-note')c.it.note=c.to;
     else if(c.k==='inv-upd'){Object.assign(c.iv,c.upd);touched.add(c.i);}
@@ -6204,8 +6204,8 @@ function budgetAct(a,b,go){const bud=curBud();
     bvCarry(v,prev);vs.pop();if(v.design&&bud.built===v.design){const pv=vs[vs.length-1];if(pv.design&&dsOf(bud).some(d=>d.id===pv.design))bud.built=pv.design;else delete bud.built;}store.projects.forEach(p=>{if(p.budget&&p.budget.id===bud.id&&p.budget.ver===v.id)p.budget.ver='latest';});bview=null;bcmp=undefined;persist();renderBudget();refresh();buildForm();status('Version '+v.label+' deleted.'+(pc.nI||pc.nP||pc.nD?' Its '+bvCounts(pc)+' are now in '+prev.label+'.':''));});return;}
   if(a==='b-additem'){const c=b.dataset.cat,used=new Set(v.items.filter(x=>x.cat===c).map(x=>x.name)),free=catTypes(c).find(t=>!used.has(t));const it={id:uid(),cat:c,name:free||'',amt:0,act:0,note:'',pays:[]};v.items.push(it);btKeepAdd(it.id);
     if(!free)bNewType=it.id;persist();renderBudget();const f=free?document.querySelector('[data-b="item:'+it.id+':name"]'):$('#nt-input');if(f)f.focus();if(free)status('Added "'+free+'". Pick a different item type from its list if needed.');return;}
-  if(a==='b-ntadd'){const it=v.items.find(x=>x.id===b.dataset.id),n=($('#nt-input')||{}).value?$('#nt-input').value.trim():'';if(!it)return;if(!n){status('Type a name for the new item type.');return;}
-    const dup=v.items.find(x=>x!==it&&x.cat===it.cat&&x.name.toLowerCase()===n.toLowerCase());if(dup){status('"'+dup.name+'" is already in this budget under '+it.cat+'.');return;}
+  if(a==='b-ntadd'){const it=v.items.find(x=>x.id===b.dataset.id),n=($('#nt-input')||{}).value?$('#nt-input').value.trim():'';if(!it)return;if(!n){status('Type a name for the new item type.','warn');return;}
+    const dup=v.items.find(x=>x!==it&&x.cat===it.cat&&x.name.toLowerCase()===n.toLowerCase());if(dup){status('"'+dup.name+'" is already in this budget under '+it.cat+'.','warn');return;}
     const doAdd=once=>{it.name=addType(it.cat,n);if(once===true){const e=store.catalog.find(x=>x.cat===it.cat);if(e){e.once=e.once||[];if(!e.once.includes(it.name))e.once.push(it.name);}}else if(once===false){const e=store.catalog.find(x=>x.cat===it.cat);if(e&&e.once){e.once=e.once.filter(x=>x!==it.name);if(!e.once.length)delete e.once;}}
       bNewType=null;persist();renderBudget();status('"'+it.name+'" added to '+it.cat+(once===true?' for this budget. New budgets don’t start with it.':once===false?'. Every new budget starts with it.':'.'));};
     if(catTypes(it.cat).some(x=>x.toLowerCase()===n.toLowerCase())){doAdd();return;}
@@ -6221,7 +6221,7 @@ function budgetAct(a,b,go){const bud=curBud();
   if(a==='b-addcat'&&!go){let n=$('#bnewcat').value.trim();if(!n)return;const ex=store.catalog.find(x=>x.cat.toLowerCase()===n.toLowerCase());
     if(!ex&&!v.cats.some(c=>c.toLowerCase()===n.toLowerCase())){askQ('Add the category "'+n+'" for all budgets?','<p>"'+esc(n)+'" becomes a category in this budget and in the shared list, so every new budget starts with it.</p><p>Check the spelling first. You can remove it from this budget while it has no lines, and delete it in Manage item types once no budget uses it.</p>','Add category',()=>budgetAct(a,b,true));return;}}
   if(a==='b-addcat'){let n=$('#bnewcat').value.trim();if(!n)return;const ex=store.catalog.find(x=>x.cat.toLowerCase()===n.toLowerCase());if(ex)n=ex.cat;else store.catalog.push({cat:n,items:[]});
-    if(v.cats.includes(n)){status(n+' is already in this budget.');return;}v.cats.push(n);const free=catTypes(n)[0];const it={id:uid(),cat:n,name:free||'',amt:0,act:0,note:'',pays:[]};v.items.push(it);if(!free)bNewType=it.id;persist();renderBudget();const f=$('#nt-input');if(f)f.focus();status('Category '+n+' added.');return;}}
+    if(v.cats.includes(n)){status(n+' is already in this budget.','warn');return;}v.cats.push(n);const free=catTypes(n)[0];const it={id:uid(),cat:n,name:free||'',amt:0,act:0,note:'',pays:[]};v.items.push(it);if(!free)bNewType=it.id;persist();renderBudget();const f=$('#nt-input');if(f)f.focus();status('Category '+n+' added.');return;}}
 let pItem=null;
 function payCtx(){const b=curBud();if(!b)return {};const vs=b.versions,latest=vs[vs.length-1],v=vs.find(x=>x.id===bview)||latest;return {b,v,ed:v===latest,it:v.items.find(i=>i.id===pItem)};}
 function openPay(id){pItem=id;pQ='';pUnpaid=false;pSnap=snapNow();renderPay();$('#pmodal').hidden=false;const f=document.querySelector('#pbody #pn-amt')||document.querySelector('#pbody [data-act="p-close"]');if(f)f.focus();}
@@ -6349,11 +6349,11 @@ function typesAct(a,b){
   if(a==='t-open'){tSnap=snapNow();renderTypes();$('#tmodal').hidden=false;const f=$('#tmodal [data-act="t-close"]');if(f)f.focus();return;}
   if(a==='t-close'){requestClose('tmodal');return;}
   const c=store.catalog[+b.dataset.c];if(!c)return;
-  if(a==='t-add'){const inp=$('#tadd-'+b.dataset.c),n=inp.value.trim();if(!n)return;if(c.items.some(x=>x.toLowerCase()===n.toLowerCase())){status(n+' is already in '+c.cat+'.');return;}const cat=c.cat;inp.value='';saveTypes(st=>{let e=st.catalog.find(x=>x.cat===cat);if(!e){e={cat,items:[]};st.catalog.push(e);}if(!e.items.some(x=>x.toLowerCase()===n.toLowerCase()))e.items.push(n);},'Item type '+n+' added to '+cat+'.',{kind:'add',cat});return;}
+  if(a==='t-add'){const inp=$('#tadd-'+b.dataset.c),n=inp.value.trim();if(!n)return;if(c.items.some(x=>x.toLowerCase()===n.toLowerCase())){status(n+' is already in '+c.cat+'.','warn');return;}const cat=c.cat;inp.value='';saveTypes(st=>{let e=st.catalog.find(x=>x.cat===cat);if(!e){e={cat,items:[]};st.catalog.push(e);}if(!e.items.some(x=>x.toLowerCase()===n.toLowerCase()))e.items.push(n);},'Item type '+n+' added to '+cat+'.',{kind:'add',cat});return;}
   if(a==='t-del'){const n=c.items[+b.dataset.t];if(n==null||typeUse(c.cat,n))return;confirmBox('Delete this item type?','This removes "'+n+'" from the '+c.cat+' dropdown. No budget uses it. This saves for the team right away.','Delete type',()=>{const cat=c.cat,ti=+b.dataset.t;saveTypes(st=>{const e=st.catalog.find(x=>x.cat===cat);if(e){e.items=e.items.filter(x=>x!==n);if(e.once){e.once=e.once.filter(x=>x!==n);if(!e.once.length)delete e.once;}}},'Item type '+n+' deleted.',{kind:'type',cat,ti});});return;}
   if(a==='t-delcat'){if(catUse(c.cat))return;confirmBox('Delete this category?','This removes the '+c.cat+' category and its '+c.items.length+' item type'+(c.items.length===1?'':'s')+'. No budget uses it. This saves for the team right away.','Delete category',()=>{const cat=c.cat,ci=+b.dataset.c;saveTypes(st=>{st.catalog=st.catalog.filter(x=>x.cat!==cat);},'Category '+cat+' deleted.',{kind:'cat',ci});});return;}}
 function renameType(ci,ti,val){const c=store.catalog[ci];if(!c)return;const old=c.items[ti],n=val.trim();if(!n||n===old){renderTypes();return;}
-  if(c.items.some((x,k)=>k!==ti&&x.toLowerCase()===n.toLowerCase())){status(n+' is already in '+c.cat+'.');renderTypes();return;}
+  if(c.items.some((x,k)=>k!==ti&&x.toLowerCase()===n.toLowerCase())){status(n+' is already in '+c.cat+'.','warn');renderTypes();return;}
   const cat=c.cat;let k=0;(store.budgets||[]).forEach(b=>b.versions.forEach(v=>v.items.forEach(i=>{if(i.cat===cat&&i.name===old)k++;})));
   saveTypes(st=>{const e=st.catalog.find(x=>x.cat===cat);if(e){const j=e.items.indexOf(old);if(j>=0)e.items[j]=n;else if(!e.items.includes(n))e.items.push(n);if(e.once)e.once=e.once.map(x=>x===old?n:x);}
     (st.budgets||[]).forEach(b=>b.versions.forEach(v=>v.items.forEach(i=>{if(i.cat===cat&&i.name===old)i.name=n;})));},'Renamed '+old+' to '+n+(k?' in '+k+' budget line'+(k>1?'s':''):'')+'.',{kind:'type',cat,name:n,ti});}
@@ -6405,7 +6405,7 @@ function tReopen(){let s=null;try{s=JSON.parse(sessionStorage.getItem(T_RE)||'nu
   typesAct('t-open');if(s.winY)scrollTo(0,s.winY);tRestore(s);requestAnimationFrame(()=>tRestore({...s,typed:{}}));
   if(s.msg&&s.savedAt&&store.savedAt===s.savedAt)status(s.msg,'ok');}
 // Manage item types saves straight to the team: only the item-type list (and a rename's budget lines) is saved; any other unsaved changes stay unsaved on this device
-async function saveTypes(mut,msg,focus){if(saving){status('Still saving. Try again in a moment.');renderTypes();return false;}
+async function saveTypes(mut,msg,focus){if(saving){status('Still saving. Try again in a moment.','warn');renderTypes();return false;}
   mut(store);const st0=tState(focus),after=()=>{try{renderTypes();renderBudget();refresh();}catch(_){}if(!$('#tmodal').hidden)tRestore({...st0,typed:{}});};
   if(!artifact){persist();tSnap=snapNow();after();status(msg+' Team save is not available in this view, so it stays on this device.');return false;}
   setBusy(true,'Saving item types…','Saving the item type list for the team. Don’t close or refresh this page.');
@@ -6468,13 +6468,13 @@ function renderPay(){const {b,v,ed,it}=payCtx();if(!it){closePay();return;}
 function allVendors(){const out=[];(store.budgets||[]).forEach(b=>b.versions.forEach(v=>v.items.forEach(i=>(i.invs||[]).forEach(x=>{if(x.vendor)out.push(x.vendor.trim());}))));return out.sort((a,b)=>a.localeCompare(b));}
 function pnRemaining(){const {it}=payCtx();if(!it)return 0;const id=$('#pn-inv')&&$('#pn-inv').value,iv=id&&it.invs.find(x=>x.id===id);return r2(iv?(+iv.amt||0)-invPaid(it,iv):(+it.act||0)-paid(it));}
 function addPay(amt){const {it}=payCtx();if(!it)return;
-  const a=amt!=null?amt:numIn($('#pn-amt').value);if(!a){status('Enter an amount. Use a minus amount for a refund or credit.');return;}
+  const a=amt!=null?amt:numIn($('#pn-amt').value);if(!a){status('Enter an amount. Use a minus amount for a refund or credit.','warn');return;}
   const inv=$('#pn-inv')?$('#pn-inv').value||null:null;
   it.pays.push({id:uid(),date:$('#pn-date').value||today(),method:a<0&&$('#pn-method').value==='Cheque'?'Refund / credit':$('#pn-method').value,amt:r2(a),ref:$('#pn-ref').value.trim(),inv});
   pFocusInv=null;pForm=null;persist();renderPay();renderBudget();status(m(a)+' payment added to '+it.name+'.');}
 function addInv(){const {it}=payCtx();if(!it)return;const a=numIn($('#in-amt').value),vendor=$('#in-vendor').value.trim();
-  if(!a){status('Enter the invoice amount. Use a minus amount for a credit note.');$('#in-amt').focus();return;}
-  if(!vendor){status('Enter who the invoice is from.');$('#in-vendor').focus();return;}
+  if(!a){status('Enter the invoice amount. Use a minus amount for a credit note.','warn');$('#in-amt').focus();return;}
+  if(!vendor){status('Enter who the invoice is from.','warn');$('#in-vendor').focus();return;}
   if(!Array.isArray(it.invs))it.invs=[];
   if(!it.invs.length&&(+it.act||0)&&Math.abs((+it.act||0))>0.004){/* first invoice replaces the typed amount */}
   it.invs.push({id:uid(),vendor,no:$('#in-no').value.trim(),date:$('#in-date').value||'',kind:$('#in-kind').value,amt:r2(a),note:''});
@@ -9521,12 +9521,17 @@ function fxcOpenModals(){return [...document.querySelectorAll('.modal:not([hidde
 let fxcTQ=0;
 function fxcToasts(){fxcTQ=0;const box=$('#toasts');if(!box)return;const open=fxcOpenModals();
   document.body.classList.toggle('fxc-mopen',open.length>0);box.style.top='';box.style.bottom='';
+  try{if(typeof fmVVNow==='function')fmVVNow();}catch(_){}
   if(!open.length||!box.children.length)return;
+  // R24: phones: at the top of the part of the screen that is visible (above the keyboard, which can push the visible
+  // part down the page), over the open window
+  const vv=window.visualViewport,ph=window.matchMedia&&matchMedia('(max-width: 767.98px)').matches,vt=ph&&vv?Math.max(0,Math.round(vv.offsetTop))+8:null;
+  if(vt!=null)box.style.top=vt+'px';
   const r=box.getBoundingClientRect();if(!r.height)return;
   const hit=[];open.forEach(md=>md.querySelectorAll(FXC_CLOSE).forEach(b=>{const q=b.getBoundingClientRect();if(q.width&&q.height&&q.bottom>0&&q.top<innerHeight&&q.left<r.right&&q.right>r.left&&q.top<r.bottom&&q.bottom>r.top)hit.push(q);}));
   if(!hit.length)return;
-  const atTop=r.top<innerHeight/2;
-  if(atTop)box.style.top=Math.round(Math.max(...hit.map(q=>q.bottom))+8)+'px';
+  const atTop=vt!=null||r.top<innerHeight/2;
+  if(atTop)box.style.top=Math.round(Math.max(vt||0,...hit.map(q=>q.bottom+8)))+'px';
   else box.style.bottom=Math.round(innerHeight-Math.min(...hit.map(q=>q.top))+8)+'px';}
 function fxcToastsSoon(){if(!fxcTQ)fxcTQ=requestAnimationFrame(fxcToasts);}
 try{const box=$('#toasts');if(box)new MutationObserver(fxcToastsSoon).observe(box,{childList:true});
@@ -10608,6 +10613,10 @@ function wnCloseDlg(id){try{
   else if(id==='comodal')coClose();}catch(e){console.error(e);}}
 // run fn now, or first ask when typed text would be lost
 function wnLeave(fn){const L=wnLost();if(!L){fn();return;}
+  // R16: a refused (red) amount: it is marked, and the question says what would be lost
+  if(L.red){try{if(typeof fmRedShow==='function')fmRedShow(L.red);}catch(_){}
+    wnAsk({title:'Leave the amount marked in red?',text:'An amount you typed was not accepted, so it is not kept (the box is marked in red). If you leave now, what you typed there is lost. Go back to fix it.',
+      onDiscard:()=>{if(L.dlg)wnCloseDlg(L.dlg);fn();}});return;}
   wnAsk({title:'Discard what you typed?',text:L.page?'You typed in a form on this page that is not added yet. If you leave now, what you typed is lost. Your other changes are kept.':'You typed in a form in this window that is not added yet. If you leave now, what you typed is lost. Your other changes are kept.',
     onDiscard:()=>{if(L.dlg)wnCloseDlg(L.dlg);fn();}});}
 
@@ -10675,6 +10684,7 @@ try{document.documentElement.setAttribute('data-theme',wuiPicked()==='dark'?'dar
 
 /* ---------- 2. messages ---------- */
 const WUI_OK_MS=3500,WUI_MAX=2;
+const WUI_SAVED=/(^|\. )Saved for the team\.|^Everything is already saved/,WUI_SAVEFAIL=/^(?![\s\S]*backup)[\s\S]*(couldn.t save|save failed|not saved:|save was stopped|got no answer|saved at the same time|Not saved\. Fix the amount)/i;
 const WUI_AVOID='#nbar:not([hidden]),#tcpbar:not([hidden]),.bil-actbar,.pay-lbar,.tcbulk:not([hidden]),.fxc-mini,.mlive,main .btn.pri,main button.pri,main .bil-pri';
 let wuiTQ=0;
 function wuiToastPlace(){wuiTQ=0;const box=$('#toasts');if(!box)return;
@@ -10690,9 +10700,12 @@ function wuiToastPlace(){wuiTQ=0;const box=$('#toasts');if(!box)return;
   if(Math.abs(ty)<1)box.style.removeProperty('--wui-ty');else box.style.setProperty('--wui-ty',Math.round(ty)+'px');}
 function wuiToastSoon(){if(!wuiTQ)wuiTQ=requestAnimationFrame(wuiToastPlace);}
 function wuiToasts(){const box=$('#toasts');if(!box)return;
-  while(box.children.length>WUI_MAX)box.firstElementChild.remove();
+  // the oldest plain message goes first: a message with Undo stays for its own time (R25)
+  while(box.children.length>WUI_MAX){const k=[...box.children].find(x=>!x.classList.contains('bt-undo'))||box.firstElementChild;k.remove();}
   [...box.children].forEach(el=>{if(el.dataset.wui)return;el.dataset.wui='1';
-    const ok=!/\b(warn|err)\b/.test(el.className);if(ok)setTimeout(()=>{if(el.isConnected)el.remove();},WUI_OK_MS);});
+    const ok=!/\b(warn|err)\b/.test(el.className);if(ok)setTimeout(()=>{if(el.isConnected)el.remove();},WUI_OK_MS);
+    // R17: a save that worked takes away the earlier "couldn't save" messages (they would say the opposite)
+    if(ok&&WUI_SAVED.test(el.textContent||''))[...box.children].forEach(x=>{if(x!==el&&/\b(warn|err)\b/.test(x.className)&&WUI_SAVEFAIL.test(x.textContent||''))x.remove();});});
   wuiToastSoon();}
 try{const box=$('#toasts');if(box){new MutationObserver(wuiToasts).observe(box,{childList:true});wuiToasts();}
   addEventListener('resize',wuiToastSoon);addEventListener('scroll',wuiToastSoon,true);}catch(_){}
@@ -13908,8 +13921,8 @@ function pwCards(ed){if(!ed)return;const P=$('#pbody');if(!P)return;
 
 // the combined add: same checks and messages as addInv, then both rows and one persist()
 function pwAddBoth(){const {it}=payCtx();if(!it)return;const a=numIn($('#in-amt').value),vendor=$('#in-vendor').value.trim();
-  if(!a){status('Enter the invoice amount. Use a minus amount for a credit note.');$('#in-amt').focus();return;}
-  if(!vendor){status('Enter who the invoice is from.');$('#in-vendor').focus();return;}
+  if(!a){status('Enter the invoice amount. Use a minus amount for a credit note.','warn');$('#in-amt').focus();return;}
+  if(!vendor){status('Enter who the invoice is from.','warn');$('#in-vendor').focus();return;}
   const method=($('#pw-method')||{}).value||pwDefMethod(vendor),date=$('#in-date').value||'',pdate=($('#pw-date')||{}).value||date||today(),ref=(($('#pw-ref')||{}).value||'').trim();
   if(!Array.isArray(it.invs))it.invs=[];if(!Array.isArray(it.pays))it.pays=[];
   const iv={id:uid(),vendor,no:$('#in-no').value.trim(),date,kind:$('#in-kind').value,amt:r2(a),note:''};
@@ -13926,7 +13939,7 @@ function pwShow(id){const c=document.querySelector('#pbody .pb-ic[data-pbi="'+CS
 
 // "Paid in full": the payment for what is left on one invoice, after a yes
 function pwFull(id){const {it,ed}=payCtx();if(!it||!ed)return;const iv=(it.invs||[]).find(x=>x.id===id);if(!iv)return;
-  const left=r2((+iv.amt||0)-invPaid(it,iv));if(!(left>0.004)){status('This invoice is already paid in full.');return;}
+  const left=r2((+iv.amt||0)-invPaid(it,iv));if(!(left>0.004)){status('This invoice is already paid in full.','warn');return;}
   const nm=(iv.vendor||'Invoice')+(iv.no?' #'+iv.no:'');
   askQ('Mark this invoice paid in full?',`<div class="pw-q"><p>This adds a payment of <b class="pw-amt">${m(left)}</b> to <b>${esc(nm)}</b>, so it shows as <b>Paid in full</b>.</p>
     <div class="fields pw-qf"><label class="f"><span>Paid by</span><span class="in"><select id="pw-qm">${pwOpt(pwDefMethod(iv.vendor))}</select></span></label>
@@ -14312,7 +14325,8 @@ function syLi(e,g,i){const acts=e.done?'<span class="sync-done">'+esc(e.done)+'<
   return '<li><span class="sync-lt">'+esc(e.t)+(e.y!==undefined?'<span class="sync-yt"><span>Yours: <b>'+esc(e.y)+'</b></span><span>Theirs: <b>'+esc(e.th)+'</b></span></span>':'')+'</span>'+(acts?'<span class="sync-la">'+acts+'</span>':'')+'</li>';}
 function syList(L,g,max){max=max||12;return L.slice(0,max).map((e,i)=>syLi(e,g,i)).join('')+(L.length>max?'<li>…and '+(L.length-max)+' more</li>':'');}
 function syPaint(){try{syLostNote();}catch(_){}const el=syBanEl();if(!el)return;const b=SY.ban;if(!b){el.hidden=true;el.innerHTML='';return;}
-  const x='<button type="button" class="sync-x" data-act="sync-x" aria-label="Close this note">Close</button>',who='<span class="sync-who">'+esc(syWho())+'</span>';
+  const x='<button type="button" class="sync-x" data-act="sync-x" aria-label="Close this note">Close</button>',who='<span class="sync-who">'+esc(syWho())+'</span>',
+    by='<b class="sync-by">'+esc(typeof coSavedBy==='function'?coSavedBy():'Someone else saved changes.')+'</b>';// R17: names who saved when known
   const F=b.flags||[],O=b.told||[];
   const flags=F.length?'<div class="sync-d sync-f"><b>Please check:</b><ul>'+syList(F,'f')+'</ul></div>':'';
   const told=O.length?'<div class="sync-d sync-f"><b>What happened to your last save:</b><ul>'+syList(O,'o')+'</ul></div>':'';
@@ -14322,7 +14336,7 @@ function syPaint(){try{syLostNote();}catch(_){}const el=syBanEl();if(!el)return;
       '<span class="sync-b"><button type="button" class="sync-p" data-act="sync-load">'+(b.kind==='build'?'Reload':'Load their version')+'</button>'+x+'</span>'+told;el.hidden=false;return;}
   el.setAttribute('role','status');
   if(b.kind==='fork'){el.className='sync-ban sync-warn';el.innerHTML='<span class="sync-t"><b>Your save may have replaced someone else’s.</b> '+esc(b.conf[0]&&b.conf[0].t||'')+'</span>'+x+told;el.hidden=false;return;}
-  if(b.kind==='info'){el.className='sync-ban'+(F.length||O.length?' sync-warn':'');el.innerHTML='<span class="sync-t"><b>Someone else saved changes.</b> You now see their latest version. '+who+'</span>'+x+told+flags;el.hidden=false;return;}
+  if(b.kind==='info'){el.className='sync-ban'+(F.length||O.length?' sync-warn':'');el.innerHTML='<span class="sync-t">'+by+' You now see their latest version. '+who+'</span>'+x+told+flags;el.hidden=false;return;}
   if(b.kind==='lost'){const w=b.when?' at '+esc(b.when):'',C=b.conf||[],n=C.length;el.className='sync-ban sync-warn';
     // R5: places someone else changed after the save that was replaced: the same Yours / Theirs list as a merge
     const list=n?'<details class="sync-d"'+(b.open!==false&&n<=8?' open':'')+'><summary>'+n+' place'+(n===1?' was':'s were')+' also changed by someone else after your save. We kept yours.</summary><ul>'+syList(C,'c')+'</ul></details>':'';
@@ -14331,11 +14345,12 @@ function syPaint(){try{syLostNote();}catch(_){}const el=syBanEl();if(!el)return;
   const C=b.conf,n=C.length;
   const list=n?'<details class="sync-d"'+(b.open!==false&&n<=8?' open':'')+'><summary>'+n+' place'+(n===1?' was':'s were')+' changed by both of you. We kept yours.</summary><ul>'+syList(C,'c')+'</ul></details>':'';
   el.className='sync-ban'+(n||F.length||O.length?' sync-warn':'');
-  el.innerHTML='<span class="sync-t"><b>Someone else saved changes.</b> We loaded their changes and kept yours. Press Save for team to save yours. '+who+'</span>'+
+  el.innerHTML='<span class="sync-t">'+by+' We loaded their changes and kept yours. Press Save for team to save yours. '+who+'</span>'+
     '<span class="sync-b"><button type="button" class="sync-p" data-act="save">Save for team</button><button type="button" data-act="ch-open">See what changed</button>'+x+'</span>'+list+flags+told;
   el.hidden=false;}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.matches&&d.matches('#sync-ban details')&&SY.ban)SY.ban.open=d.open;},true);
-setInterval(()=>{try{if(!SY.ban)return;const w=document.querySelector('#sync-ban .sync-who');if(w){const t=syWho();if(w.textContent!==t)w.textContent=t;}}catch(_){}},3000);
+setInterval(()=>{try{if(!SY.ban)return;const w=document.querySelector('#sync-ban .sync-who');if(w){const t=syWho();if(w.textContent!==t)w.textContent=t;}
+  const y=document.querySelector('#sync-ban .sync-by');if(y&&typeof coSavedBy==='function'){const t=coSavedBy();if(y.textContent!==t)y.textContent=t;}}catch(_){}},3000);
 // a button in the list: put the chosen values in this copy (as unsaved changes), Invoiced worked out again
 function syUse(g,i,j){const b=SY.ban;if(!b)return;const L=g==='f'?b.flags:g==='o'?b.told:b.conf,e=L&&L[+i],a=e&&e.acts&&e.acts[+j];if(!a||e.done)return;
   let ok=true;const its=new Set();
@@ -14344,7 +14359,8 @@ function syUse(g,i,j){const b=SY.ban;if(!b)return;const L=g==='f'?b.flags:g==='o
   e.done=ok?a.done||'Done.':'That place is gone, nothing changed.';
   // back to exactly the team copy: nothing left to save (the note closes, as after Save for team)
   if((a.puts||[]).length){try{persistClean();}catch(_){persist();}syRedraw();}
-  syPaint();try{status(e.done+((a.puts||[]).length&&dirty?' Press Save for team to save it.':''),'ok');}catch(_){}}
+  // R17: the button's own words already say "Press Save for team"; R18: "That place is gone" is a warning
+  syPaint();try{status(e.done+((a.puts||[]).length&&dirty&&!/Save for team/.test(e.done)?' Press Save for team to save it.':''),ok?'ok':'warn');}catch(_){}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act="sync-use"]');if(!t)return;e.preventDefault();syUse(t.dataset.g,t.dataset.i,t.dataset.j);});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act="sync-x"]');if(!t)return;syBan(null);});
 // R4 / R11: load the newest version (the host serves it on reload); this device's unsaved changes are kept first and are
@@ -16148,7 +16164,15 @@ const CO_TYPE_IDLE=6000,CO_BUSY=12000,CO_MAXWAIT=90000,CO_FRESH=15000,CO_MINEMAX
 /* ---------- 2. who is typing ---------- */
 const coEditable=t=>!!(t&&t.matches&&t.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,[contenteditable="true"],[contenteditable=""]'));
 // every presence note also says which team copy this page has, so a save built on an older copy can be refused (S2)
-function coPres(p){try{if(CO.room)CO.room.presence(Object.assign({},typeof syVer==='function'?syVer():{},p)).catch(()=>{});}catch(_){}}
+function coPres(p){try{if(CO.room)CO.room.presence(Object.assign({},typeof syVer==='function'?syVer():{},coMeNote(),p)).catch(()=>{});}catch(_){}}
+// R17: the name this person picked under Sales "Who are you?" (nothing when none) and the team copy this browser saved
+// last, so the others' "someone saved" note can say who saved
+function coMeNote(){const o={};try{const id=typeof asMe==='function'?asMe():'';const n=id&&typeof asName==='function'?asName(id):'';if(n)o.name=String(n).slice(0,60);}catch(_){}
+  try{const L=typeof syLastGet==='function'?syLastGet():null;if(L&&L.at)o.saved=L.at;}catch(_){}return o;}
+// who saved the team copy this page has: the person here whose last save it is (null when not known)
+function coSaver(){try{const at=store&&store.savedAt;if(!at)return null;const p=coOthers().find(x=>x&&x.presence&&x.presence.saved===at);
+  return p?{name:String(p.presence.name||'')}:null;}catch(_){return null;}}
+function coSavedBy(){const s=coSaver();return s&&s.name?s.name+' saved changes.':'Someone else saved changes.';}
 // an open Invoices and payments form or New version window with typed text: still busy (S5)
 function coForm(){try{const pm=document.getElementById('pmodal'),vm=document.getElementById('vmodal');
   return !!((pm&&!pm.hidden&&typeof payPending==='function'&&payPending())||(vm&&!vm.hidden&&typeof verPending==='function'&&verPending()));}catch(_){return false;}}
@@ -16174,7 +16198,8 @@ async function coGate(){const t0=Date.now();let said=false;
   for(;;){const others=coOthers(),busy=coBusy(),fresh=others.length&&!CO.acted&&Date.now()-CO.t0<CO_FRESH,mine=!hold&&coMine();
     if((!busy&&!fresh&&!mine)||Date.now()-t0>(hold?CO_HOLDMAX:mine&&!busy?CO_MINEMAX:CO_MAXWAIT))break;
     if(mine&&!busy){await new Promise(r=>setTimeout(r,250));if(!coMine())await new Promise(r=>setTimeout(r,600));continue;}
-    if(busy&&!said){said=true;CO.waiting=true;try{status('Someone else is typing. Your changes will save as soon as they pause.','warn');}catch(_){}}
+    // R17: say how long it can take (Save for team waits at most 15 s, an automatic save at most 90 s)
+    if(busy&&!said){said=true;CO.waiting=true;try{status(hold?'Someone else is typing. Your changes save within 15 seconds.':'Someone else is typing. Your changes save when they pause, within 90 seconds.','warn');}catch(_){}}
     await new Promise(r=>setTimeout(r,400));}
   if(said){CO.waiting=false;try{status('Saving…');}catch(_){}}}
 // every publish goes through the gate: module sync's wrapper calls coGate() first, before its tab lock (S16)
@@ -16189,9 +16214,14 @@ const CO_RE='ec-win-reopen',CO_REWIN=120000;
 function coWinNow(){if(!coForm())return null;const pm=document.getElementById('pmodal'),vm=document.getElementById('vmodal'),a=document.activeElement;
   const grab=root=>{const v={};root.querySelectorAll('input[id],select[id],textarea[id]').forEach(e=>{if(e.type==='checkbox'||e.type==='radio')v[e.id]={c:!!e.checked};else if(e.type!=='file')v[e.id]={v:e.value};});return v;};
   if(pm&&!pm.hidden&&typeof pItem!=='undefined'&&pItem)return {w:'pay',bud:store.curBudget||null,bview:typeof bview!=='undefined'?bview:null,item:pItem,form:pForm||null,inv:pFocusInv||null,
-    vals:grab(document.getElementById('pbody')||pm),focus:a&&pm.contains(a)?a.id||'':''};
+    vals:grab(document.getElementById('pbody')||pm),focus:a&&pm.contains(a)?a.id||'':'',
+    // R8: Money in / out (We paid / Refund back / Credit note, Money already received) and New invoice's Invoice / Credit note
+    mio:typeof MIO!=='undefined'&&MIO?{mode:MIO.mode,recv:MIO.recv}:null,cn:typeof mioInvCNOn!=='undefined'?!!mioInvCNOn:false};
   if(vm&&!vm.hidden)return {w:'ver',bud:store.curBudget||null,vals:grab(vm),focus:a&&vm.contains(a)?a.id||'':''};
   return null;}
+// R8: the New version window counts as typed in when its name was changed too (not only its note)
+{const vp0=verPending;verPending=function(){if(vp0.apply(this,arguments))return true;
+  try{const e=document.getElementById('vm-label'),b=curBud();return !!(e&&b&&e.value.trim()!==''&&e.value.trim()!==bvFreeLabel(b.versions));}catch(_){return false;}};}
 function coWinSave(){try{const w=coWinNow();if(w){w.at=Date.now();sessionStorage.setItem(CO_RE,JSON.stringify(w));}else sessionStorage.removeItem(CO_RE);}catch(_){}}
 ['input','change'].forEach(k=>document.addEventListener(k,e=>{const t=e.target;if(t&&t.closest&&t.closest('#pmodal,#vmodal'))coWinSave();},true));
 document.addEventListener('click',e=>{const t=e.target;if(t&&t.closest&&t.closest('#pmodal,#vmodal'))setTimeout(coWinSave,0);});
@@ -16207,7 +16237,10 @@ function coWinReopen(){let s=null;try{s=JSON.parse(sessionStorage.getItem(CO_RE)
   const go=()=>{try{store.curBudget=bud.id;
     if(s.w==='pay'){if(typeof bview!=='undefined'&&s.bview&&bud.versions.some(v=>v.id===s.bview))bview=s.bview;
       pItem=s.item;if(!payCtx().it){pItem=null;return;}
-      openPay(s.item);pForm=s.form||null;pFocusInv=s.inv||null;renderPay();
+      openPay(s.item);pForm=s.form||null;pFocusInv=s.inv||null;
+      try{if(s.form==='pay'&&s.mio&&typeof MIO!=='undefined'){MIO=Object.assign(mioFresh(s.item),{mode:s.mio.mode||'pay',recv:s.mio.recv!==false});}
+        if(s.form==='inv'&&typeof mioInvCNOn!=='undefined')mioInvCNOn=!!s.cn;}catch(_){}
+      renderPay();
       const pb=document.getElementById('pbody');if(pb)coWinFill(pb,s.vals);}
     else{budgetAct('b-newver',document.body);const vm=document.getElementById('vmodal');if(vm&&!vm.hidden)coWinFill(vm,s.vals);}
     const f=s.focus&&document.getElementById(s.focus);if(f){try{f.focus({preventScroll:false});}catch(_){}}
@@ -16217,6 +16250,79 @@ function coWinReopen(){let s=null;try{s=JSON.parse(sessionStorage.getItem(CO_RE)
   if(curView!=='budget'){navOK=true;location.hash='budget';}
   let t=0;(function w(){if(curView!=='budget'&&++t<30){setTimeout(w,100);return;}go();})();}
 setTimeout(()=>{try{coWinReopen();}catch(e){console.error(e);}},0);
+/* ---------- 5. R8: every other open form keeps its half-typed text over a reload ----------
+   The shared window (#comodal: Home "Add a vendor invoice", Bills to pay, vendors, enquiries, client invoice windows...)
+   and the small question window (#qmodal: New budget name...) are drawn by whatever opened them, so the click that
+   opened the window is noted (only a click that changed no data, made while no other window was open) and is made
+   again after the reload; then the typed values are put back (by id, else by position). The forms on a page that are
+   not added yet (WN_PAGE: new category, design name, note) keep their text the same way. Kept in sessionStorage for
+   2 minutes, like the Invoices and payments window above. Nothing is saved or changed in the data. */
+const CO_FK='ec-form-keep',CO_FKMAX=120000,CO_FPAGE='#dn-name,#bnewcat,#nt-input';
+const CO_OP={pend:null,cur:null,typed:false};
+const coWinOf=()=>{for(const [w,id] of [['co','comodal'],['q','qmodal']]){const el=document.getElementById(id);if(el&&!el.hidden)return {w,el};}return null;};
+const coAnyModal=()=>[...document.querySelectorAll('.modal')].some(x=>!x.hidden);
+const coTitleOf=w=>((document.getElementById(w==='q'?'qmt':'comt')||{}).textContent||'').trim();
+function coOpKey(el){const d={};for(const a of el.attributes)if(/^data-/.test(a.name)&&a.name!=='data-wui')d[a.name]=a.value;
+  if(!Object.keys(d).length&&!el.id)return null;return {tag:el.tagName.toLowerCase(),id:el.id||'',d,txt:(el.textContent||'').trim().slice(0,80)};}
+function coOpFind(k){let sel=k.tag+(k.id?'#'+CSS.escape(k.id):'');Object.keys(k.d).forEach(a=>{sel+='['+a+'="'+CSS.escape(k.d[a])+'"]';});
+  let L=[];try{L=[...document.querySelectorAll(sel)];}catch(_){return null;}
+  return L.find(e=>(e.textContent||'').trim().slice(0,80)===k.txt&&e.getClientRects().length)||L.find(e=>e.getClientRects().length)||L[0]||null;}
+// the form fields of a window: id, or position among the fields (n:<index>) when they have none
+function coFields(root){return [...root.querySelectorAll('input,select,textarea')].filter(e=>!['file','hidden','button','submit','password'].includes(e.type));}
+function coGrab(root){const v={};coFields(root).forEach((e,i)=>{const k=e.id?e.id:'n:'+i;v[k]=e.type==='checkbox'||e.type==='radio'?{c:!!e.checked}:{v:e.value};});return v;}
+function coPut(root,vals){const F=coFields(root),get=k=>k.startsWith('n:')?F[+k.slice(2)]:root.querySelector('#'+CSS.escape(k));
+  // choices first (a choice may redraw the form, keeping what is typed), then the typed text
+  Object.keys(vals||{}).forEach(k=>{const e=get(k),x=vals[k];if(!e||!x)return;
+    if('c' in x){if(e.checked!==!!x.c){e.checked=!!x.c;e.dispatchEvent(new Event('change',{bubbles:true}));}return;}
+    if(e.tagName==='SELECT'&&e.value!==x.v&&[...e.options].some(o=>o.value===x.v)){e.value=x.v;e.dispatchEvent(new Event('change',{bubbles:true}));}});
+  const F2=coFields(root),get2=k=>k.startsWith('n:')?F2[+k.slice(2)]:root.querySelector('#'+CSS.escape(k));
+  Object.keys(vals||{}).forEach(k=>{const e=get2(k),x=vals[k];if(!e||!x||'c' in x||e.tagName==='SELECT'||e.value===x.v)return;e.value=x.v;
+    try{e.dispatchEvent(new Event('input',{bubbles:true}));}catch(_){}});}
+function coPageTyped(){const v=document.querySelector('.view.on');if(!v)return null;const o={};
+  v.querySelectorAll(CO_FPAGE).forEach(e=>{if(e.id&&String(e.value||'').trim()!=='')o[e.id]=e.value;});return Object.keys(o).length?o:null;}
+// a click that may open a window: noted before, kept if it opened one and changed no data
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button,a,[data-act],[role=button]');
+  if(!t||coAnyModal()){CO_OP.pend=null;return;}const k=coOpKey(t);if(!k){CO_OP.pend=null;return;}
+  const P={k,hash:location.hash||'',at:typeof draftAt!=='undefined'?draftAt:null,dirty:typeof dirty!=='undefined'?dirty:null};CO_OP.pend=P;
+  setTimeout(()=>{if(CO_OP.pend!==P)return;CO_OP.pend=null;const W=coWinOf();if(!W)return;
+    const same=(typeof draftAt==='undefined'||draftAt===P.at)&&(typeof dirty==='undefined'||dirty===P.dirty);
+    CO_OP.cur=same?{k:P.k,hash:P.hash,w:W.w,title:coTitleOf(W.w)}:null;CO_OP.typed=false;},0);},true);
+function coFormSave(){try{const W=coWinOf();let o=null;
+    if(W&&CO_OP.cur&&CO_OP.cur.w===W.w&&CO_OP.typed&&coTitleOf(W.w)===CO_OP.cur.title){const a=document.activeElement,F=coFields(W.el);
+      o=Object.assign({},CO_OP.cur,{vals:coGrab(W.el),focus:a&&W.el.contains(a)?(a.id||(F.indexOf(a)>=0?'n:'+F.indexOf(a):'')):''});}
+    else if(!W){const pg=coPageTyped();if(pg)o={w:'page',hash:location.hash||'',vals:pg,focus:document.activeElement&&pg[document.activeElement.id]!=null?document.activeElement.id:''};}
+    if(o){o.at=Date.now();sessionStorage.setItem(CO_FK,JSON.stringify(o));}else sessionStorage.removeItem(CO_FK);}catch(_){}}
+['input','change'].forEach(k=>document.addEventListener(k,e=>{const t=e.target;if(!t||!t.closest)return;
+  if(t.closest('#comodal,#qmodal')){if(k==='input'&&coEditable(t))CO_OP.typed=true;coFormSave();}
+  else if(t.matches&&t.matches(CO_FPAGE))coFormSave();},true));
+window.addEventListener('pagehide',coFormSave);
+// closed the normal way: the note goes (a window drawn again with another title is not the same form)
+try{const mo=new MutationObserver(()=>{if(!coWinOf()){CO_OP.cur=null;CO_OP.typed=false;}coFormSave();});
+  ['comodal','qmodal'].forEach(id=>{const el=document.getElementById(id);if(el)mo.observe(el,{attributes:true,attributeFilter:['hidden']});});}catch(_){}
+// a window or page form with typed text counts as typing for the others' saves (S5)
+function coFormTyped(){const W=coWinOf();if(W&&CO_OP.typed&&coFields(W.el).some(e=>coEditable(e)&&e.type!=='date'&&String(e.value||'').trim()!==''))return true;return !W&&!!coPageTyped();}
+{const cf0=coForm;coForm=function(){return cf0.apply(this,arguments)||coFormTyped();};}
+function coFormReopen(){let s=null;try{s=JSON.parse(sessionStorage.getItem(CO_FK)||'null');}catch(_){}
+  if(!s||!(Date.now()-(s.at||0)<CO_FKMAX))return;
+  const want=String(s.hash||'').replace(/^#/,'');let t=0;
+  if(want&&(location.hash||'').replace(/^#/,'')!==want){try{navOK=true;}catch(_){}location.hash=want;}
+  const back=what=>{try{status('The page reloaded because someone saved. '+what+' is back with what you typed.','ok');}catch(_){}};
+  (function w(){const on=document.querySelector('.view.on');if((!on||(want&&curView!==want&&on.id!=='v-'+want))&&++t<30){setTimeout(w,100);return;}
+    try{
+      if(s.w==='page'){let n=0;Object.keys(s.vals||{}).forEach(id=>{const e=document.getElementById(id);if(!e||String(e.value||'').trim()!=='')return;e.value=s.vals[id];n++;
+          try{e.dispatchEvent(new Event('input',{bubbles:true}));}catch(_){}});
+        if(n){const f=s.focus&&document.getElementById(s.focus);if(f)try{f.focus({preventScroll:false});}catch(_){}coFormSave();back('The form you were filling in');}return;}
+      if(coAnyModal())return;
+      const el=coOpFind(s.k);if(!el)return;el.click();
+      setTimeout(()=>{const W=coWinOf();
+        if(!W||W.w!==s.w||coTitleOf(W.w)!==s.title)return;
+        CO_OP.cur={k:s.k,hash:s.hash,w:s.w,title:s.title};coPut(W.el,s.vals);CO_OP.typed=true;
+        const F=coFields(W.el),f=s.focus?(s.focus.startsWith('n:')?F[+s.focus.slice(2)]:W.el.querySelector('#'+CSS.escape(s.focus))):null;
+        if(f)try{f.focus({preventScroll:false});}catch(_){}
+        coFormSave();if(coForm())coKey(null);back('Your “'+s.title+'” window');},60);}
+    catch(e){console.error(e);}})();}
+setTimeout(()=>{try{let pw=null;try{pw=JSON.parse(sessionStorage.getItem(CO_RE)||'null');}catch(_){}
+  if(pw&&Date.now()-(pw.at||0)<CO_REWIN)return;coFormReopen();}catch(e){console.error(e);}},0);
 try{window.__co2={dirty:()=>dirty,persist:()=>persist(),save:()=>saveTeam(),pub:h=>artifact.publish(h),state:()=>CO,form:()=>coForm(),win:()=>coWinNow(),busy:coBusy,others:coOthers};}catch(_){}
 /* ==================== MODULE: fixmoney ==================== */
 /* fixmoney: bug log batch "money" (B5 B10 B13 U1 U2 U3 U4 U6 U11 U14).
@@ -16323,11 +16429,36 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='hm-line'&&t.value)fmOk(t);});
 
 /* ---------- U4: messages stay above the phone keyboard; U11: the Invoices and payments window fits the visible screen ---------- */
-if(window.visualViewport){const vv=window.visualViewport;const fmVV=()=>{try{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)),box=$('#toasts');
-    if(box)box.style.transform=kb>60?'translateY(-'+kb+'px)':'';document.documentElement.style.setProperty('--fm-vvh',Math.round(vv.height)+'px');}catch(_){}};
+// R24: on phones with a window open the messages sit at the top of the visible part of the screen instead (module
+// fixcore's fxcToasts places them there, under the window's close button): no lift by the keyboard height then
+const FM_PH='(max-width: 767.98px)';
+function fmVVNow(){const vv=window.visualViewport;if(!vv)return;try{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)),box=$('#toasts');
+    const top=document.body.classList.contains('fxc-mopen')&&window.matchMedia&&matchMedia(FM_PH).matches;
+    if(box)box.style.transform=kb>60&&!top?'translateY(-'+kb+'px)':'';document.documentElement.style.setProperty('--fm-vvh',Math.round(vv.height)+'px');}catch(_){}}
+if(window.visualViewport){const vv=window.visualViewport;const fmVV=()=>{fmVVNow();try{if(typeof fxcToastsSoon==='function')fxcToastsSoon();}catch(_){}};
   vv.addEventListener('resize',fmVV);vv.addEventListener('scroll',fmVV);fmVV();}
 
-try{window.__fm={parse:x=>moneyParse(x),numIn:x=>numIn(x),BIG:FM_BIG};}catch(_){}
+/* ---------- R16: a refused (red) amount blocks Save for team; leaving the page asks first ----------
+   A red box still holds the typed text and the old amount is what would be saved. Save for team (any of its buttons)
+   stops instead: the box is scrolled to, marked with the search highlight (hlMark) and focused, with an error message.
+   Leaving or reloading the page asks first; moving to another page in the planner asks too (wnLost, module wnav). */
+// a red money box on the page being looked at or in an open window (a hidden page or closed window does not count)
+function fmRedAll(){return [...document.querySelectorAll('input.fm-bad,.in.bad>input[aria-invalid="true"]')].filter(x=>{
+  if(!x.isConnected||x.disabled)return false;const o=fmSpec(x);if(o&&o.vendor)return false;
+  if(!(o||x.getAttribute('inputmode')==='decimal'||x.dataset.t==='m'))return false;// money boxes only (not a missing vendor or line)
+  const md=x.closest('.modal');if(md)return !md.hidden;const v=x.closest('.view');return !v||v.classList.contains('on');});}
+const fmRed=()=>fmRedAll()[0]||null;
+function fmRedShow(x){if(!x)return;
+  try{let d=x.closest('details:not([open])');while(d){d.open=true;d=d.parentElement&&d.parentElement.closest('details:not([open])');}}catch(_){}
+  const tr=x.closest('tr[data-iid]'),sel=fmSel(x)||(x.id?'#'+CSS.escape(x.id):null);
+  try{if(typeof hlMark==='function'){if(tr&&tr.closest('#v-budget'))hlMark(tr,'line:'+tr.dataset.iid);else hlMark(x,sel||null,sel||undefined);}else x.scrollIntoView({block:'center'});}catch(_){}
+  try{x.focus({preventScroll:true});}catch(_){}}
+function fmRedMsg(x){const n=(fmNote(x,false)||{}).textContent||'';return 'Not saved. Fix the amount marked in red first'+(n?': '+n:'.')+' Or put back the old amount.';}
+{const st0=saveTeam;saveTeam=function(){const x=fmRed();if(x&&!(typeof saving!=='undefined'&&saving)){fmRedShow(x);status(fmRedMsg(x),'err');return Promise.resolve(false);}return st0.apply(this,arguments);};}
+addEventListener('beforeunload',e=>{try{if(typeof saving!=='undefined'&&saving)return;if(fmRed()){e.preventDefault();e.returnValue='';return '';}}catch(_){}});
+if(typeof wnLost==='function'){const wl0=wnLost;wnLost=function(){const L=wl0.apply(this,arguments);if(L)return L;try{const x=fmRed();if(x){const md=x.closest('.modal');return md?{dlg:md.id,red:x}:{page:true,red:x};}}catch(_){}return null;};}
+
+try{window.__fm={parse:x=>moneyParse(x),numIn:x=>numIn(x),BIG:FM_BIG,red:()=>fmRedAll()};}catch(_){}
 /* ==================== MODULE: budtab ==================== */
 /* budtab: bug log batch "budtab" (B6 B7 B8 B9 B12 B14 B15 B16 B19 U5 U9 U12 U13): budget table figures and display.
    Helpers used by budtab.edits.py (renderBudget, upgrades, To check, resolveBudget, moveEntry) and a few wrappers
@@ -16376,7 +16507,15 @@ function btToast(text,undo){const box=$('#toasts');if(!box){status(text);return;
   const sp=document.createElement('span');sp.textContent=text;const u=document.createElement('button');u.type='button';u.className='bt-ubtn';u.textContent='Undo';
   const x=document.createElement('button');x.type='button';x.setAttribute('aria-label','Dismiss');x.textContent='×';x.onclick=()=>el.remove();
   u.onclick=()=>{el.remove();try{undo();}catch(e){console.error(e);status('Could not undo that.','warn');}};
-  el.append(sp,u,x);box.append(el);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>el.remove(),12000);}
+  // R25: up about 10 seconds; the time stops while the pointer is over it or a button in it has the keyboard focus
+  // (data-wui: module wui's 3.5 s removal of plain messages does not apply)
+  el.dataset.wui='1';let left=BT_UNDO_MS,t0=0,tm=null;
+  const run=()=>{if(tm||!el.isConnected)return;t0=Date.now();tm=setTimeout(()=>el.remove(),left);},hold=()=>{if(!tm)return;clearTimeout(tm);tm=null;left=Math.max(2000,left-(Date.now()-t0));};
+  el.addEventListener('pointerenter',hold);el.addEventListener('focusin',hold);
+  el.addEventListener('pointerleave',()=>{if(!el.contains(document.activeElement))run();});
+  el.addEventListener('focusout',e=>{if(!el.contains(e.relatedTarget)&&!el.matches(':hover'))run();});
+  el.append(sp,u,x);box.append(el);while(box.children.length>3)box.firstChild.remove();run();}
+const BT_UNDO_MS=10000;
 function btLatestOf(bid){const b=(store.budgets||[]).find(x=>x.id===bid);return b&&b.versions.length?{b,v:b.versions[b.versions.length-1]}:null;}
 function btUndoDone(msg){persistClean();try{renderBudget();refresh();}catch(e){console.error(e);}status(msg);}
 // an upgrade removed with its ×: put the line's upgrades back as they were (nothing else on the line changes)

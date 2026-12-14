@@ -2,7 +2,11 @@
 usage: python3 tests/multiuser_test.py [app.html]
 Each person is a separate browser context; the room (presence) and the host's reload after a save are simulated
 (tests/mu_common.py: tick() delivers presence, go() is the reload to the newest published page).
+<<<<<<< HEAD
 Scenarios owned by later batches (R8) print "XFAIL <id>" while they fail (not counted) and "XPASS <id>" once they pass:
+=======
+Scenarios owned by later batches (R10) print "XFAIL <id>" while they fail (not counted) and "XPASS <id>" once they pass:
+>>>>>>> fix/rforms
 switch them on (xf=None) when that batch lands.
 M1  one save; 5 fast clicks on Save = 1 publish; 10 saves in a row: a colleague's tab does not redraw 10 times
 M2  Save with nothing changed: "Everything is already saved", no publish
@@ -231,7 +235,7 @@ with sync_playwright() as p:
     H.edit(A, "I(a).note='M9 b';", I0[0]); X = H.save(A)
     if X: H.go(B, X, wait=1600)
     check('M9', ev(B, "(()=>{const e=document.getElementById('vm-label');return !document.getElementById('vmodal').hidden&&e&&e.value})()") == 'half typed version', 'New version: the half-typed name comes back after the reload', ev(B, "({vm:!document.getElementById('vmodal').hidden,pm:!document.getElementById('pmodal').hidden,dm:!document.getElementById('dmodal').hidden,l:(document.getElementById('vm-label')||{}).value})"))
-    # only the name typed (no note yet): not kept today (coForm counts the note only)
+    # only the name typed (no note yet): kept too (R8)
     B.keyboard.press('Escape'); B.wait_for_timeout(200)
     if ev(B, "!document.getElementById('dmodal').hidden"): B.click('#d-discard'); B.wait_for_timeout(200)
     B.evaluate("()=>{const b=document.querySelector('[data-act=\"b-newver\"]');if(b)b.click();}"); B.wait_for_timeout(300)
@@ -239,7 +243,7 @@ with sync_playwright() as p:
     except Exception: pass
     H.edit(A, "I(a).note='M9 b2';", I0[0]); X = H.save(A)
     if X: H.go(B, X, wait=1600)
-    check('M9', ev(B, "(()=>{const e=document.getElementById('vm-label');return !document.getElementById('vmodal').hidden&&e&&e.value})()") == 'only the name', 'New version with only the name typed: it comes back after the reload', xf='R8')
+    check('M9', ev(B, "(()=>{const e=document.getElementById('vm-label');return !document.getElementById('vmodal').hidden&&e&&e.value})()") == 'only the name', 'New version with only the name typed: it comes back after the reload')
     cA.close(); cB.close()
     # Home "Add a vendor invoice" (R8)
     cA, cB = H.ctx(), H.ctx()
@@ -248,7 +252,7 @@ with sync_playwright() as p:
     except Exception: pass
     H.edit(A, "I(a).note='M9 c';", I0[0]); X = H.save(A)
     if X: H.go(B, X, '#home', wait=1600)
-    check('M9', ev(B, "(()=>{const e=document.getElementById('hm-vendor');return e&&e.value})()") == 'Home Half', 'Home "Add a vendor invoice": the half-typed text comes back after the reload', xf='R8')
+    check('M9', ev(B, "(()=>{const e=document.getElementById('hm-vendor');return e&&e.value})()") == 'Home Half', 'Home "Add a vendor invoice": the half-typed text comes back after the reload')
     cA.close(); cB.close()
     # R13: a publish that never returns
     c = H.ctx(extra='window.__ecPubMax=3000;'); A = H.page(c, V0)
