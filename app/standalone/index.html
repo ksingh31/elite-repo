@@ -4420,6 +4420,8 @@ button.mio-main:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
  #pbody .mio-form .fields.addrow .in,#pbody .mio-form .fields.addrow input,#pbody .mio-form .fields.addrow select{min-width:0;max-width:100%;box-sizing:border-box}
 }
 .mio-row.pw-new{box-shadow:inset 0 0 0 3px var(--pb-payline,var(--teal));transition:box-shadow .4s}
+/* tablet: the line window tiles in 2 columns so 7-digit money fits on one line in any font (CI 768 found $1,024,012.74 cut off) */
+@media(min-width:641px) and (max-width:900px){#pbody>.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* ==== MODULE: bilsend ==== */
 /* bilsend: "may already have been sent" check, duplicate invoice numbers */
 .bsn-what{margin:8px 0 10px;overflow-wrap:anywhere}
