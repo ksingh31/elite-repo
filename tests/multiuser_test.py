@@ -2,11 +2,7 @@
 usage: python3 tests/multiuser_test.py [app.html]
 Each person is a separate browser context; the room (presence) and the host's reload after a save are simulated
 (tests/mu_common.py: tick() delivers presence, go() is the reload to the newest published page).
-<<<<<<< HEAD
-Scenarios owned by later batches (R8) print "XFAIL <id>" while they fail (not counted) and "XPASS <id>" once they pass:
-=======
-Scenarios owned by later batches (R10) print "XFAIL <id>" while they fail (not counted) and "XPASS <id>" once they pass:
->>>>>>> fix/rforms
+Scenarios owned by later batches print "XFAIL <id>" while they fail (not counted) and "XPASS <id>" once they pass (R8, R10 now landed):
 switch them on (xf=None) when that batch lands.
 M1  one save; 5 fast clicks on Save = 1 publish; 10 saves in a row: a colleague's tab does not redraw 10 times
 M2  Save with nothing changed: "Everything is already saved", no publish
