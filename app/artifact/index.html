@@ -14523,7 +14523,12 @@ function syHear(){let n=0;try{if(typeof coOthers==='function')coOthers().forEach
   if(n){try{syAnnounce();}catch(_){}}
   if(n||!SY.forkInit){SY.forkInit=1;try{syForkCheck();}catch(e){console.error(e);}}
   try{if(syNewerBuild()&&!SY.buildTold&&!(SY.ban&&SY.ban.kind==='build')){SY.buildTold=1;syBan('build');}}catch(_){}}
-setInterval(syHear,1000);
+// the room's own "people changed" signal runs it at once: a copy announced by someone who leaves a moment later is still
+// kept and passed on (a 1 s check alone could miss it); the 1 s check stays as the fallback
+function syRoomHook(){if(SY.roomHooked)return;let r=null;try{r=CO.room;}catch(_){return;}if(!r||typeof r.onPeers!=='function')return;SY.roomHooked=1;
+  try{r.onPeers(()=>{try{syHear();}catch(e){console.error(e);}});}catch(e){console.error(e);}}
+setInterval(()=>{try{syRoomHook();}catch(_){}syHear();},1000);
+{let k=0;const t=setInterval(()=>{try{syRoomHook();}catch(_){}if(SY.roomHooked||++k>150)clearInterval(t);},100);}
 // tell the room again (same typing state as before)
 function syAnnounce(p){if(typeof coPres!=='function')return;let ty=false;try{ty=!!CO.typing;}catch(_){}coPres(Object.assign({typing:ty,at:Date.now()},p||{}));}
 /* ----- R3: our last save was built on the same copy as a save someone else made just before it: ours replaced

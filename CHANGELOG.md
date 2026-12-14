@@ -32,6 +32,9 @@
   know, the person whose save replaced another is told too.
 - R4: a refused save shows an error-style note with "Load their version" (changes kept, put back on top after the reload).
 - R11: the app code carries a build id; a page opened before newer code was published can't save (changes kept, Reload).
+- R3 (follow-up): what the room says is read on its `onPeers` signal as well as every second: a copy announced by
+  someone who left within the second was missed (multiuser_test M6 flaky). The test harness now serves its pages from
+  one local http origin (file:// pages did not reliably share device storage) and its room fires `onPeers`.
 - R12: Save with nothing changed: "Everything is already saved", nothing published; tabs following many saves redraw
   a few times, not once per save.
 - R13: a publish with no answer for 30 s: "Couldn't save, try again", changes kept, screen and lock let go.

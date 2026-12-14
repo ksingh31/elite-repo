@@ -141,7 +141,9 @@ Every save publishes a new version of the page and the host reloads every open c
     `{ver: <new savedAt>, chain: <its chain, last 12>, typing: false}` straight away (the page's own baseline only moves
     when the caller returns), and a tab that follows a save made in another tab (`syGot "saved"`) announces it too.
   - **the news outlives the saver's tab** (R3): every copy keeps the newest copies it has heard of in the room (in
-    memory, at most 8) and passes them on in its own presence (`top`: up to 3 `{ver, chain}`), so a stale save is
+    memory, at most 8; read when the room signals that the people changed (`onPeers`), and every 1 s as a fallback, so a
+    copy announced by someone who leaves a moment later is still kept) and passes them on in its own presence (`top`: up
+    to 3 `{ver, chain}`), so a stale save is
     refused even after the saver closed. A page whose last save (`:last`) was replaced passes that save on as well;
     the person whose save replaced it (built on the same copy, made later) is told once: *"Your save at … replaced a
     colleague's save from … They get their changes back as unsaved changes when they next open the planner."*

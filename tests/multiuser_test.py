@@ -126,7 +126,7 @@ with sync_playwright() as p:
     print('== M6 Ana saves and closes; Ben saves from an old page (R3)')
     cA, cB, cC = H.ctx(), H.ctx(), H.ctx()
     A, B, C = H.page(cA, V0), H.page(cB, V0), H.page(cC, V0); H.tick([A, B, C])
-    H.edit(A, "I(a).amt=33333;", I0[4]); X = H.save(A); H.tick([A, C]); A.close(); H.tick([B, C]); B.wait_for_timeout(1200)
+    H.edit(A, "I(a).amt=33333;", I0[4]); X = H.save(A); H.tick([A, C]); A.close(); H.tick([B, C])
     H.edit(B, "I(a).note='Ben';", I0[5]); Y = H.save(B)
     check('M6', X is not None and Y is None, "Ben (never heard Ana, who has left; Cara passes it on) is stopped")
     if Y is None and X: load_theirs(B, X); Y = H.save(B)
@@ -141,7 +141,7 @@ with sync_playwright() as p:
     if Y:
         H.go(B, Y); A = H.page(cA, Y)
         check('M6', 'Your last save was replaced' in ban(A) and (item(A, I0[4]) or {}).get('amt') == 44444, 'nobody could know: Ana gets her change back with a note when she opens again', ban(A)[:200])
-        H.tick([A, B]); B.wait_for_timeout(1500)
+        H.tick([A, B])
         check('M6', 'replaced a colleague' in ban(B), 'and Ben is told his save replaced hers', ban(B)[:200])
     else:
         check('M6', False, 'nobody could know: the host takes Ben\'s save')

@@ -19,8 +19,9 @@ HOST = MOCK + r"""
     return p(h);}};});})();
 """
 ROOM = r'''(()=>{const u=window.claude.use;window.__peers=[];window.__pres=[];window.__me={};
+window.__onPeers=[];
 window.claude.use=n=>n==='room'?Promise.resolve({presence:async p=>{window.__pres.push(p);window.__me=Object.assign({},window.__me,p);},
-  peers:()=>window.__peers,onPeers:()=>()=>{},emit:async()=>{},on:()=>()=>{},connected:()=>true}):u(n);})();'''
+  peers:()=>window.__peers,onPeers:f=>{if(typeof f==='function')window.__onPeers.push(f);return ()=>{};},emit:async()=>{},on:()=>()=>{},connected:()=>true}):u(n);})();'''
 
 
 def store_of(html):
@@ -42,8 +43,24 @@ ITEMS = 'window.__co.store().budgets[0].versions.at(-1).items'
 
 
 class Harness:
+    """Pages are served from one local http origin (127.0.0.1, the test folder): file:// pages of different files
+    do not reliably share device storage in the test browser, and a person coming back on the same device must see
+    what their earlier page kept."""
     def __init__(self, br, tmp):
-        self.br = br; self.tmp = tmp; os.makedirs(tmp, exist_ok=True)
+        self.br = br; self.tmp = os.path.abspath(tmp); os.makedirs(self.tmp, exist_ok=True)
+        import http.server, threading, functools
+        class Q(http.server.SimpleHTTPRequestHandler):
+            def log_message(self, *a): pass
+            def end_headers(self):
+                self.send_header('Cache-Control', 'no-store'); super().end_headers()
+        self.srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=self.tmp))
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        self.base = 'http://127.0.0.1:%d/' % self.srv.server_address[1]
+
+    def url(self, path):
+        a = os.path.abspath(path)
+        if a.startswith(self.tmp + os.sep): return self.base + os.path.relpath(a, self.tmp).replace(os.sep, '/')
+        return 'file://' + a
 
     def file(self, name, html):
         p = os.path.join(self.tmp, name); open(p, 'w', encoding='utf-8').write(html); return p
@@ -52,17 +69,23 @@ class Harness:
         c = self.br.new_context(viewport={'width': w, 'height': 900}, color_scheme=scheme)
         c.add_init_script(extra + HOST)
         if room: c.add_init_script(ROOM)
+        # a browser keeps its device storage after the planner's tab is closed; a test browser context drops it once
+        # no page of the origin is open, so one plain page of the same origin stays open (Ana closes her tab and later
+        # comes back on the same device)
+        keep = os.path.join(self.tmp, 'keep.html')
+        if not os.path.exists(keep): open(keep, 'w').write('<!DOCTYPE html><title>keep</title>')
+        c.keep = c.new_page(); c.keep.goto(self.url(keep))
         return c
 
     def page(self, c, path, h='#budget', wait=900):
         pg = c.new_page(); pg.errs = []
         pg.on('pageerror', lambda e: pg.errs.append(str(e)))
         pg.on('dialog', lambda d: d.accept() if d.type == 'beforeunload' else d.dismiss())
-        pg.goto('file://' + path + h); pg.wait_for_timeout(wait)
+        pg.goto(self.url(path) + h); pg.wait_for_timeout(wait)
         return pg
 
     def go(self, pg, path, h='#budget', wait=1300):
-        pg.goto('file://' + path + h); pg.wait_for_timeout(wait)
+        pg.goto(self.url(path) + h); pg.wait_for_timeout(wait)
 
     def edit(self, pg, js, arg=None):
         """change the data the way the app does (store + persist): js sees s (store), v (current version), I(id)"""
@@ -94,7 +117,8 @@ class Harness:
         me = [ev(pg, 'window.__me', default={}) or {} for pg in pgs]
         for k, pg in enumerate(pgs):
             others = [{'peer': 'p%d' % j, 'sameTab': False, 'isMe': False, 'kind': 'viewer', 'presence': me[j]} for j in range(len(pgs)) if j != k]
-            ev(pg, "o=>{window.__peers=o.map(x=>Object.assign(x,{updatedAt:Date.now()}));}", others)
+            # the room tells the page the people changed (its onPeers callbacks), as the real room does on delivery
+            ev(pg, "o=>{window.__peers=o.map(x=>Object.assign(x,{updatedAt:Date.now()}));(window.__onPeers||[]).forEach(f=>{try{f(window.__peers);}catch(e){console.error(e);}});}", others)
         pgs[0].wait_for_timeout(300)
 
 

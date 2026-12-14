@@ -66,9 +66,11 @@ with sync_playwright() as p:
         A, B, C = H.page(cA, V0), H.page(cB, V0), H.page(cC, V0)
         H.tick([A, B, C])
         H.edit(A, "I(a).amt=22222;", I0[3]); X = H.save(A)
-        H.tick([A, B, C] if deliver == 'all' else [A, C]); B.wait_for_timeout(1200)
+        # Ana leaves straight after her presence reaches the others (no time for a periodic check): the room's
+        # "people changed" signal must be enough
+        H.tick([A, B, C] if deliver == 'all' else [A, C])
         A.close()
-        H.tick([B, C] if deliver == 'cara' else [B]); B.wait_for_timeout(1200)
+        H.tick([B, C] if deliver == 'cara' else [B])
         H.edit(B, "I(a).note='Ben after Ana left';", I0[4])
         Y = H.save(B)
         why = 'everyone heard Ana, Ana closed, nobody else here' if deliver == 'all' else "Ben never heard Ana; Cara passes it on"
@@ -88,7 +90,7 @@ with sync_playwright() as p:
     if Y:
         H.go(B, Y); H.go(A, Y)
         check('R3', 'Your last save was replaced' in ban(A) and (item(A, I0[5]) or {}).get('amt') == 33333, "c: Ana opens again: told, her change is back as unsaved", ban(A)[:200])
-        H.tick([A, B]); B.wait_for_timeout(1500)
+        H.tick([A, B])
         check('R3', 'replaced a colleague' in ban(B), 'c: Ben is told his save replaced a colleague\'s', ban(B)[:300])
     cA.close(); cB.close()
 
