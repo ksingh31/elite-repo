@@ -31,9 +31,21 @@ device at once (`localStorage ec-ia`) and in `billing.settings.drive {folder, sh
 * **Send now from Gmail** (`gmail`): sends exactly what is shown (To, CC, Subject, Message, PDF attached) through the
   Gmail connector (`send_message`). History entry as before plus `how:'gmail', gmId, gmThread`. The send is saved at once
   and appears in the "Emails sent" tab of the backup sheet. "Send from my email" (download + `mailto:`) is still there.
-* **Resend** and **Send reminder** on sent invoices (list: Send reminder) reuse the last recipient and the same Gmail
-  thread. Every send is in the invoice history.
-* **More > Mark as sent (already emailed)**: asks for the date and recipient and records a send without any email.
+* **Resend** and **Send reminder** on sent invoices (list: Send reminder) go to the client's current email and the same
+  Gmail thread; CC is the last CC. When the last send went to another address, the note in the window says so
+  ("The client's email is now …", bug log C5). Every send is in the invoice history.
+* **More > Mark as sent (already emailed)**: asks for the date and recipient and records a send without any email. The
+  date defaults to, and cannot be after, today on the user's own calendar (not the UTC date, C9).
+* **A mistyped address** in To or CC stops the Gmail send and is named ("This email address is not valid: …", C10).
+* **While it says Sending** the window can't be closed (Esc, ×, Not now show "Wait a moment…"); what is sent is kept by the
+  send itself, so the record always goes on the right invoice (C3).
+* **A send cut off by a reload** (C2, module `bilsend`): before Gmail is called, a note `{id, no, mode, to, cc, subject,
+  body, t}` is kept on this device (localStorage + sessionStorage `ec-bil-sending`, keyed by invoice id; `enq:<id>` for
+  enquiry emails) and removed when Gmail answers. A note left after a reload (kept 14 days, dropped when the history
+  already has the send) puts a red note on the invoice ("may already have gone … Check and record…") and the Send window
+  (also the one put back after a save's reload, and the enquiry email window) first asks **Did the earlier email go out?**
+  with what was sent and a link to Gmail Sent: **It's in Sent: record it** writes the history entry (`how:'gmail',
+  checked:true`, time = when the send started) and saves; **It's not in Sent: send it** opens the Send window.
 
 ## 15.4 Invoice reply check (`irep`)
 For each sent client invoice the check reads its Gmail thread (`get_thread`; `search_threads` finds the thread when the
@@ -50,6 +62,10 @@ adds a short plain-words note per new client reply.
 * Client invoices list: a Replies column and filter, rows that need staff highlighted; the invoice has a Conversation
   panel (our emails and theirs). Menu badge on Client invoices = invoices that need a reply or are disputed.
 * Each run is logged (`billing.replyRuns`, last 30) and in the invoice history (`{t:'replycheck', at, n, flag}`).
+  Only a run that worked (`ok`) counts as the day's check (C14): a failed one (say an expired Gmail sign-in) does not
+  stop another person's page from checking. The morning run's marker with errors counts as done only on the device that
+  ran it (that device notes the day in localStorage `ec-mn-fail` and doesn't retry every 10 minutes).
+* Staff note and Mark handled save by themselves, so their message no longer says "Not saved for the team yet" (C15).
 
 ## 15.5 Daily inbox check on Home and the settings popup
 * **Home > Daily inbox check** card: last run and status (Gmail not connected / Not run yet / Ran <time> / Last check

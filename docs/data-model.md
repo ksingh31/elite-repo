@@ -53,7 +53,7 @@ store
 │   ├─ settings.drive? {folder, sheet, pdfs}         Client invoices Drive backup ids
 │   ├─ settings.replyCheck? {on, time 'HH:MM', tz, mailbox, noReplyDays, drafts 'button'|'off'}
 │   ├─ replyRuns?[{at, ok, threads, newMsgs, flagged, how, err?}]   last 30 inbox check runs
-│   └─ invoices[] also: hist[] entries may have how:'gmail', gmId, gmThread, and {t:'replycheck', at, n, flag}
+│   └─ invoices[] also: hist[] entries may have how:'gmail', gmId, gmThread, and {t:'replycheck', at, n, flag}, {t:'renumbered', at, from, no}; a send recorded after a Gmail Sent check has checked:true
 │                 replies?[{at, from, snippet, summary, kind 'promise'|'question'|'dispute'|'paid'|'other', needsAction, threadId, msgId, seen, run, auto}]
 │                 replyState? {flag, flagBy, flagAt, handledBy, handledAt, next, nextNote, nextUntil, note, noteBy, noteAt, lastChecked, thread, outs[{msgId, at, from, snippet}]}
 ├─ enquiries?[]                     Sales view (logic/14)

@@ -117,7 +117,9 @@ with sync_playwright() as p:
     c = gm(pg)[-1]
     check(c[2].get('replyThreadId') == 'th1', 'd follow-up goes in the same Gmail thread')
     mclick(pg, '#v-billing [data-act="bil-send"]'); pg.wait_for_timeout(300)
-    check(pg.input_value('#bil-s-to') == 'accounts@example.com', 'd the next send reuses the last recipient (%s)' % pg.input_value('#bil-s-to'))
+    # bug log C5 (expectation changed on purpose): the next send goes to the client's current email, and the window says
+    # the last one went to another address (it used to reuse the last recipient, so a wrong address stuck)
+    check(pg.input_value('#bil-s-to') == to0 and 'accounts@example.com' in pg.locator('#bil-send .is-prev').inner_text(), 'd the next send goes to the client email, the note names the last recipient (%s)' % pg.input_value('#bil-s-to'))
     mclick(pg, '#comodal [data-act="bil-x"]'); pg.wait_for_timeout(200)
     if pg.locator('#dmodal').is_visible(): mclick(pg, '#d-discard'); pg.wait_for_timeout(200)
     sends = [h for h in ivof(pg, 'iv6')['hist'] if h['t'] in ('sent', 'resent', 'reminder')]

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-13 — Client invoice numbers and email sending records (bug-fix batch billsend)
+- No invoice number used twice by two people: the number is checked again right before numbering, an unsent invoice
+  whose number a teammate's saved invoice already has gets the next one after the reload, and any number used twice is
+  flagged in the list and on the invoice, with Send held until it is fixed (C1).
+- A Gmail send cut off by a page reload is noted on the device: the invoice / enquiry asks the user to look in Gmail Sent
+  before Send is offered again, and can record it (C2). The Send window can't be closed while sending; the record
+  always goes on the right invoice (C3).
+- Reminders and receipts go to the client's current email, with a note when the last send went elsewhere (C5).
+- Mark as sent and send dates use the local day, not UTC (C9). A mistyped address stops the Gmail send (C10).
+- A failed automatic inbox check no longer counts as the day's check for everyone (C14). Staff note / Mark handled no
+  longer say "Not saved for the team yet" (C15). Tests: `tests/fix_billsend_test.py`; `tests/invsave_test.py` d now
+  expects the client's current email instead of the last recipient.
+
 ## 2026-12-13 — Budget, version and project actions (bug-fix batch budact)
 - New / Duplicate budget and Duplicate project work again with unsaved changes (B1, B2). New project starts empty (P1).
 - New budgets ask for a unique name; rename refuses a used one (U8). Version names stay unique (B18).

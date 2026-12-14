@@ -26,6 +26,13 @@ draft is dropped; otherwise "Keep changes and close" / "Undo my changes and clos
 `PREFIX-YYYY-NNNN` (e.g. EC-2026-0001), per-year counter in `settings.counters`, year = year of issue. Given only
 at Issue, skipping any number already used; never reused; a void keeps its number. Only drafts can be deleted.
 Prefix locks after the first issue. Each device also keeps the highest number it issued per year (localStorage `ec-bill-hw`); the next number is max(counter, highest in store, that mark) + 1, so a number is never reused even if a failed save is discarded (that number is then skipped).
+Two people (bug log C1, module `bilsend`): right before numbering, a save in progress is waited for and the next number is
+worked out again from the newest copy on the page; if it is not the number the question showed, the question is shown
+again with the new number. After a reload / merge, an invoice numbered on this device whose number another invoice in
+the team copy already has, and that was never sent and has no payment, takes the next free number (history
+`{t:'renumbered', at, from, no}`, "Number changed from … to …", warning toast). Any other two non-void invoices with one
+number are flagged ("Same number twice" in the list, a red note above the list and on the invoice) and the first Send of
+such an invoice opens "Give EC-… its own number first" (Fix a mistake) instead of the Send window.
 
 ## 11.5 Issue
 Confirm dialog: the number is permanent, and issuing saves all unsaved changes for the team now. Needs company
@@ -50,6 +57,8 @@ download the PDF"; "Copy the message instead". Step 2 asks "Did the email go out
 history `{t:'sent'|'resent'|'reminder'|'receipt', at, to, cc, subject, body, paidThen}`. "View what was sent"
 redraws the frozen invoice with the paid amount at that time and the exact message (no PDF bytes stored).
 Templates are stored only once edited (defaults at read time).
+To is the client's email as it is now in the client list (bug log C5), not the copy frozen in `issuedWith`.
+History dates of sends (`at` time stamps) are shown on the user's own calendar day, not the UTC day (C9).
 
 ## 11.9 Payments
 Amount (default owing), date, method, reference; partial allowed; more than owing blocked; can open the receipt
