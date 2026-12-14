@@ -309,6 +309,11 @@ check flag work unchanged. No figure is worked out differently: each one is the 
     then "Budget $X · Invoiced $Y · $Z over/under" (+ "✓ Finished"). Tapping it opens the line's full card (item type,
     note, budget box on its own row, upgrades, invoices and payments boxes full width, finished, move, remove); open
     lines are kept in memory (`mbX`) across re-renders. A line added with "+ Add item", or shown by Find, opens.
+    Every way to a line opens it (and its category) on phones: the invoices and payments window for a line
+    (`openPay`: line buttons, Find invoice / payment results, Payables / Vendors / Home "Open in budget", a window
+    reopened after a sync), and any focus or scroll sent to an element of a folded line (focus back from a window,
+    upgrades refocus, Find's flash). The To check flag and the Edited / Kept in view tags stay on the short row.
+  * Category and Total cards: owed and overpaid each on their own line in the Paid box (no lone "·").
   * Figures in every card wrap inside it (amount never split); note box 16 px (no iPhone zoom); no text inflation.
 * Tests (build workspace): `gtab_test.py`; phones: `redesign_mobud_test.py`.
 

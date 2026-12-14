@@ -61,6 +61,9 @@ with sync_playwright() as p:
         if E(pg, f"(document.querySelector('{cat_tr(cat)} .catbtn')||{{}}).getAttribute?.('aria-expanded')") != 'true':
             pg.locator(f'{cat_tr(cat)} .catbtn').click(); W(pg)
     ME = 'Mechanical and electrical'
+    def open_line(pg, iid):  # open a phone line unless it is open already
+        b = pg.locator(f'#gt-t tr.bitem[data-iid="{iid}"] .mb-lb')
+        if b.count() and b.get_attribute('aria-expanded') != 'true': b.click(); W(pg)
     def confirm_del(pg):  # typed "delete" for big things, a plain OK for small ones (U6)
         if pg.locator('#cmodal').is_visible():
             if pg.locator('#cmtype').is_visible(): pg.fill('#cmtype', 'delete')
@@ -247,12 +250,12 @@ with sync_playwright() as p:
         b = E(pg, f"{CUR}.items.filter(i=>i.cat==='Made-up extras').length")
         if b:  # the new category starts with one line: remove it first
             rid = E(pg, f"{CUR}.items.find(i=>i.cat==='Made-up extras').id")
-            pg.locator(f'#gt-t tr.bitem[data-iid="{rid}"] .mb-lb').click(); W(pg); pg.locator(f'#gt-t [data-act=b-delitem][data-id="{rid}"]').click(); W(pg, 300)
+            open_line(pg, rid); pg.locator(f'#gt-t [data-act=b-delitem][data-id="{rid}"]').click(); W(pg, 300)
             confirm_del(pg)
     else:
         rid = E(pg, f"({CUR}.items.find(i=>i.cat==='Made-up extras')||{{}}).id")
         if rid:
-            open_cat(pg, 'Made-up extras'); pg.locator(f'#gt-t tr.bitem[data-iid="{rid}"] .mb-lb').click(); W(pg)
+            open_cat(pg, 'Made-up extras'); open_line(pg, rid)
             pg.locator(f'#gt-t [data-act=b-delitem][data-id="{rid}"]').click(); W(pg, 300)
             confirm_del(pg)
     dc = pg.locator('[data-act=b-delcat][data-cat="Made-up extras"]')
@@ -281,6 +284,56 @@ with sync_playwright() as p:
         ck('cmp' in E(pg, "document.getElementById('gt-t').className") and r['sw'] <= r['vw'] and not r['bad'], f'{tag} Compare with works on a phone (lines side by side, nothing cut) {r["bad"][:2]}')
         pg.select_option('#bcmp', ''); W(pg, 400)
     ck(E(pg, "!!document.querySelector('#gt-t.mb')"), f'{tag} back to the phone layout after Compare')
+    pg.close()
+
+    # ---------- every way that sends the user to a line opens it on a phone (390) ----------
+    def fresh():
+        pg = page(390, seed=False); catall(pg, 'Close'); return pg
+    def shown(pg, iid, sel):  # the line is open and the target is on screen and clickable
+        return E(pg, "(()=>{const tr=document.querySelector('#gt-t tr.bitem[data-iid=\"" + iid + "\"]');if(!tr)return 'no row';const e=tr.querySelector('" + sel + "');"
+                 "if(!tr.classList.contains('mb-x'))return 'closed';if(!e||!e.getClientRects().length)return 'hidden';e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();"
+                 "const t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return t&&(t===e||e.contains(t))?'ok':'covered'})()")
+    J = '[390 jump]'
+    bid = None
+    pg = fresh(); bid = E(pg, "window.__co.store().curBudget"); iid = E(pg, f"{CUR}.items[20].id")
+    E(pg, f"fdGo({{t:'line',budId:'{bid}',lineId:'{iid}'}})"); W(pg, 900)
+    ck(shown(pg, iid, '.gt-pay') == 'ok', f'{J} Find: jump to a line opens it ({shown(pg, iid, ".gt-pay")})'); pg.close()
+    pg = fresh(); iid = E(pg, f"{CUR}.items[30].id"); E(pg, f"fdGo({{t:'invoice',budId:'{bid}',lineId:'{iid}',id:'x'}})"); W(pg, 900)
+    vis = pg.locator('#pmodal').is_visible(); E(pg, 'closePay()'); W(pg, 400)
+    ck(vis and shown(pg, iid, '.gt-inv') == 'ok', f'{J} Find: an invoice opens its window, and the line is open behind it ({vis}, {shown(pg, iid, ".gt-inv")})'); pg.close()
+    # Payables "Open in budget" (the same openInBudget as Vendors and Home): reached from "See who we owe"
+    pg = fresh(); pb = pg.locator('#v-budget [data-act=pay-frombud]')
+    ck(pb.count() > 0, f'{J} "See who we owe" is on the budget page')
+    if pb.count():
+        pb.first.scroll_into_view_if_needed(); pb.first.click(); W(pg, 800)
+        ob = pg.locator('[data-act=pay-openb]:visible, [data-act=ven-inbud]:visible')
+        if not ob.count():  # the lines are in folds on the Payables page: open them
+            E(pg, "document.querySelectorAll('#v-payables [aria-expanded=false]').forEach(b=>b.click())"); W(pg, 400)
+            ob = pg.locator('[data-act=pay-openb]:visible, [data-act=ven-inbud]:visible')
+        ck(ob.count() > 0, f'{J} Payables shows "Open in budget" buttons')
+        if ob.count():
+            i2 = ob.first.get_attribute('data-i'); ob.first.scroll_into_view_if_needed(); ob.first.click(); W(pg, 1200)
+            vis = pg.locator('#pmodal').is_visible()
+            if vis: E(pg, 'closePay()'); W(pg, 400)
+            ck(shown(pg, i2, '.gt-pay') == 'ok', f'{J} Payables "Open in budget" opens the line on the budget ({vis}, {shown(pg, i2, ".gt-pay")})')
+    pg.close()
+    pg = fresh(); open_cat(pg, 'Soft costs'); iid = E(pg, f"{CUR}.items[1].id")
+    pg.locator(f'#gt-t tr.bitem[data-iid="{iid}"] .mb-lb').click(); W(pg); pg.locator(f'#gt-t tr.bitem[data-iid="{iid}"] .gt-pay').click(); W(pg, 500)
+    E(pg, 'renderBudget();__gt.apply()'); W(pg, 300); E(pg, 'closePay()'); W(pg, 400)
+    ck(shown(pg, iid, '.gt-pay') == 'ok' and E(pg, "document.activeElement&&document.activeElement.closest('tr.bitem')&&document.activeElement.closest('tr.bitem').dataset.iid") in (iid, None),
+       f'{J} closing the window (after a re-render, as a sync does) leaves the line open ({shown(pg, iid, ".gt-pay")})')
+    i3 = E(pg, f"{CUR}.items[2].id"); E(pg, f"document.querySelector('#gt-t tr.bitem[data-iid=\"{i3}\"] [data-act=b-ups]').focus()"); W(pg, 200)
+    ck(shown(pg, i3, '[data-act=b-ups]') == 'ok', f'{J} focus sent to a button of a folded line (upgrades refocus, Back) opens the line')
+    i4 = E(pg, f"{CUR}.items[3].id"); E(pg, f"document.querySelector('#gt-t tr.bitem[data-iid=\"{i4}\"]').scrollIntoView()"); W(pg, 200)
+    ck(shown(pg, i4, 'input.donebox') == 'ok', f'{J} a scroll to a folded line (Find flash) opens it')
+    i5 = E(pg, f"{CUR}.items[4].id"); E(pg, f"(()=>{{const w=document.querySelector('#gt-t tr.bitem[data-iid=\"{i5}\"] .tcchipw');w.innerHTML='<a class=\"tcchip\" href=\"#tocheck\"><span class=\"n\">2</span>to check</a>';}})()")
+    ck(E(pg, f"(()=>{{const tr=document.querySelector('#gt-t tr.bitem[data-iid=\"{i5}\"]'),c=tr.querySelector('.tcchip');return !tr.classList.contains('mb-x')&&c.getClientRects().length>0&&c.getBoundingClientRect().right<=tr.getBoundingClientRect().right}})()"),
+       f'{J} the To check flag shows on a folded line')
+    pg.close()
+    # Total build cost card on phones: owed and overpaid each on their own line, no lone "·"
+    pg = page(390); catall(pg, 'Open')
+    tp = E(pg, "(()=>{const td=document.querySelector('#gt-t tr.tot>td.c-paid'),s=td.querySelector('.psep');return {sep:s?getComputedStyle(s).display:'none',lines:td.innerText.split('\\n').map(x=>x.trim()).filter(Boolean)}})()")
+    ck(tp['sep'] == 'none' and not any(x in ('·', '· ') for x in tp['lines']) and any(x.endswith(' owed') for x in tp['lines']) and any(x.endswith(' overpaid') for x in tp['lines']), f'M1 [390] Total card Paid box: owed and overpaid on their own lines, no lone "·" {tp}')
     pg.close()
 
     # unsaved category chip is not kept: a fresh page starts on All

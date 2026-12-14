@@ -5,7 +5,9 @@
   its summary and two-row lines that open the full line card. Figures wrap inside their cards (the "$27,078.14 owed ·
   $1,423.80 overpaid" text no longer runs out of its box); no sideways scroll (note box 16 px so iPhone does not zoom,
   no text inflation, budget box never wider than its card). Tablet and desktop unchanged. Tests:
-  `tests/redesign_mobud_test.py`; `tests/gtab_test.py` opens phone lines before checking the Upgrade button.
+  `tests/redesign_mobud_test.py`; `tests/gtab_test.py`, `inv_test.py`, `up_test.py`, `up_sheet_test.py` and
+  `th_test.py` open the phone lines before clicking a line button. Every jump to a line (Find, "Open in budget", the
+  invoices and payments window, focus coming back) opens the line on phones.
 
 ## 2026-12-14 — Line window on phones: activity, Money in / out, refunds (redesign batch refund: R1-R6)
 - Invoices and payments window: status pill (Owe / Overpaid / Credit / Paid) and Budget · Invoiced · Paid on phones (R1);

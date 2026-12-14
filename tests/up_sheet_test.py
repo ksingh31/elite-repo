@@ -35,6 +35,8 @@ with sync_playwright() as p:
   for w in [390,1300]:
     pg=b.new_page(viewport={'width':w,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.add_init_script(INIT);pg.goto(URL+'#budget');pg.wait_for_timeout(700)
+    # phones (redesign mobud): budget lines are short rows; open them first so their buttons are on screen
+    pg.evaluate("document.querySelectorAll('#gt-t .mb-lb[aria-expanded=false]').forEach(b=>b.click())");pg.wait_for_timeout(200)
     r=pg.locator('#v-budget tr.bitem').first;iid=r.get_attribute('data-iid')
     r.locator('[data-act="b-ups"]').click();pg.wait_for_timeout(200)
     up=pg.locator('#v-budget tr.uprow')

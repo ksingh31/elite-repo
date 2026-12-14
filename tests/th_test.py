@@ -69,7 +69,8 @@ with sync_playwright() as p:
         o=pg.evaluate(OV);chk(f'{w} {mode} {nm}: no h-overflow',o<=1,o);pg.screenshot(path=f'{OUT}/{nm}_{w}_{mode}.png',full_page=full)
       for tab in ['inputs','builder','investors','breport','budget','tocheck']:
         pg.evaluate(f"location.hash='#{tab}'");pg.wait_for_timeout(500);snap(tab)
-      pg.evaluate("location.hash='#budget'");pg.wait_for_timeout(400)
+      # phones (redesign mobud): budget lines are short rows; open them first so their buttons are on screen
+      pg.evaluate("location.hash='#budget'");pg.wait_for_timeout(400);pg.evaluate("document.querySelectorAll('#gt-t .mb-lb[aria-expanded=false]').forEach(b=>b.click())");pg.wait_for_timeout(200)
       pg.click('[data-act="b-ups"] >> nth=0');pg.wait_for_timeout(300);snap('upgrades')
       pg.click('[data-act="b-pay"][data-id="i14"] >> nth=0');pg.wait_for_timeout(300);snap('payments',False)
       pg.click('[data-act="p-invmove"] >> nth=0');pg.wait_for_timeout(300);snap('move',False)

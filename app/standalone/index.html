@@ -3122,7 +3122,10 @@ button.add{min-height:44px!important}
 #v-budget #gt-t.mb tr.bitem.mb-li:not(.mb-x)::before{display:none!important}
 #v-budget #gt-t.mb tr.bitem.mb-li:not(.mb-x)>td:not(.c-name){display:none!important}
 #v-budget #gt-t.mb tr.bitem.mb-li:not(.mb-x)>td.c-name{margin:0!important}
-#v-budget #gt-t.mb tr.bitem.mb-li:not(.mb-x)>td.c-name>*:not(.mb-lb){display:none!important}
+#v-budget #gt-t.mb tr.bitem.mb-li:not(.mb-x)>td.c-name>*:not(.mb-lb):not(.tcchipw):not(.tag){display:none!important}
+/* the To check flag and the Edited / Kept in view tags stay on the short row */
+#v-budget #gt-t.mb tr.bitem.mb-li:not(.mb-x)>td.c-name>.tcchipw:not(:empty){margin:-4px 12px 10px!important}
+#v-budget #gt-t.mb tr.bitem.mb-li:not(.mb-x)>td.c-name>.tag{display:inline-block;margin:-4px 0 10px 12px!important}
 #v-budget #gt-t.mb tr.cat+tr.mb-li:not(.mb-x),#v-budget #gt-t.mb tr:not(.mb-li)+tr.mb-li:not(.mb-x),#v-budget #gt-t.mb tr.mb-x+tr.mb-li:not(.mb-x){border-top-left-radius:12px!important;border-top-right-radius:12px!important}
 #v-budget #gt-t.mb tr.mb-li:not(.mb-x):not(:has(+tr.mb-li:not(.mb-x))){border-bottom-left-radius:12px!important;border-bottom-right-radius:12px!important;margin-bottom:10px!important}
 #v-budget #gt-t.mb tr.mb-li.chg:not(.mb-x){box-shadow:inset 4px 0 #e0a100!important}
@@ -3173,6 +3176,9 @@ button.add{min-height:44px!important}
    scrolls sideways); the note box is 16 px on phone and tablet cards. Landscape text inflation is turned off. */
 #v-budget #gt-t.gt-card .gt-notew:has(>input.gt-ni:focus) input.gt-ni{font-size:16px}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* category and Total cards: each owed / overpaid part on its own line, no lone "·" */
+#v-budget #gt-t.gt-card tr.cat>td.c-paid .psep,#v-budget #gt-t.gt-card tr.tot>td.c-paid .psep{display:none!important}
+#v-budget #gt-t.gt-card tr.cat>td.c-paid small .owed,#v-budget #gt-t.gt-card tr.cat>td.c-paid small .paidok,#v-budget #gt-t.gt-card tr.tot>td.c-paid small .owed,#v-budget #gt-t.gt-card tr.tot>td.c-paid small .paidok{display:block!important}
 /* ==== MODULE: pick ==== */
 /* pick: one look for every dropdown (<select>) and the app's own open list (see mods/pick.js) */
 
@@ -10824,6 +10830,21 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
   e.preventDefault();
   if(a==='mb-flt'){mbF=el.dataset.k||'';mbFilter();return;}
   const tr=el.closest('tr.bitem');if(tr)mbToggleLine(tr,!tr.classList.contains('mb-x'));},true);
+// Anything that sends the user to a line or one of its buttons opens the line on phones first:
+// the invoices and payments window for a line (line buttons, Find, Home, Payables / Vendors "open in budget",
+// a reopened window after a sync) and any focus or scroll to an element inside a folded line (focus coming back
+// from a window, Find's flash, upgrades refocus, note input).
+function mbOpenFor(el){try{const tr=el&&el.closest&&el.closest('#gt-t.mb tr.bitem.mb-li:not(.mb-x)');
+  if(!tr||(el!==tr&&el.closest('.mb-lb,.tcchipw,.tag')))return;mbToggleLine(tr,true);}catch(_){}}
+{const f0=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(){mbOpenFor(this);return f0.apply(this,arguments);};
+ const s0=Element.prototype.scrollIntoView;if(s0)Element.prototype.scrollIntoView=function(){mbOpenFor(this);return s0.apply(this,arguments);};}
+function mbShowLine(id){if(!id)return;mbX.add(id);try{const t=document.getElementById('gt-t');if(!t||!t.classList.contains('mb'))return;
+  let tr=t.querySelector('tr.bitem[data-iid="'+CSS.escape(id)+'"]');
+  // phones: a line in a closed category opens its category too (the line has to be there when the window closes)
+  if(!tr){const b=curBud(),vs=b?b.versions:[],it=(vs.find(x=>x.id===bview)||vs[vs.length-1]||{items:[]}).items.find(i=>i.id===id);if(it&&!bsOpen(it.cat)){if(BS.q)bsToggle(it.cat);else gtCatSet(it.cat,true);renderBudget();}
+    tr=document.querySelector('#gt-t tr.bitem[data-iid="'+CSS.escape(id)+'"]');}
+  if(tr&&tr.classList.contains('mb-li')&&!tr.classList.contains('mb-x'))mbToggleLine(tr,true);}catch(e){console.error(e);}}
+if(typeof openPay==='function'){const _op=openPay;openPay=function(id){mbShowLine(id);return _op.apply(this,arguments);};}
 if(typeof fdShowLine==='function'){const _fs=fdShowLine;fdShowLine=function(id){if(id)mbX.add(id);return _fs.apply(this,arguments);};}
 try{window.__mb={open:mbX,flt:()=>mbF,setFlt:k=>{mbF=k||'';mbFilter();}};}catch(_){}
 try{if(document.querySelector('#v-budget table.btable'))gtApply();}catch(_){}

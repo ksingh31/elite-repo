@@ -161,6 +161,8 @@ with sync_playwright() as p:
   # mobile checks
   for w in [375,390]:
     m=b.new_page(viewport={'width':w,'height':900});m.add_init_script(INIT);m.goto(URL+'#budget');m.wait_for_timeout(700)
+    # phones (redesign mobud): budget lines are short rows; open them first so their buttons are on screen
+    m.evaluate("document.querySelectorAll('#gt-t .mb-lb[aria-expanded=false]').forEach(b=>b.click())");m.wait_for_timeout(200)
     r=m.locator('#v-budget tr.bitem',has_text=W).first;r.locator('[data-act="b-ups"]').click();m.wait_for_timeout(200)
     m.click('#v-budget tr.uprow [data-act="b-upadd"]');m.wait_for_timeout(200);m.keyboard.type('Test');m.keyboard.press('Tab');m.wait_for_timeout(200)
     m.click('#v-budget tr.uprow [data-act="b-upyn"][data-v="1"]');m.wait_for_timeout(200)
