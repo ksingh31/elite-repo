@@ -100,7 +100,8 @@ with sync_playwright() as p:
     check(any('Last backup' in r[0] for r in rd), 'Read me written')
     # PDFs
     ups = [c for c in calls if c[1] == 'create_file' and c[2].get('contentMimeType') == 'application/pdf']
-    files = set(pg.evaluate("window.__co.store().billing.invoices.filter(i=>i.no).map(i=>window.__bil.file(i.id))"))
+    # the PDF's name says what it shows: "(paid $X)" / "(paid)" / "(void)" after the usual name (C16)
+    files = set(pg.evaluate("window.__co.store().billing.invoices.filter(i=>i.no).map(i=>window.__ia.title(i.id))"))
     check(len(ups) == min(15, len(files)) and all(c[2]['base64Content'].startswith('JVBERi') and c[2]['parentId'] == ids['pdfs'] and c[2]['disableConversionToGoogleType'] for c in ups), 'PDFs uploaded into Invoice PDFs, base64 starts JVBERi (%d of %d)' % (len(ups), len(files)))
     check(all(c[2]['title'] in files for c in ups) and base64.b64decode(ups[0][2]['base64Content'])[:5] == b'%PDF-', 'PDF titles match bilFile')
     if len(files) > 15:
@@ -128,7 +129,7 @@ with sync_playwright() as p:
     r = pg.evaluate("window.__ia.sheets('update_values',{spreadsheetId:'OTHER',range:'A1',values:[[1]]}).then(()=>'wrote',e=>e.message)")
     check('refused' in r, 'write to another spreadsheet refused: %r' % r)
     # Gmail send: PDF uploaded if missing in Drive
-    gone = pg.evaluate("(()=>{const iv=window.__co.store().billing.invoices.find(i=>i.job&&i.job.includes('Basement wet bar'));const t=window.__bil.file(iv.id);window.__drive=window.__drive.filter(f=>f.title!==t);return t;})()")
+    gone = pg.evaluate("(()=>{const iv=window.__co.store().billing.invoices.find(i=>i.job&&i.job.includes('Basement wet bar'));const t=window.__ia.title(iv.id);window.__drive=window.__drive.filter(f=>f.title!==t);return t;})()")
     pg.evaluate('window.__ia.reset()'); n3 = len(pg.evaluate('window.__calls'))
     pg.locator('.bil-row:visible').filter(has_text='Basement wet bar').first.click(); pg.wait_for_timeout(200)
     pg.locator('[data-act="bil-send"]').first.click(); pg.wait_for_timeout(300)

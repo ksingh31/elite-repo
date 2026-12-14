@@ -14,6 +14,16 @@ Send / Record payment / Remind). Drafts first, then numbers newest first.
 Draft (no number) · Issued (not sent) · Sent · Partly paid · Paid · Overdue (issued or sent, owing > 0, past due) ·
 Void. An issued-but-never-sent invoice offers Send, not Remind.
 
+## 11.2a Money (bug log C7 C8 C13)
+Line amount = quantity × unit price rounded once to the cent; subtotal = sum of line cents; GST = subtotal × rate
+rounded to the cent; all in whole cents (half a cent rounds away from zero, after float noise is cleaned, so a $20.70
+line gives GST $1.04 and 1.5 × $0.15 gives $0.23). Quantity and unit price keep up to 4 decimals as typed (1,000 ×
+$2.125 = $2,125.00; 0.333 h × $90 = $29.97) and are shown that way in the editor, the invoice and the PDF. Invoices
+numbered from now on get `cents: 1` at Issue (additive). An invoice numbered before (no `cents`) keeps the old
+arithmetic (each step `Math.round(x*100)/100`) so it shows the totals it was issued with. `bilTot` is the one total
+used everywhere: list, detail, PDF, emails, Home "Customers owe us", the invoices strip, "See what changed" and the
+Drive sheet (GST rate 0 stays 0).
+
 ## 11.3 Editor (drafts only)
 Customer (saved, or add new inline; Edit details), job, optional project, invoice date, terms (Due on receipt /
 Net 15 / Net 30) → due date, lines qty × unit price, "Add from approved buyer upgrades" (budgets' upgrades with
@@ -42,13 +52,16 @@ artifact runtime exists (else "Saved on this device only; click Save for team"),
 
 ## 11.6 Fix a mistake / Void
 Issued invoices cannot be edited. Not offered once payments exist. "Fix a mistake" voids and opens a linked draft
-copy (`replaces` / `replacedBy`, both logged), which gets a new number when issued.
+copy (`replaces` / `replacedBy`, both logged), which gets a new number when issued. Deleting that copy asks "Delete
+this corrected copy?", says the original stays void and nothing is billed for the job, and offers **Keep the copy**
+(the cancel button) or **Delete the copy** (C12).
 
 ## 11.7 PDF
 Own small Letter-size writer (Helvetica / Helvetica-Bold), reusing the app's `pdfW`, `pdfWrap`, `winA`: company
 block, INVOICE, no. / date / due / terms, Bill to, Job, lines, subtotal / GST / total, Amount due box, How to pay,
 notes, footer with GST no. and "Page x of y". PAID / VOID / DRAFT stamps. Long invoices continue with the table
-header repeated. Download via `coSave`; on-screen HTML preview of the same layout.
+header repeated. Download via `coSave`; on-screen HTML preview of the same layout. When more was paid than the total,
+an "Overpaid / credit $X" line is printed under Amount due ($0.00) (C6).
 
 ## 11.8 Send, resend, reminder, receipt
 To, + Add CC, Subject and Message from templates (fill-in words {name} {no} {amount} {due} {job} {company}
@@ -63,12 +76,18 @@ History dates of sends (`at` time stamps) are shown on the user's own calendar d
 ## 11.9 Payments
 Amount (default owing), date, method, reference; partial allowed; more than owing blocked; can open the receipt
 send after. Removing a payment asks first and is logged.
+Overpaid (C6: two people record the same payment; each saw it still owing, and the merge after the reload keeps both):
+the invoice stays Paid with an "Overpaid" pill, the list (table and phone card) shows "Overpaid / credit $X" under
+the total, the detail shows an "Overpaid / credit" tile instead of "Still owing" and a red note, and payments with the
+same amount and the same date received are each flagged "Possible duplicate". Nothing is changed automatically.
 
 ## 11.10 Settings
 Next-number preview per year, prefix lock, company details, how-to-pay defaults, the four templates with fill-in
 words and reset.
 
 ## 11.10a Company logo
+Only a picture data URL (`data:image/png|jpeg|webp;base64,…`) is used; any other value in the shared data or a restored
+backup is ignored and nothing is drawn, and the value is escaped where it is printed (C11).
 Billing settings > Company details > **Upload logo…** (PNG / JPG / WebP from the device). The picture is redrawn on
 white at most 480 × 240 px and kept once as a small JPEG in `billing.logos[key]`; `settings.company.logo` = key (+
 `logoW`, `logoH`). `issuedWith.company` copies only the key, so an issued invoice keeps its logo and the picture is

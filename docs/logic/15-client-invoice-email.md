@@ -23,6 +23,9 @@ After each billing save (and again on page open if the last one did not finish),
   ├─ "Client invoices backup"   calculator-owned Google Sheet: Invoices, Payments, Emails sent, Read me
   └─ Invoice PDFs/              one PDF per numbered invoice, named like the download (at most 15 new PDFs per run)
 ```
+PDFs are drawn from the last team save (never from unsaved changes on the page). A PDF's name says what it shows:
+the usual download name with no payment yet, then "… (paid $X).pdf", "… (paid).pdf" or "… (void).pdf"; a saved payment
+or void therefore makes a new PDF next to the earlier one, which is kept (C16).
 Writes only to the sheet found or made inside that folder. Never deletes a tab or a file. Ids are remembered on this
 device at once (`localStorage ec-ia`) and in `billing.settings.drive {folder, sheet, pdfs}`. Text that starts with
 `= + - @` is written as plain text, times in America/Edmonton.

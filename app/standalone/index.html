@@ -2021,6 +2021,12 @@ details.bil-moredet .bil-note{margin-top:0}
 .bil .bil-first .ghost.bil-sm{min-height:44px}
 /* the header back/forward box (z-index 19) showed through full-screen Billing dialogs on phones */
 body:has(#comodal:not([hidden]) .bil-m) #nhbox{z-index:auto}
+/* overpaid / credit (C6) */
+.bil-pill.credit{background:var(--bil-duebg);color:var(--bil-duefg)}
+.bil .bil-credit{color:var(--red);font-weight:700}
+.bil-dupp{margin-left:6px;vertical-align:1px}
+.bil-tt.bil-ptcred{color:#b42318;font-weight:800;padding-top:8px}
+.bil .bil-itab .bil-credit{white-space:normal}.bil .bil-credv{white-space:nowrap}
 /* ==== MODULE: backup ==== */
 #bkmodal a.bkfolder{display:none}
 #bkmodal .bk-where h3{margin:0 0 8px;font-size:16px}
@@ -7857,8 +7863,29 @@ const bilTpl=k=>{const t=(bilSe().templates||{})[k]||{};return {subject:t.subjec
 const bilIv=id=>(bv.tmp&&bv.tmp.id===id)?bv.tmp:bilB().invoices.find(x=>x.id===id);
 const bilCustOf=iv=>(iv.no&&iv.issuedWith&&iv.issuedWith.customer)||bilB().customers.find(c=>c.id===iv.cust)||null;
 const bilCoOf=iv=>(iv.no&&iv.issuedWith&&iv.issuedWith.company)||bilSe().company||{};
-const bilLineAmt=l=>r2((+l.q||0)*(+l.p||0));
-function bilTot(iv){const sub=r2(iv.lines.reduce((t,l)=>t+bilLineAmt(l),0)),rate=iv.gstRate==null?0.05:+iv.gstRate,gst=iv.gst?r2(sub*rate):0,total=r2(sub+gst),paid=r2((iv.payments||[]).reduce((t,p)=>t+(+p.amt||0),0));return {sub,gst,rate,total,paid,owing:r2(total-paid)};}
+/* money in whole cents (C7): half a cent rounds away from zero, after the float noise (103.49999999…) is cleaned off.
+   Quantity and unit price keep up to 4 decimals (C8); only the line total is rounded to the cent.
+   An invoice numbered before this (no iv.cents) keeps the old arithmetic, so it shows the totals it was issued with. */
+const bilCt=x=>{x=+x||0;const a=Math.round(+Math.abs(x).toFixed(6));return x<0?-a:a;};
+const bilC=x=>bilCt((+x||0)*100);
+const bilQP=x=>Math.round((+x||0)*1e4)/1e4;
+// quantity / unit price box: read with all its decimals (numIn rounds to cents)
+const bilNum=x=>{const n=parseFloat(String(x??'').replace(/[$,\s\u00a0\u202f]/g,''));return isFinite(n)?n:0;};
+const bilOld=iv=>!!(iv&&iv.no&&!iv.cents);
+const bilLineAmt=(l,old)=>old?r2((+l.q||0)*(+l.p||0)):bilC((+l.q||0)*(+l.p||0))/100;
+function bilTot(iv){const rate=iv.gstRate==null?0.05:+iv.gstRate;
+  if(bilOld(iv)){const sub=r2(iv.lines.reduce((t,l)=>t+bilLineAmt(l,true),0)),gst=iv.gst?r2(sub*rate):0,total=r2(sub+gst),paid=r2((iv.payments||[]).reduce((t,p)=>t+(+p.amt||0),0));return {sub,gst,rate,total,paid,owing:r2(total-paid)};}
+  const subC=iv.lines.reduce((t,l)=>t+bilC((+l.q||0)*(+l.p||0)),0),gstC=iv.gst?bilCt(subC*rate):0,totC=subC+gstC,paidC=(iv.payments||[]).reduce((t,p)=>t+bilC(p.amt),0);
+  return {sub:subC/100,gst:gstC/100,rate,total:totC/100,paid:paidC/100,owing:(totC-paidC)/100};}
+// quantity and unit price as typed, up to 4 decimals (a $2.125 rate shows as $2.125, not $2.13)
+const bilQf=v=>{const x=+v;return isNaN(x)?String(v):x.toLocaleString('en-CA',{maximumFractionDigits:4});};
+const bilUp=v=>{const x=+v||0;return Math.abs(x*100-Math.round(x*100))<1e-6?m(x):(x<0?'-':'')+'$'+Math.abs(x).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:4});};
+const bilP4=v=>(+v||0).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:4});
+/* overpaid (C6): two people can each record the same payment; the credit is shown, and payments of the same amount on
+   the same day are flagged as a likely duplicate */
+const bilCredit=iv=>{const T=bilTot(iv);return T.owing< -0.005?-T.owing:0;};
+function bilDupPays(iv){const g=new Map(),out=new Set();(iv.payments||[]).forEach(p=>{const k=bilC(p.amt)+'|'+String(p.date||'');if(!g.has(k))g.set(k,[]);g.get(k).push(p.id);});
+  g.forEach(a=>{if(a.length>1)a.forEach(x=>out.add(x));});return out;}
 function bilAddD(d,n){const t=new Date(d+'T12:00:00');if(isNaN(t))return '';t.setDate(t.getDate()+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');}
 const bilDue=iv=>iv.date?bilAddD(iv.date,+iv.terms||0):'';
 function bilDaysTo(d){if(!d)return 0;return Math.round((Date.parse(d+'T12:00:00')-Date.parse(today()+'T12:00:00'))/864e5);}
@@ -7866,7 +7893,7 @@ const bilLate=iv=>{const d=bilDue(iv);return d?Math.max(0,-bilDaysTo(d)):0;};
 const bilSends=iv=>iv.hist.filter(h=>h.t==='sent'||h.t==='resent'||h.t==='reminder');
 function bilSt(iv){if(iv.void)return 'void';if(!iv.no)return 'draft';const T=bilTot(iv);if(T.owing<=0.005)return 'paid';if(bilLate(iv)>0)return 'overdue';if(T.paid>0.005)return 'partly';return bilSends(iv).length?'sent':'notsent';}
 const bilUnsent=iv=>!!iv.no&&!iv.void&&!bilSends(iv).length&&bilSt(iv)!=='paid';
-function bilPills(iv){const s=bilSt(iv);let h=`<span class="bil-pill ${s}">${BIL_PL[s]}</span>`;if(s==='overdue'&&bilTot(iv).paid>0.005)h+=` <span class="bil-pill partly">Partly paid</span>`;return h;}
+function bilPills(iv){const s=bilSt(iv);let h=`<span class="bil-pill ${s}">${BIL_PL[s]}</span>`;if(s==='overdue'&&bilTot(iv).paid>0.005)h+=` <span class="bil-pill partly">Partly paid</span>`;if(s==='paid'&&bilCredit(iv))h+=` <span class="bil-pill credit">Overpaid</span>`;return h;}
 const bilYear=()=>today().slice(0,4);
 const bilFmtNo=(p,y,n)=>p+'-'+y+'-'+String(n).padStart(4,'0');
 function bilHw(){try{const o=JSON.parse(localStorage.getItem('ec-bill-hw')||'{}');return o&&typeof o==='object'?o:{};}catch(_){return {};}}
@@ -7962,14 +7989,15 @@ function bilList(){const B=bilB(),L=B.invoices,nx=bilNext(),mo=today().slice(0,7
   const last=iv=>{const h=bilSends(iv).pop();return h?bilDs(h.at)+(h.t==='reminder'?'<span class="bil-s">reminder</span>':''):'';};
   const dueCell=iv=>{if(!iv.no)return '—';const s=bilSt(iv),d=bilDue(iv),late=bilLate(iv),dt=bilDaysTo(d);
     return bilDs(d)+(s==='overdue'?`<span class="bil-s bil-late">${late} day${late===1?'':'s'} late</span>`:(s==='sent'||s==='notsent'||s==='partly')&&dt>0?`<span class="bil-s">in ${dt} day${dt===1?'':'s'}</span>`:'');};
-  const totCell=iv=>{const T=bilTot(iv),s=bilSt(iv);return `<span class="bil-tot">${m(T.total)}</span>${(s==='overdue'||s==='partly')&&T.paid>0.005?`<span class="bil-s">${m(T.owing)} left</span>`:''}`;};
+  const credTxt=iv=>{const cr=iv.void?0:bilCredit(iv);return cr?`<span class="bil-s bil-credit">Overpaid / credit <span class="bil-credv">${m(cr)}</span></span>`:'';};
+  const totCell=iv=>{const T=bilTot(iv),s=bilSt(iv);return `<span class="bil-tot">${m(T.total)}</span>${(s==='overdue'||s==='partly')&&T.paid>0.005?`<span class="bil-s">${m(T.owing)} left</span>`:''}${credTxt(iv)}`;};
   const tr=iv=>{const c=bilCustOf(iv)||{},pj=bilProj(iv),v=iv.void?' bil-isvoid':'';
     return `<tr class="bil-row${v}" data-act="bil-open" data-id="${iv.id}" tabindex="0"><td class="bil-no">${iv.no?esc(iv.no):'<span class="bil-nono">No number yet</span>'}</td><td>${esc(c.name||'No client yet')}</td>
       <td><b>${esc(iv.job||'Untitled')}</b>${pj?`<span class="bil-s">${esc(pj)}</span>`:''}</td><td class="bil-nw">${iv.no?bilDs(iv.date):'—'}</td><td class="bil-nw">${dueCell(iv)}</td><td class="r bil-nw">${totCell(iv)}</td><td>${bilPills(iv)}</td><td class="bil-nw">${last(iv)}</td><td class="r">${next(iv)}</td></tr>`;};
   const card=iv=>{const c=bilCustOf(iv)||{},s=bilSt(iv),late=bilLate(iv),h=bilSends(iv).pop(),T=bilTot(iv);
     const meta=iv.no?[`<span class="bil-no">${esc(iv.no)}</span>`,bilDs(iv.date),'due '+bilDs(bilDue(iv))+(s==='overdue'?` · <span class="bil-late">${late} days late</span>`:''),h?'last sent '+bilDs(h.at):''].filter(Boolean).join(' · '):'No number yet';
     return `<div class="bil-icard${iv.void?' bil-isvoid':''}" data-act="bil-open" data-id="${iv.id}" role="button" tabindex="0"><div class="bil-r1"><b>${esc(c.name||'No client yet')}</b><span class="bil-tot num">${m(T.total)}</span></div>
-      <div class="bil-r2"><span>${esc(iv.job||'Untitled')}</span>${(s==='overdue'||s==='partly')&&T.paid>0.005?`<span class="bil-s num">${m(T.owing)} left</span>`:''}</div><div class="bil-s">${meta}</div>
+      <div class="bil-r2"><span>${esc(iv.job||'Untitled')}</span>${(s==='overdue'||s==='partly')&&T.paid>0.005?`<span class="bil-s num">${m(T.owing)} left</span>`:''}${credTxt(iv)}</div><div class="bil-s">${meta}</div>
       <div class="bil-r3"><span>${bilPills(iv)}</span>${next(iv)}</div></div>`;};
   const co=bilSe().company||{},coOk=!!(String(co.name||'').trim()&&String(co.addr||'').trim());
   const head=`${bilUnsBan()}<div class="bil-pagehead"><div><h2 class="bil-h cotitle">Client invoices</h2><p class="bil-nxline">Next invoice number: <b class="bil-mono">${nx.no}</b></p><p class="lead">Invoices <b>we send to clients</b> for small jobs and after-sale upgrades. Supplier invoices stay inside each budget.</p></div>
@@ -8000,8 +8028,8 @@ function bilEditor(iv){const T=bilTot(iv),nx=bilNext(),se=bilSe(),co=se.company,
   else who='';
   const lines=iv.lines.map((l,i)=>{const up=l.src&&bilUpFind(l.src);const amt=bilLineAmt(l);
     return `<div class="bil-lrow"><label class="bil-d"><span class="bil-lbl2">Description</span><span class="in"><input data-bilf="l.${i}.d" value="${esc(l.d)}" placeholder="What was done" aria-label="Description line ${i+1}"></span></label>
-      <label><span class="bil-lbl2">Qty</span><span class="in bil-r"><input data-bilf="l.${i}.q" inputmode="decimal" value="${esc(fmtN(+l.q||0))}" aria-label="Quantity line ${i+1}"></span></label>
-      <label><span class="bil-lbl2">Unit price</span><span class="in bil-r"><span class="bil-cur" aria-hidden="true">$</span><input data-bilf="l.${i}.p" inputmode="decimal" value="${+l.p?bil2(l.p):''}" placeholder="0.00" aria-label="Unit price line ${i+1}"></span></label>
+      <label><span class="bil-lbl2">Qty</span><span class="in bil-r"><input data-bilf="l.${i}.q" inputmode="decimal" value="${esc(bilQf(+l.q||0))}" aria-label="Quantity line ${i+1}"></span></label>
+      <label><span class="bil-lbl2">Unit price</span><span class="in bil-r"><span class="bil-cur" aria-hidden="true">$</span><input data-bilf="l.${i}.p" inputmode="decimal" value="${+l.p?bilP4(l.p):''}" placeholder="0.00" aria-label="Unit price line ${i+1}"></span></label>
       <span class="bil-amt num" id="bil-la-${i}">${m(amt)}</span><button type="button" class="x" data-act="bil-lrm" data-i="${i}" aria-label="Remove line ${i+1}">×</button>
       ${l.src?`<div class="bil-srcnote">From approved buyer upgrade${up?': '+esc(up.it.cat||'')+' · '+esc(up.it.name||''):' (no longer in the budget)'}${up&&iv.gst?` · ${m(+up.u.amt||0)} with GST in the budget, so ${m(r2((+up.u.amt||0)/1.05))} before GST`:''}</div>`:''}</div>`;}).join('');
   const gstNote=!iv.gst?'GST not charged. The invoice says “GST not charged”.':co.gstNo?`GST no. ${esc(co.gstNo)} is printed on the invoice.`:`No GST number yet. <button type="button" class="linkbtn" data-act="bil-settings">Add it in Invoice settings</button> before you finish the invoice.`;
@@ -8047,8 +8075,8 @@ function bilSetF(k,t,commit){const p=k.split('.'),val=t.type==='checkbox'?t.chec
     if(f==='proj'){iv.proj=val||null;bilSave(true);return;}
     iv[f]=val;bilSave(commit);if(f==='date')bilEdRefresh(iv);return;}
   if(p[0]==='l'){const l=iv.lines[+p[1]];if(!l)return;bilTouch();const f=p[2];
-    if(f==='d')l.d=val;else{l[f]=r2(numIn(val));if(f==='q'&&!String(val).trim())l.q=0;}
-    if(commit&&f==='p')t.value=+l.p?bil2(l.p):'';if(commit&&f==='q')t.value=fmtN(+l.q||0);
+    if(f==='d')l.d=val;else{l[f]=bilQP(bilNum(val));if(f==='q'&&!String(val).trim())l.q=0;}
+    if(commit&&f==='p')t.value=+l.p?bilP4(l.p):'';if(commit&&f==='q')t.value=bilQf(+l.q||0);
     bilEdRefresh(iv);bilSave(commit);}}
 function bilSetSe(p,val,t,commit){const se=bilSe();
   if(p[0]==='se'&&p[1]==='prefix'){if(bilLocked())return;const v=String(val).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(commit)t.value=v;if(!v)return;se.prefix=v;const n=$('#bil-se-next');if(n)n.textContent=bilNext().no;bilSave(commit);return;}
@@ -8085,14 +8113,17 @@ function bilDetail(iv){const T=bilTot(iv),s=bilSt(iv),c=bilCustOf(iv)||{},pj=bil
   const more=iv.void||iv.payments.length?'':`<div class="bil-morepop" id="bil-morepop"${bv.more?'':' hidden'}>
       <div class="bil-mi"><button type="button" class="ghost" data-act="bil-fix">Fix a mistake…</button><p>A numbered invoice can’t be edited. This voids it and starts a corrected copy, which gets a new number.</p></div>
       <div class="bil-mi"><button type="button" class="ghost bil-danger" data-act="bil-void">Void…</button><p>Cancels the invoice with nothing to replace it. It stays in the list and its number is never used again.</p></div></div>`;
-  const lines=iv.lines.map(l=>`<div class="bil-dl"><div>${esc(l.d||'')}<span class="bil-s">${esc(fmtN(+l.q||0))} × ${m(+l.p||0)}</span></div><b class="num">${m(bilLineAmt(l))}</b></div>`).join('');
-  const pays=iv.payments.length?iv.payments.map(p=>`<div class="bil-dl"><div><b>${m(+p.amt||0)}</b><span class="bil-s">${esc([bilD(p.date),p.method,p.ref?'ref '+p.ref:''].filter(Boolean).join(' · '))}</span></div><button type="button" class="x" data-act="bil-paydel" data-id="${iv.id}" data-p="${p.id}" aria-label="Remove payment of ${m(+p.amt||0)}">×</button></div>`).join(''):'<p class="bil-note">No payments recorded yet.</p>';
+  const old=bilOld(iv),lines=iv.lines.map(l=>`<div class="bil-dl"><div>${esc(l.d||'')}<span class="bil-s">${esc(bilQf(+l.q||0))} × ${bilUp(+l.p||0)}</span></div><b class="num">${m(bilLineAmt(l,old))}</b></div>`).join('');
+  const cr=iv.void?0:bilCredit(iv),dup=bilDupPays(iv);
+  if(cr)ban+=`<div class="bil-banner red bil-credban" role="note"><b>Overpaid / credit ${m(cr)}.</b> ${m(T.paid)} was recorded against a total of ${m(T.total)}.${dup.size?' Some payments below have the same amount and date, so the same payment may have been recorded twice. If so, remove the extra one with ×.':' Refund it or keep it as a credit for the client.'}</div>`;
+  else if(dup.size)ban+=`<div class="bil-banner bil-credban" role="note">Some payments below have the same amount and date. Check the same payment wasn't recorded twice.</div>`;
+  const pays=iv.payments.length?iv.payments.map(p=>`<div class="bil-dl"><div><b>${m(+p.amt||0)}</b>${dup.has(p.id)?' <span class="bil-pill credit bil-dupp">Possible duplicate</span>':''}<span class="bil-s">${esc([bilD(p.date),p.method,p.ref?'ref '+p.ref:''].filter(Boolean).join(' · '))}</span></div><button type="button" class="x" data-act="bil-paydel" data-id="${iv.id}" data-p="${p.id}" aria-label="Remove payment of ${m(+p.amt||0)}">×</button></div>`).join(''):'<p class="bil-note">No payments recorded yet.</p>';
   const hist=iv.hist.map((h,i)=>[h,i]).reverse().map(([h,i])=>bilHistItem(h,i,iv)).join('');
   return `<button type="button" class="bil-back" data-act="bil-back">← All client invoices</button>${bilUnsBan([iv.id])}${ban}
   <div class="bil-dgrid"><div><div class="card"><div class="bil-dhead"><span class="bil-bigno${iv.void?' bil-strike':''}">${esc(iv.no)}</span>${bilPills(iv)}<span class="bil-lock">🔒 Number can't be changed or reused</span></div>
       <h3 class="bil-h3 bil-job">${esc(iv.job||'Untitled')}</h3><div>${esc(c.name||'')}${pj?' · '+esc(pj):''}</div>
       <div class="tiles bil-dtiles"><div class="tile bil-tile plain"><span class="lbl">Total</span><span class="v">${m(T.total)}</span></div><div class="tile bil-tile plain"><span class="lbl">Paid</span><span class="v">${m(T.paid)}</span></div>
-        <div class="tile bil-tile plain${s==='overdue'?' bil-warn':''}"><span class="lbl">Still owing</span><span class="v">${m(Math.max(0,T.owing))}</span></div><div class="tile bil-tile plain${s==='overdue'?' bil-warn':''}"><span class="lbl">Due</span><span class="v bil-vs">${+iv.terms?bilD(d):'On receipt'}</span><span class="s">${dueS}</span></div></div>
+        ${cr?`<div class="tile bil-tile plain bil-warn bil-credtile"><span class="lbl">Overpaid / credit</span><span class="v">${m(cr)}</span></div>`:`<div class="tile bil-tile plain${s==='overdue'?' bil-warn':''}"><span class="lbl">Still owing</span><span class="v">${m(Math.max(0,T.owing))}</span></div>`}<div class="tile bil-tile plain${s==='overdue'?' bil-warn':''}"><span class="lbl">Due</span><span class="v bil-vs">${+iv.terms?bilD(d):'On receipt'}</span><span class="s">${dueS}</span></div></div>
       <div class="bil-acts">${acts}</div>${more}
       <p class="bil-note">${iv.void?'A void invoice stays in the list so its number is never used again.':iv.payments.length?'A numbered invoice can’t be edited. It has payments, so it can’t be voided: bill anything extra on a new invoice, or remove the payment first.':'A numbered invoice can’t be edited. To change it, open <b>More</b>.'}</p></div>
     <div class="card"><h3 class="bil-h3">What was billed</h3>${lines}
@@ -8104,9 +8135,12 @@ function bilDetail(iv){const T=bilTot(iv),s=bilSt(iv),c=bilCustOf(iv)||{},pj=bil
 /* ---------- invoice document: model, HTML preview, PDF ---------- */
 /* company logo: the picture is kept once in billing.logos[key] (small JPEG on white); company.logo = key, so an
    issued invoice (issuedWith.company) keeps pointing at the logo it was issued with without copying the picture. */
-function bilLogoOf(co){const k=co&&co.logo,L=bilB().logos||{};return k&&L[k]?{src:L[k],w:+co.logoW||1,h:+co.logoH||1}:null;}
+// only a picture (data:image/png|jpeg|webp;base64) is used as the logo; anything else in the shared data is ignored (C11)
+const bilLogoOk=u=>typeof u==='string'&&/^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+\/]+={0,2}$/.test(u);
+function bilLogoOf(co){const k=co&&co.logo,L=bilB().logos||{},u=k&&Object.prototype.hasOwnProperty.call(L,k)?L[k]:null;if(!bilLogoOk(u))return null;
+  const n=v=>{v=Math.round(+v);return v>0&&v<1e5?v:1;};return {src:u,w:n(co.logoW),h:n(co.logoH)};}
 function bilLogoBox(){const co=bilSe().company,lg=bilLogoOf(co);
-  return `<b class="bil-subh">Company logo</b><div class="bil-logorow">${lg?`<img class="bil-logoprev" src="${lg.src}" alt="Your company logo">`:`<div class="bil-logoprev none" aria-hidden="true">No logo yet</div>`}
+  return `<b class="bil-subh">Company logo</b><div class="bil-logorow">${lg?`<img class="bil-logoprev" src="${esc(lg.src)}" alt="Your company logo">`:`<div class="bil-logoprev none" aria-hidden="true">No logo yet</div>`}
     <div class="bil-logoacts"><label class="ghost bil-filebtn"><input type="file" id="bil-logo-in" accept="image/png,image/jpeg,image/webp">${lg?'Change logo…':'Upload logo…'}</label>${lg?`<button type="button" class="ghost" data-act="bil-logodel">Remove logo</button>`:''}</div></div>
     <p class="bil-note" id="bil-logonote" role="status">${lg?'Printed at the top left of new invoices and their PDF. Invoices already issued keep the logo they were issued with.':'PNG or JPG from this device. It is printed at the top left of the invoice and its PDF.'}</p>`;}
 function bilLogoDraw(focus){const n=$('#bil-logobox');if(!n)return;n.innerHTML=bilLogoBox();if(focus){const f=$('#bil-logo-in');if(f)f.focus();}}
@@ -8129,24 +8163,24 @@ function bilLogoPick(file){if(!file)return;const bad=t=>{const n=$('#bil-logonot
     im.src=rd.result;};
   rd.readAsDataURL(file);}
 function bilModel(iv,o){o=o||{};const T=bilTot(iv),co=bilCoOf(iv)||{},c=bilCustOf(iv)||{},h=bilHowOf(iv);
-  const paid=o.paidThen!=null?+o.paidThen:T.paid,amtDue=r2(T.total-paid);let stamp=null,stampSub='';
+  const paid=o.paidThen!=null?+o.paidThen:T.paid,amtDue=bilC(T.total-paid)/100;let stamp=null,stampSub='';
   if(!o.hist&&iv.void){stamp='void';stampSub=bilD(iv.void.date);}
   else if(!iv.no)stamp='draft';
   else if(amtDue<=0.005&&T.total>0){stamp='paid';const lp=o.hist?null:iv.payments.slice().sort((a,b)=>String(a.date)<String(b.date)?-1:1).pop();stampSub=(lp?bilD(lp.date)+' · ':'')+'thank you';}
   return {no:iv.no||'',date:iv.date,dueD:bilDue(iv),terms:bilTerms(iv.terms),co,c,logo:bilLogoOf(co),job:iv.job||'',proj:bilProj(iv),
-    lines:iv.lines.filter(l=>String(l.d||'').trim()||+l.p).map(l=>({d:l.d||'',q:+l.q||0,p:+l.p||0,a:bilLineAmt(l)})),
+    lines:iv.lines.filter(l=>String(l.d||'').trim()||+l.p).map(l=>({d:l.d||'',q:+l.q||0,p:+l.p||0,a:bilLineAmt(l,bilOld(iv))})),
     sub:T.sub,gst:iv.gst?T.gst:null,rate:T.rate,total:T.total,paid,amtDue,stamp,stampSub,et:h.et,ch:h.ch,notes:iv.notes||'',
     voidTxt:(!o.hist&&iv.void)?'VOID '+bilD(iv.void.date)+(iv.void.reason?': '+iv.void.reason:''):''};}
 function bilPaper(md){const br=s=>esc(s||'').replace(/\n/g,'<br>'),co=md.co,c=md.c;
   const st=md.stamp?`<div class="bil-stamp ${md.stamp}">${{paid:'PAID',void:'VOID',draft:'DRAFT'}[md.stamp]}${md.stampSub?`<small>${esc(md.stampSub)}</small>`:''}</div>`:'';
   const how=[md.et?`<b>E-transfer</b> to ${esc(md.et)}`:'',md.ch?`<b>Cheque</b> payable to ${esc(md.ch)}`:'',md.no?`Please put <b>${esc(md.no)}</b> in the message or memo.`:''].filter(Boolean).join('<br>')||'Ask us for payment details.';
-  return `<div class="bil-paper"><div class="bil-band" aria-hidden="true"></div>${st}<div class="bil-ph"><div class="bil-co">${md.logo?`<img class="bil-logo" src="${md.logo.src}" alt="">`:''}<b>${esc(co.name||'Company name')}</b>${br(co.addr)}${co.phone||co.email?'<br>'+esc([co.phone,co.email].filter(Boolean).join(' · ')):''}</div>
+  return `<div class="bil-paper"><div class="bil-band" aria-hidden="true"></div>${st}<div class="bil-ph"><div class="bil-co">${md.logo&&bilLogoOk(md.logo.src)?`<img class="bil-logo" src="${esc(md.logo.src)}" alt="">`:''}<b>${esc(co.name||'Company name')}</b>${br(co.addr)}${co.phone||co.email?'<br>'+esc([co.phone,co.email].filter(Boolean).join(' · ')):''}</div>
     <div class="bil-ttl"><div class="bil-w">INVOICE</div><div class="bil-meta"><span>Invoice no.</span><b>${esc(md.no||'Draft (no number yet)')}</b><span>Invoice date</span><b>${bilD(md.date)}</b><span>Due date</span><b>${md.terms==='Due on receipt'?'On receipt':bilD(md.dueD)}</b><span>Terms</span><b>${md.terms}</b></div>${md.voidTxt?`<div class="bil-voidline">${esc(md.voidTxt)}</div>`:''}</div></div>
     <div class="bil-rule"></div><div class="bil-two"><div><div class="bil-cap">Bill to</div><b>${esc(c.name||'')}</b>${c.addr?'<br>'+br(c.addr):''}${c.email||c.phone?'<br>'+esc([c.email,c.phone].filter(Boolean).join(' · ')):''}</div><div><div class="bil-cap">Job</div><b>${esc(md.job)}</b>${md.proj?'<br>'+esc(md.proj):''}</div></div>
-    <table><thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr></thead><tbody>${md.lines.map(l=>`<tr><td>${br(l.d)}</td><td class="r">${esc(fmtN(l.q))}</td><td class="r">${m(l.p)}</td><td class="r">${m(l.a)}</td></tr>`).join('')||'<tr><td colspan="4">No lines yet</td></tr>'}</tbody></table>
+    <table><thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr></thead><tbody>${md.lines.map(l=>`<tr><td>${br(l.d)}</td><td class="r">${esc(bilQf(l.q))}</td><td class="r">${bilUp(l.p)}</td><td class="r">${m(l.a)}</td></tr>`).join('')||'<tr><td colspan="4">No lines yet</td></tr>'}</tbody></table>
     <div class="bil-pbot"><div><div class="bil-paybox"><div class="bil-cap">How to pay</div>${how}</div>${md.notes?`<div class="bil-pnotes">${esc(md.notes)}</div>`:''}</div>
       <div><div class="bil-tt"><span>Subtotal</span><span>${m(md.sub)}</span></div><div class="bil-tt"><span>${md.gst==null?'GST not charged':'GST '+Math.round(md.rate*100)+'%'}</span><span>${md.gst==null?'':m(md.gst)}</span></div>
-        <div class="bil-tt tot"><span>Total (CAD)</span><span>${m(md.total)}</span></div>${md.paid>0.005?`<div class="bil-tt"><span>Paid to date</span><span>-${m(md.paid)}</span></div>`:''}<div class="bil-tt due"><span>Amount due</span><span>${m(Math.max(0,md.amtDue))}</span></div></div></div>
+        <div class="bil-tt tot"><span>Total (CAD)</span><span>${m(md.total)}</span></div>${md.paid>0.005?`<div class="bil-tt"><span>Paid to date</span><span>-${m(md.paid)}</span></div>`:''}<div class="bil-tt due"><span>Amount due</span><span>${m(Math.max(0,md.amtDue))}</span></div>${md.amtDue< -0.005?`<div class="bil-tt bil-ptcred"><span>Overpaid / credit</span><span>${m(-md.amtDue)}</span></div>`:''}</div></div>
     <div class="bil-pf"><span>${esc(co.name||'')}${md.gst!=null&&co.gstNo?' · GST/HST no. '+esc(co.gstNo):''}</span><span>Thank you for your business.</span><span>${esc(md.no||'Draft')}</span></div></div>`;}
 function bilPdf(md){const W=612,H=792,M=45,R=W-M,CW=R-M,FOOT=H-46,BOT=FOOT-16;
   const NAVY='#14263d',TEAL='#0d7a75',INK='#1b2430',MUTE='#5a6774',SUB='#44515e',LN='#dfe6ec',BX='#cfd9e1',PB='#f6f9fb',WH='#ffffff';
@@ -8164,7 +8198,7 @@ function bilPdf(md){const W=612,H=792,M=45,R=W-M,CW=R-M,FOOT=H-46,BOT=FOOT-16;
   const cont=()=>{page();T(md.co.name||'',M,50,9,1,INK);T('Invoice '+(md.no||'(draft)')+' continued',R,50,9,1,NAVY,'r');rect(M,58,CW,1.5,NAVY);y=76;};
   page();rect(0,0,W,7,NAVY);
   let ly=50,img=null;
-  if(md.logo){try{const b=atob(md.logo.src.split(',')[1]||''),k=Math.min(170/md.logo.w,48/md.logo.h),lw=md.logo.w*k,lh=md.logo.h*k;
+  if(md.logo&&bilLogoOk(md.logo.src)){try{const b=atob(md.logo.src.split(',')[1]||''),k=Math.min(170/md.logo.w,48/md.logo.h),lw=md.logo.w*k,lh=md.logo.h*k;
     if(b.charCodeAt(0)===255&&b.charCodeAt(1)===216){img={b,w:md.logo.w,h:md.logo.h};ops.push(`q ${f(lw)} 0 0 ${f(lh)} ${f(M)} ${f(H-38-lh)} cm /Im1 Do Q`);ly=38+lh+14;}}catch(_){img=null;}}
   T(md.co.name||'Company name',M,ly+6,12.5,1,INK);ly+=22;
   wrap(md.co.addr,0,9,250).forEach(s=>{T(s,M,ly,9,0,SUB);ly+=12.5;});
@@ -8183,18 +8217,19 @@ function bilPdf(md){const W=612,H=792,M=45,R=W-M,CW=R-M,FOOT=H-46,BOT=FOOT-16;
   y=Math.max(by,jy)+6;head();
   md.lines.forEach((l,li)=>{const L=wrap(l.d,0,9.4,dW),h=Math.max(1,L.length)*12+13;if(y+h>BOT){cont();head();}
     if(li%2)rect(M,y,CW,h,PB);
-    L.forEach((s,j)=>T(s,M+8,y+15+j*12,9.4,0,INK));T(fmtN(l.q),qx,y+15,9.4,0,INK,'r');T(m(l.p),ux,y+15,9.4,0,INK,'r');T(m(l.a),ax,y+15,9.4,0,INK,'r');line(M,y+h,R,y+h,LN,0.75);y+=h;});
+    L.forEach((s,j)=>T(s,M+8,y+15+j*12,9.4,0,INK));T(bilQf(l.q),qx,y+15,9.4,0,INK,'r');T(bilUp(l.p),ux,y+15,9.4,0,INK,'r');T(m(l.a),ax,y+15,9.4,0,INK,'r');line(M,y+h,R,y+h,LN,0.75);y+=h;});
   if(!md.lines.length){T('No lines yet',M+8,y+15,9.4,0,MUTE);y+=25;}
   y+=14;
   const tx=R-210,pbW=tx-21-M,how=[];
   if(md.et)how.push(['E-transfer',' to '+md.et]);if(md.ch)how.push(['Cheque',' payable to '+md.ch]);if(md.no)how.push(['','Please put '+md.no+' in the message or memo.']);if(!how.length)how.push(['','Ask us for payment details.']);
   const howL=how.flatMap(([b,r])=>{const bw=b?pdfW(winA(b),1,9.4):0,L=pdfWrap(r.trim(),0,9.4,pbW-22-bw-3);return L.map((s,j)=>j?['',s]:[b,(b?' ':'')+s]);});
-  const ph=30+howL.length*12.5,totH=16*2+6+16+(md.paid>0.005?16:0)+6+28;
+  const cred=md.amtDue< -0.005?-md.amtDue:0,ph=30+howL.length*12.5,totH=16*2+6+16+(md.paid>0.005?16:0)+6+28+(cred?20:0);
   if(y+Math.max(ph,totH)>BOT)cont();
   let ty=y;const tr=(l,v,b)=>{T(l,tx+8,ty+11,9.4,b,INK);T(v,R-8,ty+11,9.4,b,INK,'r');ty+=16;};
   tr('Subtotal',m(md.sub));tr(md.gst==null?'GST not charged':'GST '+Math.round(md.rate*100)+'%',md.gst==null?'':m(md.gst));
   line(tx,ty+3,R,ty+3,NAVY,1.1);ty+=6;tr('Total (CAD)',m(md.total),1);if(md.paid>0.005)tr('Paid to date','-'+m(md.paid));
   ty+=6;rect(tx,ty,210,28,NAVY);T('Amount due',tx+8,ty+18.5,12,1,WH);T(m(Math.max(0,md.amtDue)),R-8,ty+18.5,12,1,WH,'r');ty+=28;
+  if(cred){ty+=4;T('Overpaid / credit',tx+8,ty+11,9.4,1,'#b42318');T(m(cred),R-8,ty+11,9.4,1,'#b42318','r');ty+=16;}
   rect(M,y,pbW,ph,PB);sRect(M,y,pbW,ph,BX,0.75);T('HOW TO PAY',M+11,y+16,7.9,1,TEAL);let py=y+31;
   howL.forEach(([b,r])=>{let x=M+11;if(b)x+=T(b,x,py,9.4,1,INK);T(r,x,py,9.4,0,INK);py+=12.5;});
   let ny=y+ph+16;const NL=wrap(md.notes,0,9.4,pbW);
@@ -8271,7 +8306,7 @@ function bilIssueAsk(){const iv=bilIv(bv.id);if(!iv||iv.no)return;const T=bilTot
     <li>This <b>saves all unsaved changes for the team now</b>${dirty?' (your other unsaved changes too)':''}, so nobody else can get the same number.${artifact?'':' Team save isn’t available in this view, so it stays on this device until you click Save for team.'}</li></ul>`,
     `<button type="button" class="ghost" data-act="bil-x">Go back</button><button type="button" class="ghost bil-pri" data-act="bil-issuego">Finish as ${nx.no}</button>`,{sm:1,id:'bil-issue'});}
 async function bilIssueGo(){const iv=bilIv(bv.id);if(!iv||iv.no)return;bilTouch();const se=bilSe(),nx=bilNext(),c=bilB().customers.find(x=>x.id===iv.cust),h=bilHowOf(iv);
-  se.counters[nx.y]=nx.n;bilHwSet(nx.y,nx.n);iv.no=nx.no;iv.issuedAt=new Date().toISOString();iv.etransfer=h.et;iv.chequeTo=h.ch;
+  se.counters[nx.y]=nx.n;bilHwSet(nx.y,nx.n);iv.no=nx.no;iv.cents=1;iv.issuedAt=new Date().toISOString();iv.etransfer=h.et;iv.chequeTo=h.ch;
   iv.issuedWith={company:JSON.parse(JSON.stringify(se.company||{})),customer:c?JSON.parse(JSON.stringify(c)):{}};iv.hist.push({t:'issued',at:iv.issuedAt,no:iv.no});
   clearTimeout(bilTm);bilTm=null;persist();coClose();bv.snap=undefined;bv.nc=null;bv.view='detail';renderBilling();
   const no=iv.no,id=iv.id;
@@ -8388,9 +8423,11 @@ function bilAct(a,b){const id=b.dataset.id;
     const c={id:uid(),name:n.name.trim(),email:(n.email||'').trim(),phone:(n.phone||'').trim(),addr:(n.addr||'').trim()};bilTouch();bilB().customers.push(c);bilIv(bv.id).cust=c.id;bv.nc=null;bilSave(true);renderBilling();status('Client added: '+c.name+'.');return;}
   case 'nc-cancel':bv.nc=null;renderBilling();return;
   case 'ce':bv.ce=!bv.ce;renderBilling();return;
-  case 'deldraft':{const iv=bilIv(bv.id);if(!iv||iv.no)return;askQ('Delete this draft?','<p>The draft “'+esc(iv.job||'Untitled')+'” is removed. It has no number, so no number is used up. You can still undo this with Discard until you click Save for team.</p>','Delete draft',()=>{
+  case 'deldraft':{const iv=bilIv(bv.id);if(!iv||iv.no)return;const rep=iv.replaces&&bilIv(iv.replaces);
+    askQ(rep?'Delete this corrected copy?':'Delete this draft?',(rep&&rep.void?'<p class="bil-delrep"><b>'+esc(rep.no||'')+' stays void</b> and nothing replaces it, so nothing is billed for “'+esc(iv.job||'Untitled')+'”. To bill it, keep this copy, correct it and finish it.</p>':'')+'<p>The draft “'+esc(iv.job||'Untitled')+'” is removed. It has no number, so no number is used up. You can still undo this with Discard until you click Save for team.</p>',rep?'Delete the copy':'Delete draft',()=>{
       if(bv.tmp===iv)bv.tmp=null;else{const L=bilB().invoices;L.splice(L.indexOf(iv),1);if(iv.replaces){const o=bilIv(iv.replaces);if(o&&o.replacedBy===iv.id)o.replacedBy=null;}persist();}
-      bv.snap=undefined;bv.nc=null;bilGo('list',null);status('Draft deleted.');});return;}
+      bv.snap=undefined;bv.nc=null;bilGo('list',null);status(rep?'Corrected copy deleted. '+(rep.no||'The original')+' stays void.':'Draft deleted.');});
+    if(rep){const c=document.querySelector('#qmodal [data-act="q-cancel"]');if(c)c.textContent='Keep the copy';}return;}
   case 'pdf':bilGo('pdf',bv.id,{from:bv.view,hist:null});return;
   case 'dl':bilDownload(bilIv(id),bv.hist!=null?bilIv(id).hist[bv.hist]:null);return;
   case 'issue':bilIssueAsk();return;
@@ -8445,7 +8482,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.cla
 
 /* ---------- "See what changed" lines ---------- */
 function billDiff(A,B,add,J){const S='Billing',a=(A&&A.billing)||{},b=(B&&B.billing)||{},sa=a.settings||{},sb=b.settings||{};
-  const tot=iv=>{const sub=(iv.lines||[]).reduce((t,l)=>t+Math.round((+l.q||0)*(+l.p||0)*100)/100,0);return sub+(iv.gst?Math.round(sub*(iv.gstRate==null?0.05:+iv.gstRate)*100)/100:0);};
+  const tot=iv=>{try{return bilTot(Object.assign({lines:[],payments:[]},iv)).total;}catch(_){return 0;}};
   const cn=(st,iv)=>{const c=(iv.issuedWith&&iv.issuedWith.customer)||(st.customers||[]).find(x=>x.id===iv.cust);return c&&c.name?c.name:'no client yet';};
   const nm=(st,iv)=>'“'+(iv.job||'Untitled')+'” ('+cn(st,iv)+', '+m(tot(iv))+')';
   if((sa.prefix||'EC')!==(sb.prefix||'EC'))add(S,'Invoice number prefix: '+(sa.prefix||'EC')+' → '+(sb.prefix||'EC'),'');
@@ -8552,8 +8589,9 @@ try{window.__bk={coBackupInfo:s=>coBackupInfo(s||store),buildCompanySheets:(w,ex
 const hmEsc=s=>esc(s==null?'':String(s));
 function hmBudFig(b){const v=curVerOf(b);if(!v)return null;let inv=0,pd=0;v.items.forEach(i=>{inv+=+i.act||0;pd+=paid(i);});return {v,bud:vTotal(v),inv,pd,owed:inv-pd};}
 function hmGross(p){const e=effP(p),sell=+e.sell||0,lot=+e.lot||0,build=+e.build||0;return {sell,lot,build,gross:sell-lot-build,fromBudget:e.build!==p.build};}
+// the same invoice total as Client invoices (bilTot: GST rate 0 stays 0, same rounding), summed the same way as "Clients owe us" (C13)
 function hmBillOut(){const B=store.billing||{},r={out:0,drafts:0};(B.invoices||[]).forEach(iv=>{if(iv.void)return;if(!iv.no){r.drafts++;return;}
-  const sub=(iv.lines||[]).reduce((t,l)=>t+(+l.q||0)*(+l.p||0),0),tot=sub*(1+(iv.gst?(+iv.gstRate||0.05):0)),pd=(iv.payments||[]).reduce((t,p)=>t+(+p.amt||0),0);r.out+=Math.max(0,tot-pd);});return r;}
+  const T=bilTot(Object.assign({lines:[],payments:[]},iv));if(T.owing>0.005)r.out+=T.owing;});return r;}
 function hmTodo(){const T=[];
   try{if(typeof TC==='object'&&TC&&TC.st==='ok'){const n=TC.items.filter(x=>x.status==='open').length,b=store.budgets.find(x=>x.id===TC.bid);if(n&&b)T.push({pill:'Check',tone:'warn',t:n+' invoice row'+(n===1?'':'s')+' need'+(n===1?'s':'')+' an answer',d:b.name+'. The invoice check could not settle '+(n===1?'it':'them')+' on its own.',btn:'Open Invoice review',act:'hm-go',hash:'#tocheck',bud:b.id});}}catch(_){}
   let owed=0,nb=0;store.budgets.forEach(b=>{const f=hmBudFig(b);if(f&&f.owed>0.5){owed+=f.owed;nb++;}});
@@ -9421,11 +9459,18 @@ async function iaPdfTitles(folder){if(iaPdfHave&&iaPdfHave.folder===folder)retur
     const p=iaPay(r);tok=p.nextPageToken||(p.content&&p.content.nextPageToken)||'';if(!tok)break;}
   iaPdfHave={folder,t};return t;}
 // only invoices whose number is in the last team save (a number that was never saved could still be discarded)
-function iaSavedNos(){try{const s=JSON.parse(PRISTINE);return new Map(((s.billing&&s.billing.invoices)||[]).filter(x=>x.no).map(x=>[x.id,x.no]));}catch(_){return new Map();}}
-async function iaPdfs(ids,want){const saved=iaSavedNos(),have=await step('listing the invoice PDFs',()=>iaPdfTitles(ids.pdfs));let n=0,left=0;
-  const list=(store.billing.invoices||[]).filter(iv=>iv.no&&saved.get(iv.id)===iv.no);
+function iaSavedNos(){return new Map(iaSavedInvs().map(x=>[x.id,x.no]));}
+// the numbered invoices exactly as in the last team save: a PDF never shows a payment or a void nobody saved (C16)
+function iaSavedInvs(){try{const s=JSON.parse(PRISTINE);return ((s.billing&&s.billing.invoices)||[]).filter(x=>x&&x.no);}catch(_){return [];}}
+/* the PDF's file name says what it shows, so a saved payment or void makes a new PDF next to the old one (C16):
+   no payment yet: the usual name (as before); then "(paid $X)", "(paid)" or "(void)". Old files are never deleted. */
+function iaPdfTitle(iv){const base=bilFile(iv);let tag='';
+  if(iv.void)tag='void';else{const T=bilTot(iv);if(T.paid>0.005)tag=T.owing>0.005?'paid '+m(T.paid):'paid';}
+  return tag?base.replace(/\.pdf$/,'')+' ('+tag+').pdf':base;}
+async function iaPdfs(ids,want){const have=await step('listing the invoice PDFs',()=>iaPdfTitles(ids.pdfs));let n=0,left=0;
+  const list=iaSavedInvs().filter(iv=>Array.isArray(iv.lines)).map(iv=>Object.assign({payments:[],hist:[]},iv));
   const ord=list.filter(iv=>want.has(iv.id)).concat(list.filter(iv=>!want.has(iv.id)).sort((a,b)=>String(b.no).localeCompare(String(a.no))));
-  for(const iv of ord){const title=bilFile(iv);if(have.has(title))continue;if(n>=IA_MAXPDF){left++;continue;}
+  for(const iv of ord){const title=iaPdfTitle(iv);if(have.has(title))continue;if(n>=IA_MAXPDF){left++;continue;}
     let pdf;try{pdf=bilPdf(bilModel(iv));}catch(_){continue;}
     await step('saving the PDF of '+iv.no,()=>mcp.callTool('Google Drive','create_file',{title,parentId:ids.pdfs,contentMimeType:'application/pdf',disableConversionToGoogleType:true,base64Content:iaB64(pdf)}));
     have.add(title);n++;}
@@ -9486,7 +9531,7 @@ bilSettings=function(){const r=iaSet0.apply(this,arguments);
 // the connector arrives a moment after the page opens: show the line then
 {let k=0;const t=setInterval(()=>{if(mcp||++k>40){clearInterval(t);iaPaint();}},250);}
 // test hook
-try{window.__ia={busy:()=>iaRun,ids:()=>iaOk,drive:iaDrive,rows:()=>iaRows(store.billing,store.projects,'TEST',iaOk&&iaOk.folder),sheets:(t,i)=>iaSheets(t,i),txt:iaT,reset:()=>{iaOk=null;iaPdfHave=null;}};}catch(_){}
+try{window.__ia={busy:()=>iaRun,ids:()=>iaOk,drive:iaDrive,rows:()=>iaRows(store.billing,store.projects,'TEST',iaOk&&iaOk.folder),sheets:(t,i)=>iaSheets(t,i),txt:iaT,reset:()=>{iaOk=null;iaPdfHave=null;},title:id=>{const iv=bilIv(id);return iv?iaPdfTitle(iv):'';}};}catch(_){}
 /* ==================== MODULE: bud2 ==================== */
 /* bud2: Job budget. The setup cards ("Used by", "Versions", "Square footage") fold to one-line headers that show
    their summary, so the budget lines ("Items") come up the page. Display only: same controls, ids and data-act values.
@@ -13009,7 +13054,7 @@ if(typeof bilDetail==='function'){const pbBD=bilDetail;
   bilDetail=function(iv){let h=pbBD.apply(this,arguments);try{if(!iv||!Array.isArray(iv.payments))return h;
       const a=h.indexOf('<div class="card"><h3 class="bil-h3">Payments</h3>'),z=h.indexOf('<div class="card bil-histcard">');if(a<0||z<a)return h;
       const seg=h.slice(a,z),cut=seg.lastIndexOf('</div></div>');if(cut<0)return h;
-      const L=iv.payments,body=L.length?`<div class="pb-pl pb-plb">${L.map(p=>pbPayRow(p,{rec:+p.amt>=0,vd:!!iv.void,lnk:iv.no?iv:null,acts:`<button type="button" class="x pb-x" data-act="bil-paydel" data-id="${esc(iv.id)}" data-p="${esc(p.id)}" aria-label="Remove payment of ${m(+p.amt||0)}">×</button>`})).join('')}</div>`:'<p class="bil-note">No payments recorded yet.</p>';
+      const L=iv.payments,dup=typeof bilDupPays==='function'?bilDupPays(iv):new Set(),body=L.length?`<div class="pb-pl pb-plb">${L.map(p=>pbPayRow(p,{rec:+p.amt>=0,vd:!!iv.void,lnk:iv.no?iv:null,sub:dup.has(p.id)?'<span class="bil-pill credit bil-dupp">Possible duplicate</span>':'',acts:`<button type="button" class="x pb-x" data-act="bil-paydel" data-id="${esc(iv.id)}" data-p="${esc(p.id)}" aria-label="Remove payment of ${m(+p.amt||0)}">×</button>`})).join('')}</div>`:'<p class="bil-note">No payments recorded yet.</p>';
       const card=`<div class="card pb-w pb-bilpay"><div class="pb-gh"><h3 class="bil-h3">${pbBd('pay','Payment received')} Payments received <span>(${L.length})</span></h3></div>${body}`;
       return h.slice(0,a)+card+seg.slice(cut)+h.slice(z);}catch(e){console.error(e);return h;}};}
 function pbBilList(){const V=$('#v-billing');if(!V||typeof bilIv!=='function')return;

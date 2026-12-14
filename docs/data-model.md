@@ -98,6 +98,7 @@ store
 | `payment.vendor` | vendor of a payment not tied to an invoice (Payables "Pay more than owed") |
 | `billing.invoices[].no` | given only at Issue from `settings.counters[year of issue]`; never reused, kept when voided; only drafts (no number) can be deleted |
 | `billing.invoices[].issuedWith` | company + customer frozen at Issue so old PDFs never change |
+| `billing.invoices[].cents` | 1 = numbered with whole-cent money math (set at Issue from Dec 2026, C7); absent on older invoices, which keep their old arithmetic |
 | status of a customer invoice | always worked out: Draft, Issued, Sent, Partly paid, Paid, Overdue, Void (never stored) |
 | `coPays[].gst` | GST part of `amt` (amt includes GST); defaults to amt × 5/105 when left empty |
 | `enquiries[]` | added by the Sales view only; saved on their own (enquiry-only publish) and kept by Discard |

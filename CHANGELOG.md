@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-13 — Client invoice money, display and PDFs (bug-fix batch billmoney: C6 C7 C8 C11 C12 C13 C16)
+- Invoice money in whole cents (GST on $20.70 = $1.04) (C7); quantity and unit price keep up to 4 decimals, only the
+  line total is rounded (C8). New invoices get `cents: 1` at Issue; invoices numbered before keep their old totals.
+- Overpaid invoices say "Overpaid / credit $X" in the list, detail and PDF; same-amount same-day payments are flagged
+  "Possible duplicate" (C6). Home "Customers owe us" uses the same invoice total as the invoices strip (C13).
+- The logo is used only when it is a picture data URL, and escaped (C11). Deleting a corrected copy says the original
+  stays void and offers Keep the copy (C12). Drive invoice PDFs come from the last team save and a saved payment or
+  void makes a new PDF named "(paid …)" / "(void)" (C16). Tests: `tests/fix_billmoney_test.py`; `tests/invarch_test.py`
+  now expects those PDF names.
+
 ## 2026-12-13 — Profit calculator edge cases (bug-fix batch engine: P2–P10)
 - Months below 0 count as 0 in every calculation (P2). The draw loan can't start before the lot is bought: counted as lot
   held + build, with a warning (P3). First realtor rate only on the price up to the tier (P4).

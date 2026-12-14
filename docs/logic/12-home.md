@@ -7,6 +7,8 @@ the one-page project view and the simpler Budget page are later phases.
   budget, total owed on invoices, bulk payments larger than the invoices on file, budgets with designs but none built,
   customer invoice drafts), quick actions, one card per project, budgets not linked to a project, money tiles.
   Read-only apart from the quick Add invoice form.
+  The "Customers owe us" tile is the same figure as "Clients owe us" on the invoices strip: the sum of what is still
+  owing on numbered, non-void client invoices, each from the invoice total `bilTot` (GST rate 0 stays 0) (C13).
 * **Gross profit** = sell price − lot − build cost (build = the linked budget total when the project uses its budget, via
   `effP`). Shown on every Home project card and above the results on Inputs. Before financing, fees, tax and overhead.
 * **Quick Add invoice**: budget, line, vendor, amount, date, invoice no., type, paid in full (method). Writes the invoice
