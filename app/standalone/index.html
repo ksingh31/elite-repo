@@ -4153,6 +4153,16 @@ td>small.fm-x{min-width:120px}
 }
 @keyframes fmup{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){#pmodal .mbox.wide{animation:none}}
+/* ==== MODULE: bilsend ==== */
+/* bilsend: "may already have been sent" check, duplicate invoice numbers */
+.bsn-what{margin:8px 0 10px;overflow-wrap:anywhere}
+.bsn-link{font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+.bsn-ban,.bsn-pend{overflow-wrap:anywhere}
+.bsn-pend .bil-sm{margin-left:4px;min-height:44px}
+.bsn-pill{margin-left:4px}
+.bil-itab .bsn-pill{display:block;width:fit-content;max-width:9em;white-space:normal;margin:3px 0 0;line-height:1.2}
+.bil-icard .bsn-pill{display:inline-block;margin-top:2px}
+@media (max-width:600px){#bsn-hold .bil-mf .ghost,#bsn-dup .bil-mf .ghost,.bsn-f .enq-btn,.bsn-f .enq-pri{flex:1 1 100%}}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -7866,8 +7876,10 @@ function bilNext(){const se=bilSe(),y=bilYear(),used=new Set(bilB().invoices.map
   let n=top+1;while(used.has(bilFmtNo(se.prefix,y,n)))n++;return {y,n,no:bilFmtNo(se.prefix,y,n)};}
 const bilLocked=()=>bilB().invoices.some(x=>x.no)||Object.values(bilSe().counters||{}).some(v=>+v>0);
 const bil2=v=>(+v||0).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2});
-const bilD=d=>{if(!d)return '';const t=new Date(String(d).slice(0,10)+'T12:00:00');return isNaN(t)?'':t.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});};
-const bilDs=d=>{if(!d)return '';const t=new Date(String(d).slice(0,10)+'T12:00:00');return isNaN(t)?'':t.toLocaleDateString('en-US',{month:'short',day:'numeric'});};
+// a plain date (YYYY-MM-DD) is shown as is; a time stamp (a send, a payment record) on the user's own calendar day, not the UTC day
+const bilDt=d=>{const s=String(d);if(s.length>10&&/^\d{4}-\d{2}-\d{2}T\d/.test(s)){const t=new Date(s);if(!isNaN(t))return t;}return new Date(s.slice(0,10)+'T12:00:00');};
+const bilD=d=>{if(!d)return '';const t=bilDt(d);return isNaN(t)?'':t.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});};
+const bilDs=d=>{if(!d)return '';const t=bilDt(d);return isNaN(t)?'':t.toLocaleDateString('en-US',{month:'short',day:'numeric'});};
 const bilTerms=t=>+t?'Due in '+(+t)+' days':'Due on receipt';
 const bilProj=iv=>{const p=(store.projects||[]).find(x=>x.id===iv.proj);return p?p.name:'';};
 function bilHowOf(iv){const co=bilCoOf(iv);return {et:iv.etransfer!=null?iv.etransfer:(co.etransfer||''),ch:iv.chequeTo!=null?iv.chequeTo:(co.chequeTo||co.name||'')};}
@@ -9126,6 +9138,14 @@ let gmOk=null; // null = not checked, true = connector answered, false = not ava
 function gmAvail(){return !!(mcp&&typeof mcp.callTool==='function')&&gmOk!==false;}
 function gmB64(u){let s='';const C=0x8000;for(let i=0;i<u.length;i+=C)s+=String.fromCharCode.apply(null,u.subarray(i,i+C));return btoa(s);}
 function gmList(v){return String(v||'').split(/[,;\s]+/).map(x=>x.trim()).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));}
+// C10: the addresses typed that are not valid (a mistyped one is named, never silently dropped)
+function gmBad(v){return String(v||'').split(/[,;\s]+/).map(x=>x.trim()).filter(x=>x&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));}
+// C2: a Gmail send on its way is noted on this device before Gmail is called, so a reload in the middle cannot lose it
+const GM_PEND='ec-bil-sending';
+function gmPends(){const o={};[localStorage,sessionStorage].forEach(S=>{try{const v=JSON.parse(S.getItem(GM_PEND)||'null');if(v&&typeof v==='object')Object.keys(v).forEach(k=>{if(v[k]&&(!o[k]||(+v[k].t||0)>(+o[k].t||0)))o[k]=v[k];});}catch(_){}});return o;}
+function gmPendPut(o){const j=JSON.stringify(o),e=!Object.keys(o).length;[localStorage,sessionStorage].forEach(S=>{try{if(e)S.removeItem(GM_PEND);else S.setItem(GM_PEND,j);}catch(_){}});}
+function gmPendSet(id,n){const o=gmPends();o[id]=Object.assign({t:Date.now()},n);gmPendPut(o);}
+function gmPendDel(id){const o=gmPends();if(o[id]){delete o[id];gmPendPut(o);}}
 function gmThreadOf(iv){const h=(iv.hist||[]).filter(x=>x.gmThread);return h.length?h[h.length-1].gmThread:'';}
 
 // default to Gmail when the connector is there
@@ -9148,6 +9168,8 @@ bilSendDraw=function(){gmDraw0();if(!bs||bs.step!==1)return;const box=$('#bil-se
 const gmGo0=bilSendGo;
 bilSendGo=async function(){if(!bs||bs.how!=='gmail')return gmGo0();
   if(bs.gmBusy)return;bilSendRead();const iv=bilIv(bs.id);if(!iv)return;
+  const bad=gmBad(bs.to).concat(gmBad(bs.cc));
+  if(bad.length){bs.gmErr='This email address is not valid: '+bad.join(', ')+'. Fix it, then press Send now. Nothing was sent.';bilSendDraw();const e=$(gmBad(bs.to).length?'#bil-s-to':'#bil-s-cc');if(e)e.focus();return;}
   const to=gmList(bs.to),cc=gmList(bs.cc);
   if(!to.length){status('Type the client’s email address in To.','warn');const e=$('#bil-s-to');if(e)e.focus();return;}
   if(!bs.subject.trim()){status('The subject is empty.','warn');return;}
@@ -9155,21 +9177,24 @@ bilSendGo=async function(){if(!bs||bs.how!=='gmail')return gmGo0();
   const input={to,subject:bs.subject,body:bs.body,attachments:[{content:gmB64(pdf),filename:bilFile(iv),mimeType:'application/pdf'}]};
   if(cc.length)input.cc=cc;
   const th=gmThreadOf(iv);if(th&&bs.mode!=='invoice')input.replyThreadId=th;
+  // C3: what is being sent is kept here, so the record is right even if the window is closed or another one opened meanwhile
+  const me=bs,S={id:iv.id,no:iv.no,mode:bs.mode,to:to.join(', '),cc:cc.join(', '),subject:bs.subject,body:bs.body};
   bs.gmBusy=true;bs.gmErr='';bilSendDraw();
+  gmPendSet(S.id,S);
   let r;
   try{r=await mcp.callTool(GM_SRV,'send_message',input);gmOk=true;}
-  catch(e){const c=String(e&&(e.code||e.message)||e);if(!bs)return;bs.gmBusy=false;
+  catch(e){gmPendDel(S.id);const c=String(e&&(e.code||e.message)||e);me.gmBusy=false;if(bs!==me)return;
     if(/server_not_connected|not_granted|denied|unauthor|forbidden|consent/i.test(c)){gmOk=false;bs.how='email';bs.gmErr='Gmail is not connected for you here, so nothing was sent. Connect Gmail in your Claude settings, or pick “Send from my email” below.';}
     else bs.gmErr='Gmail did not send it ('+c.slice(0,140)+'). Nothing was marked as sent. Try again, or pick “Send from my email” below.';
     bilSendDraw();return;}
-  const p=(r&&(r.payload||r.result||r))||{};
-  const T=bilTot(iv);let t={invoice:'sent',resend:'resent',reminder:'reminder',receipt:'receipt'}[bs.mode];if(t==='sent'&&bilSends(iv).length)t='resent';
-  iv.hist.push({t,at:new Date().toISOString(),to:to.join(', '),cc:cc.join(', '),subject:bs.subject,body:bs.body,paidThen:T.paid,no:iv.no,how:'gmail',gmId:String(p.id||''),gmThread:String(p.threadId||'')});
-  const no=iv.no;bs=null;persist();coClose();renderBilling();
-  status(t==='receipt'?'Receipt sent from Gmail.':no+' sent from Gmail to '+to.join(', ')+'.','ok');};
+  const p=(r&&(r.payload||r.result||r))||{},x=bilB().invoices.find(v=>v.id===S.id)||iv;
+  const T=bilTot(x);let t={invoice:'sent',resend:'resent',reminder:'reminder',receipt:'receipt'}[S.mode];if(t==='sent'&&bilSends(x).length)t='resent';
+  x.hist.push({t,at:new Date().toISOString(),to:S.to,cc:S.cc,subject:S.subject,body:S.body,paidThen:T.paid,no:x.no,how:'gmail',gmId:String(p.id||''),gmThread:String(p.threadId||'')});
+  me.gmBusy=false;const open=bs===me;if(open)bs=null;persist();gmPendDel(S.id);if(open)coClose();renderBilling();
+  status(t==='receipt'?'Receipt sent from Gmail.':S.no+' sent from Gmail to '+S.to+'.','ok');};
 
 // test hook
-try{window.__gm={b64:gmB64,list:gmList,avail:gmAvail,set:v=>{gmOk=v;}};}catch(_){}
+try{window.__gm={b64:gmB64,list:gmList,bad:gmBad,pends:gmPends,avail:gmAvail,set:v=>{gmOk=v;}};}catch(_){}
 /* ==================== MODULE: fastsave ==================== */
 // Background Google Sheets backup after Save for team. One at a time; a newer save waits and then backs up its own copy.
 let fsRun=false,fsNext=null;
@@ -10627,14 +10652,24 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 
 /* ---------- 5. sent invoices: Resend / Send reminder, same recipient and Gmail thread ---------- */
 const isLast=iv=>bilSends(iv).filter(h=>h.to).pop()||null;
+// C5: the client's email as it is now in the client list (an issued invoice keeps a frozen copy of the client from when it was numbered)
+function isNowEmail(iv){const c=iv&&bilB().customers.find(x=>x.id===iv.cust);return String((c&&c.email)||((iv&&bilCustOf(iv))||{}).email||'').trim();}
+const isAddrs=v=>String(v||'').toLowerCase().split(/[,;\s]+/).filter(Boolean).sort().join(',');
 {const isSend0=bilSend;bilSend=function(id,mode){const r=isSend0.apply(this,arguments);
-  try{const iv=bilIv(id),h=iv&&isLast(iv);if(bs&&bs.id===id&&h&&bs.mode!=='invoice'){bs.to=h.to;if(h.cc){bs.cc=h.cc;bs.showCc=true;}bilSendDraw();}}catch(e){console.error(e);}
+  try{const iv=bilIv(id),h=iv&&isLast(iv),now=iv&&isNowEmail(iv);
+    if(bs&&bs.id===id&&iv&&!bs.typed){let ch=false;
+      if(h&&bs.mode!=='invoice'){bs.to=now||h.to;ch=true;if(h.cc){const old=isAddrs(h.to).split(','),cc=String(h.cc).split(/[,;]\s*/).map(x=>x.trim()).filter(x=>x&&!(old.includes(x.toLowerCase())&&!isAddrs(now).split(',').includes(x.toLowerCase())));
+          if(cc.length){bs.cc=cc.join(', ');bs.showCc=true;}}}
+      else if(now&&bs.to!==now){bs.to=now;ch=true;}
+      if(ch)bilSendDraw();}}catch(e){console.error(e);}
   return r;};}
 {const isSD0=bilSendDraw;bilSendDraw=function(){const r=isSD0.apply(this,arguments);
   try{if(bs&&bs.step===1){const iv=bilIv(bs.id),S=iv?bilSends(iv):[],mb=$('#bil-send .bil-mb');
       if(S.length&&mb&&!mb.querySelector('.is-prev')){const h=S[S.length-1],p=document.createElement('p');p.className='bil-note is-prev';
         const th=typeof gmThreadOf==='function'&&gmThreadOf(iv);
-        p.textContent='Sent '+S.length+' time'+(S.length===1?'':'s')+' before, last on '+bilD(h.at)+(h.to?' to '+h.to:'')+'.'+(th&&bs.how==='gmail'?' Gmail puts this email in the same conversation.':'');
+        const now=isNowEmail(iv),moved=!!(h.to&&now&&isAddrs(h.to)!==isAddrs(now));
+        p.textContent='Sent '+S.length+' time'+(S.length===1?'':'s')+' before, last on '+bilD(h.at)+(h.to?' to '+h.to:'')+'.'+(moved?' The client’s email is now '+now+', so it is filled in above.':'')+(th&&bs.how==='gmail'?' Gmail puts this email in the same conversation.':'');
+        if(moved)p.classList.add('is-moved');
         mb.insertBefore(p,mb.firstChild);}}
     isMirror();}catch(e){console.error(e);}
   return r;};}
@@ -10644,6 +10679,8 @@ const isLast=iv=>bilSends(iv).filter(h=>h.to).pop()||null;
 
 /* ---------- 5b. Mark as sent (already emailed) ---------- */
 IA_HOW.manual='Marked as sent (no email from here)';
+// C9: today's date where the user is (today() is the UTC date, a day ahead in the Alberta evening)
+function isToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 {const isDet0=bilDetail;bilDetail=function(iv){let h=isDet0.apply(this,arguments);
   if(iv&&iv.no&&!iv.void){const mi=`<div class="bil-mi"><button type="button" class="ghost" data-act="is-mark" data-id="${iv.id}">Mark as sent (already emailed)…</button><p>Use this when the client already got it another way. Nothing is emailed.</p></div>`;
     h=h.replace(/(<div class="bil-morepop" id="bil-morepop"[^>]*>)/,'$1'+mi);}
@@ -10651,9 +10688,9 @@ IA_HOW.manual='Marked as sent (no email from here)';
 {const isHI0=bilHistItem;bilHistItem=function(h,i,iv){let x=isHI0.apply(this,arguments);
   if(h&&h.how==='manual')x=x.replace(/<span class="bil-s">Subject: “[^<]*”<\/span>/,'<span class="bil-s">Marked as sent by hand. No email was sent from the planner.</span>').replace(/<button type="button" class="linkbtn" data-act="bil-viewsent"[^>]*>[^<]*<\/button>/,'');
   return x;};}
-function isMarkDlg(id){const iv=bilIv(id);if(!iv||!iv.no||iv.void)return;const c=bilCustOf(iv)||{},h=isLast(iv),to=h?h.to:(c.email||''),cc=h&&h.cc||'';
+function isMarkDlg(id){const iv=bilIv(id);if(!iv||!iv.no||iv.void)return;const c=bilCustOf(iv)||{},h=isLast(iv),to=isNowEmail(iv)||(h?h.to:(c.email||'')),cc=h&&h.cc||'',td=isToday();
   bilDlg('Mark '+esc(iv.no)+' as sent',esc(c.name||''),`<p>Use this when the invoice was already emailed or handed over. <b>Nothing is emailed.</b> It is recorded in the history and saved for the team.</p>
-    <label class="bil-f"><span>Date sent</span><span class="in"><input type="date" id="is-m-date" value="${today()}" max="${today()}" data-v="${today()}"></span></label>
+    <label class="bil-f"><span>Date sent</span><span class="in"><input type="date" id="is-m-date" value="${td}" max="${td}" data-v="${td}"></span></label>
     <label class="bil-f"><span>Sent to</span><span class="in"><input type="email" id="is-m-to" value="${esc(to)}" data-v="${esc(to)}" placeholder="client@example.com" autocomplete="off"></span></label>
     <label class="bil-f"><span>CC (optional)</span><span class="in"><input type="email" id="is-m-cc" value="${esc(cc)}" data-v="${esc(cc)}"></span></label>
     <p class="bil-note is-merr" id="is-m-err" role="alert" hidden></p>`,
@@ -10662,9 +10699,9 @@ function isMarkDlg(id){const iv=bilIv(id);if(!iv||!iv.no||iv.void)return;const c
 function isMarkGo(id){const iv=bilIv(id);if(!iv||!iv.no||iv.void)return;const d=($('#is-m-date')||{}).value||'',to=String(($('#is-m-to')||{}).value||'').trim(),cc=String(($('#is-m-cc')||{}).value||'').trim(),er=$('#is-m-err');
   const bad=(t,f)=>{if(er){er.textContent=t;er.hidden=false;}const e=$(f);if(e)e.focus();};
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return bad('Pick the date it was sent.','#is-m-date');
-  if(d>today())return bad('The date can’t be in the future.','#is-m-date');
+  if(d>isToday())return bad('The date can’t be in the future.','#is-m-date');
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+/.test(to))return bad('Type the email address it was sent to.','#is-m-to');
-  const at=d===today()?new Date().toISOString():new Date(d+'T12:00:00').toISOString(),T=bilTot(iv);
+  const at=d===isToday()?new Date().toISOString():new Date(d+'T12:00:00').toISOString(),T=bilTot(iv);
   iv.hist.push({t:bilSends(iv).length?'resent':'sent',at,to,cc,subject:'',body:'',paidThen:T.paid,no:iv.no,how:'manual'});
   coClose();persist();renderBilling();status(iv.no+' marked as sent on '+bilD(d)+'.','ok');isSaveNow();}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="is-mark"],[data-act="is-markgo"]');if(!b||b.disabled)return;
@@ -10882,7 +10919,7 @@ try{window.irepRun=o=>irepRun(o);}catch(_){}
 function irDue(){const c=irCfg();if(!c.on||irBusy||!irConn()||!irMcp()||!store.billing)return false;
   if(!bilB().invoices.some(iv=>irEligible(iv)&&irThread(iv)))return false;
   if(irNowIn(c.tz)<irMin(c.time))return false;
-  const day=irDayIn(c.tz),last=irRuns().filter(r=>r.how!=='manual'||r.ok).slice(-1)[0];
+  const day=irDayIn(c.tz),last=irRuns().filter(r=>r.ok).slice(-1)[0];// C14: only a check that worked counts as today's
   return !(last&&irDayIn(c.tz,new Date(last.at))===day);}
 function irAuto(){try{if(irDue())irepRun({how:'auto',quiet:true});}catch(e){console.error(e);}}
 setTimeout(irAuto,2500);setInterval(irAuto,10*60*1000);
@@ -10891,7 +10928,7 @@ setTimeout(irAuto,2500);setInterval(irAuto,10*60*1000);
 function irSetFlag(iv,f){if(!IR_FL[f])return;const S=irSt(iv),at=new Date().toISOString(),me=irWho();S.flag=f;S.flagBy=me;S.flagAt=at;
   irNotes(iv).forEach(n=>{n.seen=true;});
   if(f==='handled'){S.handledBy=me;S.handledAt=at;}Object.assign(S,irNextFor(iv,f,[]));persist();renderBilling();}
-function irSaveNote(){if(!irNote)return;const iv=bilIv(irNote.id);if(!iv)return;const S=irSt(iv);S.note=String(irNote.text||'').trim();S.noteBy=irWho();S.noteAt=new Date().toISOString();irNote=null;persist();if(curView==='billing')renderBilling();status('Note saved on '+iv.no+'. Not saved for the team yet.');}
+function irSaveNote(){if(!irNote)return;const iv=bilIv(irNote.id);if(!iv)return;const S=irSt(iv);S.note=String(irNote.text||'').trim();S.noteBy=irWho();S.noteAt=new Date().toISOString();irNote=null;persist();if(curView==='billing')renderBilling();status('Note saved on '+iv.no+'.'+(isCan()?'':' Not saved for the team yet.'));}
 function irNoteDirty(){if(!irNote)return false;const iv=bilIv(irNote.id);return !!iv&&String(irNote.text||'').trim()!==String(irS(iv).note||'').trim();}
 /* the one unsaved-change popup (#dmodal via wnAsk): Save note / Discard / Go back */
 function irAskNote(go){const run=()=>{try{if(go)go();}catch(e){console.error(e);}};
@@ -11143,7 +11180,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   case 'reply':irReply(id);return;
   case 'pay':bilPay(id);return;
   case 'remind':bilSend(id,'reminder');return;
-  case 'handled':{const iv=bilIv(id);if(iv){irSetFlag(iv,'handled');status(iv.no+' marked handled. Not saved for the team yet.');}return;}
+  case 'handled':{const iv=bilIv(id);if(iv){irSetFlag(iv,'handled');status(iv.no+' marked handled.'+(isCan()?'':' Not saved for the team yet.'));}return;}
   case 'notesave':irSaveNote();return;
   case 'notedisc':irNote=null;renderBilling();return;
   case 'runsall':irRunsAll=!irRunsAll;irSetPaint();irPopPaint();return;
@@ -12419,8 +12456,12 @@ function mnWantSync(){const S=enqSet();return !!S.formId&&!mnAfterSet(S.lastSync
 function mnWantCheck(){const S=enqSet();if(S.checkOn===false||mnAfterSet(S.lastCheck))return false;
   return enqList().some(e=>enqOpen(e)&&(enqThread(e)||e.email)&&(e.emails||[]).length);}
 function mnWantInv(){const c=irCfg();if(!c.on||!store.billing||!irConn())return false;if(!bilB().invoices.some(iv=>irEligible(iv)&&irThread(iv)))return false;
-  const last=irRuns().filter(r=>r.how!=='manual'||r.ok).slice(-1)[0];return !(last&&mnAfterSet(last.at));}
+  const last=irRuns().filter(r=>r.ok).slice(-1)[0];return !(last&&mnAfterSet(last.at));}
+// C14: a run with errors (say one person's Gmail sign-in had expired) counts as done only on the device that ran it;
+// the others still run the parts that did not work (each part checks its own last successful run)
+function mnFailDay(v){try{if(v!==undefined)localStorage.setItem('ec-mn-fail',v);return localStorage.getItem('ec-mn-fail')||'';}catch(_){return '';}}
 function mnDoneToday(){const m=mnMark(),c=irCfg();if(!m||m.lastRun!==irDayIn(c.tz))return false;
+  if(m.state==='done'&&Array.isArray(m.errs)&&m.errs.length&&m.by!==mnDev()&&mnFailDay()!==m.lastRun)return false;
   // a run that started but never finished (page closed) is tried again after 30 minutes
   return !(m.state==='running'&&!(Date.now()-Date.parse(m.at||0)<MN_STALE));}
 function mnDue(){try{if(mnBusy||!mnHas())return false;if(typeof restoreMark!=='undefined'&&restoreMark)return false;const c=irCfg();
@@ -12452,7 +12493,7 @@ async function mnRun(){if(!mnDue())return null;mnBusy=true;const c=irCfg(),at=ne
     if(!R.ran.length){const W3=enqSetW();if(prev===undefined)delete W3.morning;else W3.morning=prev;persist();mnPaint();return null;}
     const W2=enqSetW(),M2=Object.assign({},W2.morning&&typeof W2.morning==='object'?W2.morning:M,{lastRun:M.lastRun,by:M.by,at,state:'done',doneAt:new Date().toISOString(),
       newEnq:R.newEnq,enqReplies:R.enqReplies,invReplies:R.invReplies,errs:R.errs.map(x=>String(x).slice(0,200)).slice(0,3)});
-    W2.morning=M2;persist();}
+    W2.morning=M2;if(R.errs.length)mnFailDay(M.lastRun);persist();}
   const t=mnText(enqSetW().morning,true);status(t,R.errs.length?'warn':'ok');mnPaint();return R;}
 async function mnTick(){if(mnBusy)return;
   if(!mnHas()){if(mnTries++<20)setTimeout(mnTick,1000);return;}
@@ -15132,6 +15173,145 @@ if(window.visualViewport){const vv=window.visualViewport;const fmVV=()=>{try{con
   vv.addEventListener('resize',fmVV);vv.addEventListener('scroll',fmVV);fmVV();}
 
 try{window.__fm={parse:x=>moneyParse(x),numIn:x=>numIn(x),BIG:FM_BIG};}catch(_){}
+/* ==================== MODULE: bilsend ==================== */
+/* bilsend: client invoice numbers and Gmail send records (bug log C1, C2, C3).
+   C1  Two people could give two invoices the same number. Right before numbering, any save in progress is waited for and
+       the next number is worked out again from the newest copy on this page (a teammate's save that reached this page,
+       the team copy it was loaded with, this device's own record); if it changed since the question was shown, the
+       question is shown again with the new number. After a reload / merge, an invoice numbered here whose number is
+       already used by another invoice in the team copy, and that was never sent, gets the next free number (history:
+       "Number changed"). Any other two invoices with one number are flagged in the list and on the invoice, and the
+       first Send of such an invoice is held until one of them is fixed.
+   C2  A Gmail send is noted on this device (gmail.js: localStorage + sessionStorage 'ec-bil-sending', and 'enq:<id>' for
+       enquiry emails) before Gmail is called, and the note is removed once the result is known. A note left over after
+       a reload means the email may have gone: the invoice (and its Send window) or the enquiry email window asks the user
+       to look in Gmail's Sent folder first, then records it ("It's in Sent") or lets them send ("It's not in Sent").
+   C3  The Send window can't be closed while it says Sending (gmail.js also keeps its own copy of what is sent).
+   Data: additive only (history entries {t:'renumbered',from,no} and how:'gmail',checked:true). */
+const BSN_KEEP=14*864e5;
+let bsnBusy=false;const bsnLive=new Set();// enquiry sends running in this page
+
+/* ---------- C2: a send that may have gone ---------- */
+function bsnPend(k){const o=gmPends()[k];if(!o||!(Date.now()-(+o.t||0)<BSN_KEEP))return null;return o;}
+// this page is sending it right now (not a note left over from before a reload)
+const bsnLiveInv=id=>!!(bs&&bs.gmBusy&&bs.id===id);
+const bsnLiveEnq=id=>bsnLive.has(id)||!!(typeof enqC!=='undefined'&&enqC&&enqC.busy&&enqC.id===id);
+// the record reached the history after all (the note was not cleared before the reload)
+function bsnInvDone(id,n){const iv=bilB().invoices.find(x=>x.id===id);if(!iv)return true;
+  return (iv.hist||[]).some(h=>h.how==='gmail'&&Date.parse(h.at)>=(+n.t||0)-1000&&String(h.subject||'')===String(n.subject||''));}
+function bsnInvPend(id){const n=bsnPend(id);if(!n||bsnLiveInv(id))return null;if(bsnInvDone(id,n)){gmPendDel(id);return null;}return n;}
+const bsnClock=t=>{const d=new Date(+t||0);return isNaN(d)?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});};
+const bsnSentUrl=q=>'https://mail.google.com/mail/u/0/#search/'+encodeURIComponent('in:sent '+q);
+function bsnWhat(n){return `<ul class="bil-ul bsn-what"><li>Started <b>${esc(bsnClock(n.t))}</b></li><li>To <b>${esc(n.to||'')}</b>${n.cc?' · cc '+esc(n.cc):''}</li><li>Subject “${esc(n.subject||'')}”</li></ul>`;}
+function bsnHold(n){const iv=bilIv(n.id);if(!iv)return;
+  bilDlg('Did the earlier email go out?',esc(iv.no||''),`<div class="bil-banner red" role="alert"><b>This email may already have been sent.</b> The page reloaded while Gmail was sending it, so the planner never heard back.</div>${bsnWhat(n)}
+    <p>Before sending again, look in Gmail’s <b>Sent</b> folder. <a class="bsn-link" href="${esc(bsnSentUrl(iv.no||n.subject||''))}" target="_blank" rel="noopener">Open Gmail Sent ↗</a></p>`,
+    `<button type="button" class="ghost" data-act="bil-x">Go back</button><button type="button" class="ghost" data-act="bsn-no" data-id="${esc(n.id)}">It’s not in Sent: send it</button><button type="button" class="ghost bil-pri" data-act="bsn-yes" data-id="${esc(n.id)}">It’s in Sent: record it</button>`,
+    {sm:1,id:'bsn-hold',focus:'[data-act="bil-x"]',onClose:()=>{if(bs&&!$('#bil-send'))bs=null;}});}
+function bsnYes(id){const n=bsnPend(id),iv=bilB().invoices.find(x=>x.id===id);if(!n||!iv){gmPendDel(id);coClose();return;}
+  const T=bilTot(iv);let t={invoice:'sent',resend:'resent',reminder:'reminder',receipt:'receipt'}[n.mode]||'sent';if(t==='sent'&&bilSends(iv).length)t='resent';
+  iv.hist.push({t,at:new Date(+n.t||Date.now()).toISOString(),to:n.to||'',cc:n.cc||'',subject:n.subject||'',body:n.body||'',paidThen:T.paid,no:iv.no,how:'gmail',gmId:'',gmThread:'',checked:true});
+  bs=null;persist();gmPendDel(id);coClose();renderBilling();status(iv.no+': the email found in Gmail Sent is recorded.','ok');
+  try{if(typeof isSaveNow==='function')isSaveNow();}catch(_){}}
+function bsnNo(id){gmPendDel(id);const iv=bilIv(id);if(!iv){coClose();return;}
+  if(bs&&bs.id===id){bs.step=1;bilSendDraw();}else bilSend(id,bilDefMode(iv));status('OK. Check the email, then press Send.');}
+// the Send window (opened from a button, or put back after a reload) asks first
+{const bsnSD0=bilSendDraw;bilSendDraw=function(){if(bs&&bs.step===1&&!bs.gmBusy){const n=bsnInvPend(bs.id);if(n){bsnHold(n);return;}}return bsnSD0.apply(this,arguments);};}
+// enquiry emails: the same note around the Gmail call, and the same question before the email window opens again
+{const bsnEG0=enqComposeGo;enqComposeGo=async function(){const C=enqC;if(!C||C.busy)return bsnEG0.apply(this,arguments);
+  try{enqComposeRead();}catch(_){}const k='enq:'+C.id;
+  gmPendSet(k,{id:C.id,kind:'enq',to:String(C.to||'').trim(),cc:String(C.cc||'').trim(),subject:C.subject||'',body:C.body||'',tpl:C.tpl||'',after:!!C.after});
+  bsnLive.add(C.id);try{return await bsnEG0.apply(this,arguments);}finally{bsnLive.delete(C.id);gmPendDel(k);}};}
+function bsnEnqPend(id){const n=bsnPend('enq:'+id);if(!n||bsnLiveEnq(id))return null;const e=enqGet(id);if(!e){gmPendDel('enq:'+id);return null;}
+  if((e.emails||[]).some(m=>m.how==='gmail'&&Date.parse(m.at)>=(+n.t||0)-1000&&String(m.subject||'')===String(n.subject||''))){gmPendDel('enq:'+id);return null;}return n;}
+{const bsnED0=enqComposeDraw;enqComposeDraw=function(){if(enqC&&!enqC.busy){const n=bsnEnqPend(enqC.id);if(n){bsnEnqHold(n);return;}}return bsnED0.apply(this,arguments);};}
+function bsnEnqHold(n){const e=enqGet(n.id);
+  coOpen('<div class="enq-m sm" id="bsn-ehold"><div class="enq-mh"><h2 id="comt">Did the earlier email go out?</h2><button type="button" class="enq-x" data-act="enq-mclose" aria-label="Close">×</button></div><div class="enq-mb">'
+    +'<div class="enq-err" role="alert"><b>This email may already have been sent.</b> The page reloaded while Gmail was sending it, so the planner never heard back.</div>'+bsnWhat(n)
+    +'<p>Before sending again, look in Gmail’s <b>Sent</b> folder. <a class="bsn-link" href="'+esc(bsnSentUrl(n.subject||(e&&e.email)||''))+'" target="_blank" rel="noopener">Open Gmail Sent ↗</a></p></div>'
+    +'<div class="enq-mf bsn-f"><button type="button" class="ghost enq-btn" data-act="enq-mclose">Go back</button><button type="button" class="ghost enq-btn" data-act="bsn-eno" data-id="'+esc(n.id)+'">It’s not in Sent: send it</button><button type="button" class="btn pri enq-pri" data-act="bsn-eyes" data-id="'+esc(n.id)+'">It’s in Sent: record it</button></div></div>',
+    {onClose:()=>{enqC=null;}});
+  setTimeout(()=>{const b=document.querySelector('#bsn-ehold [data-act="enq-mclose"].enq-btn');if(b)try{b.focus();}catch(_){}},0);}
+function bsnEnqYes(id){const n=bsnPend('enq:'+id),e=enqGet(id);if(!n||!e){gmPendDel('enq:'+id);coClose();return;}
+  const at=new Date(+n.t||Date.now()).toISOString();
+  e.emails.push({id:uid(),t:'sent',at,to:n.to||'',cc:n.cc||'',subject:n.subject||'',body:n.body||'',tpl:n.tpl==='draft'?'':(n.tpl||''),how:'gmail',gmId:'',gmThread:enqThread(e)||'',checked:true});
+  if(n.tpl==='reply'||e.needsReply){e.needsReply=false;if(e.suggest)e.suggest.used=at;}
+  if(n.after){try{const A=enqAfterText(e);if(A.st)enqStatus(e,'contacted');e.nextFollowUp=A.d?enqAdd(enqToday(),A.d):'';}catch(x){console.error(x);}}
+  enqC=null;persist();gmPendDel('enq:'+id);coClose();try{enqDraw();}catch(_){}status('The email found in Gmail Sent is recorded on the enquiry.','ok');}
+function bsnEnqNo(id){gmPendDel('enq:'+id);if(enqC&&enqC.id===id)enqComposeDraw();else enqComposeOpen(id);}
+
+/* ---------- C3: no closing while it says Sending ---------- */
+{const bsnRC0=coRequestClose;coRequestClose=function(){
+  if(bs&&bs.gmBusy&&$('#bil-send')&&!$('#comodal').hidden){status('Wait a moment: Gmail is sending this email. The window closes by itself when it is done.','warn');return;}
+  return bsnRC0.apply(this,arguments);};}
+addEventListener('beforeunload',e=>{if((bs&&bs.gmBusy)||(typeof enqC!=='undefined'&&enqC&&enqC.busy)){e.preventDefault();e.returnValue='';}});
+
+/* ---------- C1: duplicate numbers ---------- */
+let bsnTeam={k:null,m:null};
+// invoice id -> number in the team copy this page was loaded with (or last saved)
+function bsnTeamNos(){if(bsnTeam.k!==PRISTINE){const m=new Map();try{const B=JSON.parse(PRISTINE).billing;((B&&B.invoices)||[]).forEach(x=>{if(x&&x.id&&x.no)m.set(x.id,String(x.no));});}catch(_){}bsnTeam={k:PRISTINE,m};}return bsnTeam.m;}
+function bsnDups(){const by=new Map();((store.billing&&store.billing.invoices)||[]).forEach(iv=>{if(!iv.no||iv.void)return;const k=String(iv.no);if(!by.has(k))by.set(k,[]);by.get(k).push(iv);});
+  const d=new Map();by.forEach((L,k)=>{if(L.length>1)d.set(k,L);});return d;}
+const bsnDupOf=iv=>{if(!iv||!iv.no||iv.void)return null;const L=bsnDups().get(String(iv.no));return L?L.filter(x=>x!==iv):null;};
+// an invoice numbered on this device clashes with one the team copy already has: the team copy keeps the number,
+// ours (never sent, no payment) takes the next free one
+function bsnRenum(){if(!store.billing||restoreMark)return [];const D=bsnDups();if(!D.size)return [];const T=bsnTeamNos(),out=[];
+  D.forEach((L,no)=>{const team=L.filter(iv=>T.get(iv.id)===no);let keep=team;
+    if(!keep.length)keep=[L.slice().sort((a,b)=>String(a.issuedAt||'').localeCompare(String(b.issuedAt||'')))[0]];
+    L.forEach(iv=>{if(keep.includes(iv)||T.get(iv.id)===no||bilSends(iv).length||(iv.payments||[]).length)return;
+      const nx=bilNext(),se=bilSe();se.counters[nx.y]=Math.max(+se.counters[nx.y]||0,nx.n);bilHwSet(nx.y,nx.n);iv.no=nx.no;
+      iv.hist.push({t:'renumbered',at:new Date().toISOString(),from:no,no:nx.no});
+      try{const u=bilUns.get(iv.id);if(u)u.no=nx.no;}catch(_){}
+      out.push({id:iv.id,from:no,no:nx.no});});});
+  if(out.length){persist();status(out.map(x=>x.from+' was already used by a teammate’s invoice, so your invoice is now '+x.no+'.').join(' ')+' It was not sent with the old number.','warn');}
+  return out;}
+{const bsnR0=renderBilling;renderBilling=function(){try{if(store.billing&&!bsnBusy)bsnRenum();}catch(e){console.error(e);}const r=bsnR0.apply(this,arguments);try{bsnFlag();}catch(e){console.error(e);}return r;};}
+// the flag: list rows / cards, a note above the list and on the invoice
+function bsnDupTxt(iv,O){return O.map(o=>{const c=bilCustOf(o)||{};return esc([c.name,o.job].filter(Boolean).join(' · ')||'another invoice');}).join(', ');}
+function bsnFlag(){const V=$('#v-billing');if(!V||curView!=='billing'||!store.billing)return;const D=bsnDups();
+  V.querySelectorAll('.bsn-ban,.bsn-pill').forEach(e=>e.remove());if(!D.size)return;
+  const ids=new Set();D.forEach(L=>L.forEach(iv=>ids.add(iv.id)));
+  V.querySelectorAll('[data-act="bil-open"][data-id]').forEach(r=>{if(!ids.has(r.dataset.id))return;const c=r.querySelector('.bil-no');if(c)c.insertAdjacentHTML('beforeend',' <span class="bil-pill bsn-pill overdue">Same number twice</span>');});
+  const root=V.querySelector('.bil');if(!root)return;
+  if(bv.view==='detail'||bv.view==='pdf'){const iv=bilIv(bv.id),O=bsnDupOf(iv);if(!O)return;const unsent=bilUnsent(iv);
+    const h=`<div class="bil-banner red bsn-ban" role="alert"><b>Two invoices have the number ${esc(iv.no)}.</b> The other one: ${bsnDupTxt(iv,O)}. ${unsent?'This one was not sent yet: open <b>More</b> → <b>Fix a mistake</b> to give it a new number before you send it.':'Each invoice needs its own number. Fix the one that was not sent, or tell your bookkeeper.'}</div>`;
+    const g=root.querySelector('.bil-dgrid')||root.querySelector('.bil-paperwrap');if(g)g.insertAdjacentHTML('beforebegin',h);return;}
+  if(bv.view==='list'){const nos=[...D.keys()];const h=`<div class="bil-banner red bsn-ban" role="alert"><b>${nos.length===1?'Two invoices have the same number: '+esc(nos[0]):'Some invoices share a number: '+nos.map(esc).join(', ')}.</b> Open the one that was not sent and use More → Fix a mistake to give it a new number.</div>`;
+    const ph=root.querySelector('.bil-pagehead');if(ph)ph.insertAdjacentHTML('beforebegin',h);}}
+// the first Send of an invoice whose number is used twice waits until it has its own number
+{const bsnS0=bilSend;bilSend=function(id,mode){const iv=bilIv(id);
+  if(iv&&iv.no&&!iv.void&&!bilSends(iv).length&&mode!=='receipt'){bsnRenum();const O=bsnDupOf(iv);
+    if(O){bilDlg('Give '+esc(iv.no)+' its own number first','',`<p>Another invoice already has the number <b>${esc(iv.no)}</b> (${bsnDupTxt(iv,O)}). Two invoices must never share a number, so this one is not sent yet.</p><p>Use <b>Fix a mistake</b>: it voids this copy and starts a corrected one that gets the next number.</p>`,
+      `<button type="button" class="ghost" data-act="bil-x">Go back</button>${iv.payments.length?'':`<button type="button" class="ghost bil-pri" data-act="bsn-fix" data-id="${esc(id)}">Fix a mistake…</button>`}`,{sm:1,id:'bsn-dup'});return;}}
+  return bsnS0.apply(this,arguments);};}
+// history line for a changed number
+{const bsnH0=bilHistItem;bilHistItem=function(h,i,iv){if(h&&h.t==='renumbered')return `<li><b>Number changed from ${esc(h.from||'')} to ${esc(h.no||'')}</b><span class="bil-s">A teammate’s invoice already had ${esc(h.from||'')}. Nothing was sent with the old number.</span><span class="bil-when">${bilD(h.at)}</span></li>`;
+  if(h&&h.checked&&h.how==='gmail'){const x=bsnH0.apply(this,arguments);return x.replace(/(<span class="bil-when">)/,'<span class="bil-s">Recorded after a check of Gmail Sent.</span>$1');}
+  return bsnH0.apply(this,arguments);};}
+// right before numbering: the newest copy this page has, and the number the question showed
+{const bsnIG0=bilIssueGo;bilIssueGo=async function(){const iv=bilIv(bv.id);if(!iv||iv.no)return bsnIG0.apply(this,arguments);if(bsnBusy)return;
+  const b=document.querySelector('#bil-issue [data-act="bil-issuego"]'),shown=b?String(b.textContent||'').replace(/^\s*Finish as\s*/,'').trim():'';
+  bsnBusy=true;if(b)b.disabled=true;
+  try{const t0=Date.now();while(Date.now()-t0<20000&&((typeof isRunP!=='undefined'&&isRunP)||saving))await new Promise(r=>setTimeout(r,150));}finally{bsnBusy=false;}
+  if(!bilIv(bv.id)||bilIv(bv.id).no)return;
+  bsnRenum();const nx=bilNext();
+  if(shown&&nx.no!==shown){bilIssueAsk();const q=$('#bil-issue .bil-mb');if(q)q.insertAdjacentHTML('afterbegin',`<div class="bil-banner red bsn-ban" role="alert"><b>${esc(shown)} was just used by another invoice.</b> This one gets ${esc(nx.no)} instead.</div>`);return;}
+  return bsnIG0.apply(this,arguments);};}
+
+/* ---------- the buttons ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act^="bsn-"]');if(!b||b.disabled)return;const a=b.dataset.act,id=b.dataset.id;
+  if(a==='bsn-yes')bsnYes(id);else if(a==='bsn-no')bsnNo(id);
+  else if(a==='bsn-eyes')bsnEnqYes(id);else if(a==='bsn-eno')bsnEnqNo(id);
+  else if(a==='bsn-open'){const iv=bilIv(id);if(iv)bilSend(id,bilDefMode(iv));}
+  else if(a==='bsn-fix'){coClose();bv.view='detail';bv.id=id;bv.tmp=null;renderBilling();bilVoidDlg(true);}});
+// on the invoice: a note that an email may have gone, with the check
+{const bsnDet0=bilDetail;bilDetail=function(iv){let h=bsnDet0.apply(this,arguments);
+  try{const n=iv&&bsnInvPend(iv.id);if(n){const ban=`<div class="bil-banner red bsn-pend" role="alert"><b>An email for ${esc(iv.no)} may already have gone</b> (started ${esc(bsnClock(n.t))}, the page reloaded before Gmail answered). Check Gmail’s Sent folder before sending again. <button type="button" class="ghost bil-sm bil-pri" data-act="bsn-open" data-id="${esc(iv.id)}">Check and record…</button></div>`;
+      const k=h.indexOf('</button>');h=k>=0?h.slice(0,k+9)+ban+h.slice(k+9):ban+h;}}catch(e){console.error(e);}
+  return h;};}
+// on load (after the sync module merged a newer team copy): fix clashes from a numbering that did not reach the team
+try{if(store.billing)bsnRenum();}catch(e){console.error(e);}
+try{window.__bsn={dups:()=>[...bsnDups().keys()],renum:()=>bsnRenum(),pend:k=>bsnPend(k),pends:()=>gmPends()};}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}
