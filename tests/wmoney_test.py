@@ -8,6 +8,18 @@ INIT = open('/home/claude/elite-repo/tests/mock_init.js').read()
 FILES = sys.argv[1:] or ['out/ALL-test.html', 'out/ALL-sample.html']
 SH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scratch', 'wmoney')
 os.makedirs(SH, exist_ok=True)
+# "We owe vendors" recomputed from the store independently of payModel (same as tests/common.py WE_OWE_JS, bug V3)
+WE_OWE_JS = r"""(()=>{const s=window.__co.store(),C=window.__co.vCanon,cl=n=>String(n==null?'':n).replace(/\s+/g,' ').trim(),V={},L=[];
+  const add=(k,a)=>{V[k]=(V[k]||0)+a;};
+  s.budgets.forEach(b=>{const v=b.versions[b.versions.length-1];if(!v)return;v.items.forEach(i=>{const invs=i.invs||[],pays=i.pays||[];
+    invs.forEach(x=>add(C(x.vendor)||'(No vendor)',(+x.amt||0)-pays.filter(p=>p.inv===x.id).reduce((t,p)=>t+(+p.amt||0),0)));
+    pays.forEach(p=>{if(!p.inv||!invs.some(x=>x.id===p.inv))L.push({i,p});});});});
+  const names=Object.keys(V).filter(n=>n.length>=3),A=s.vendorAlias||{};
+  const cands=names.map(n=>[n,n]).concat(Object.keys(A).map(o=>[cl(o),C(o)]).filter(([o,t])=>o.length>=3&&t!==o&&names.includes(t))).sort((a,b)=>b[0].length-a[0].length);
+  L.forEach(({i,p})=>{let k=p.vendor?C(p.vendor):'';if(!k){const raw=(p.ref||'')+' '+(p.note||''),t=raw.toLowerCase(),h=cands.filter(c=>t.includes(c[0].toLowerCase()));
+      if(h.length){const ln=new Set((i.invs||[]).map(x=>C(x.vendor)));k=(h.find(c=>raw.includes(c[0])&&ln.has(c[1]))||h.find(c=>ln.has(c[1]))||h.find(c=>raw.includes(c[0]))||h[0])[1];}}
+    if(k)add(k,-(+p.amt||0));});
+  return Math.round(Object.values(V).filter(x=>x>0.005).reduce((t,x)=>t+x,0)*100)/100;})()"""
 ok = fail = 0
 def check(c, msg):
     global ok, fail
@@ -43,7 +55,7 @@ with sync_playwright() as p:
         S.update(pg.evaluate("""(()=>{const M=window.__wm.payModel(),st=window.__wm.store(),pos=M.vend.filter(o=>o.owed>0.005),V={};
           st.budgets.forEach(b=>{const v=b.versions[b.versions.length-1];if(!v)return;v.items.forEach(i=>(i.invs||[]).forEach(x=>{const k=window.__co.vCanon(x.vendor);
             V[k]=(V[k]||0)+(+x.amt||0)-(i.pays||[]).filter(p=>p.inv===x.id).reduce((t,p)=>t+(+p.amt||0),0);}));});
-          return {owe:pos.reduce((t,o)=>t+o.owed,0),onInv:pos.reduce((t,o)=>t+o.invOwed,0),vunpaid:Object.values(V).reduce((t,x)=>t+Math.max(0,x),0)};})()"""))
+          return {owe:"""+WE_OWE_JS+""",onInv:pos.reduce((t,o)=>t+o.invOwed,0),vunpaid:Object.values(V).reduce((t,x)=>t+Math.max(0,x),0)};})()"""))
         check(abs(C['owe'] - S['owe']) < 0.01 and abs(C['paid'] - S['paid']) < 0.01 and abs(C['unpaid'] - S['unpaid']) < 0.01, f'{tag}: wmCo matches the store {C} {S}')
         # --- Home
         hO, hP = tile(pg, '#v-home', 'We owe vendors'), tile(pg, '#v-home', 'Paid to vendors')

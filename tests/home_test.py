@@ -1,6 +1,6 @@
 """Home page: landing, to-do list, gross profit (sell - lot - build), quick Add invoice, grouped tabs, layout."""
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from paths import *
-from common import INIT
+from common import INIT, WE_OWE_JS
 from playwright.sync_api import sync_playwright
 ok=[];bad=[]
 def chk(n,c):(ok if c else bad).append(n);print(('PASS ' if c else 'FAIL ')+n,flush=True)
@@ -20,7 +20,8 @@ with sync_playwright() as p:
     shown=pg.eval_on_selector_all('.hm-gp b:first-of-type','e=>e.map(x=>x.textContent)')
     exp=pg.evaluate("__S().projects.map(p=>{const e=effP(p);return m0(e.sell-e.lot-e.build)})")
     chk(f'{w}: gross profit = sell - lot - build for every project {shown[:3]}',shown==exp and len(shown)>0)
-    owed=pg.evaluate("(()=>{let t=0;__S().budgets.forEach(b=>{const v=b.versions[b.versions.length-1];let o=0;v.items.forEach(i=>{o+=(+i.act||0)-(i.pays||[]).reduce((a,p)=>a+(+p.amt||0),0)});t+=Math.max(0,o)});return m0(t)})()")
+    # bug V3: We owe vendors = what the vendors still owed are owed (independent recomputation from the store, tests/common.py)
+    owed=pg.evaluate("m0("+WE_OWE_JS+")")
     chk(f'{w}: We owe tile recomputed {owed}',pg.inner_text('.hm-tiles .tile .v')==owed)
     pg.close()
   pg=b.new_page(viewport={'width':1300,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)));pg.add_init_script(INIT);pg.goto(URL);pg.wait_for_timeout(900)
