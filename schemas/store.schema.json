@@ -147,7 +147,12 @@
         "zero": { "type": "boolean", "description": "Optional (bug log U13): the user typed 0 on purpose. A line with amt 0 and no zero mark shows an empty box (no budget yet). Totals are unchanged" },
         "invs": { "type": "array", "items": { "$ref": "#/$defs/invoice" } },
         "pays": { "type": "array", "items": { "$ref": "#/$defs/payment" } },
-        "ups": { "type": "array", "items": { "$ref": "#/$defs/upgrade" }, "description": "Optional; removed (not left empty) when the last upgrade is deleted" }
+        "ups": { "type": "array", "items": { "$ref": "#/$defs/upgrade" }, "description": "Optional; removed (not left empty) when the last upgrade is deleted" },
+        "expRefunds": { "type": "array", "description": "Optional (redesign R4): refunds a vendor promised, not received yet. Not money: no sum reads them",
+          "items": { "type": "object", "required": ["id", "amt"], "properties": { "id": { "type": "string" }, "amt": { "$ref": "#/$defs/money", "description": "Positive amount expected back" },
+            "vendor": { "type": "string" }, "date": { "type": "string" }, "forPay": { "type": "string" }, "inv": { "type": "string" }, "ref": { "type": "string" } } } },
+        "keepCredit": { "type": "object", "description": "Optional (redesign R5): the overpaid amount is kept as credit for the next invoice. Display only",
+          "properties": { "amt": { "$ref": "#/$defs/money" }, "date": { "type": "string" } } }
       }
     },
     "invoice": {
@@ -158,7 +163,8 @@
         "kind": { "enum": ["Trade", "Material", "Service", "Other"] },
         "amt": { "$ref": "#/$defs/money", "description": "Negative for refunds / credits" },
         "note": { "type": "string" },
-        "est": { "type": "boolean", "description": "Placeholder kept as an estimate (To check)" }
+        "est": { "type": "boolean", "description": "Placeholder kept as an estimate (To check)" },
+        "forInv": { "type": "string", "description": "Optional (redesign R3): the invoice this credit note is for" }
       }
     },
     "payment": {
@@ -169,7 +175,9 @@
         "method": { "enum": ["Cheque", "E-transfer", "Visa", "Mastercard", "Amex", "Debit", "Cash", "Refund / credit", "Other", "Not recorded"] },
         "amt": { "$ref": "#/$defs/money" }, "ref": { "type": "string" },
         "inv": { "type": ["string", "null"], "description": "Invoice id it pays (null = not tied to an invoice)" },
-        "deposit": { "type": "boolean", "description": "Recorded as a deposit / prepayment (To check)" }
+        "deposit": { "type": "boolean", "description": "Recorded as a deposit / prepayment (To check)" },
+        "forPay": { "type": "string", "description": "Optional (redesign R3): the payment this refund is for" },
+        "vendor": { "type": "string", "description": "Optional: vendor of a payment not tied to an invoice (a refund from Money in / out keeps it)" }
       }
     },
     "upgrade": {

@@ -66,7 +66,8 @@ with sync_playwright() as p:
   ok('backup finished',pg.inner_text('#bkmsg').startswith('Done'),pg.inner_text('#bkmsg'))
   st=pg.evaluate("window.__calls.filter(c=>c[1]==='update_spreadsheet').map(c=>c[2].requests.length)");print('update_spreadsheet calls',st)
   # mobile
-  pg.set_viewport_size({'width':390,'height':800});pg.click('[data-act="bk-close"]');pg.locator('button.actbtn').first.click();pg.wait_for_timeout(200)
+  # phones (redesign mobud): budget lines are short rows; open them first so their buttons are on screen
+  pg.set_viewport_size({'width':390,'height':800});pg.click('[data-act="bk-close"]');pg.wait_for_timeout(300);pg.evaluate("document.querySelectorAll('#gt-t .mb-lb[aria-expanded=false]').forEach(b=>b.click())");pg.locator('button.actbtn').first.click();pg.wait_for_timeout(200)
   ok('payments window no page overflow',pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth+1'))
   ok('no script errors',not errs,errs)
   pg.screenshot(path=OUT+'/inv_mobile.png')

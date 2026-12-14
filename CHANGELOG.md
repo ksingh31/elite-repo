@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-14 — Job budget on phones (redesign batch mobud: M1–M7)
+- Phones: 4 summary tiles, category chips (screen only), compact category cards with one bar, an opened category with
+  its summary and two-row lines that open the full line card. Figures wrap inside their cards (the "$27,078.14 owed ·
+  $1,423.80 overpaid" text no longer runs out of its box); no sideways scroll (note box 16 px so iPhone does not zoom,
+  no text inflation, budget box never wider than its card). Tablet and desktop unchanged. Tests:
+  `tests/redesign_mobud_test.py`; `tests/gtab_test.py`, `inv_test.py`, `up_test.py`, `up_sheet_test.py` and
+  `th_test.py` open the phone lines before clicking a line button. Every jump to a line (Find, "Open in budget", the
+  invoices and payments window, focus coming back) opens the line on phones.
+
+## 2026-12-14 — Line window on phones: activity, Money in / out, refunds (redesign batch refund: R1-R6)
+- Invoices and payments window: status pill (Owe / Overpaid / Credit / Paid) and Budget · Invoiced · Paid on phones (R1);
+  an Activity list newest first (INV / PAY / REF / CR, Show N more; the cards stay under "By invoice") (R2).
+- "+ Money in / out" (was + Add payment): We paid / Refund back / Credit note, same data as before, optional links
+  `forPay` / `forInv`, All overpaid / Part of it, live "After this" line, refund-over-paid warning; New invoice has an
+  Invoice / Credit note choice instead of the Refund tick (R3). Refund promised but not received: `expRefunds` note with
+  Mark received / Remove (R4). Overpaid line: Vendor refunds it / Keep as credit (`keepCredit`, display only) (R5).
+  Spec: docs/logic/03-budget.md §3.5.2; tests: `tests/redesign_refund_test.py`; `fix_money_test` U1 and `paynow_test`
+  follow the new controls.
+
 ## 2026-12-13 — Client invoice money, display and PDFs (bug-fix batch billmoney: C6 C7 C8 C11 C12 C13 C16)
 - Invoice money in whole cents (GST on $20.70 = $1.04) (C7); quantity and unit price keep up to 4 decimals, only the
   line total is rounded (C8). New invoices get `cents: 1` at Issue; invoices numbered before keep their old totals.

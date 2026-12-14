@@ -32,6 +32,7 @@ with sync_playwright() as p:
     E = lambda pg, js, *a: pg.evaluate(js, *a)
     W = lambda pg, t=250: pg.wait_for_timeout(t)
     def openLine(pg, name=LINE):
+        pg.evaluate("document.querySelectorAll('#gt-t .mb-lb[aria-expanded=false]').forEach(b=>b.click())"); W(pg, 150)  # phones (redesign mobud): open the short line rows
         pg.click(f'#v-budget [data-act="b-pay"][aria-label*="{name}"] >> nth=0'); W(pg, 400)
     def typ(pg, sel, v):
         pg.fill(sel, v); W(pg, 60)
@@ -153,13 +154,13 @@ with sync_playwright() as p:
             if E(pg, "!document.querySelector('#qmodal').hidden"): pg.click('#qmok'); W(pg, 400)  # B5: "Is $1,245,678.10 right?"
             r = E(pg, LAYOUT)
             ck(not r['hs'] and not r['small'] and not r['cut'] and not r['over'], 'cards %s: no sideways scroll, taps >= 44px, money not cut %r' % (tag, r))
-            c = pg.query_selector('#pbody .pb-ic.pw-new') or pg.query_selector('#pbody .pb-ic')
+            c = pg.query_selector('#pbody .pb-ic.pw-new') or pg.query_selector('#pbody .pb-ic') or pg.query_selector('#pbody .mio-row.pw-new')  # phones: Activity list (redesign batch refund)
             c.screenshot(path=os.path.join(SHOTS, 'card-%s.png' % tag))
             o = pg.query_selector('#pbody [data-act="pw-full"]')
             if o and w in (375, 1300):
                 o.scroll_into_view_if_needed()
-                o.evaluate("e=>e.closest('.pb-ic').setAttribute('data-shot','1')")
-                pg.query_selector('#pbody .pb-ic[data-shot]').screenshot(path=os.path.join(SHOTS, 'owed-%s.png' % tag))
+                o.evaluate("e=>e.closest('.pb-ic,.mio-row').setAttribute('data-shot','1')")
+                pg.query_selector('#pbody [data-shot]').screenshot(path=os.path.join(SHOTS, 'owed-%s.png' % tag))
                 o.click(); W(pg); r2 = E(pg, """()=>{const q=document.querySelector('#qmodal .mbox');const s=[];q.querySelectorAll('button,input,select').forEach(e=>{const r=e.getBoundingClientRect();if(e.offsetParent&&r.height<43.5)s.push(e.id||e.textContent)});return {hs:document.documentElement.scrollWidth>innerWidth+1,s,over:q.scrollWidth>q.clientWidth+1}}""")
                 ck(not r2['hs'] and not r2['s'] and not r2['over'], 'Paid in full question %s fits, taps >= 44px %r' % (tag, r2))
                 pg.query_selector('#qmodal .mbox').screenshot(path=os.path.join(SHOTS, 'q-%s.png' % tag))

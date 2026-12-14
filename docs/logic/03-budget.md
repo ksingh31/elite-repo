@@ -90,9 +90,9 @@ not added values asks (`requestClose`).
   Budget lines stay 0 or more; invoices, payments and upgrades may be negative.
 * At or above **$250,000** (`FM_BIG`) for one line, invoice, payment or upgrade: "Is $X right?" first (Yes adds it,
   Cancel leaves the old value). Unchanged values don't ask.
-* **Refund / credit note** box (`#pn-refund`, `#in-refund`, `#hm-refund`): ticked, the amount is saved negative (same
-  as typing a minus: Refund badge, Credit note, `Refund / credit` method instead of Cheque, totals as before). A typed
-  minus still works.
+* **Refund / credit note** box (`#hm-refund` on Home's quick add): ticked, the amount is saved negative (same as typing
+  a minus). In the Invoices and payments window the boxes `#pn-refund` / `#in-refund` were replaced by the redesign
+  (§3.5.2): the **Money in / out** choice and the New invoice **Invoice / Credit note** choice save the same data.
 * **+ Add payment** pre-selects the oldest invoice with money owing (`wmoney`), and the amount follows the chosen invoice
   until the user types their own figure. No separate "Pay remaining" button.
 * Error messages (`Enter…`, `Type…`, `Pick…`, `Choose…`, `… is already in …`) show as amber warnings; on phones the
@@ -104,6 +104,58 @@ not added values asks (`requestClose`).
 * Enter / Go in the payment amount or reference adds the payment; in New category adds the category. Budget boxes are
   read as "Budget amount" / "Invoiced amount" by screen readers. Payment methods default to Cheque everywhere when this
   device has no memory for the vendor (Paid receipt and Paid in full used Visa).
+
+### 3.5.2 Line window redesign: activity, Money in / out, refunds (redesign batch "refund", module `refund`)
+Display and entry only: every sum is the same as before (`it.act` = invoices via `syncAct`, Paid = `paid(it)` = sum of
+payments, Owed = max(0, act − paid), Overpaid = max(0, paid − act)).
+* **Line header (R1).** Under the name a status pill: `Owe $X` (act > paid), `Overpaid $X`, `Credit $X` (overpaid and
+  kept as credit), `Paid`, or `Nothing invoiced yet`. Phones (≤ 640 px): **Budget · Invoiced · Paid** in 3 columns
+  (Budget = `lineTot(it)`), the big tiles and bar are hidden; wider screens keep the tiles.
+* **Activity list (R2).** Default on phones; "By invoice" (the old cards with filters, badges key and Not linked group)
+  one tap away and the default above 640 px. One row per invoice (INV), payment (PAY), refund = minus payment (REF),
+  credit note = minus invoice (CR) and expected refund (dashed REF), newest first (expected refunds on top, undated
+  last; same day: payments before invoices). Row: tag, vendor (a payment's vendor = its invoice's vendor, else
+  `p.vendor`, else the vendor of the payment it refunds), short detail (invoice no. / date / method / reference / what
+  it is for / owed), amount (refunds and credit notes with a minus, purple). Tap a row for + Pay, Paid in full, Refund on
+  this…, Refund received… (credit note), Link to invoice, Edit (the old inline form, with Delete), Move…, Vendor page.
+  Latest 6 rows + **Show N more**; more than 8 rows adds a search box. A Find jump or a new receipt opens its row.
+* **Money in / out (R3)** (`+ Money in / out`, was + Add payment): a radiogroup of 3 buttons.
+  - *We paid* = the old payment form (For invoice, Amount, Date, Method, Reference), saved by `addPay` unchanged.
+  - *Refund back* = a minus payment, method `Refund / credit`. "For which payment" (optional): a payment of the line
+    (`forPay` = its id; `inv` = that payment's invoice) or a credit note (`inv` = the credit note, which then shows
+    Settled / Part refunded as before). A refund on no invoice keeps the typed vendor in `p.vendor`.
+  - *Credit note* = a minus invoice (vendor required, credit note no., date, type = the linked invoice's, note =
+    "What it is for"); "For which invoice" (optional) → `forInv`.
+  Amounts are typed positive (a minus, 0 or junk is refused with a note under the box); ≥ $250,000 asks "Is $X right?".
+  A refund larger than what was paid to that vendor on the line (net of refunds, plus payments with no vendor name)
+  asks "More than was paid?" first. Refund back has **All overpaid $X** (when the line is overpaid) and **Part of it**
+  (puts the cursor in the amount). A live line **After this: (Invoiced) · Paid · Owed · Overpaid** uses `paid()` and
+  `syncAct()` on a copy. Typed vendor / credit note no. count for the "Discard what you typed?" question; a redraw keeps
+  the choice and what the user changed. The New invoice form keeps all its fields (Vendor, Invoice no., Date, Type,
+  Amount, Paid now); its Refund tick became **Invoice / Credit note** (credit note = minus invoice, as before).
+* **Refund expected (R4).** Refund back with **Money already received** unticked makes no payment. It adds
+  `it.expRefunds[] = {id, amt (positive), vendor, date, forPay?, inv?, ref?}` (no sum reads it). The list shows
+  "Refund expected $X" with **Mark received** (asks the date, then adds the normal minus payment with that date,
+  method `Refund / credit`, same links, and removes the note) and **Remove** (plain Delete / Cancel).
+* **Overpaid line (R5).** Paid > invoiced: "You paid $X more than the invoices" with **Vendor refunds it** (Money in /
+  out on Refund back with All overpaid filled) and **Keep as credit** (`it.keepCredit = {amt, date}`: the prompt hides
+  and the pill says Credit $X; Undo keep as credit removes it). The flag is cleared when the line is no longer
+  overpaid after `syncAct` (a new invoice used it up), a refund or a received expected refund. Expected refunds that
+  cover the overpayment replace the prompt by "Refund expected $X".
+* **Data:** additive only (`forPay`, `forInv`, `expRefunds`, `keepCredit`); old data loads unchanged and opening the
+  window changes nothing. Team saves and the co-editing merge carry them like any line field (arrays by `id`).
+  **Backup sheets do not carry them** (the Payments tab columns are unchanged; an expected refund is not money yet).
+  "See what changed" lists "refund of $X from V expected", "expected refund … marked received / removed",
+  "overpaid $X kept as credit" / "no longer kept as credit".
+* **The 6 cases**, tested end to end in `tests/redesign_refund_test.py` (line, category and budget totals, reload, team
+  save, two people at once):
+  1. *Part payment*: We paid, invoice picked, type part of the amount → Paid goes up by it, the line still owes the rest.
+  2. *Full refund*: Vendor refunds it → All overpaid → Save refund: a minus payment; the line is Paid, not overpaid.
+  3. *Partial refund*: Refund on this… (the payment row) → Part of it → e.g. $600 of $1,000 overpaid: still $400 overpaid.
+  4. *Credit note on one invoice*: Credit note, For which invoice → minus invoice; Invoiced and Owed go down.
+  5. *Credit kept for the next invoice*: Keep as credit → pill Credit $X; the next invoice uses it up (flag cleared).
+  6. *Refund promised, not received*: untick Money already received → noted only (Paid unchanged); Mark received later
+     adds the minus payment with the day it came.
 
 ## 3.6 Move entries (`moveEntry(o)`, `#mvmodal`)
 Moves an **invoice** (with its linked payments), a **single payment**, or a **whole line** (to another category and/or item
@@ -241,7 +293,29 @@ check flag work unchanged. No figure is worked out differently: each one is the 
   shows its matching lines; Open all / Close all and category clicks change only that filter). Before, any filter forced
   every category open and hid Open all / Close all.
   The per-filter state lives in memory for the open page only.
-* Tests (build workspace): `gtab_test.py`.
+* **Phones** (redesign "mobud", approved mockups Main / Lines, Dec 14; table class `mb` when the cards are under
+  520 px wide and Compare is off; Compare and tablets / desktop keep the layouts above). Layout only, no data change:
+  * Top of Items: 4 tiles in 2 x 2 — Budget (version), Invoiced with "$X over / under (Y%)" against the budget,
+    Paid, Still owed (+ "overpaid, not taken off" when any). Same totals as the page tiles (`vTotal`, invoiced,
+    `paid()`, `btOwed`).
+  * Category chips All / Over budget / Still owed with counts (category invoiced > its total; category owed > $0.50).
+    They only hide categories on this screen (`mbF`, memory only, starts on All, never saved). The line filters stay.
+  * Legend once above the list (Paid / Owed / Budget left / Over). Each category is one card (the same fold button):
+    name + item count, pill Over $X / Under $X / On budget / Not invoiced yet, one bar against max(budget, invoiced)
+    (paid up to the invoices, owed, budget left grey or over red), one wrapping line "Budget · Invoiced · Paid ·
+    Owed $X (· overpaid $Y)" or "Paid in full". Tapping opens / closes it as before.
+  * Opened category: Budget / Invoiced / Paid / Owed in 4 columns (2 x 2 when a figure would not fit), the pill, and a
+    note naming lines paid more than invoiced. Each line is a two-row button: name + "Owe $X" / "Overpaid $X" / "Paid",
+    then "Budget $X · Invoiced $Y · $Z over/under" (+ "✓ Finished"). Tapping it opens the line's full card (item type,
+    note, budget box on its own row, upgrades, invoices and payments boxes full width, finished, move, remove); open
+    lines are kept in memory (`mbX`) across re-renders. A line added with "+ Add item", or shown by Find, opens.
+    Every way to a line opens it (and its category) on phones: the invoices and payments window for a line
+    (`openPay`: line buttons, Find invoice / payment results, Payables / Vendors / Home "Open in budget", a window
+    reopened after a sync), and any focus or scroll sent to an element of a folded line (focus back from a window,
+    upgrades refocus, Find's flash). The To check flag and the Edited / Kept in view tags stay on the short row.
+  * Category and Total cards: owed and overpaid each on their own line in the Paid box (no lone "·").
+  * Figures in every card wrap inside it (amount never split); note box 16 px (no iPhone zoom); no text inflation.
+* Tests (build workspace): `gtab_test.py`; phones: `redesign_mobud_test.py`.
 
 ## 3.12 Budget search (`bsearch`)
 A search box in the Items toolbar beside the filters. Filters the grouped table live, **inside** the selected filter.
