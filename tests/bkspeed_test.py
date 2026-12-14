@@ -68,7 +68,7 @@ with sync_playwright() as p:
     nA = A.evaluate("window.__calls.filter(c=>c[1]==='update_spreadsheet').length"); nB = B.evaluate("window.__calls.filter(c=>c[1]==='update_spreadsheet').length")
     chk('fewer update_spreadsheet calls (%d -> %d)' % (nA, nB), nB < nA)
     rp = B.evaluate("window.__books['SHEET-b-karan'].data.at(-1)")
-    chk('restore point is the whole store (so a change anywhere means back up)', json.loads(''.join(rp[3:]))['coPays'][0]['id'] == 'k1')
+    chk('restore point is the whole store (so a change anywhere means back up)', json.loads(''.join(x[1:] if x[:1] == "'" else x for x in rp[3:]))['coPays'][0]['id'] == 'k1')  # K2: pieces start with an apostrophe
     chk('no page errors (compare)', not ea and not eb, ea + eb)
     A.close()
 

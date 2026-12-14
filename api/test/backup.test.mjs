@@ -40,9 +40,10 @@ test('daily backup: safe swap writes the data tabs, keeps other tabs, appends re
   assert.match(String(b.cells.get('Summary|2')[0]), new RegExp(zonedNow('America/Edmonton', now)));
   assert.equal(b.log.filter((r) => /^\d{4}/.test(r[0])).length, 1);
   assert.equal(b.data.filter((r) => /^\d{4}/.test(r[0])).length, 1);
-  // the restore point is the full store JSON in 40,000-character parts
+  // the restore point is the full store JSON in 40,000-character parts, each with a leading apostrophe (K2: always text)
   const row = b.data.find((r) => /^\d{4}/.test(r[0]));
-  assert.deepEqual(JSON.parse(row.slice(3, 3 + row[2]).join('')), store);
+  assert.ok(row.slice(3, 3 + row[2]).every((p) => p[0] === "'"));
+  assert.deepEqual(JSON.parse(row.slice(3, 3 + row[2]).map((p) => p.slice(1)).join('')), store);
 
   // run again 30 min later: skipped (someone just backed up)
   const r2 = await runDailyBackup({ store, appHtml: html, gapi, guard, cfg, now: new Date(now.getTime() + 30 * 60000), ...quiet });

@@ -72,8 +72,10 @@ AWS build: `publish(html)` extracts the JSON and `PUT /api/store {store, baseVer
 saves safe (409 → `conflict`). See [../architecture.md](../architecture.md).
 
 ## 6.6 Restore and Undo restore
-Backups window → restore point → `askQ('Are you sure?' …)` → `loadBackup(row)`: reads `'Backup data'!A<row>:L<row>`,
-joins parts `D..` (count in C; tolerates a leading `'`), requires `v === 4` and `projects[]`, keeps sheet ids the current
+Backups window → restore point → `askQ('Are you sure?' …)` → `loadBackup(row)`: reads `'Backup data'!A<row>:<last>`
+(`L` for up to 9 parts, wider for more: the part count from the list's column C, re-read wider if C says more), joins
+parts `D..` (count in C; each part's leading `'` is removed when the plain join is not JSON; a row with a missing part
+says "This restore point is incomplete … Pick an earlier one."), requires `v === 4` and `projects[]`, keeps sheet ids the current
 budgets know, saves the current screen (incl. unsaved edits) to `ec-calc5-undo`, keeps `savedAt` (so it is a draft on top of
 the current team copy), migrates, keeps the selected project/budget when they exist, sets `restoreMark = {when, source}`,
 persists → yellow bar. **Undo restore** puts back exactly the previous screen (dirty or clean). Nothing reaches the team

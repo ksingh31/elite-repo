@@ -71,7 +71,7 @@ export async function runDailyBackup({ store, appHtml, gapi, guard, cfg, now = n
         if (store.savedAt && String(last[6] || '') === store.savedAt) { results.push({ ...res, status: 'skipped', why: 'nothing changed since the last backup' }); continue; }
       }
       // 3. plan
-      const ex = tabsOf(await S('get_spreadsheet', { spreadsheetId: sid, fields: ['sheets.properties.sheetId', 'sheets.properties.title'] }));
+      const ex = tabsOf(await S('get_spreadsheet', { spreadsheetId: sid, fields: ['sheets.properties.sheetId', 'sheets.properties.title', 'sheets.properties.gridProperties'] }));
       const plan = buildSheets(store, calc, 'Daily backup', when, ex, { budget: b.id }, {});
       // 4. safe swap
       if (plan.structure.length) await S('update_spreadsheet', { spreadsheetId: sid, requests: plan.structure });
