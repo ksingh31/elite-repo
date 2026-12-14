@@ -416,7 +416,31 @@ with sync_playwright() as p:
                 pg.screenshot(path=os.path.join(SHOTS, 'line_%d_%s.png' % (w, 'dark' if dark else 'light')))
                 pg.close()
 
-    for name, fn in [('R1', r1), ('R2', r2), ('R3', r3), ('R4 R5', r45), ('R6 scenarios', r6), ('R6 co-editing', coedit), ('old data', olddata), ('layout', layout)]:
+    # ---------------- R2 on phones: every action of the By invoice cards is reachable from the Activity rows ----------------
+    def phone_actions():
+        for w in (375, 390):
+            pg = page(w); seed(pg); openLine(pg, 'Lighting')
+            iv = [x for x in line(pg, 'Lighting')['invs'] if x['no'] == 'LS-2214'][0]
+            pg.click('#pbody [data-act="mio-tog"][data-k="i:%s"]' % iv['id']); W(pg)
+            acts = E(pg, "k=>[...document.querySelector('#pbody [data-k=\"'+k+'\"]').closest('.mio-row').querySelectorAll('.mio-acts [data-act]')].map(b=>b.dataset.act)", 'i:' + iv['id'])
+            ck(all(a in acts for a in ['p-invpay', 'pw-full', 'p-invedit', 'p-invmove', 'ven-vlink']), '%d: invoice row offers + Pay, Paid in full, Edit, Move…, Vendor page' % w, acts)
+            dep = [x for x in line(pg, 'Lighting')['pays'] if x['ref'] == 'Lumen Supply deposit'][0]
+            pg.click('#pbody [data-act="mio-tog"][data-k="p:%s"]' % dep['id']); W(pg)
+            acts = E(pg, "k=>[...document.querySelector('#pbody [data-k=\"'+k+'\"]').closest('.mio-row').querySelectorAll('.mio-acts [data-act]')].map(b=>b.dataset.act+(b.dataset.pblink?'+link':''))", 'p:' + dep['id'])
+            ck(all(a in acts for a in ['mio-refof', 'p-payedit+link', 'p-payedit', 'p-paymove']), '%d: payment row offers Refund on this…, Link to invoice, Edit, Move…' % w, acts)
+            ck(E(pg, "!!document.querySelector('#pbody [data-act=\"mio-view\"][data-v=\"inv\"]')"), '%d: "By invoice" (filters, badge key) is one tap away' % w)
+            # Move… end to end: the invoice and its payments go to another line
+            pg.click('#pbody .mio-row:has([data-k="i:%s"]) [data-act="p-invmove"]' % iv['id']); W(pg, 300)
+            ck(E(pg, "!document.querySelector('#mvmodal').hidden"), '%d: Move… opens the move window' % w)
+            tgt = E(pg, "n=>{const b=%s,v=b.versions[0];return v.items.find(i=>i.name===n).id}" % BUD, 'Electrician')
+            pg.fill('#mv-q', 'Electrician'); W(pg, 150); pg.click('.mvopt[data-id="%s"]' % tgt); W(pg, 150); pg.click('#mv-ok'); W(pg, 400)
+            L, X = line(pg, 'Lighting'), line(pg, 'Electrician')
+            ck(not any(x['id'] == iv['id'] for x in L['invs']) and any(x['id'] == iv['id'] for x in X['invs']) and abs(X['act'] - (27078.14 + 2176.20)) < 0.005 and abs(L['act'] - 21264.25) < 0.005,
+               '%d: Move… from the Activity row moved the invoice (Electrician invoiced $29,254.34)' % w, (L['act'], X['act']))
+            ck(E(pg, "document.documentElement.scrollWidth<=innerWidth"), '%d: no horizontal scroll after the move' % w)
+            pg.close()
+
+    for name, fn in [('R1', r1), ('R2 phone actions', phone_actions), ('R2', r2), ('R3', r3), ('R4 R5', r45), ('R6 scenarios', r6), ('R6 co-editing', coedit), ('old data', olddata), ('layout', layout)]:
         section(name, fn)
     ck(not errs, 'no page errors', errs[:5])
     br.close()

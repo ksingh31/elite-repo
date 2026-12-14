@@ -32,6 +32,7 @@ with sync_playwright() as p:
     E = lambda pg, js, *a: pg.evaluate(js, *a)
     W = lambda pg, t=250: pg.wait_for_timeout(t)
     def openLine(pg, name=LINE):
+        pg.evaluate("document.querySelectorAll('#gt-t .mb-lb[aria-expanded=false]').forEach(b=>b.click())"); W(pg, 150)  # phones (redesign mobud): open the short line rows
         pg.click(f'#v-budget [data-act="b-pay"][aria-label*="{name}"] >> nth=0'); W(pg, 400)
     def typ(pg, sel, v):
         pg.fill(sel, v); W(pg, 60)

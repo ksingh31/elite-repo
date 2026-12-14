@@ -73,6 +73,8 @@ with sync_playwright() as p:
       pg.evaluate("location.hash='#budget'");pg.wait_for_timeout(400);pg.evaluate("document.querySelectorAll('#gt-t .mb-lb[aria-expanded=false]').forEach(b=>b.click())");pg.wait_for_timeout(200)
       pg.click('[data-act="b-ups"] >> nth=0');pg.wait_for_timeout(300);snap('upgrades')
       pg.click('[data-act="b-pay"][data-id="i14"] >> nth=0');pg.wait_for_timeout(300);snap('payments',False)
+      # phones (redesign refund): the Activity list is the default; tap an invoice row to show its Move… button
+      if pg.evaluate("!!document.querySelector('#pbody [data-act=mio-tog][data-k^=\"i:\"]')"):pg.click('#pbody [data-act="mio-tog"][data-k^="i:"] >> nth=0');pg.wait_for_timeout(250);snap('payments_row',False)
       pg.click('[data-act="p-invmove"] >> nth=0');pg.wait_for_timeout(300);snap('move',False)
       pg.keyboard.press('Escape');pg.wait_for_timeout(200)
       if pg.evaluate("!document.querySelector('#mvmodal').hidden"):pg.click('#mvmodal [data-act=mv-cancel], #mvmodal .btn:not(.pri) >> nth=0');pg.wait_for_timeout(200)
