@@ -3042,6 +3042,137 @@ button.add{min-height:44px!important}
 /* figures that would not fit their column step down a size (gtSize adds gt-fitsm) */
 #v-budget #gt-t.gt-fitsm:not(.gt-card) tr.cat>td.c-paid,#v-budget #gt-t.gt-fitsm:not(.gt-card) tr.tot>td.c-paid,#v-budget #gt-t.gt-fitsm:not(.gt-card) tr.cat>td.c-act,#v-budget #gt-t.gt-fitsm:not(.gt-card) tr.tot>td.c-act,#v-budget #gt-t.gt-fitsm:not(.gt-card) tr.cat>td.c-lt,#v-budget #gt-t.gt-fitsm:not(.gt-card) tr.tot>td.c-lt{font-size:13.5px!important;letter-spacing:-.01em}
 #v-budget #gt-t.gt-fitsm:not(.gt-card) tr.cat>td.c-paid small,#v-budget #gt-t.gt-fitsm:not(.gt-card) tr.tot>td.c-paid small,#v-budget #gt-t.gt-fitsm:not(.gt-card) tr.cat>td.c-act small,#v-budget #gt-t.gt-fitsm:not(.gt-card) tr.tot>td.c-act small{font-size:11px!important}
+
+/* ===================== mobud: phones (table class mb, set by gtab.js under 520 px, not in Compare) =====================
+   Approved mockups "Main" (budget at a glance) and "Lines" (one category opened). Only layout: every control is the
+   same element as before; a line's full card opens when its short row is tapped. */
+:root{--mb-paid:light-dark(#1a7f5a,#3fbf8e);--mb-owe:light-dark(#e08a1e,#f0a54a);--mb-left:light-dark(#dfe5e3,#2b3b4d);--mb-over:light-dark(#b42318,#ff6b5e);
+  --mb-owebg:light-dark(#fff1e0,#3a2610);--mb-opbg:light-dark(#f2e9fb,#2e1b45);--mb-op:light-dark(#6b2fa3,#d6b4ff);--mb-tobg:light-dark(#fff7ed,#2f2210)}
+#v-budget .mb-top,#v-budget .mb-leg,#v-budget #gt-t:not(.mb) .mb-cc,#v-budget #gt-t:not(.mb) .mb-lb{display:none!important}
+#v-budget .card.mb-on>.mb-top{display:flex!important;flex-direction:column;gap:10px;margin:6px 0 14px}
+#v-budget .mb-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#v-budget .mb-tile{display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+#v-budget .mb-tile.mb-to{background:var(--mb-tobg)}
+#v-budget .mb-tl{font-size:12.5px;font-weight:600;color:var(--mute);overflow-wrap:anywhere;line-height:1.3}
+#v-budget .mb-tv{font-size:18px;font-weight:800;line-height:1.25;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+#v-budget .mb-ti .mb-tv{color:var(--gt-inv)}
+#v-budget .mb-tp .mb-tv{color:var(--gt-pay)}
+#v-budget .mb-to .mb-tv,#v-budget .mb-to .mb-tl{color:var(--gt-owed)}
+#v-budget .mb-ts{font-size:12.5px;font-weight:700;line-height:1.3;color:var(--mute)}
+#v-budget .mb-dov{color:var(--gt-over)!important;font-weight:700}
+#v-budget .mb-dok{color:var(--gt-pay)!important;font-weight:600}
+#v-budget .mb-chips{display:flex;flex-wrap:wrap;gap:8px}
+#v-budget .mb-chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+#v-budget .mb-chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+#v-budget .mb-chip .mb-cn{font-weight:800;margin-left:2px}
+#v-budget .mb-chip:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+#v-budget .mb-none{margin:0;color:var(--mute);font-size:14px}
+#v-budget .card.mb-on>.mb-leg{display:flex!important;flex-wrap:wrap;gap:4px 14px;margin:4px 2px 10px;font-size:12.5px;font-weight:600;color:var(--mute)}
+#v-budget .mb-leg>span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#v-budget .mb-leg i{display:inline-block;width:10px;height:10px;border-radius:3px}
+#v-budget .mb-bp{background:var(--mb-paid)}
+#v-budget .mb-bo{background:var(--mb-owe)}
+#v-budget .mb-bl{background:var(--mb-left)}
+#v-budget .mb-bx{background:var(--mb-over)}
+/* pills */
+#v-budget .mb-pill{flex:none;max-width:100%;font-size:12.5px;font-weight:700;line-height:1.3;padding:3px 8px;border-radius:999px;white-space:nowrap}
+#v-budget .mb-pov{color:var(--gt-over);background:var(--gt-overbg)}
+#v-budget .mb-pok{color:var(--gt-pay);background:var(--gt-okbg)}
+#v-budget .mb-p0{color:var(--mute);background:var(--alt)}
+#v-budget .mb-powe{color:var(--gt-owed);background:var(--mb-owebg)}
+#v-budget .mb-pop{color:var(--mb-op);background:var(--mb-opbg)}
+
+/* category cards */
+#v-budget #gt-t.mb tr.cat{display:block!important;padding:0!important;margin:0 0 10px!important;background:var(--card)!important;border:1px solid var(--line)!important;border-radius:14px!important}
+#v-budget #gt-t.mb tr.cat:has(.gt-tg:hover){background:var(--alt)!important}
+#v-budget #gt-t.mb tr.cat>td:not(.c-name){display:none!important}
+#v-budget #gt-t.mb tr.cat>td.c-name{margin:0!important}
+#v-budget #gt-t.mb tr.cat .gt-tg{display:block!important;width:100%;margin:0!important;padding:12px!important;border-radius:14px}
+#v-budget #gt-t.mb .gt-tg>.gt-chev,#v-budget #gt-t.mb .gt-tg>.gt-tt{display:none!important}
+#v-budget #gt-t.mb .mb-cc{display:flex;flex-direction:column;gap:8px;min-width:0}
+#v-budget #gt-t.mb .mb-h{display:flex;align-items:flex-start;gap:6px;min-width:0}
+#v-budget #gt-t.mb .mb-h .gt-chev{flex:none;margin-top:2px}
+#v-budget #gt-t.mb .mb-nm{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;line-height:1.3}
+#v-budget #gt-t.mb .mb-t{font-size:16px;font-weight:700;color:var(--ink)}
+#v-budget #gt-t.mb .mb-n{font-size:12.5px;font-weight:500;color:var(--mute);white-space:nowrap}
+#v-budget #gt-t.mb .mb-bar{display:flex;height:8px;width:100%;border-radius:999px;overflow:hidden;background:var(--mb-left)}
+#v-budget #gt-t.mb .mb-bar>span{display:block;height:100%}
+#v-budget #gt-t.mb .mb-bar>.mb-bx{margin-left:auto}
+#v-budget #gt-t.mb .mb-fs,#v-budget #gt-t.mb .mb-r2{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;line-height:1.4;color:var(--mute);min-width:0}
+#v-budget #gt-t.mb .mb-fs>span,#v-budget #gt-t.mb .mb-r2>span{white-space:nowrap;max-width:100%}
+#v-budget #gt-t.mb .mb-fs b,#v-budget #gt-t.mb .mb-r2 b{color:var(--ink);font-weight:700}
+#v-budget #gt-t.mb .mb-fs b.mb-ci,#v-budget #gt-t.mb .mb-r2 b.mb-ci,#v-budget #gt-t.mb .mb-g4 b.mb-ci{color:var(--gt-inv)}
+#v-budget #gt-t.mb .mb-fs b.mb-cp,#v-budget #gt-t.mb .mb-g4 b.mb-cp{color:var(--gt-pay)}
+#v-budget #gt-t.mb .mb-fs .mb-ow,#v-budget #gt-t.mb .mb-fs .mb-ow b,#v-budget #gt-t.mb .mb-g4 b.mb-co,#v-budget #gt-t.mb .mb-lo{color:var(--gt-owed)}
+#v-budget #gt-t.mb .mb-fs .mb-op,#v-budget #gt-t.mb .mb-fs .mb-op b{color:var(--mb-op)}
+#v-budget #gt-t.mb .mb-fs .mb-pf{color:var(--gt-pay);font-weight:700}
+/* opened category: 4 figures (2 x 2 when a figure would not fit, class mb-g2 from gtSize) */
+#v-budget #gt-t.mb .mb-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 8px}
+#v-budget #gt-t.mb .mb-g4.mb-g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+#v-budget #gt-t.mb .mb-g4>span{display:flex;flex-direction:column;gap:1px;min-width:0}
+#v-budget #gt-t.mb .mb-l{font-size:11.5px;font-weight:600;color:var(--mute)}
+#v-budget #gt-t.mb .mb-g4 b{font-size:14px;font-weight:800;color:var(--ink);white-space:nowrap}
+#v-budget #gt-t.mb .mb-note{font-size:12.5px;line-height:1.4;color:var(--mute);overflow-wrap:anywhere}
+#v-budget #gt-t.mb tr.cat:not(.gt-shut){margin-bottom:6px!important}
+/* M5 chips: categories that don't match are hidden on this screen */
+#v-budget #gt-t.mb tr.mb-hide{display:none!important}
+
+/* lines: two short rows; tapping opens the full card */
+#v-budget #gt-t.mb tr.bitem.mb-li:not(.mb-x){display:block!important;padding:0!important;margin:0 0 -1px!important;border:1px solid var(--line)!important;border-radius:0!important;background:var(--card)!important}
+#v-budget #gt-t.mb tr.bitem.mb-li:not(.mb-x)::before{display:none!important}
+#v-budget #gt-t.mb tr.bitem.mb-li:not(.mb-x)>td:not(.c-name){display:none!important}
+#v-budget #gt-t.mb tr.bitem.mb-li:not(.mb-x)>td.c-name{margin:0!important}
+#v-budget #gt-t.mb tr.bitem.mb-li:not(.mb-x)>td.c-name>*:not(.mb-lb){display:none!important}
+#v-budget #gt-t.mb tr.cat+tr.mb-li:not(.mb-x),#v-budget #gt-t.mb tr:not(.mb-li)+tr.mb-li:not(.mb-x),#v-budget #gt-t.mb tr.mb-x+tr.mb-li:not(.mb-x){border-top-left-radius:12px!important;border-top-right-radius:12px!important}
+#v-budget #gt-t.mb tr.mb-li:not(.mb-x):not(:has(+tr.mb-li:not(.mb-x))){border-bottom-left-radius:12px!important;border-bottom-right-radius:12px!important;margin-bottom:10px!important}
+#v-budget #gt-t.mb tr.mb-li.chg:not(.mb-x){box-shadow:inset 4px 0 #e0a100!important}
+#v-budget #gt-t.mb tr.uprow.mb-uh{display:none!important}
+#v-budget #gt-t.mb .mb-lb{display:flex;flex-direction:column;gap:4px;width:100%;min-height:44px;margin:0;padding:11px 12px;border:0;border-radius:inherit;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+#v-budget #gt-t.mb .mb-lb:hover{background:var(--alt)}
+#v-budget #gt-t.mb .mb-lb:focus-visible{outline:3px solid var(--teal);outline-offset:-3px}
+#v-budget #gt-t.mb .mb-r1{display:flex;align-items:flex-start;gap:8px;min-width:0}
+#v-budget #gt-t.mb .mb-r1a{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:4px 8px}
+#v-budget #gt-t.mb .mb-ln{flex:0 1 auto;min-width:0;font-size:15px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+#v-budget #gt-t.mb .mb-r1 .gt-dd{flex:none;margin-top:2px;color:var(--mute);transition:transform .15s}
+#v-budget #gt-t.mb .mb-lb[aria-expanded="true"] .gt-dd{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){#v-budget #gt-t.mb .mb-r1 .gt-dd{transition:none}}
+#v-budget #gt-t.mb .mb-r2 .mb-fin{color:var(--gt-pay);font-weight:700}
+#v-budget #gt-t.mb .mb-r2 .mb-nob{font-style:italic}
+/* an opened line: its full card (the existing phone card), the short row on top closes it; invoices and payments
+   boxes get the whole width so long figures ("$27,078.14 owed · $1,423.80 overpaid") have room */
+#v-budget #gt-t.mb tr.bitem.mb-x{margin:0 0 10px!important;border-color:var(--teal)!important}
+#v-budget #gt-t.mb tr.bitem.mb-x .mb-lb{padding:2px 0 10px;margin:0 0 8px;border-bottom:1px solid var(--line);border-radius:0;min-height:44px}
+#v-budget #gt-t.mb tr.bitem.mb-x .mb-lb:hover{background:transparent}
+#v-budget #gt-t.mb tr.bitem.mb-x .mb-r2{display:none}
+#v-budget #gt-t.mb tr.bitem.mb-x>td.c-act{grid-column:1/-1;grid-row:7}
+#v-budget #gt-t.mb tr.bitem.mb-x>td.c-paid{grid-column:1/-1;grid-row:8;margin-top:8px}
+#v-budget #gt-t.mb tr.bitem.mb-x>td.c-done,#v-budget #gt-t.mb tr.bitem.mb-x>td.c-ou{grid-row:9}
+#v-budget #gt-t.mb tr.bitem.mb-x>td.c-x{grid-row:10}
+#v-budget #gt-t.mb tr.bitem.mb-x .gt-box{min-height:64px!important}
+
+/* M1: figures in every card wrap inside it (the amount itself stays on one line) */
+#v-budget #gt-t.gt-card .gt-box{white-space:normal;max-width:100%}
+#v-budget #gt-t.gt-card .gt-box small{white-space:normal!important;max-width:100%}
+#v-budget #gt-t.gt-card .gt-box small .owed,#v-budget #gt-t.gt-card .gt-box small .paidok{white-space:normal!important;text-align:right}
+#v-budget #gt-t.gt-card tr.cat>td.c-paid,#v-budget #gt-t.gt-card tr.tot>td.c-paid,#v-budget #gt-t.gt-card tr.cat>td.c-act,#v-budget #gt-t.gt-card tr.tot>td.c-act,#v-budget #gt-t.gt-card tr.cat>td.c-lt,#v-budget #gt-t.gt-card tr.tot>td.c-lt{white-space:normal!important;min-width:0}
+#v-budget #gt-t.gt-card tr.cat>td.c-paid small .owed,#v-budget #gt-t.gt-card tr.tot>td.c-paid small .owed{display:block}
+#v-budget #gt-t.gt-card tr>td.c-cmp{white-space:normal!important;flex-wrap:wrap}
+#v-budget #gt-t.gt-card td .gt-upx{white-space:normal}
+#v-budget #gt-t.gt-card:not(.gt-mid) tr.bitem td.c-amt input{max-width:100%!important}
+/* opened phone line: budget box on its own row (a 7-digit budget shows whole), line total under it, then upgrades */
+#v-budget #gt-t.mb tr.bitem.mb-x>td.c-amt{grid-column:1/-1;grid-row:3;padding:8px 10px 4px!important;text-align:left}
+#v-budget #gt-t.mb tr.bitem.mb-x>td.c-lt{grid-column:1/-1;grid-row:4;padding:2px 10px 8px!important;text-align:left;display:flex!important;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+#v-budget #gt-t.mb tr.bitem.mb-x>td.c-lt::before{text-align:left;margin:0}
+#v-budget #gt-t.mb tr.bitem.mb-x>td.c-lt .upcap{flex-basis:100%;text-align:left}
+#v-budget #gt-t.mb tr.bitem.mb-x>td.c-ups{grid-column:1/-1;grid-row:5;padding:0 10px 10px!important}
+#v-budget #gt-t.mb tr.bitem.mb-x::before{grid-row:3/6}
+#v-budget #gt-t.mb tr.bitem.mb-x td.c-amt input{width:170px!important}
+#v-budget #gt-t.mb tr.bitem.mb-x span.in.gt-nmw::before{content:"Item type";display:block;padding:4px 8px 0;font-size:11.5px;font-weight:700;color:var(--mute)}
+#v-budget #gt-t.mb tr.bitem.mb-x .gt-nm{padding-top:2px}
+/* M2 (iPhone sideways scroll): a text box under 16 px makes iPhone zoom the page in when it is tapped (the page then
+   scrolls sideways); the note box is 16 px on phone and tablet cards. Landscape text inflation is turned off. */
+#v-budget #gt-t.gt-card .gt-notew:has(>input.gt-ni:focus) input.gt-ni{font-size:16px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* ==== MODULE: pick ==== */
 /* pick: one look for every dropdown (<select>) and the app's own open list (see mods/pick.js) */
 
@@ -10380,6 +10511,7 @@ function gtSize(){const t=document.getElementById('gt-t');if(!t)return;const w=(
   if(!card){t.classList.remove('gt-card','gt-mid');const hr=t.querySelector('thead tr'),it=t.querySelector('thead th[data-gc=c-name]');
     card=!!(hr&&it&&(it.getBoundingClientRect().width<169.5||hr.scrollWidth>hr.clientWidth+1));}
   t.classList.toggle('gt-card',card);t.classList.toggle('gt-mid',w>=520&&card);
+  mbMode(t,card&&w<520);
   // category and total figures: where the font draws digits wider than the column was sized for (Public Sans with a
   // 17 px Windows scrollbar, say), the figures step down a size instead of being cut off. Only sizes change, no figure.
   t.classList.remove('gt-fitsm');
@@ -10388,6 +10520,8 @@ function gtSize(){const t=document.getElementById('gt-t');if(!t)return;const w=(
   // category rows: keep the name and summary clear of the widest Plan figure (the cells are as wide as their text)
   if(!card){let m=0;t.querySelectorAll('tr.cat>td.c-lt,tr.cat>td.c-amt').forEach(e=>{const r=e.getBoundingClientRect().width;if(r>m)m=r;});
     if(m){const v=Math.ceil(m)+'px';if(t.style.getPropertyValue('--gt-planw')!==v)t.style.setProperty('--gt-planw',v);}}
+  // phones: an opened category's 4 figures go 2 x 2 when one of them would not fit its column
+  t.querySelectorAll('.mb-g4').forEach(g=>{g.classList.remove('mb-g2');if(t.classList.contains('mb')&&[...g.querySelectorAll('b')].some(b=>b.scrollWidth>b.clientWidth+0.5))g.classList.add('mb-g2');});
   gtUp(t,card);}
 // "+ Upgrade" beside the budget input (same line), the Line total stays right-aligned in the plan panel. Tried in order,
 // the same for every line so the panel looks the same down the table:
@@ -10398,8 +10532,8 @@ function gtSize(){const t=document.getElementById('gt-t');if(!t)return;const w=(
 //                     the button does not fit beside the input with the Line total
 // Only positions are measured; no figure changes.
 function gtUp(t,card){const M=['gt-upi','gt-upc','gt-upd'];t.classList.remove(...M);
-  const rows=[...t.querySelectorAll('tr.bitem')].filter(r=>{r.classList.remove('gt-upno');return r.querySelector('.uchip');});
-  if(!rows.length||!t.classList.contains('ups')||(card&&t.classList.contains('cmp')))return;
+  const rows=[...t.querySelectorAll('tr.bitem')].filter(r=>{r.classList.remove('gt-upno');const u=r.querySelector('.uchip');return u&&u.getClientRects().length;});
+  if(!rows.length||!t.classList.contains('ups')||(card&&t.classList.contains('cmp'))||t.classList.contains('mb'))return;
   const R=e=>e.getBoundingClientRect(),g=document.createRange();
   const place=()=>{const r=rows[0],am=r.querySelector('td.c-amt'),inp=am&&am.querySelector('input');
     if(inp){const a=R(am),b=R(inp);t.style.setProperty('--gt-upx',Math.round(b.right-a.left+6)+'px');t.style.setProperty('--gt-upy',Math.round(b.top-a.top)+'px');}};
@@ -10484,6 +10618,7 @@ function gtApply(){const t=document.querySelector('#v-budget table.btable');if(!
     const d=tot.querySelector('td.c-done');if(d&&bshowAct)d.innerHTML=`<span class="gt-dn">${v.items.filter(i=>i.done).length}/${v.items.length}</span><span class="gt-dl"> finished</span>`;
     const ou=tot.querySelector('td.c-ou');if(ou)gtOU(ou);gtDup(tot);}
   t.querySelectorAll('tr.uprow').forEach(r=>r.classList.add('gt-up'));
+  try{mbApply(t,v,ed);}catch(e){console.error(e);}
   gtSize();
   if(wrap&&typeof ResizeObserver==='function'){if(!gtRO)gtRO=new ResizeObserver(()=>gtSize());gtRO.disconnect();gtRO.observe(wrap);}}
 // web fonts that arrive after the table was measured (slow network) draw wider: measure again once they are in
@@ -10500,6 +10635,94 @@ document.addEventListener('keydown',e=>{const i=e.target;if(!i||!i.classList||!i
 document.addEventListener('focusout',e=>{const i=e.target;if(!i||!i.classList||!i.classList.contains('gt-ni'))return;
   // after the input closes, keep keyboard focus on its button when nothing else took it
   setTimeout(()=>{if(document.activeElement===document.body&&document.contains(i)){const b=i.parentElement&&i.parentElement.querySelector('.gt-nb');if(b)b.focus({preventScroll:true});}},0);});
+/* ===== mobud: the Job budget on phones (owner-approved mockups "Main" and "Lines", Dec 14) =====
+   Phone cards only (table class gt-card, under 520 px wide, not in Compare): the table rows are only re-laid-out.
+   - Items card top: 4 tiles (Budget, Invoiced with over/under, Paid, Still owed), the same totals as the tiles at
+     the top of the page (vTotal, invoiced, paid(), btOwed); chips All / Over budget / Still owed that only hide
+     categories on this screen (never saved); a small legend for the category bars.
+   - Category header (still the same fold button, data-act b-toggle): closed = compact card (name, items, Over /
+     Under / On budget pill, one bar, "Budget · Invoiced · Paid · Owed"); open = summary (4 figures, pill, overpaid).
+   - Each line: a short two-row button; tapping it opens the line's full card (every existing control: item type,
+     note, budget, upgrades, invoices and payments, finished, move, remove). Which lines are open is screen only.
+   Figures come from the same sums renderBudget uses (lineTot, act, paid(), btOwed); nothing is saved. */
+let mbF='';const mbX=new Set();let mbPrev=null;
+function mbMode(t,ph){const on=!!ph&&!t.classList.contains('cmp');t.classList.toggle('mb',on);
+  const c=t.closest('.card');if(c)c.classList.toggle('mb-on',on);}
+function mbFig(its){const o=btOwed(its);return {n:its.length,L:its.reduce((s,i)=>s+lineTot(i),0),A:its.reduce((s,i)=>s+(+i.act||0),0),P:its.reduce((s,i)=>s+paid(i),0),owed:o.owed,ahead:o.ahead};}
+function mbPill(F){if(!bshowAct)return '';if(F.A<0.005)return '<span class="mb-pill mb-p0">Not invoiced yet</span>';const d=F.A-F.L;
+  return d>0.5?'<span class="mb-pill mb-pov">Over '+m0(d)+'</span>':d<-0.5?'<span class="mb-pill mb-pok">Under '+m0(-d)+'</span>':'<span class="mb-pill mb-pok">On budget</span>';}
+// bar against the larger of budget and invoiced: paid (up to the invoices), still owed, budget left or over
+function mbBar(F){const top=Math.max(F.L,F.A);if(top<0.005)return '<span class="mb-bar" aria-hidden="true"></span>';
+  const pc=x=>Math.max(0,Math.min(100,x/top*100)).toFixed(2)+'%',cap=Math.min(F.A,F.L),pd=Math.min(Math.max(0,F.A-F.owed),cap),ow=Math.min(F.owed,cap-pd),ov=Math.max(0,F.A-F.L);
+  return '<span class="mb-bar" aria-hidden="true"><span class="mb-bp" style="width:'+pc(pd)+'"></span><span class="mb-bo" style="width:'+pc(ow)+'"></span>'+(ov>0.5?'<span class="mb-bx" style="width:'+pc(ov)+'"></span>':'')+'</span>';}
+function mbOwedTxt(F){if(F.A<0.005&&F.P<0.005)return '';const x=F.ahead>0.5?'<span class="mb-op">overpaid <b>'+m0(F.ahead)+'</b></span>':'';
+  return (F.owed>0.5?'<span class="mb-ow">Owed <b>'+m0(F.owed)+'</b></span>':'<span class="mb-pf">Paid in full</span>')+x;}
+function mbCat(c,its,open){const F=mbFig(its),nm='<span class="mb-nm"><span class="mb-t">'+esc(c)+'</span> <span class="mb-n">'+F.n+' item'+(F.n===1?'':'s')+'</span></span>';
+  const head='<span class="mb-h">'+GT_CHEV+nm+mbPill(F)+'</span>';
+  if(!open){const fs=bshowAct?'<span class="mb-fs"><span>Budget <b>'+m0(F.L)+'</b></span><span>Invoiced <b class="mb-ci">'+m0(F.A)+'</b></span><span>Paid <b class="mb-cp">'+m0(F.P)+'</b></span>'+mbOwedTxt(F)+'</span>'
+      :'<span class="mb-fs"><span>Budget <b>'+m0(F.L)+'</b></span></span>';
+    return '<span class="mb-cc">'+head+(bshowAct?mbBar(F):'')+fs+'</span>';}
+  const g=bshowAct?[['Budget',F.L,''],['Invoiced',F.A,'mb-ci'],['Paid',F.P,'mb-cp'],['Owed',F.owed,'mb-co']]:[['Budget',F.L,'']];
+  const ap=its.filter(i=>paid(i)-(+i.act||0)>0.005);
+  const note=bshowAct&&ap.length?'<span class="mb-note">'+(ap.length===1?esc(ap[0].name||'One line'):ap.length+' lines')+(ap.length===1?' was':' were')+' paid '+m0(F.ahead)+' more than invoiced. That isn’t taken off what’s owed elsewhere.</span>':'';
+  return '<span class="mb-cc mb-open">'+head+'<span class="mb-g4">'+g.map(([l,x,k])=>'<span><span class="mb-l'+(k==='mb-co'?' mb-lo':'')+'">'+l+'</span><b class="'+k+'">'+m0(x)+'</b></span>').join('')+'</span>'+note+'</span>';}
+function mbLine(i,open){const A=+i.act||0,P=paid(i),lt=lineTot(i),ow=A-P,d=A-lt;let pill='';
+  if(bshowAct){if(ow>0.005)pill='<span class="mb-pill mb-powe">Owe '+m(ow)+'</span>';else if(ow<-0.005)pill='<span class="mb-pill mb-pop">Overpaid '+m(-ow)+'</span>';
+    else if(A>0.005)pill='<span class="mb-pill mb-pok">Paid</span>';}
+  const bud=typeof btNoBud==='function'&&btNoBud(i)&&!upYes(i)?'<span class="mb-nob">No budget yet</span>':'<span>Budget <b>'+m(lt)+'</b></span>';
+  const r2=bud+(bshowAct?'<span>Invoiced <b class="mb-ci">'+m(A)+'</b></span>'+(A>0.005&&!(btNoBud(i)&&!upYes(i))?(Math.abs(d)<0.005?'<span class="mb-dok">on budget</span>':'<span class="'+(d>0?'mb-dov':'mb-dok')+'">'+m(Math.abs(d))+(d>0?' over':' under')+'</span>'):''):'')+(i.done?'<span class="mb-fin">✓ Finished</span>':'');
+  const nm=esc(i.name||'(no item type yet)');
+  return `<button type="button" class="mb-lb" data-act="mb-line" aria-expanded="${open}" aria-label="${(open?'Close ':'Open ')+nm}"><span class="mb-r1"><span class="mb-r1a"><span class="mb-ln">${nm}</span>${pill}</span>${GT_DD}</span><span class="mb-r2">${r2}</span></button>`;}
+function mbApply(t,v,ed){const ic=t.closest('.card');if(!ic)return;
+  ic.querySelectorAll(':scope>.mb-top,:scope>.mb-leg').forEach(e=>e.remove());
+  const all=new Set(v.items.map(i=>i.id));
+  if(mbPrev){v.items.forEach(i=>{if(!mbPrev.has(i.id))mbX.add(i.id);});mbPrev=null;}
+  [...mbX].forEach(id=>{if(!all.has(id))mbX.delete(id);});
+  // rows -> their category; category cards and line rows
+  let cur=null;const cats=[];
+  [...t.tBodies].forEach(tb=>[...tb.rows].forEach(tr=>{
+    if(tr.classList.contains('cat')){const bt=tr.querySelector('.catbtn');cur=bt?bt.dataset.cat:null;if(cur!=null){cats.push(cur);
+        const its=v.items.filter(i=>i.cat===cur),open=bt.getAttribute('aria-expanded')==='true';
+        if(!bt.querySelector('.mb-cc'))bt.insertAdjacentHTML('beforeend',mbCat(cur,its,open));}}
+    else if(tr.classList.contains('tot'))cur=null;
+    if(cur!=null)tr.dataset.mbc=cur;
+    if(tr.classList.contains('bitem')&&!tr.classList.contains('btgone')){const i=v.items.find(x=>x.id===tr.dataset.iid),nc=tr.querySelector('td.c-name');
+      if(i&&nc&&!nc.querySelector('.mb-lb')){const o=mbX.has(i.id);tr.classList.add('mb-li');tr.classList.toggle('mb-x',o);nc.insertAdjacentHTML('afterbegin',mbLine(i,o));}}
+    if(tr.classList.contains('uprow')&&!mbX.has(tr.dataset.iid))tr.classList.add('mb-uh');}));
+  // summary tiles (same totals as the page tiles) and the category chips
+  const T=vTotal(v),TA=v.items.reduce((s,i)=>s+(+i.act||0),0),TP=v.items.reduce((s,i)=>s+paid(i),0),O=btOwed(v.items),d=TA-T;
+  const dv=TA<0.005?'':Math.abs(d)<0.5?'<span class="mb-ts mb-dok">On budget</span>':'<span class="mb-ts '+(d>0?'mb-dov':'mb-dok')+'">'+m0(Math.abs(d))+(d>0?' over':' under')+(T>0.005?' ('+(Math.abs(d)/T*100).toFixed(1)+'%)':'')+'</span>';
+  const tile=(l,x,k,sub)=>'<div class="mb-tile'+(k?' '+k:'')+'"><span class="mb-tl">'+l+'</span><span class="mb-tv">'+x+'</span>'+(sub||'')+'</div>';
+  const F=Object.fromEntries(cats.map(c=>[c,mbFig(v.items.filter(i=>i.cat===c))]));
+  const nOver=cats.filter(c=>F[c].A-F[c].L>0.5).length,nOwed=cats.filter(c=>F[c].owed>0.5).length;
+  if(mbF&&!bshowAct)mbF='';
+  const chip=(k,l,n)=>`<button type="button" class="mb-chip" data-act="mb-flt" data-k="${k}" aria-pressed="${mbF===k}">${l} <span class="mb-cn">${n}</span></button>`;
+  const top=document.createElement('div');top.className='mb-top';
+  top.innerHTML='<div class="mb-tiles" role="group" aria-label="Budget at a glance">'+tile('Budget ('+esc(v.label)+')',m0(T),'')
+    +(bshowAct?tile('Invoiced',m0(TA),'mb-ti',dv)+tile('Paid',m0(TP),'mb-tp')+tile('Still owed',m0(O.owed),'mb-to',O.ahead>0.5?'<span class="mb-ts">'+m0(O.ahead)+' overpaid, not taken off</span>':''):'')+'</div>'
+    +(bshowAct&&cats.length?'<div class="mb-chips" role="group" aria-label="Show categories">'+chip('','All',cats.length)+chip('over','Over budget',nOver)+chip('owed','Still owed',nOwed)+'</div><p class="mb-none" hidden></p>':'');
+  const h=ic.querySelector(':scope>h2');if(h)h.after(top);else ic.prepend(top);
+  if(bshowAct&&cats.length){const lg=document.createElement('div');lg.className='mb-leg';lg.setAttribute('aria-hidden','true');
+    lg.innerHTML='<span><i class="mb-bp"></i>Paid</span><span><i class="mb-bo"></i>Owed</span><span><i class="mb-bl"></i>Budget left</span><span><i class="mb-bx"></i>Over</span>';
+    const w=t.closest('.gt-wrap')||t;w.before(lg);}
+  t.__mbF=F;mbFilter(t);}
+// chips: hide the categories that don't match (this screen only)
+function mbFilter(t){t=t||document.getElementById('gt-t');if(!t)return;const F=t.__mbF||{},ok=c=>!mbF||(mbF==='over'?F[c]&&F[c].A-F[c].L>0.5:F[c]&&F[c].owed>0.5);
+  let shown=0;t.querySelectorAll('tbody tr[data-mbc]').forEach(tr=>{const y=ok(tr.dataset.mbc);tr.classList.toggle('mb-hide',!y);if(y&&tr.classList.contains('cat'))shown++;});
+  const ic=t.closest('.card');if(!ic)return;ic.querySelectorAll('.mb-chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===mbF)));
+  const no=ic.querySelector('.mb-none');if(no){no.hidden=!(mbF&&!shown);no.textContent=mbF==='over'?'No category is over budget.':'Nothing is still owed in any category.';}}
+function mbToggleLine(tr,o){const id=tr.dataset.iid;if(o)mbX.add(id);else mbX.delete(id);tr.classList.toggle('mb-x',o);
+  const b=tr.querySelector('.mb-lb');if(b){b.setAttribute('aria-expanded',String(o));const n=b.querySelector('.mb-ln');b.setAttribute('aria-label',(o?'Close ':'Open ')+(n?n.textContent:''));}
+  let u=tr.nextElementSibling;while(u&&u.classList.contains('uprow')&&u.dataset.iid===id){u.classList.toggle('mb-uh',!o);u=u.nextElementSibling;}
+  try{gtSize();}catch(_){}}
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('#v-budget [data-act="mb-line"],#v-budget [data-act="mb-flt"],#v-budget [data-act="b-additem"]');if(!el)return;
+  const a=el.dataset.act;
+  if(a==='b-additem'){try{const b=curBud(),vs=b.versions,v=vs.find(x=>x.id===bview)||vs[vs.length-1];mbPrev=new Set(v.items.map(i=>i.id));}catch(_){}return;}
+  e.preventDefault();
+  if(a==='mb-flt'){mbF=el.dataset.k||'';mbFilter();return;}
+  const tr=el.closest('tr.bitem');if(tr)mbToggleLine(tr,!tr.classList.contains('mb-x'));},true);
+if(typeof fdShowLine==='function'){const _fs=fdShowLine;fdShowLine=function(id){if(id)mbX.add(id);return _fs.apply(this,arguments);};}
+try{window.__mb={open:mbX,flt:()=>mbF,setFlt:k=>{mbF=k||'';mbFilter();}};}catch(_){}
 try{if(document.querySelector('#v-budget table.btable'))gtApply();}catch(_){}
 try{window.__gt={apply:()=>gtApply(),size:()=>gtSize(),cur:()=>{const b=curBud();if(!b)return null;const vs=b.versions;return vs.find(x=>x.id===bview)||vs[vs.length-1];},lineTot:i=>lineTot(i),vTotal:v=>vTotal(v)};}catch(_){}
 /* ==================== MODULE: pick ==================== */

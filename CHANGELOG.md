@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-14 — Job budget on phones (redesign batch mobud: M1–M7)
+- Phones: 4 summary tiles, category chips (screen only), compact category cards with one bar, an opened category with
+  its summary and two-row lines that open the full line card. Figures wrap inside their cards (the "$27,078.14 owed ·
+  $1,423.80 overpaid" text no longer runs out of its box); no sideways scroll (note box 16 px so iPhone does not zoom,
+  no text inflation, budget box never wider than its card). Tablet and desktop unchanged. Tests:
+  `tests/redesign_mobud_test.py`; `tests/gtab_test.py` opens phone lines before checking the Upgrade button.
+
 ## 2026-12-13 — Client invoice money, display and PDFs (bug-fix batch billmoney: C6 C7 C8 C11 C12 C13 C16)
 - Invoice money in whole cents (GST on $20.70 = $1.04) (C7); quantity and unit price keep up to 4 decimals, only the
   line total is rounded (C8). New invoices get `cents: 1` at Issue; invoices numbered before keep their old totals.

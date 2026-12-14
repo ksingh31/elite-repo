@@ -241,7 +241,24 @@ check flag work unchanged. No figure is worked out differently: each one is the 
   shows its matching lines; Open all / Close all and category clicks change only that filter). Before, any filter forced
   every category open and hid Open all / Close all.
   The per-filter state lives in memory for the open page only.
-* Tests (build workspace): `gtab_test.py`.
+* **Phones** (redesign "mobud", approved mockups Main / Lines, Dec 14; table class `mb` when the cards are under
+  520 px wide and Compare is off; Compare and tablets / desktop keep the layouts above). Layout only, no data change:
+  * Top of Items: 4 tiles in 2 x 2 — Budget (version), Invoiced with "$X over / under (Y%)" against the budget,
+    Paid, Still owed (+ "overpaid, not taken off" when any). Same totals as the page tiles (`vTotal`, invoiced,
+    `paid()`, `btOwed`).
+  * Category chips All / Over budget / Still owed with counts (category invoiced > its total; category owed > $0.50).
+    They only hide categories on this screen (`mbF`, memory only, starts on All, never saved). The line filters stay.
+  * Legend once above the list (Paid / Owed / Budget left / Over). Each category is one card (the same fold button):
+    name + item count, pill Over $X / Under $X / On budget / Not invoiced yet, one bar against max(budget, invoiced)
+    (paid up to the invoices, owed, budget left grey or over red), one wrapping line "Budget · Invoiced · Paid ·
+    Owed $X (· overpaid $Y)" or "Paid in full". Tapping opens / closes it as before.
+  * Opened category: Budget / Invoiced / Paid / Owed in 4 columns (2 x 2 when a figure would not fit), the pill, and a
+    note naming lines paid more than invoiced. Each line is a two-row button: name + "Owe $X" / "Overpaid $X" / "Paid",
+    then "Budget $X · Invoiced $Y · $Z over/under" (+ "✓ Finished"). Tapping it opens the line's full card (item type,
+    note, budget box on its own row, upgrades, invoices and payments boxes full width, finished, move, remove); open
+    lines are kept in memory (`mbX`) across re-renders. A line added with "+ Add item", or shown by Find, opens.
+  * Figures in every card wrap inside it (amount never split); note box 16 px (no iPhone zoom); no text inflation.
+* Tests (build workspace): `gtab_test.py`; phones: `redesign_mobud_test.py`.
 
 ## 3.12 Budget search (`bsearch`)
 A search box in the Items toolbar beside the filters. Filters the grouped table live, **inside** the selected filter.
