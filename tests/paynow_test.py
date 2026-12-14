@@ -45,7 +45,7 @@ with sync_playwright() as p:
     ck(E(pg, "document.querySelector('#pw-now').checked && !document.querySelector('#pw-pf').hidden"), 'Paid now is ticked and the payment fields show')
     ck(E(pg, "document.querySelector('#pbody [data-act=\"p-invadd\"]').textContent") == 'Add invoice and payment', 'button says "Add invoice and payment"')
     ck(E(pg, "document.activeElement && document.activeElement.id") == 'in-vendor', 'focus goes to Vendor')
-    ck(E(pg, "document.querySelector('#pw-method').value") == 'Visa', 'method defaults to Visa (no memory yet)')
+    ck(E(pg, "document.querySelector('#pw-method').value") == 'Cheque', 'method defaults to Cheque like other payments (no memory yet; U14)')
     ck(E(pg, "document.querySelector('#pw-date').value===document.querySelector('#in-date').value"), 'Paid on defaults to the invoice date')
     typ(pg, '#in-date', '2026-11-20')
     ck(E(pg, "document.querySelector('#pw-date').value") == '2026-11-20', 'Paid on follows the invoice date until changed')
@@ -150,6 +150,7 @@ with sync_playwright() as p:
             ck(not r['hs'] and not r['small'] and not r['cut'] and not r['over'], 'form %s: no sideways scroll, taps >= 44px, nothing cut %r' % (tag, r))
             pg.query_selector('#pbody .addbox').screenshot(path=os.path.join(SHOTS, 'form-%s.png' % tag))
             pg.click('#pbody [data-act="p-invadd"]'); W(pg, 400)
+            if E(pg, "!document.querySelector('#qmodal').hidden"): pg.click('#qmok'); W(pg, 400)  # B5: "Is $1,245,678.10 right?"
             r = E(pg, LAYOUT)
             ck(not r['hs'] and not r['small'] and not r['cut'] and not r['over'], 'cards %s: no sideways scroll, taps >= 44px, money not cut %r' % (tag, r))
             c = pg.query_selector('#pbody .pb-ic.pw-new') or pg.query_selector('#pbody .pb-ic')

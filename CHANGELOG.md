@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-13 — Money boxes and the Invoices and payments forms (bug log B5 B10 B13 U1 U2 U4 U6 U11 U14)
+- One money parser for every money box: `1500,50`, `1.5k`, `12abc`… are refused with a warning and the box is marked red;
+  nothing is saved as a different figure. Rounded to cents; "Is $X right?" at $250,000 or more. Editing an invoice or
+  payment gets the same checks as adding one.
+- "Refund / credit note" box on the invoice, payment and Home quick-add forms (phone keypads have no minus key).
+- + Pay fills in what is left on the invoice (no separate Pay remaining button); errors look like warnings with a note
+  under the field; plain Delete / Cancel for one payment or a $0 line; the window fits the visible phone screen; Home
+  quick add keeps Paid in full when the Budget changes; Enter adds a payment / category. Tests: `tests/fix_money_test.py`.
+
 ## 2026-12-07 — Several people at once: no more reload while typing
 - Saves wait while someone else is typing (room presence), with a note; a freshly opened copy doesn't auto-save for
   15 s while others are here.

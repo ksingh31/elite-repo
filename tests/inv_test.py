@@ -27,13 +27,14 @@ with sync_playwright() as p:
   row=pg.locator('#pbody .icard',has_text='Test Trade Co')
   row.locator('[data-act="p-invpay"]').click();pg.wait_for_timeout(200)
   sel=pg.locator('#pn-inv').input_value();ok('pay button preselects invoice',sel!='',sel)
-  ok('placeholder is remaining 1000',pg.locator('#pn-amt').get_attribute('placeholder')=='1000',pg.locator('#pn-amt').get_attribute('placeholder'))
+  ok('amount box holds the remaining 1000 (U2)',pg.locator('#pn-amt').input_value()=='1000.00',pg.locator('#pn-amt').input_value())
   pg.fill('#pn-amt','400');pg.click('[data-act="p-add"]');pg.wait_for_timeout(200)
   row=pg.locator('#pbody .icard',has_text='Test Trade Co')
   ok('invoice owed 600',('$600.00 OWED' in row.inner_text().upper()),row.inner_text())
-  # pay remaining on that invoice
+  # pay remaining on that invoice: + Pay fills the box with what is left (U2: no separate "Pay remaining" button)
   row.locator('[data-act="p-invpay"]').click();pg.wait_for_timeout(200)
-  pg.click('#pn-rest');pg.wait_for_timeout(200)
+  ok('amount box holds the remaining 600',pg.locator('#pn-amt').input_value()=='600.00',pg.locator('#pn-amt').input_value())
+  pg.click('[data-act="p-add"]');pg.wait_for_timeout(200)
   row=pg.locator('#pbody .icard',has_text='Test Trade Co')
   ok('invoice paid',('PAID' in row.inner_text().upper() and 'DUE' not in row.inner_text().upper()),row.inner_text())
   # delete invoice -> payments unlinked

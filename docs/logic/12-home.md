@@ -23,3 +23,5 @@ Tests: `tests/home_test.py` (35 checks).
   The morning check result line ("Morning check done ...") shows here too. See [15.5](15-client-invoice-email.md#155-daily-inbox-check-on-home-and-the-settings-popup)
   and [14.7](14-sales-enquiries.md#147-morning-check-morning).
 * Add a vendor invoice remembers the last payment method per vendor (see 03.13).
+* Add a vendor invoice: changing the Budget keeps what was filled in, including Paid already / Paid by and the Refund /
+  credit note box (bug log B13). Amounts use the shared money parser (03 §3.5.1); missing or refused fields are marked red.

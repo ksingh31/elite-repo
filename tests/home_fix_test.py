@@ -62,8 +62,8 @@ with sync_playwright() as p:
         # 4. quick add form
         pg.click('[data-act=hm-addinv]'); pg.wait_for_timeout(300)
         ids = ['hm-vendor', 'hm-amt', 'hm-date', 'hm-no', 'hm-bud', 'hm-line', 'hm-kind', 'hm-paid', 'hm-method']
-        chk(f'{t} form ids present and in order', pg.evaluate("ids=>{const e=[...document.querySelectorAll('.hm-add input:not([type=hidden]),.hm-add select')].map(x=>x.id);return JSON.stringify(e)===JSON.stringify(ids)}", ids))
-        st = pg.evaluate("""[...document.querySelectorAll('.hm-add input,.hm-add select')].map(x=>{const w=x.closest('.in');const s=w?getComputedStyle(w):null;return [x.id,!!w,s?s.borderRadius:'',s?s.borderTopStyle:'',parseFloat(getComputedStyle(x).fontSize)]})""")
+        chk(f'{t} form ids present and in order', pg.evaluate("ids=>{const e=[...document.querySelectorAll('.hm-add input:not([type=hidden]):not(#hm-refund),.hm-add select')].map(x=>x.id);return JSON.stringify(e)===JSON.stringify(ids)}", ids))
+        st = pg.evaluate("""[...document.querySelectorAll('.hm-add input:not(#hm-refund),.hm-add select')].map(x=>{const w=x.closest('.in');const s=w?getComputedStyle(w):null;return [x.id,!!w,s?s.borderRadius:'',s?s.borderTopStyle:'',parseFloat(getComputedStyle(x).fontSize)]})""")
         chk(f'{t} every field uses the app input box, font >= 16px', all(x[1] and x[2] == '8px' and x[3] == 'solid' and x[4] >= 16 for x in st))
         chk(f'{t} no extra Close text button; × present', pg.evaluate("[...document.querySelectorAll('.hm-add button')].filter(b=>b.textContent.trim()==='Close').length") == 0 and pg.locator('.hm-x[aria-label=Close]').count() == 1)
         chk(f'{t} × is 44px', pg.locator('.hm-x').bounding_box()['height'] >= 44)
