@@ -87,6 +87,8 @@ Builder cash in, Builder earnings, Return on builder cash, Annualized return), B
   tooltip when `downloads` is unavailable. `tests/report_test_src.py` checks text extraction of the generated PDFs.
 
 ## 2.6 Projects
-`New project` (copies company defaults into `co`; starts empty: no budget link, no client / enquiry — P1), Duplicate (runs straight away with unsaved changes — B2), Delete (typed confirmation), Rename (inline input,
+`New project` (copies company defaults into `co`; starts empty: no budget link, no client / enquiry — P1; financing starts clean — A Lender, no loans or draws, default
+months, lender rates kept — unless "Copy financing too?" is ticked in the New project window, shown only when the
+project's financing differs from a clean one (`projFinHas`, `projFinClean`) — R26), Duplicate (runs straight away with unsaved changes — B2), Delete (typed confirmation), Rename (inline input,
 Enter/Escape/blur), "Make these the default for new projects" (`setdef`), "Reset to company defaults" (`resetco`).
 Project picker `#proj` (switching asks to save/discard when dirty).

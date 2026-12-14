@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-14 — Backups and profit retest fixes (batch rmisc: R20 R21 R26 R27 R36)
+- R20: Save for team with a new budget publishes first; the new sheet is made and backed up only after the save worked
+  (a failed save makes no Google call). The new id is kept without an unsaved change and the next save carries it.
+- R21: a budget backup sheet deleted in Google: a new sheet is made, backed up and remembered, and the message says so;
+  no 23-second retries on "not found"; if no new sheet can be made the message says the backup didn't happen.
+- R26: New project asks "Copy financing too?" when the project has financing (unticked = clean financing).
+- R27: build months 0 or blank: the draw loan start is capped at the lot held; the warning says the build time isn't set.
+- R36: ROI shows both ends of a range ("n/a – 24.51%"), n/a only for the end where cash needed is $0 or less.
+- Tests: `tests/fix_rmisc_test.py`; `tests/fix_engine_test.py` lists build months 0 with a late draw start as an edge case.
+
 ## 2026-12-14 — Job budget on phones (redesign batch mobud: M1–M7)
 - Phones: 4 summary tiles, category chips (screen only), compact category cards with one bar, an opened category with
   its summary and two-row lines that open the full line card. Figures wrap inside their cards (the "$27,078.14 owed ·
