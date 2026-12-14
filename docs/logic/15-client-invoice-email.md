@@ -38,11 +38,19 @@ device at once (`localStorage ec-ia`) and in `billing.settings.drive {folder, sh
   Gmail thread; CC is the last CC. When the last send went to another address, the note in the window says so
   ("The client's email is now …", bug log C5). Every send is in the invoice history.
 * **More > Mark as sent (already emailed)**: asks for the date and recipient and records a send without any email. The
-  date defaults to, and cannot be after, today on the user's own calendar (not the UTC date, C9).
+  date defaults to, and cannot be after, today on the user's own calendar (not the UTC date, C9). Sent to and CC are
+  split on commas (and `;` or spaces) and every address must be valid; a bad one is named ("This email address is not
+  valid: junk", retest R37).
+* **Gmail answers `isError`** (the tool says the email was not sent, without throwing): every sender treats it as a failed
+  send (retest R38): the invoice Send window shows "Gmail did not send it (Gmail reported an error: …)", nothing is
+  recorded as sent, the bulk run marks that person failed. One place: the "Send this email?" wrapper (`scWrap`) around
+  `send_message`, plus a check in the invoice send itself.
 * **A mistyped address** in To or CC stops the Gmail send and is named ("This email address is not valid: …", C10).
 * **While it says Sending** the window can't be closed (Esc, ×, Not now show "Wait a moment…"); what is sent is kept by the
   send itself, so the record always goes on the right invoice (C3).
-* **A send cut off by a reload** (C2, module `bilsend`): before Gmail is called, a note `{id, no, mode, to, cc, subject,
+* **A send cut off by a reload** (C2, module `bilsend`): once the person has pressed **Send email** in "Send this email?"
+  and before Gmail is called (retest R23: not while the question is still open, so a reload then leaves no note and no
+  false "may already have been sent"), a note `{id, no, mode, to, cc, subject,
   body, t}` is kept on this device (localStorage + sessionStorage `ec-bil-sending`, keyed by invoice id; `enq:<id>` for
   enquiry emails) and removed when Gmail answers. A note left after a reload (kept 14 days, dropped when the history
   already has the send) puts a red note on the invoice ("may already have gone … Check and record…") and the Send window
