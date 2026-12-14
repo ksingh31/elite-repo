@@ -140,6 +140,27 @@ additive and optional; a budget without `designs` looks and works as before.
 * After an edit re-render, focus moves to the next control instead of being lost.
 * `guard()` treats the app as clean when the store equals the last team save (e.g. a value typed back).
 * Duplicate budget copies budget lines and upgrades only (no invoices, payments, actuals or Finished ticks).
+* **Budget, version and category actions (bug-fix batch budact, Dec 2026)**:
+  * New budget / Duplicate budget run straight away when there are unsaved changes (the changes stay unsaved); only text
+    typed but not added still asks "Discard what you typed?" first (B1). Both ask for the budget's name in the shared
+    question window (`bNameAsk`, prefilled with a free name such as "New budget 2" / "X (copy)"); a name another budget
+    already has (any case) is refused with a message and the window stays open. Rename budget refuses a used name too (U8).
+  * Duplicate budget gives every copied line a new id (B17). Versions keep their line ids on purpose (compare, client
+    invoices for upgrades and invoice carry-over match lines by id).
+  * "Edited" markers are keyed by budget + version + line (`diffStores` adds `budgetId|versionId|lineId` keys next to the
+    plain line ids), so a change shows only on the line that changed, not on copies in another budget or version (B17).
+  * New version: the suggested name is the first unused `vN`; a used name is refused (B18). Copying amounts from an
+    **older** version takes budget amounts (and its upgrades) from that version, but invoices, payments, typed spent
+    amounts and Finished ticks from the current (latest) lines (`bvCarry`): matched by line id, else category + name;
+    a current line with money that the older version lacks is added at a $0 budget; upgrades the older version lacks
+    are kept. The window shows a note with the counts (`#vm-carry`) (B3).
+  * Delete version: its invoices, payments and Finished ticks move to the matching lines of the previous version (same
+    rule; lines missing there are added at $0). The typed confirm states the counts and where they go (B4).
+  * Adding a new category or a new item type that is not yet in the shared list asks first ("… for all budgets?":
+    every new budget starts with it). An empty category in the editable version has "Remove empty category"; if it was
+    added since the last team save and nothing else uses it, it also leaves the shared list (B11).
+  * "Mark all N lines with invoices finished" asks first, listing the lines (invoiced of budget) and the projected final
+    cost before → after (U7). "Mark the fully paid lines finished" is unchanged.
 
 
 **Wording:** designs are called **Build options** everywhere in the UI (data keys stay `designs` / `design`; the backup sheet tab stays `Designs`). In Inputs, a project linked to a budget with build options and none built shows a **Pick a build option** block (one button per option with its total, plus None); it sets `project.budget.design` through the same path as the Version select. The Budget dropdown shows “N build options from $X” instead of $0 for such a budget.

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-13 — Budget, version and project actions (bug-fix batch budact)
+- New / Duplicate budget and Duplicate project work again with unsaved changes (B1, B2). New project starts empty (P1).
+- New budgets ask for a unique name; rename refuses a used one (U8). Version names stay unique (B18).
+- New version from an older version and Delete version keep invoices and payments on the current lines (B3, B4).
+- Copied budgets get new line ids; Edited markers only on the changed budget/version line (B17).
+- Ask before adding to the shared category / item-type list; remove an empty category (B11).
+- "Mark all lines with invoices finished" asks first with the before/after projected cost (U7).
+  Tests: `tests/fix_budact_test.py`.
+
 ## 2026-12-07 — Several people at once: no more reload while typing
 - Saves wait while someone else is typing (room presence), with a note; a freshly opened copy doesn't auto-save for
   15 s while others are here.

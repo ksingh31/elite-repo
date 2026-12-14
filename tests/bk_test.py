@@ -63,6 +63,7 @@ def main():
     pg.evaluate("document.querySelector('[data-act=\"bk-close\"]').click()")
     pg.evaluate("document.querySelector('[data-act=\"b-new\"]')&&document.querySelector('[data-act=\"b-new\"]').click()");pg.wait_for_timeout(400)
     if pg.locator('#d-discard').is_visible(): pg.click('#d-discard');pg.wait_for_timeout(300)
+    if pg.locator('#bnm-in').is_visible(): pg.click('#qmok');pg.wait_for_timeout(300)  # U8: New budget asks for its name
     nb=pg.evaluate("document.querySelector('#bsheet').hidden");chk('new budget has no sheet link yet',nb)
     pg.click('[data-act="bk-open"]');pg.wait_for_timeout(300)
     chk('new budget shows "No sheet yet"','No sheet yet' in pg.inner_text('#bklink'))

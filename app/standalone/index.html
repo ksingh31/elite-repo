@@ -1225,6 +1225,12 @@ label:has(>input[type=checkbox]){cursor:default;pointer-events:auto}label:has(>i
 .thsw button:focus-visible{outline:2px solid #2bb3a8;outline-offset:1px}
 @media(max-width:600px){.brandrow{margin:-6px 0 -4px}.thsw button{min-height:40px;min-width:44px;padding:0 10px}.thsw button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 @media print{.thsw{display:none}}
+/* budact: name box error, list of lines in the "mark finished" question */
+.bnm-err{color:var(--red);font-size:14px;margin:6px 0 0}
+#qmx .bfin-list{margin:8px 0;padding-left:20px;max-height:40vh;overflow:auto}
+#qmx .bfin-list li{margin:4px 0;overflow-wrap:anywhere}
+#qmx .bfin-list .note{display:block;font-size:13px}
+#vm-carry{margin:8px 0 0}
 /* ==== company pages scaffold ==== */
 @media(max-width:480px){.bkpts li{flex-wrap:wrap}.bkpts .bkgo{flex:1 1 100%}}
 #pay-h,#ven-h{color:var(--teal,#0d7a75);font-size:18px;font-weight:700}
@@ -4193,6 +4199,7 @@ li.bm-cap{display:list-item}
   <p>Every item, amount, actual, note and the square footage are copied as they are. The version you copy from is kept and becomes read only.</p>
   <div class="fields"><label class="f"><span>Version name</span><span class="in"><input id="vm-label"></span></label><label class="f"><span>Date</span><span class="in"><input id="vm-date" type="date"></span></label></div>
   <label class="f" style="margin-top:10px"><span>Copy amounts from</span><span class="in"><select id="vm-from"></select></span></label>
+  <p class="note" id="vm-carry" role="status" hidden></p>
   <label class="f" style="margin-top:10px"><span>What changed? (optional)</span><span class="in"><input id="vm-note"></span></label>
   <div class="ctrl" style="margin-top:16px"><button class="btn pri" data-act="b-vcreate">Create version</button><button class="ghost" data-act="b-vcancel">Cancel</button></div></div></div>
 <div id="tmodal" class="modal" hidden><div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="tmt"><div id="tbody"></div></div></div>
@@ -5263,7 +5270,7 @@ let bNewType=null,bview=null,bcmp,bshowAct=true,bopen={},bArm=0,bshowUps=true,bu
 function curBud(){const bs=store.budgets;if(!bs.length)return null;let b=bs.find(x=>x.id===store.curBudget)||bs[0];store.curBudget=b.id;return b;}
 function renderBudget(){const CHG=(typeof curDiff==='function'&&dirty)?curDiff().items:new Set();const el=$('#v-budget');const b=curBud();
   if(!b){el.innerHTML=`<div class="card"><h2>Budgets</h2><p class="lead">No budgets yet. A new budget starts from the template: ${BTEMPLATE.reduce((t,c)=>t+c[1].length,0)} standard items in ${BTEMPLATE.length} categories, amounts blank.</p><button class="ghost" data-act="b-new">New budget from template</button></div>`;return;}
-  const vs=b.versions,latest=vs[vs.length-1];let v=vs.find(x=>x.id===bview)||latest;bview=v.id;const ed=v===latest;
+  const vs=b.versions,latest=vs[vs.length-1];let v=vs.find(x=>x.id===bview)||latest;bview=v.id;const ed=v===latest;const CK=b.id+'|'+v.id+'|';
   let cmp=bcmp?(vs.find(x=>x.id===bcmp)||null):null;if(cmp===v)cmp=null;
   const used=store.projects.filter(p=>p.budget&&p.budget.use&&p.budget.id===b.id);
   const su=bshowUps,TB=v.items.reduce((t,i)=>t+(+i.amt||0),0),TU=v.items.reduce((t,i)=>t+upYes(i),0),T=vTotal(v),TC=cmp?vTotal(cmp):null,TA=v.items.reduce((t,i)=>t+(+i.act||0),0),TP=v.items.reduce((t,i)=>t+paid(i),0);
@@ -5284,8 +5291,8 @@ function renderBudget(){const CHG=(typeof curDiff==='function'&&dirty)?curDiff()
     if((bflt||bsOn())&&!shown.length)return '';
     return `<tr class="cat"><td class="c-name"><button class="catbtn" data-act="b-toggle" data-cat="${esc(c)}" aria-expanded="${open}">${open?'▾':'▸'} ${esc(c)} <span class="lbl">${its.length} items</span></button></td>${cmp?`<td class="c-cmp" data-l="${esc(cmp.label)}">${m(subC)}</td>`:''}${su?upCatCells(subB,subU,subN,sub,cmp):`<td class="c-amt" data-l="Budget">${m(sub)}${subU?`<small class="upcap">incl. +${m0(subU)} upgrades</small>`:''}</td>`}${cmp?`<td class="c-chg ${cl(sub-subC)}" data-l="Change">${sg(sub-subC)}</td>`:''}${bshowAct?`<td class="c-act" data-l="Invoiced">${m(subA)}</td><td class="c-done"></td><td class="c-ou ${subA?cl(subA-sub):''}" data-l="Invoiced vs budget">${subA?ou(subA-sub,sub):'—'}</td><td class="paycell c-paid" data-l="Paid">${m(subP)}<small>${due(subA,subP)}</small></td>`:''}<td class="lbl c-note">${T?(sub/T*100).toFixed(1)+'% of budget':''}</td>${ed?'<td class="c-x"></td>':''}</tr>`+
     (open?shown.map(i=>{const a=lineTot(i),ac=+i.act||0,inC=cmp&&(i.id in cmpMap),c0=cmpMap[i.id]||0,uo=su&&bupOpen.has(i.id);
-      return `<tr class="bitem${CHG.has(i.id)?' chg':''}${i.done?' isdone':''}${uo?' upopen':''}" data-iid="${esc(i.id)}"><td class="c-name">${nameCell(i,c)}<span class="tcchipw" data-id="${esc(i.id)}">${tcChip(i)}</span>${CHG.has(i.id)?'<span class="tag chgtag">Edited</span>':''}${cmp&&!inC?'<span class="tag">New in '+esc(v.label)+'</span>':''}</td>${cmp?`<td class="c-cmp" data-l="${esc(cmp.label)}">${inC?m(c0):'—'}</td>`:''}${upItemCells(i,v,ed,su,inp,cmp)}${cmp?`<td class="c-chg ${inC?cl(a-c0):''}" data-l="Change">${inC?sg(a-c0):'new'}${inC?upCmpCap(cmpIt[i.id],i):''}</td>`:''}${bshowAct?`<td class="num c-act" data-l="Invoiced">${(i.invs&&i.invs.length)?`<button class="actbtn" data-act="b-pay" data-id="${esc(i.id)}" aria-label="Open invoices and payments for ${esc(i.name)}" title="Open invoices and payments for ${esc(i.name)}">${m(ac)}<small>${i.invs.length} invoice${i.invs.length>1?'s':''}</small></button>`:`<button class="actbtn" data-act="b-payinv" data-id="${esc(i.id)}" aria-label="${esc(i.name)}: invoiced ${m(ac)}. ${ed?'Add an invoice':'No invoices'}">${m(ac)}<small>${ed?'Add invoice':'No invoices'}</small></button>`}</td><td class="c-done" data-l="Finished">${ed?`<input type="checkbox" class="donebox" data-done="${esc(i.id)}"${i.done?' checked':''} aria-label="Finished: ${esc(i.name||'this line')}" title="Finished: Projected uses this line's invoiced amount"><small class="donehint">Projected uses invoiced</small>`:(i.done?'<span class="donetag">✓ Finished</span>':'<span class="lbl" aria-label="Not finished">—</span>')}</td><td class="c-ou ${ac?cl(ac-a):''}" data-l="Invoiced vs budget">${ac?ou(ac-a,a):'—'}</td><td class="paycell c-paid" data-l="Paid"><button class="paybtn" data-act="b-pay" data-id="${esc(i.id)}" aria-label="Open invoices and payments for ${esc(i.name)}" title="Open invoices and payments for ${esc(i.name)}">${m(paid(i))}<small>${(i.pays||[]).length?(i.pays.length+' payment'+(i.pays.length>1?'s':'')+'<span class="psep"> · </span>'):''}${ac||paid(i)?due(ac,paid(i)):(ed?'Add payment':'No payments')}</small></button></td>`:''}<td class="c-note" data-l="Notes" style="white-space:normal">${inp('item:'+i.id+':note',i.note||'')}</td>${ed?`<td class="c-x"><span class="lacts"><button class="x lmv" data-act="b-moveline" data-id="${esc(i.id)}" aria-label="Move ${esc(i.name)} to another category or item type" title="Move line…"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="x" data-act="b-delitem" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">×</button></span></td>`:''}</tr>${uo?`<tr class="uprow" data-iid="${esc(i.id)}"><td colspan="${cols}">${upPanel(i,v,ed)}</td></tr>`:''}`;}).join('')+
-      (ed?`<tr class="baddrow"><td colspan="${cols}"><button class="add" style="margin:2px 0" data-act="b-additem" data-cat="${esc(c)}">+ Add item to ${esc(c)}</button></td></tr>`:''):'');}).join('');
+      return `<tr class="bitem${CHG.has(CK+i.id)?' chg':''}${i.done?' isdone':''}${uo?' upopen':''}" data-iid="${esc(i.id)}"><td class="c-name">${nameCell(i,c)}<span class="tcchipw" data-id="${esc(i.id)}">${tcChip(i)}</span>${CHG.has(CK+i.id)?'<span class="tag chgtag">Edited</span>':''}${cmp&&!inC?'<span class="tag">New in '+esc(v.label)+'</span>':''}</td>${cmp?`<td class="c-cmp" data-l="${esc(cmp.label)}">${inC?m(c0):'—'}</td>`:''}${upItemCells(i,v,ed,su,inp,cmp)}${cmp?`<td class="c-chg ${inC?cl(a-c0):''}" data-l="Change">${inC?sg(a-c0):'new'}${inC?upCmpCap(cmpIt[i.id],i):''}</td>`:''}${bshowAct?`<td class="num c-act" data-l="Invoiced">${(i.invs&&i.invs.length)?`<button class="actbtn" data-act="b-pay" data-id="${esc(i.id)}" aria-label="Open invoices and payments for ${esc(i.name)}" title="Open invoices and payments for ${esc(i.name)}">${m(ac)}<small>${i.invs.length} invoice${i.invs.length>1?'s':''}</small></button>`:`<button class="actbtn" data-act="b-payinv" data-id="${esc(i.id)}" aria-label="${esc(i.name)}: invoiced ${m(ac)}. ${ed?'Add an invoice':'No invoices'}">${m(ac)}<small>${ed?'Add invoice':'No invoices'}</small></button>`}</td><td class="c-done" data-l="Finished">${ed?`<input type="checkbox" class="donebox" data-done="${esc(i.id)}"${i.done?' checked':''} aria-label="Finished: ${esc(i.name||'this line')}" title="Finished: Projected uses this line's invoiced amount"><small class="donehint">Projected uses invoiced</small>`:(i.done?'<span class="donetag">✓ Finished</span>':'<span class="lbl" aria-label="Not finished">—</span>')}</td><td class="c-ou ${ac?cl(ac-a):''}" data-l="Invoiced vs budget">${ac?ou(ac-a,a):'—'}</td><td class="paycell c-paid" data-l="Paid"><button class="paybtn" data-act="b-pay" data-id="${esc(i.id)}" aria-label="Open invoices and payments for ${esc(i.name)}" title="Open invoices and payments for ${esc(i.name)}">${m(paid(i))}<small>${(i.pays||[]).length?(i.pays.length+' payment'+(i.pays.length>1?'s':'')+'<span class="psep"> · </span>'):''}${ac||paid(i)?due(ac,paid(i)):(ed?'Add payment':'No payments')}</small></button></td>`:''}<td class="c-note" data-l="Notes" style="white-space:normal">${inp('item:'+i.id+':note',i.note||'')}</td>${ed?`<td class="c-x"><span class="lacts"><button class="x lmv" data-act="b-moveline" data-id="${esc(i.id)}" aria-label="Move ${esc(i.name)} to another category or item type" title="Move line…"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="x" data-act="b-delitem" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">×</button></span></td>`:''}</tr>${uo?`<tr class="uprow" data-iid="${esc(i.id)}"><td colspan="${cols}">${upPanel(i,v,ed)}</td></tr>`:''}`;}).join('')+
+      (ed?`<tr class="baddrow"><td colspan="${cols}"><button class="add" style="margin:2px 0" data-act="b-additem" data-cat="${esc(c)}">+ Add item to ${esc(c)}</button>${its.length?'':`<button class="add" style="margin:6px 0 2px" data-act="b-delcat" data-cat="${esc(c)}">Remove empty category ${esc(c)}</button>`}</td></tr>`:''):'');}).join('');
   const unlinked=store.projects.filter(p=>!used.includes(p));
   const PJ=budFigs(v,0).proj,LOOSE=v.items.reduce((t,i)=>t+(i.pays||[]).reduce((q,y)=>q+(!y.inv&&(i.invs||[]).length?(+y.amt||0):0),0),0);
   el.innerHTML=`${tcBanner(b)}${dEmpty(b)?'':`<div class="tiles"><div class="tile"><div class="lbl">Budget total (${esc(v.label)})</div><div class="v">${m0(T)}</div>${v.items.some(i=>upsOf(i).length)?`<small class="upsub">${m0(TB)} base + ${m0(TU)} upgrades</small>`:''}</div>
@@ -5415,6 +5422,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='punpaid'){pUnpaid=t.checked;renderPay();const f=$('#punpaid');if(f)f.focus();return;}
   if(t.id==='bddiff'){bdDiff=t.checked;renderBudget();const f=$('#bddiff');if(f)f.focus();return;}
   if(t.id==='bcmp'){bcmp=t.value;renderBudget();return;}
+  if(t.id==='vm-from'){bvCarryNote();return;}
   if(t.id==='bact'){bshowAct=t.checked;renderBudget();return;}
   if(t.id==='bups'){bshowUps=t.checked;refocusAfter(renderBudget);return;}
   if(t.dataset.up){upSet(t.dataset.up,t.value);return;}
@@ -5440,6 +5448,11 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.tagName==='SELECT'&&t.dataset.p){set(t.dataset.p,t.value);persist();refresh();return;}
   if(t.dataset.p&&t.dataset.p.startsWith('co.'))setTimeout(()=>refocusAfter(buildForm),0);});
 let delArm=0,artifact=null,downloads=null;
+// New / Duplicate project. Runs straight away (B2: the unsaved-changes check used to click the button again, which the
+// browser ignores). New starts empty (P1): no budget link, no client or enquiry, company rates.
+function projNewDup(a){const p=P();const c=structuredClone(p);c.id='p'+Date.now();
+    if(a==='new'){Object.assign(c,{co:structuredClone(store.company),ohOv:null,preBuild:0,name:'New project',buildGst:true,sell:0,lot:0,build:0,close:0,lawyer:0,sale:'hd',taxWait:false,taxOv:null,extras:[],investors:[],buildMonths:10,preBuildMax:null,buildMonthsMax:null,closeMax:null,sched:{before:4,draws:[0.3333,0.3333,0.3334]},budget:{use:false,id:null,ver:'latest'}});['lotLoan','ap','priv'].forEach(k=>c[k].loans=[]);delete c.client;}
+    else c.name=p.name+' (copy)';store.projects.push(c);store.cur=c.id;persist();buildForm();location.hash='inputs';}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,p=P();
   if(a==='b-moveline'){openMove({kind:'line',from:b.dataset.id});return;}
@@ -5478,12 +5491,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
     saveTeam().then(ok=>{if(ok&&f&&!dirty)f();});return;}
   if(a==='m-discard'){const f=pending&&pending.fn;closeModal();discard();if(f)f();return;}
   if(a==='m-cancel'){closeModal();return;}
-  if((a==='new'||a==='dup')&&dirty){guard(()=>b.click(),{what:a==='new'?'making a new project':'duplicating this project'});return;}
+  if((a==='new'||a==='dup')&&dirty){guard(()=>projNewDup(a),{what:a==='new'?'making a new project':'duplicating this project'});return;}
   if(a==='c-ok'){if($('#cmok').disabled)return;const f=cfn;closeConfirm();if(f)f();return;}
   if(a==='c-cancel'){closeConfirm();return;}
-  if(a==='new'||a==='dup'){const c=structuredClone(p);c.id='p'+Date.now();
-    if(a==='new')Object.assign(c,{co:structuredClone(store.company),ohOv:null,preBuild:0,name:'New project',buildGst:true,sell:0,lot:0,build:0,close:0,lawyer:0,sale:'hd',taxWait:false,taxOv:null,extras:[],investors:[],buildMonths:10,preBuildMax:null,buildMonthsMax:null,closeMax:null,sched:{before:4,draws:[0.3333,0.3333,0.3334]}}),['lotLoan','ap','priv'].forEach(k=>c[k].loans=[]);
-    else c.name=p.name+' (copy)';store.projects.push(c);store.cur=c.id;persist();buildForm();location.hash='inputs';}
+  if(a==='new'||a==='dup'){projNewDup(a);return;}
   if(a==='del'){if(store.projects.length<2){status('Keep at least one project.');return;}
     const r=resolveBudget(p);confirmBox('Delete project "'+p.name+'"?','This removes the project, its investors and its financing settings.'+(r&&!r.missing?' Its budget "'+r.bud.name+'" is not deleted and stays available to other projects.':'')+' You can still discard this until you click Save for team.','Delete project',()=>{store.projects=store.projects.filter(x=>x!==p);store.cur=store.projects[0].id;persist();buildForm();renderBudget();status('Project deleted. Save for team to make it permanent, or discard.');});return;}
   if(a==='ml-go'){const l=$('#live');l.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});l.tabIndex=-1;l.focus({preventScroll:true});return;}
@@ -5689,23 +5700,61 @@ async function saveTeam(){if(saving)return;if(!artifact){status('Team save is no
       dirty=false;restoreMark=null;try{localStorage.removeItem('ec-calc5');localStorage.removeItem('ec-calc5-undo');localStorage.removeItem('ec-calc5-stale');}catch(_){}markDirty();status('Saved for the team. Everyone now sees these numbers.');return true;}
     catch(err){const c=err&&(err.code||err.message)||'';status(/not_granted|not_writer/.test(c)?'You can view this calculator but not save it. Ask the owner for edit access.':/conflict/.test(c)?'Someone saved at the same time. The page reloads to their version.':'Save failed. Your changes are still on this device.');}
   }finally{setBusy(false);if(fsSnap)fsBackup(fsSnap);}return false;}
-function budgetAct(a,b){const bud=curBud();
+function bNameUsed(n,skip){/* U8: every budget has its own name */const k=String(n||'').trim().toLowerCase();return (store.budgets||[]).some(x=>x!==skip&&String(x.name||'').trim().toLowerCase()===k);}
+function bNameFree(base){if(!bNameUsed(base))return base;for(let k=2;;k++){const n=base+' '+k;if(!bNameUsed(n))return n;}}
+function bNameAsk(title,def,src,fn,typed,err){const v=typed!=null?typed:bNameFree(def);
+  askQ(title,(src?'<p>Copies the budget lines and upgrades of "'+esc(src.name)+'". Invoices and payments stay in the original.</p>':'<p>A new budget starts from the template, amounts blank.</p>')
+    +'<label class="f"><span>Budget name</span><span class="in"><input id="bnm-in" maxlength="80" autocomplete="off" value="'+esc(v)+'"></span></label>'
+    +'<p class="bnm-err" id="bnm-err" role="alert"'+(err?'':' hidden')+'>'+esc(err||'')+'</p><p class="note">Each budget needs its own name, so invoices and payments go into the right one.</p>',
+    src?'Duplicate budget':'Make budget',()=>{const n=String(($('#bnm-in')||{}).value||'').trim();
+      if(!n){bNameAsk(title,def,src,fn,'','Type a name for the budget.');return;}
+      if(bNameUsed(n)){bNameAsk(title,def,src,fn,n,'Another budget is already called "'+n+'". Pick a different name.');return;}
+      fn(n);});
+  const i=$('#bnm-in');if(i){i.focus();try{i.select();}catch(_){}i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const o=$('#qmok');if(o)o.click();}});}}
+// ---- versions (B3, B4, B18) ----
+function bvFreeLabel(vs){for(let k=vs.length+1;;k++){const n='v'+k;if(!vs.some(x=>String(x.label).trim().toLowerCase()===n))return n;}}
+const bvHas=i=>(i.invs||[]).length||(i.pays||[]).length||i.done||(+i.act||0);
+// Where src's money records (invoices, payments, typed spent amount, Finished tick) land in tgt: the line with the same id,
+// else the same category + name; lines tgt does not have are added there at a $0 budget.
+function bvCarryPlan(src,tgt){const used=new Set(),pairs=[],added=[];let nI=0,nP=0,nD=0;
+  src.items.forEach(i=>{let t=tgt.items.find(x=>!used.has(x)&&x.id===i.id)||tgt.items.find(x=>!used.has(x)&&x.cat===i.cat&&x.name===i.name&&!src.items.some(y=>y.id===x.id));
+    if(t)used.add(t);else if(!bvHas(i))return;else added.push(i);pairs.push([i,t]);nI+=(i.invs||[]).length;nP+=(i.pays||[]).length;if(i.done)nD++;});
+  return {pairs,added,nI,nP,nD};}
+// Move the money records: tgt ends up with exactly src's invoices, payments and Finished ticks. Budget amounts stay tgt's;
+// upgrades: tgt's, plus src's that tgt does not have (an upgrade billed to the buyer is never lost).
+function bvCarry(src,tgt){const pl=bvCarryPlan(src,tgt);
+  tgt.items.forEach(t=>{t.invs=[];t.pays=[];t.act=0;delete t.done;});
+  pl.pairs.forEach(([i,t])=>{if(!t){t={id:i.id,cat:i.cat,name:i.name,amt:0,act:0,note:'',pays:[],invs:[]};tgt.items.push(t);if(!(tgt.cats||[]).includes(i.cat))(tgt.cats=tgt.cats||[]).push(i.cat);}
+    t.invs=structuredClone(i.invs||[]);t.pays=structuredClone(i.pays||[]);t.act=+i.act||0;if(i.done)t.done=true;
+    const tu=Array.isArray(t.ups)?t.ups:[],extra=(Array.isArray(i.ups)?i.ups:[]).filter(u=>!tu.some(x=>x.id===u.id));if(extra.length)t.ups=[...tu,...structuredClone(extra)];});
+  return pl;}
+function bvCounts(p){const w=[];if(p.nI)w.push(p.nI+' invoice'+(p.nI>1?'s':''));if(p.nP)w.push(p.nP+' payment'+(p.nP>1?'s':''));if(p.nD)w.push(p.nD+' Finished tick'+(p.nD>1?'s':''));return w.length>1?w.slice(0,-1).join(', ')+' and '+w[w.length-1]:w[0]||'';}
+function bvCarryNote(){const el=$('#vm-carry'),b=curBud();if(!el)return;el.hidden=true;if(!b)return;const vs=b.versions,L=vs[vs.length-1],f=vs.find(x=>x.id===($('#vm-from')||{}).value);
+  if(!f||f===L)return;const p=bvCarryPlan(L,f);if(!(p.nI||p.nP||p.nD))return;
+  el.textContent='Budget amounts come from '+f.label+'. The '+bvCounts(p)+' stay on the current lines (from '+L.label+'), not '+f.label+'’s older ones.'+(p.added.length?' '+p.added.length+' line'+(p.added.length>1?'s':'')+' with invoices or payments '+(p.added.length>1?'are':'is')+' not in '+f.label+' and '+(p.added.length>1?'are':'is')+' kept at a $0 budget: '+p.added.slice(0,6).map(i=>i.name||'(no name)').join(', ')+(p.added.length>6?' and '+(p.added.length-6)+' more':'')+'.':'');el.hidden=false;}
+// ---- categories (B11): a category added since the last team save that no other budget uses ----
+function bCatNew(c){let base=null;try{base=JSON.parse(PRISTINE);}catch(_){}
+  const inBase=!!(base&&((base.catalog||[]).some(x=>x.cat===c)||(base.budgets||[]).some(b=>b.versions.some(v=>(v.cats||[]).includes(c)))));if(inBase)return false;
+  return (store.budgets||[]).filter(b=>b.versions.some(v=>(v.cats||[]).includes(c)||v.items.some(i=>i.cat===c))).length<=1;}
+function budgetAct(a,b,go){const bud=curBud();
   if(a.startsWith('b-ds-')){if(bud)dAct(a.slice(5),b,bud);return;}
   if(/^b-up/.test(a)){upAct(a,b);return;}
   if(a==='b-rename'){if(!bud)return;if($('#bren').hidden)startBRename();else finishBRename(true);return;}
-  if((a==='b-new'||a==='b-dup')&&dirty){guard(()=>budgetAct(a,b),{what:a==='b-new'?'making a new budget':'duplicating this budget'});return;}
+  if((a==='b-new'||a==='b-dup')&&dirty&&!go){guard(()=>budgetAct(a,b,true),{what:a==='b-new'?'making a new budget':'duplicating this budget'});return;}
   if(a==='b-link'){const pid=$('#blink').value,p=store.projects.find(x=>x.id===pid);if(!p){status('Choose a project to link.');return;}p.budget={use:true,id:bud.id,ver:'latest',src:'proj'};persist();renderBudget();refresh();buildForm();status(p.name+' now uses '+bud.name+' (latest version) as its build cost.');return;}
   if(a==='b-unlink'){const p=store.projects.find(x=>x.id===b.dataset.p);if(!p)return;const r=resolveBudget(p);if(r&&!r.missing)p.build=Math.round(r.total*100)/100;p.budget.use=false;persist();renderBudget();refresh();buildForm();status(p.name+' unlinked. Its build cost is now typed: '+m(p.build)+'.');return;}
-  if(a==='b-new'){const nb={id:uid(),name:'New budget',versions:[blankVersion()]};store.budgets.push(nb);store.curBudget=nb.id;bview=null;bcmp=undefined;persist();renderBudget();buildForm();status('New budget made from the template. Rename it and enter amounts.');return;}
+  if(a==='b-new'){bNameAsk('New budget','New budget',null,nm=>{const nb={id:uid(),name:nm,versions:[blankVersion()]};store.budgets.push(nb);store.curBudget=nb.id;bview=null;bcmp=undefined;persist();renderBudget();buildForm();status('New budget "'+nm+'" made from the template. Enter its amounts.');});return;}
   if(a==='b-finshow'){bflt='open';renderBudget();const c=document.querySelector('.bflt');if(c)c.scrollIntoView({block:'center'});return;}
   if(a==='b-finpaid'||a==='b-fininv'){const v0=bud&&(bud.versions.find(x=>x.id===bview)||bud.versions[bud.versions.length-1]);if(!v0)return;
     const L=v0.items.filter(i=>!i.done&&(+i.act||0)>0.005&&lineTot(i)-(+i.act||0)>0.005&&(a==='b-fininv'||(+i.act||0)-paid(i)<0.005));if(!L.length)return;
+    if(a==='b-fininv'&&!go){const pb=budFigs(v0,0).proj,t=structuredClone(v0);t.items.forEach(i=>{if(L.some(x=>x.id===i.id))i.done=true;});const pa=budFigs(t,0).proj;
+      askQ('Mark '+L.length+' line'+(L.length===1?'':'s')+' finished?','<p>A finished line is projected at what was invoiced, not its budget. Projected final cost goes from <b>'+m0(pb)+'</b> to <b>'+m0(pa)+'</b> ('+(pa<=pb?'−':'+')+m0(Math.abs(pa-pb))+').</p><ul class="bfin-list">'+L.map(i=>'<li>'+esc(i.name||'(no name)')+' <span class="note">'+esc(i.cat)+': invoiced '+m(+i.act||0)+' of '+m(lineTot(i))+'</span></li>').join('')+'</ul><p>Only mark a line finished when no more bills will come for it. To undo, untick Finished on the line.</p>','Mark '+L.length+' finished',()=>budgetAct(a,b,true));return;}
     L.forEach(i=>{i.done=true;});persist();renderBudget();try{refresh();}catch(_){}
     status(L.length+' line'+(L.length===1?'':'s')+' marked finished. Projected final cost now uses their invoices. Untick Finished on a line to undo.');return;}
   if(a==='b-info'){status('Projected final cost: each line uses its budget, or its invoices if they are higher. Lines marked finished use their invoices.');return;}
   if(a==='b-open'){const r=resolveBudget(P());if(r&&!r.missing){store.curBudget=r.bud.id;bview=r.v.id;bcmp=undefined;renderBudget();}return;}
   if(!bud)return;const vs=bud.versions,latest=vs[vs.length-1],v=vs.find(x=>x.id===bview)||latest;
-  if(a==='b-dup'){const nv=structuredClone(latest);nv.id=uid();delete nv.design;nv.items.forEach(i=>{i.invs=[];i.pays=[];i.act=0;delete i.done;});nv.label='v1';nv.date=today();nv.note='Copied from '+bud.name+' '+latest.label;const nb={id:uid(),name:bud.name+' (copy)',versions:[nv]};store.budgets.push(nb);store.curBudget=nb.id;bview=null;bcmp=undefined;persist();renderBudget();buildForm();status('Budget duplicated: budget lines and upgrades only. Invoices and payments stay in the original.');return;}
+  if(a==='b-dup'){bNameAsk('Duplicate budget',bud.name+' (copy)',bud,nm=>{const nv=structuredClone(latest);nv.id=uid();delete nv.design;nv.items.forEach(i=>{i.id=uid();i.invs=[];i.pays=[];i.act=0;delete i.done;});nv.label='v1';nv.date=today();nv.note='Copied from '+bud.name+' '+latest.label;const nb={id:uid(),name:nm,versions:[nv]};store.budgets.push(nb);store.curBudget=nb.id;bview=null;bcmp=undefined;persist();renderBudget();buildForm();status('Budget duplicated as "'+nm+'": budget lines and upgrades only. Invoices and payments stay in the original.');});return;}
   if(a==='b-del'){const used=store.projects.filter(p=>p.budget&&p.budget.use&&p.budget.id===bud.id);
     confirmBox('Delete budget "'+bud.name+'"?','This removes the budget and '+(bud.versions.length===1?'its only version':'all '+bud.versions.length+' of its versions')+'. No project is deleted.'+(used.length?' '+used.map(p=>p.name).join(', ')+(used.length>1?' use':' uses')+' it now and will switch to a typed build cost at its current total.':'')+' You can still discard this until you click Save for team.','Delete budget',()=>{
       used.forEach(p=>{const r=resolveBudget(p);if(r&&!r.missing)p.build=Math.round(r.total*100)/100;p.budget.use=false;});store.budgets=store.budgets.filter(x=>x!==bud);store.curBudget=store.budgets[0]?store.budgets[0].id:null;bview=null;bcmp=undefined;persist();renderBudget();refresh();buildForm();status('Budget deleted. Save for team to make it permanent, or discard.');});return;}
@@ -5713,22 +5762,32 @@ function budgetAct(a,b){const bud=curBud();
   if(a==='b-catall'){const cl=[...document.querySelectorAll('#v-budget [data-act="b-toggle"]')],allOpen=cl.length&&cl.every(x=>x.getAttribute('aria-expanded')==='true');if(bsOn())bsFoldAll(!allOpen);else if(bflt)gtFoldAll(!allOpen);else{bcatAll=allOpen?'closed':'open';bopen={};try{localStorage.setItem('ec-cats',bcatAll);}catch(_){}}renderBudget();const f=document.querySelector('[data-act="b-catall"]');if(f)f.focus();return;}
   if(a==='b-flt'){bflt=b.dataset.f||'';renderBudget();const f=document.querySelector('[data-act="b-flt"][data-f="'+bflt+'"]');if(f)f.focus();return;}
   if(a==='b-toggle'){const c=b.dataset.cat;if(bsOn())bsToggle(c);else gtCatSet(c,!gtCatOpen(c));renderBudget();const f=[...document.querySelectorAll('[data-act="b-toggle"]')].find(x=>x.dataset.cat===c);if(f)f.focus();return;}
-  if(a==='b-newver'){$('#vm-label').value='v'+(vs.length+1);$('#vm-date').value=today();$('#vm-note').value='';$('#vm-from').innerHTML=vs.slice().reverse().map(x=>`<option value="${esc(x.id)}">${esc(x.label)} · ${esc(x.date)} · ${m0(vTotal(x))}</option>`).join('');$('#vmodal').hidden=false;$('#vm-label').focus();return;}
+  if(a==='b-newver'){$('#vm-label').value=bvFreeLabel(vs);$('#vm-date').value=today();$('#vm-note').value='';$('#vm-from').innerHTML=vs.slice().reverse().map(x=>`<option value="${esc(x.id)}">${esc(x.label)} · ${esc(x.date)} · ${m0(vTotal(x))}</option>`).join('');bvCarryNote();$('#vmodal').hidden=false;$('#vm-label').focus();return;}
   if(a==='b-vcancel'){requestClose('vmodal');return;}
-  if(a==='b-vcreate'){const from=vs.find(x=>x.id===$('#vm-from').value)||latest,nv=structuredClone(from);nv.id=uid();nv.label=$('#vm-label').value.trim()||('v'+(vs.length+1));nv.date=$('#vm-date').value||today();nv.note=$('#vm-note').value.trim();vs.push(nv);bview=nv.id;bcmp=from.id;$('#vmodal').hidden=true;persist();renderBudget();refresh();buildForm();status(nv.label+' created from '+from.label+'. Projects on "latest" now use it.');return;}
+  if(a==='b-vcreate'){const from=vs.find(x=>x.id===$('#vm-from').value)||latest,lb=$('#vm-label').value.trim()||bvFreeLabel(vs);
+    if(vs.some(x=>String(x.label).trim().toLowerCase()===lb.toLowerCase())){status('Another version is already called '+lb+'. Pick a different name.','warn');$('#vm-label').focus();return;}
+    const nv=structuredClone(from);nv.id=uid();nv.label=lb;const cr=from!==latest?bvCarry(latest,nv):null;nv.date=$('#vm-date').value||today();nv.note=$('#vm-note').value.trim();vs.push(nv);bview=nv.id;bcmp=from.id;$('#vmodal').hidden=true;persist();renderBudget();refresh();buildForm();status(nv.label+' created from '+from.label+(cr&&(cr.nI||cr.nP||cr.nD)?'. Invoices, payments and finished ticks stay on the current lines (from '+latest.label+')'+(cr.added.length?'; '+cr.added.length+' line'+(cr.added.length>1?'s':'')+' not in '+from.label+' kept at a $0 budget':''):'')+'. Projects on "latest" now use it.');return;}
   if(a==='b-pay'){openPay(b.dataset.id);return;}
   if(a==='b-payinv'){openPay(b.dataset.id);if(payCtx().ed){pForm='inv';renderPay();const f=$('#in-vendor');if(f)f.focus();}return;}
   if(v!==latest)return;
-  if(a==='b-delver'){if(vs.length<2)return;const prev=vs[vs.length-2];confirmBox('Delete version '+v.label+' of "'+bud.name+'"?','Only this version is removed. '+prev.label+' becomes the current version again and can be edited. Projects on the latest version, or pinned to '+v.label+', will use '+prev.label+'.','Delete version',()=>{
-    vs.pop();if(v.design&&bud.built===v.design){const pv=vs[vs.length-1];if(pv.design&&dsOf(bud).some(d=>d.id===pv.design))bud.built=pv.design;else delete bud.built;}store.projects.forEach(p=>{if(p.budget&&p.budget.id===bud.id&&p.budget.ver===v.id)p.budget.ver='latest';});bview=null;bcmp=undefined;persist();renderBudget();refresh();buildForm();status('Version '+v.label+' deleted.');});return;}
+  if(a==='b-delver'){if(vs.length<2)return;const prev=vs[vs.length-2],pc=bvCarryPlan(v,prev);confirmBox('Delete version '+v.label+' of "'+bud.name+'"?','Only this version is removed. '+prev.label+' becomes the current version again and can be edited. Projects on the latest version, or pinned to '+v.label+', will use '+prev.label+'.'+(pc.nI||pc.nP||pc.nD?' Its '+bvCounts(pc)+' move to the matching lines of '+prev.label+(pc.added.length?' ('+pc.added.length+' line'+(pc.added.length>1?'s':'')+' not in '+prev.label+' '+(pc.added.length>1?'are':'is')+' added there at a $0 budget: '+pc.added.slice(0,6).map(i=>i.name||'(no name)').join(', ')+(pc.added.length>6?' and '+(pc.added.length-6)+' more':'')+')':'')+'. Nothing is deleted with it.':''),'Delete version',()=>{
+    bvCarry(v,prev);vs.pop();if(v.design&&bud.built===v.design){const pv=vs[vs.length-1];if(pv.design&&dsOf(bud).some(d=>d.id===pv.design))bud.built=pv.design;else delete bud.built;}store.projects.forEach(p=>{if(p.budget&&p.budget.id===bud.id&&p.budget.ver===v.id)p.budget.ver='latest';});bview=null;bcmp=undefined;persist();renderBudget();refresh();buildForm();status('Version '+v.label+' deleted.'+(pc.nI||pc.nP||pc.nD?' Its '+bvCounts(pc)+' are now in '+prev.label+'.':''));});return;}
   if(a==='b-additem'){const c=b.dataset.cat,used=new Set(v.items.filter(x=>x.cat===c).map(x=>x.name)),free=catTypes(c).find(t=>!used.has(t));const it={id:uid(),cat:c,name:free||'',amt:0,act:0,note:'',pays:[]};v.items.push(it);
     if(!free)bNewType=it.id;persist();renderBudget();const f=free?document.querySelector('[data-b="item:'+it.id+':name"]'):$('#nt-input');if(f)f.focus();if(free)status('Added "'+free+'". Pick a different item type from its list if needed.');return;}
   if(a==='b-ntadd'){const it=v.items.find(x=>x.id===b.dataset.id),n=($('#nt-input')||{}).value?$('#nt-input').value.trim():'';if(!it)return;if(!n){status('Type a name for the new item type.');return;}
     const dup=v.items.find(x=>x!==it&&x.cat===it.cat&&x.name.toLowerCase()===n.toLowerCase());if(dup){status('"'+dup.name+'" is already in this budget under '+it.cat+'.');return;}
-    it.name=addType(it.cat,n);bNewType=null;persist();renderBudget();status('"'+it.name+'" added to '+it.cat+'. It is now in the list for every budget.');return;}
+    const doAdd=()=>{it.name=addType(it.cat,n);bNewType=null;persist();renderBudget();status('"'+it.name+'" added to '+it.cat+'. It is now in the list for every budget.');};
+    if(catTypes(it.cat).some(x=>x.toLowerCase()===n.toLowerCase())){doAdd();return;}
+    askQ('Add "'+n+'" for all budgets?','<p>"'+esc(n)+'" goes into the '+esc(it.cat)+' list of item types. It shows in that list for every budget, and every new budget starts with a $0 "'+esc(n)+'" line.</p><p>Check the spelling first. To change or remove it later, use Manage item types.</p>','Add to the list',doAdd);return;}
+  if(a==='b-delcat'){const c=b.dataset.cat;if(!v.cats.includes(c)||v.items.some(i=>i.cat===c))return;
+    const elsewhere=(store.budgets||[]).some(bb=>bb.versions.some(vv=>vv!==v&&((vv.cats||[]).includes(c)||vv.items.some(i=>i.cat===c)))),drop=bCatNew(c)&&!elsewhere;
+    askQ('Remove the category "'+c+'"?','<p>'+esc('It has no lines. It is removed from '+v.label+' of "'+bud.name+'"'+(vs.length>1?'; older versions keep it':'')+'.'+(drop?' It was added since the last team save and no other budget uses it, so it is also taken off the shared list and new budgets will not get it.':' It stays in the shared list (Manage item types) for other and new budgets.')+' You can still discard this until you click Save for team.')+'</p>','Remove category',()=>{
+      v.cats=v.cats.filter(x=>x!==c);if(drop&&!catUse(c))store.catalog=store.catalog.filter(x=>x.cat!==c);persist();renderBudget();status('Category '+c+' removed'+(drop?' from this budget and the shared list.':' from this budget.'));});return;}
   if(a==='b-ntcancel'){const it=v.items.find(x=>x.id===b.dataset.id);bNewType=null;if(it&&!it.name)v.items=v.items.filter(x=>x!==it);renderBudget();return;}
   if(a==='b-delitem'){const it=v.items.find(i=>i.id===b.dataset.id);if(!it)return;const np=(it.pays||[]).length;
     confirmBox('Delete item "'+it.name+'"?','This removes the item from '+v.label+' of "'+bud.name+'"'+(+it.amt?', with its budget of '+m(+it.amt):'')+(+it.act?', invoiced '+m(+it.act):'')+(np?' and its '+np+' payment'+(np>1?'s':''):'')+'. Older versions keep it. You can still discard this until you click Save for team.','Delete item',()=>{v.items=v.items.filter(i=>i!==it);persist();renderBudget();refresh();status('Item "'+it.name+'" deleted.');});return;}
+  if(a==='b-addcat'&&!go){let n=$('#bnewcat').value.trim();if(!n)return;const ex=store.catalog.find(x=>x.cat.toLowerCase()===n.toLowerCase());
+    if(!ex&&!v.cats.some(c=>c.toLowerCase()===n.toLowerCase())){askQ('Add the category "'+n+'" for all budgets?','<p>"'+esc(n)+'" becomes a category in this budget and in the shared list, so every new budget starts with it.</p><p>Check the spelling first. You can remove it from this budget while it has no lines, and delete it in Manage item types once no budget uses it.</p>','Add category',()=>budgetAct(a,b,true));return;}}
   if(a==='b-addcat'){let n=$('#bnewcat').value.trim();if(!n)return;const ex=store.catalog.find(x=>x.cat.toLowerCase()===n.toLowerCase());if(ex)n=ex.cat;else store.catalog.push({cat:n,items:[]});
     if(v.cats.includes(n)){status(n+' is already in this budget.');return;}v.cats.push(n);const free=catTypes(n)[0];const it={id:uid(),cat:n,name:free||'',amt:0,act:0,note:'',pays:[]};v.items.push(it);if(!free)bNewType=it.id;persist();renderBudget();const f=$('#nt-input');if(f)f.focus();status('Category '+n+' added.');return;}}
 let pItem=null;
@@ -6023,6 +6082,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
   if(to===curView&&!extra)return;e.preventDefault();e.stopPropagation();tcGuard(TABNAME[to],()=>guard(()=>{if(extra)extra();navOK=true;if(location.hash==='#'+to)route();else location.hash=to;},{what:TABNAME[to],hash:'#'+to}));},true);
 function startBRename(){const r=$('#bren'),b=curBud();r.value=b.name;r.hidden=false;$('#bsel').hidden=true;$('#brenbtn').textContent='Done';r.focus();r.select();}
 function finishBRename(keep){const r=$('#bren'),b=curBud();if(r.hidden)return;const v=r.value.trim();
+  if(keep&&b&&v&&v!==b.name&&bNameUsed(v,b)){status('Another budget is already called "'+v+'". Pick a different name.','warn');r.focus();return;}
   if(keep&&b&&v&&v!==b.name){b.name=v;persist();renderBudget();buildForm();status('Budget renamed to '+v+'. Save for team so everyone sees it.');}
   r.hidden=true;$('#bsel').hidden=false;$('#brenbtn').textContent='Rename budget';fillBar();}
 function startRename(){const r=$('#ren');r.value=P().name;r.hidden=false;$('#proj').hidden=true;$('#renbtn').textContent='Done';r.focus();r.select();}
@@ -6046,7 +6106,7 @@ try{const nx=JSON.parse(sessionStorage.getItem('ec-next')||'null');if(nx){sessio
 let qFn=null;
 function askQ(title,html,ok,fn){qFn=fn;$('#qmt').textContent=title;$('#qmx').innerHTML=html;$('#qmok').textContent=ok;$('#qmodal').hidden=false;$('#qmok').focus();}
 const words=k=>({sell:'sale price',lot:'lot price',build:'build cost',close:'closing months',lawyer:'lawyer fees',buildGst:'GST on build',sale:'sale type',taxWait:'tax timing',taxOv:'tax override',buildMonths:'build months',sched:'draw schedule',use:'financing',lotLoan:'lot loan',ap:'A Lender + Private loan',priv:'Private loan',cp:'Cash + Private loan',preBuildMax:'months before build (to)',buildMonthsMax:'build months (to)',closeMax:'closing months (to)',extras:'extra costs',investors:'investors',ohOv:'overhead override',co:'company settings',budget:'linked budget',preBuild:'months before build',name:'name'}[k]||k.replace(/([A-Z])/g,' $1').toLowerCase());
-function diffStores(A,B){const out=[],items=new Set(),J=x=>JSON.stringify(x==null?null:x);const add=(g,t,c,iid)=>{out.push({g,t,c:c||''});if(iid)items.add(iid);};
+function diffStores(A,B){const out=[],items=new Set(),J=x=>JSON.stringify(x==null?null:x);let ck='';const add=(g,t,c,iid)=>{out.push({g,t,c:c||''});if(iid){items.add(iid);if(ck)items.add(ck+iid);}};
   if(J(A.company)!==J(B.company))add('Company','Company settings changed');
   if(J(A.catalog)!==J(B.catalog))add('Budgets','Item types (Manage item types) changed');
   const pa=new Map((A.projects||[]).map(p=>[p.id,p])),pb=new Map((B.projects||[]).map(p=>[p.id,p]));
@@ -6073,7 +6133,7 @@ function diffStores(A,B){const out=[],items=new Set(),J=x=>JSON.stringify(x==nul
     dsOf(o).forEach(d=>{if(!dsOf(b).some(x=>x.id===d.id))add(G,'Deleted build option: '+d.name,'del');});
     if((o.built||'')!==(b.built||''))add(G,'Building: '+((dsOf(b).find(d=>d.id===b.built)||{}).name||'none'));}
     const va=new Map(o.versions.map(v=>[v.id,v]));
-    b.versions.forEach(v=>{const ov=va.get(v.id);if(!ov){add(G,'New version '+v.label+(v.design?' made from build option '+((dsOf(b).find(d=>d.id===v.design)||{}).name||''):''),'add');return;}
+    b.versions.forEach(v=>{ck=b.id+'|'+v.id+'|';const ov=va.get(v.id);if(!ov){add(G,'New version '+v.label+(v.design?' made from build option '+((dsOf(b).find(d=>d.id===v.design)||{}).name||''):''),'add');return;}
       const pre=o.versions.length>1||b.versions.length>1?v.label+' · ':'';
       if(v.design&&ov.design!==v.design){add(G,pre+'Budget made from build option '+((dsOf(b).find(d=>d.id===v.design)||{}).name||'(deleted)'),'add');const oi=new Set(ov.items.flatMap(i=>(i.invs||[]).map(x=>x.id))),op=new Set(ov.items.flatMap(i=>(i.pays||[]).map(x=>x.id)));const ni=v.items.flatMap(i=>i.invs||[]).filter(x=>!oi.has(x.id)).length,np=v.items.flatMap(i=>i.pays||[]).filter(x=>!op.has(x.id)).length;if(ni||np)add(G,pre+[ni?ni+' new invoice'+(ni>1?'s':''):'',np?np+' new payment'+(np>1?'s':''):''].filter(Boolean).join(' and '),'add');return;}
       ['label','date','note','above','base','rate'].forEach(k=>{if(J(ov[k])!==J(v[k]))add(G,pre+'Version '+(k==='note'?'“what changed” note':k)+' changed');});
@@ -6091,12 +6151,12 @@ function diffStores(A,B){const out=[],items=new Set(),J=x=>JSON.stringify(x==nul
           if(f.length)add(G,pre+i.name+': '+un(u)+' — '+f.join(', '),'',i.id);});
         upsOf(oi).forEach(u=>{if(!ub.has(u.id))add(G,pre+i.name+': removed '+un(u)+' +'+m(+u.amt||0),'del',i.id);});}
         const xa=new Map((oi.invs||[]).map(x=>[x.id,x])),xb=new Set((i.invs||[]).map(x=>x.id));
-        (i.invs||[]).forEach(x=>{const ox=xa.get(x.id);const fi=!ox&&io.get(x.id);if(fi){const np=(i.pays||[]).filter(y=>y.inv===x.id&&yo.get(y.id)===fi).length;add(G,pre+'Invoice '+inv(x)+(np?' (with '+np+' payment'+(np>1?'s':'')+')':'')+' moved from '+fi.name+' to '+i.name,'',i.id);items.add(fi.id);return;}if(!ox){add(G,pre+i.name+': new invoice '+inv(x),'add',i.id);return;}
+        (i.invs||[]).forEach(x=>{const ox=xa.get(x.id);const fi=!ox&&io.get(x.id);if(fi){const np=(i.pays||[]).filter(y=>y.inv===x.id&&yo.get(y.id)===fi).length;add(G,pre+'Invoice '+inv(x)+(np?' (with '+np+' payment'+(np>1?'s':'')+')':'')+' moved from '+fi.name+' to '+i.name,'',i.id);(items.add(fi.id),items.add(ck+fi.id));return;}if(!ox){add(G,pre+i.name+': new invoice '+inv(x),'add',i.id);return;}
           const f=['vendor','no','date','kind','amt','note'].filter(k=>J(ox[k])!==J(x[k]));
           if(f.length)add(G,pre+i.name+': invoice '+inv(ox)+' — '+f.map(k=>k==='amt'?'amount → '+m(+x.amt||0):k==='no'?'invoice no.':k==='kind'?'type → '+x.kind:k).join(', '),'',i.id);});
         (oi.invs||[]).forEach(x=>{if(!xb.has(x.id)&&!in_.has(x.id))add(G,pre+i.name+': deleted invoice '+inv(x),'del',i.id);});
         const ya=new Map((oi.pays||[]).map(x=>[x.id,x])),yb=new Set((i.pays||[]).map(x=>x.id));
-        (i.pays||[]).forEach(y=>{const oy=ya.get(y.id);const fy=!oy&&yo.get(y.id);if(fy){if(y.inv&&io.get(y.inv)===fy&&in_.get(y.inv)===i)return;const ti=y.inv&&(i.invs||[]).find(x=>x.id===y.inv);add(G,pre+'Payment '+m(+y.amt||0)+(y.method?' ('+y.method+')':'')+' moved from '+fy.name+' to '+i.name+(ti?', now for invoice '+inv(ti):', not tied to an invoice'),'',i.id);items.add(fy.id);return;}if(!oy){add(G,pre+i.name+': new payment '+m(+y.amt||0)+(y.method?' ('+y.method+')':''),'add',i.id);return;}
+        (i.pays||[]).forEach(y=>{const oy=ya.get(y.id);const fy=!oy&&yo.get(y.id);if(fy){if(y.inv&&io.get(y.inv)===fy&&in_.get(y.inv)===i)return;const ti=y.inv&&(i.invs||[]).find(x=>x.id===y.inv);add(G,pre+'Payment '+m(+y.amt||0)+(y.method?' ('+y.method+')':'')+' moved from '+fy.name+' to '+i.name+(ti?', now for invoice '+inv(ti):', not tied to an invoice'),'',i.id);(items.add(fy.id),items.add(ck+fy.id));return;}if(!oy){add(G,pre+i.name+': new payment '+m(+y.amt||0)+(y.method?' ('+y.method+')':''),'add',i.id);return;}
           if(J(oy)!==J(y))add(G,pre+i.name+': payment '+m(+oy.amt||0)+' changed'+((+oy.amt||0)!==(+y.amt||0)?' to '+m(+y.amt||0):''),'',i.id);});
         (oi.pays||[]).forEach(y=>{if(!yb.has(y.id)&&!yn.has(y.id))add(G,pre+i.name+': deleted payment '+m(+y.amt||0),'del',i.id);});});
       ov.items.forEach(i=>{if(!ib.has(i.id))add(G,pre+'Deleted item: '+i.name+' '+m(+i.amt||0),'del');});});
