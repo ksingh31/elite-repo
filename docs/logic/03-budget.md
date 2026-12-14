@@ -326,6 +326,12 @@ check flag work unchanged. No figure is worked out differently: each one is the 
     reopened after a sync), and any focus or scroll sent to an element of a folded line (focus back from a window,
     upgrades refocus, Find's flash). The To check flag and the Edited / Kept in view tags stay on the short row.
   * Category and Total cards: owed and overpaid each on their own line in the Paid box (no lone "·").
+  * An opened category reads as one outlined section (owner feedback): the header card and every row of the
+    category (short lines, an opened line, its upgrades panel, + Add item and the category's other buttons) share one
+    outer border and radius; rows inside are separated by thin inset dividers (no per-line card outline or gap); an
+    opened line sits nested in a subtle inner panel. gtab.js marks the rows `mb-in` / `mb-last` after each render and
+    when a line opens. Closed categories stay compact cards. Opening slides the rows in (0.18 s) and turns the chevron;
+    an opened line's card fades in; no animation with prefers-reduced-motion.
   * Figures in every card wrap inside it (amount never split); note box 16 px (no iPhone zoom); no text inflation.
 * Tests (build workspace): `gtab_test.py`; phones: `redesign_mobud_test.py`.
 

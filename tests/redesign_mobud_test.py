@@ -159,8 +159,11 @@ with sync_playwright() as p:
             pg.locator('#v-budget [data-act=mb-flt][data-k=""]').click(); W(pg, 200); a3 = vis()
             ck((a1, a2, a3) == (nO, nW, 7), f'M5 {tag} chips filter the categories on screen ({a1},{a2},{a3}) want ({nO},{nW},7)')
             ck(E(pg, 'JSON.stringify(window.__co.store())') == st0 and E(pg, 'window.__co.isDirty()') == d0, f'M5 {tag} chips change no data and nothing to save')
-            # M6 opened category
+            # M6 opened category (the rows slide in, the chevron turns: snappy, short)
             open_cat(pg, ME)
+            an = E(pg, "(()=>{const r=[...document.querySelectorAll('#gt-t tr.mb-in')].filter(x=>x.dataset.mbc===\"" + ME + "\");const a=r.filter(x=>x.classList.contains('mb-anim'));"
+                   "const d=a.length?getComputedStyle(a[0]).animationDuration:'';return {n:r.length,a:a.length,d,chev:document.querySelector('" + cat_tr(ME) + "').classList.contains('mb-animo')}})()")
+            ck(an['n'] > 0 and an['a'] == an['n'] and an['chev'] and an['d'] and float(an['d'].rstrip('s')) <= 0.25, f'M6 {tag} opening is a short slide-in with the chevron turning {an}')
             S = E(pg, "(()=>{const tr=document.querySelector('" + cat_tr(ME) + "'),cc=tr.querySelector('.mb-cc.mb-open');if(!cc)return null;return {g:[...cc.querySelectorAll('.mb-g4>span')].map(s=>s.textContent),pill:(cc.querySelector('.mb-pill')||{}).textContent,note:(cc.querySelector('.mb-note')||{}).textContent||''}})()")
             ck(S and [s for s in S['g']] == ['Budget$154,500', 'Invoiced$168,330', 'Paid$142,676', 'Owed$27,078'] and S['pill'] == 'Over $13,830', f'M6 {tag} opened category: Budget / Invoiced / Paid / Owed and the Over pill {S}')
             ck(S and 'Lighting was paid $1,424 more than invoiced' in S['note'], f'M6 {tag} overpaid line named under the summary {S and S["note"]!r}')
@@ -179,6 +182,25 @@ with sync_playwright() as p:
                     "return {sel:v('select[data-b$=\":name\"]'),amt:v('input[data-b$=\":amt\"]'),note:v('[data-act=gt-note]'),ups:v('[data-act=b-ups]'),inv:v('.gt-inv'),pay:v('.gt-pay'),done:v('input.donebox'),mv:v('[data-act=b-moveline]'),rm:v('[data-act=b-delitem]'),"
                     "x:tr.querySelector('.mb-lb').getAttribute('aria-expanded'),paid:(tr.querySelector('.gt-pay')||{}).textContent||''}})()")
             ck(ctr['x'] == 'true' and all(ctr[k] for k in ('sel', 'amt', 'note', 'ups', 'inv', 'pay', 'done', 'mv', 'rm')), f'M6 {tag} tapping a line opens every control of the line {ctr}')
+            # owner feedback: an opened category is ONE outlined section (header + every row inside one outer border)
+            SEC = E(pg, "(()=>{const cs=getComputedStyle,cat=document.querySelector('" + cat_tr(ME) + "'),rows=[...document.querySelectorAll('#gt-t tbody>tr')].filter(r=>r!==cat&&r.dataset.mbc===cat.dataset.mbc&&r.getClientRects().length&&r.getBoundingClientRect().height>0);"
+                  "const R=e=>e.getBoundingClientRect(),c=R(cat),last=rows[rows.length-1],box={l:c.left,r:c.right,t:c.top,b:R(last).bottom};"
+                  "const out=[];rows.forEach(r=>{const q=R(r);if(Math.abs(q.left-box.l)>0.6||Math.abs(q.right-box.r)>0.6)out.push('edge '+(r.dataset.iid||r.className));"
+                  "r.querySelectorAll('*').forEach(e=>{const x=R(e);if(x.width&&(x.left<box.l-0.5||x.right>box.r+0.5))out.push('out '+e.className)});});"
+                  "const gaps=[];[cat,...rows].reduce((a,b)=>{const g=R(b).top-R(a).bottom;if(Math.abs(g)>0.6)gaps.push(Math.round(g));return b;});"
+                  "const sl=rows.filter(r=>r.classList.contains('bitem')&&!r.classList.contains('mb-x'));"
+                  "const own=sl.filter(r=>parseFloat(cs(r).borderTopWidth)>0||parseFloat(cs(r).borderBottomWidth)>0&&r!==last).length;"
+                  "const sides=rows.every(r=>parseFloat(cs(r).borderLeftWidth)===1&&parseFloat(cs(r).borderRightWidth)===1&&cs(r).borderLeftColor===cs(cat).borderLeftColor);"
+                  "const div=sl.filter(r=>parseFloat(cs(r.querySelector('td.c-name')).borderTopWidth)===1&&R(r.querySelector('td.c-name')).left>box.l+4).length;"
+                  "const x=document.querySelectorAll('#gt-t tr.bitem[data-mbc=\"" + ME + "\"]')[4],xa=cs(x,'::after');"
+                  "return {out:out.slice(0,4),gaps,own,sides,div,n:sl.length,catb:parseFloat(cs(cat).borderBottomWidth),lastb:parseFloat(cs(last).borderBottomWidth),lastr:cs(last).borderBottomLeftRadius,"
+                  "inner:xa.content!=='none'&&xa.backgroundColor!==cs(x).backgroundColor&&xa.backgroundColor!=='rgba(0, 0, 0, 0)',xin:x.classList.contains('mb-in')}})()")
+            ck(not SEC['out'] and not SEC['gaps'] and SEC['sides'] and SEC['catb'] == 0 and SEC['lastb'] == 1 and SEC['lastr'] != '0px',
+               f'M6 {tag} opened category is one outlined section: header and every row share one outer border, no gaps, nothing outside {SEC}')
+            ck(SEC['own'] == 0 and SEC['div'] == SEC['n'], f'M6 {tag} lines inside are rows with thin inset dividers, not their own cards ({SEC["own"]} own borders, {SEC["div"]}/{SEC["n"]} dividers)')
+            ck(SEC['inner'] and SEC['xin'], f'M6 {tag} the opened line sits nested in the section with a subtle inner background')
+            shut = E(pg, "[...document.querySelectorAll('#gt-t tr.cat.gt-shut')].filter(r=>r.getBoundingClientRect().height).map(r=>[getComputedStyle(r).borderBottomWidth,getComputedStyle(r).borderBottomLeftRadius])")
+            ck(shut and all(b == '1px' and r != '0px' for b, r in shut), f'M4 {tag} closed categories stay compact cards {shut[:2]}')
             ck('$1,423.80' in ctr['paid'], f'M6 {tag} opened Lighting line shows the overpaid amount in its Paid box {ctr["paid"]!r}')
             r = E(pg, BOUNDS); ck(not r['bad'] and r['sw'] <= r['vw'], f'M1/M6 {tag} opened line fits its card {r["bad"][:3]}')
             if w == 390: pg.screenshot(path=os.path.join(SHOTS, f'm6-{w}{"-dark" if dark else ""}.png'), full_page=True)
@@ -334,6 +356,12 @@ with sync_playwright() as p:
     pg = page(390); catall(pg, 'Open')
     tp = E(pg, "(()=>{const td=document.querySelector('#gt-t tr.tot>td.c-paid'),s=td.querySelector('.psep');return {sep:s?getComputedStyle(s).display:'none',lines:td.innerText.split('\\n').map(x=>x.trim()).filter(Boolean)}})()")
     ck(tp['sep'] == 'none' and not any(x in ('·', '· ') for x in tp['lines']) and any(x.endswith(' owed') for x in tp['lines']) and any(x.endswith(' overpaid') for x in tp['lines']), f'M1 [390] Total card Paid box: owed and overpaid on their own lines, no lone "·" {tp}')
+    pg.close()
+
+    # reduced motion: no slide-in, no chevron spin
+    pg = br.new_page(viewport={'width': 390, 'height': 900}, reduced_motion='reduce'); pg.add_init_script(INIT); pg.goto('file://' + APP + '#budget'); W(pg, 900)
+    catall(pg, 'Close'); pg.locator(f'{cat_tr(ME)} .catbtn').click(); W(pg)
+    ck(E(pg, "[...document.querySelectorAll('#gt-t tr.mb-in')].every(r=>getComputedStyle(r).animationName==='none')"), 'M6 [390 reduced motion] no animation when the phone asks for less motion')
     pg.close()
 
     # unsaved category chip is not kept: a fresh page starts on All
