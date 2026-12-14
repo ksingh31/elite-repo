@@ -19,15 +19,19 @@ Helpers: `sum`, `isNum(v)` = not null/''/undefined and not NaN.
 | `buildNet` | `buildGst ? p.build/(1+g) : p.build` |
 | `gstCredit` | `buildGst ? p.build − buildNet : p.build*g` |
 | `gstNet` | `gstIn − gstCredit` (net GST sent to CRA at closing; display only) |
-| `side` | `co.tier*co.firstRate + max(0, netSell − co.tier)*co.restRate` (commission per side, on the net sell price) |
+| `side` | `max(0, min(netSell, co.tier))*co.firstRate + max(0, netSell − co.tier)*co.restRate` (commission per side, on the net sell price; the first rate only on the part up to the tier, P4) |
 | `realtorBoth` | `2*side*(1+g)` |
 | `realtorHD` | `(co.hdFlat + side)*(1+g)` (Honest Door flat fee + buyer's agent side) |
 | `realtor` | `p.sale==='hd' ? realtorHD : realtorBoth` |
 
 ## 1.2 Tax, overhead, costs
 
-* `taxAuto = p.lot*co.taxRate + (p.taxWait ? netSell*co.taxRate*p.close/12 : 0)`; `tax = isNum(p.taxOv) ? +p.taxOv : taxAuto`
-* `ohCalc = co.projects ? (co.salary*(1+co.raise) + co.office + co.misc)/co.projects : 0`
+* Months below 0 count as 0 everywhere in the engine (P2): `close`, `preBuild`, `buildMonths`, `sched.before`, `lotLoan.months`,
+  `ap.lotMonths`, cp draw months and short-loan months (`nn(v) = +v<0 ? 0 : v`; any other value is used as before).
+* `taxAuto = p.lot*co.taxRate + (p.taxWait ? netSell*co.taxRate*close/12 : 0)`; `tax = isNum(p.taxOv) ? +p.taxOv : taxAuto`
+* `ohCalc = co.projects>0 ? (co.salary*(1+co.raise) + co.office + co.misc)/co.projects : (+co.ohFlat||0)` — with projects per
+  year 0, blank or negative the formula would be $0 or negative, so the flat charge is kept and `ohBad` (formula mode only)
+  makes the Inputs page warn under the overhead line (P10)
 * `ohCo = co.ohMode==='flat' ? (+co.ohFlat||0) : ohCalc`; `overhead = isNum(p.ohOv) ? +p.ohOv : ohCo`
 * `costs` (label, value `v`, up-front share `up`, `lb` = part of lot+build):
 
@@ -46,24 +50,24 @@ Helpers: `sum`, `isNum(v)` = not null/''/undefined and not NaN.
 
 ## 1.3 Timing and annualizing
 
-* `pre = +p.preBuild||0`, `bm = +p.buildMonths||0`, `close = +p.close||0`
+* `pre = max(0, +p.preBuild||0)`, `bm = max(0, +p.buildMonths||0)`, `close = nn(p.close)`
 * `D = pre + bm + close` (project months, lot purchase → sale closing)
 * `ann(r) = (r==null || D<=0 || r<=−1) ? null : (1+r)^(12/D) − 1`
 * `annInv = ann(rate0)`
 
 ## 1.4 Financing options (all five are always computed; `p.use` picks the selected one)
 
-Common builder `mk(key, name, loan, fee, lotInt, drawInt, loans, perMonth, draw, lotAmt)`:
+Common builder `mk(key, name, loan, fee, lotInt, drawInt, loans, perMonth, draw, lotAmt, got)`:
 
 ```
 interest = lotInt + drawInt
-other    = Σ loans: amount*(rate*months/12 + fee)       // short private loans
+other    = Σ loans: amount*(rate*max(0,months)/12 + fee) // short private loans
 fin      = fee + interest + other                       // total financing cost
 spent    = base + fin
 profit   = netSell − spent
-cash     = base − loan + fin                            // cash needed after loan
+cash     = base − (got ?? loan) + fin                   // cash needed after loan; got = part of the loan actually received
 peak     = draw ? max(cash, prePeak − lotAmt + lotInt) : cash
-roi      = cash>0 ? profit/cash : 0;      roiPeak = peak>0 ? profit/peak : 0
+roi      = cash>0 ? profit/cash : null;   roiPeak = peak>0 ? profit/peak : null   // null shows "n/a" (P8)
 annRoi   = ann(roi);                      annPeak = ann(roiPeak)
 ```
 with `prePeak = p.lot + buildNet*done + upOther`, `done = bm>0 ? clamp((bm − sched.before)/bm, 0, 1) : 0`
@@ -72,15 +76,16 @@ with `prePeak = p.lot + buildNet*done + upOther`, `done = bm>0 ? clamp((bm − s
 | key | name | loan | fee | lotInt | drawInt | loans | perMonth | draw |
 |---|---|---|---|---|---|---|---|---|
 | `lot` | A Lender | `lotLoan = L.ltv*p.lot` | 0 | `lotLoan*L.rate*L.months/12` | 0 | `lotLoan.loans` | `lotLoan*L.rate/12` | 0 |
-| `ap` | A Lender + Private | `apLoan = ap.ltv*(lot+build)` | `apLoan*ap.fee` | `lotLoan*L.rate*ap.lotMonths/12` | `apLoan*ap.rate*yrs` | `ap.loans` | `apLoan*ap.rate/12` | 1 (lotAmt = lotLoan) |
+| `ap` | A Lender + Private | `apLoan = ap.ltv*(lot+build)` (got = `apLoan*drawTotal` when the draws add up to under 99.95 %, P6) | `apLoan*ap.fee` | `lotLoan*L.rate*ap.lotMonths/12` | `apLoan*ap.rate*yrs` | `ap.loans` | `apLoan*ap.rate/12` | 1 (lotAmt = lotLoan) |
 | `priv` | Private | `pvLoan = priv.ltv*(lot+build)` | `pvLoan*priv.fee` | 0 | `pvInt` | `priv.loans` | `pvLoan*priv.rate/12` | 0 |
-| `cp` | Cash + Private | `cpDrawn` | `cpFee` | 0 | `cpInt` | `cp.loans` | `cpDrawn*cp.rate/12` | 0 (peak overridden) |
+| `cp` | Cash + Private | `cpDrawn` (got = `cpDrawn − Σ late draws`, P5) | `cpFee` | 0 | `cpInt` | `cp.loans` | `cpDrawn*cp.rate/12` | 0 (peak overridden) |
 | `cash` | All cash | 0 | 0 | 0 | 0 | none | 0 | 0 |
 
 Note: `build` in `lot+build` is the typed/linked build **including** GST (not `buildNet`).
 
 ### A Lender + Private draws (`sched`)
-`before = max(0, sched.before)`, `T = before + p.close`, `N = draws.length`. Draw k is taken at
+`before = min(max(0, sched.before), pre + bm)` when `bm>0` (the loan can't start before the lot is bought; `beforeCut`
+makes the page warn, P3), `T = before + close`, `N = draws.length`. Draw k is taken at
 `at_k = N>1 ? k*before/(N−1) : 0` months after the loan starts and is outstanding `out_k = max(0, T − at_k)` months.
 `yrs = Σ share_k*out_k/12` (shares are fractions, warned when they don't add to 100 %). `drawInt = apLoan*ap.rate*yrs`.
 
@@ -99,7 +104,7 @@ each:  out = max(0, pEnd − at), int = amt*priv.rate*out/12;   pvInt = Σ int
 cpBase = cp.base==='build' ? build : lot+build;  cpA = max(0, cp.ltv*cpBase)  // approved
 left = cpA; for each draw i: want = max(0, mode==='amt' ? v : v*cpA); amt = min(want, left); left −= amt
         after = max(0, at); at' = pre + after; out = max(0, pEnd − at'); int = amt*cp.rate*out/12
-        late = at' >= pEnd && amt > 0          // drawn after the sale closes: warned
+        late = at' >= pEnd && amt > 0          // drawn after the sale closes: warned, and left out of cash (P5)
 cpDrawn = Σ amt; cpInt = Σ int; cpFee = cpA*cp.fee (fee on the approval, interest only on what is drawn)
 cp = {approved, base, drawn, undrawn = max(0, cpA − drawn), over = max(0, Σwant − cpA), fee, int}
 peak points: spendAt(t) = lot + upOther + buildNet*(bm>0 ? clamp((t−pre)/bm,0,1) : 1)
@@ -124,14 +129,15 @@ Warnings: investor cash more than the option needs (`coCash < 0`).
 
 ## 1.6 Ranges (low – high)
 Any timing field can have a "to" value (`preBuildMax`, `buildMonthsMax`, `closeMax`). `refresh()` runs the engine twice:
-`RL = calc(effP, co)` and `RH = calc(hiP(effP), co)` where `hiP` swaps in the Max values (`pickMax(mx, mn)` = mx when a
-number else mn). `R = mergeR(RL, RH)` walks both results; every number pair becomes `mkR(a,b)`: equal (|a−b|<1e-9) → a
+`RL = calc(loP(effP), co)` and `RH = calc(hiP(effP), co)`: for each field `hiP` takes the higher and `loP` the lower of the
+typed value and its Max (`pickMax(mx, mn)` = mx when a number else mn), so a range typed high-to-low ("6 to 3") gives the
+same numbers as "3 to 6" (P7). The backup sheet's Summary uses the same rule. `R = mergeR(RL, RH)` walks both results; every number pair becomes `mkR(a,b)`: equal (|a−b|<1e-9) → a
 number, else an `Rg{lo,hi}` object. Formatters (`m`, `m0`, `pc`, `mo`, `rnum`) print `Rg` as "low – high" (sorted), and
 `add/neg/lo/hi` do arithmetic on ranges. `R.sel` = the merged option with `RL.sel.key`.
 
 ## 1.7 Return values used by the UI
-`side, realtorBoth, realtorHD, realtor, netSell, gstIn, gstCredit, gstNet, buildNet, buildGst, tax, taxAuto, ohCalc, ohCo,
-overhead, costs, base, profit0, rate0, upOther, T, buildM, bm, done, loanAt, prePeak, draws, drawTotal, pdraws, pDown, pEnd,
+`side, realtorBoth, realtorHD, realtor, netSell, gstIn, gstCredit, gstNet, buildNet, buildGst, tax, taxAuto, ohCalc, ohCo, ohBad,
+overhead, costs, base, profit0, rate0, upOther, T, buildM, bm, done, loanAt, beforeIn, beforeMax, beforeCut, prePeak, draws, drawTotal, pdraws, pDown, pEnd,
 cpdraws, cp, opts, inv, invCash, invEarn, sel, coCash, coNet, coRoi, coAnn, D, annInv`.
 
 ## 1.8 Worked check (from the tests)

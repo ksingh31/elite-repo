@@ -4254,7 +4254,7 @@ const lo=x=>x instanceof Rg?x.lo:x,hi=x=>x instanceof Rg?x.hi:x;
 const mkR=(a,b)=>a==null||b==null?(a??b):(Math.abs(a-b)<1e-9?a:new Rg(a,b));
 const add=(...xs)=>mkR(xs.reduce((t,x)=>t+(+lo(x)||0),0),xs.reduce((t,x)=>t+(+hi(x)||0),0));
 const neg=x=>mkR(-lo(x),-hi(x));
-const m=RF(m_b),m0=RF(m0_b),pc=RF(pc_b),mo=RF(mo0);
+const m=RF(m_b),m0=RF(m0_b),pc=RF(pc_b),mo=RF(mo0),pcn=x=>x==null?'n/a':pc(x);
 const rnum=RF(v=>String(Math.round(v*10)/10));
 const mergeR=(a,b)=>{if(typeof a==='number'&&typeof b==='number')return mkR(a,b);if(Array.isArray(a)&&Array.isArray(b))return a.map((x,i)=>mergeR(x,b[i]));
   if(a&&b&&typeof a==='object'&&typeof b==='object'){const o={};for(const k in a)o[k]=mergeR(a[k],b[k]);return o;}return a;};
@@ -4263,15 +4263,19 @@ const mergeR=(a,b)=>{if(typeof a==='number'&&typeof b==='number')return mkR(a,b)
 function calc(p,co){
   const isNum=v=>v!==null&&v!==''&&v!==undefined&&!isNaN(v);
   const sum=a=>a.reduce((s,x)=>s+x,0);
+  // a month typed below 0 counts as 0 (the field says so); every other value is used exactly as typed
+  const nn=v=>(+v<0?0:v), close=nn(p.close);
   const lb=p.lot+p.build, g=co.gstRate;
-  // realtor: commission per side = tier x first rate + rest x rest rate
+  // realtor: commission per side = first rate on the price up to the tier + rest rate on the part above it
   const netSell=p.sell/(1+g), gstIn=p.sell-netSell;
   const buildGst=p.buildGst!==false, buildNet=buildGst?p.build/(1+g):p.build, gstCredit=buildGst?p.build-buildNet:p.build*g, gstNet=gstIn-gstCredit;
-  const side=co.tier*co.firstRate+Math.max(0,netSell-co.tier)*co.restRate;
+  const side=Math.max(0,Math.min(netSell,co.tier))*co.firstRate+Math.max(0,netSell-co.tier)*co.restRate;
   const realtorBoth=2*side*(1+g), realtorHD=(co.hdFlat+side)*(1+g);
   const realtor=p.sale==='hd'?realtorHD:realtorBoth;
-  const taxAuto=p.lot*co.taxRate+(p.taxWait?netSell*co.taxRate*p.close/12:0), tax=isNum(p.taxOv)?+p.taxOv:taxAuto;
-  const ohCalc=co.projects?(co.salary*(1+co.raise)+co.office+co.misc)/co.projects:0;
+  const taxAuto=p.lot*co.taxRate+(p.taxWait?netSell*co.taxRate*close/12:0), tax=isNum(p.taxOv)?+p.taxOv:taxAuto;
+  // formula overhead needs projects per year above 0; 0, blank or negative keeps the flat charge (and the page warns)
+  const ohOk=+co.projects>0, ohBad=co.ohMode!=='flat'&&!ohOk;
+  const ohCalc=ohOk?(co.salary*(1+co.raise)+co.office+co.misc)/co.projects:(+co.ohFlat||0);
   const ohCo=co.ohMode==='flat'?(+co.ohFlat||0):ohCalc, overhead=isNum(p.ohOv)?+p.ohOv:ohCo;
   const costs=[{l:'Lot price',v:p.lot,up:1,lb:1},{l:buildGst?'Build cost (before GST)':'Build cost',v:buildNet,up:1,lb:1},
     {l:'Lawyer fee',v:p.lawyer,up:co.lawyerUp},{l:'Overhead',v:overhead,up:1},
@@ -4280,20 +4284,24 @@ function calc(p,co){
   const base=sum(costs.map(c=>c.v)), profit0=netSell-base, rate0=base?profit0/base:0;
   const upOther=sum(costs.filter(c=>!c.lb).map(c=>c.v*c.up));
   // draw schedule: draws evenly spaced from first draw to build complete; all paid off at sale
-  const before=Math.max(0,+p.sched.before||0), T=before+p.close, buildM=before, N=p.sched.draws.length;
-  const bm=+p.buildMonths||0, done=bm>0?Math.min(1,Math.max(0,(bm-before)/bm)):0, loanAt=Math.max(0,bm-before);
+  // the draw loan cannot start before the lot is bought: at most lot held + build months before the finish
+  const pre=Math.max(0,+p.preBuild||0), bm=Math.max(0,+p.buildMonths||0);
+  const beforeIn=Math.max(0,+p.sched.before||0), beforeMax=bm>0?pre+bm:null, beforeCut=beforeMax!=null&&beforeIn>beforeMax;
+  const before=beforeCut?beforeMax:beforeIn, T=before+close, buildM=before, N=p.sched.draws.length;
+  const done=bm>0?Math.min(1,Math.max(0,(bm-before)/bm)):0, loanAt=Math.max(0,bm-before);
   const draws=p.sched.draws.map((d,k)=>{const at=N>1?k*buildM/(N-1):0;return {share:+d||0,at,out:Math.max(0,T-at)};});
   const drawTotal=sum(draws.map(d=>d.share)), yrs=sum(draws.map(d=>d.share*d.out/12));
-  const otherCost=ls=>sum((ls||[]).map(x=>(+x.amount||0)*((+x.rate||0)*(+x.months||0)/12+(+x.fee||0))));
+  const otherCost=ls=>sum((ls||[]).map(x=>(+x.amount||0)*((+x.rate||0)*Math.max(0,+x.months||0)/12+(+x.fee||0))));
   const prePeak=p.lot+buildNet*done+upOther;
-  const D=(+p.preBuild||0)+bm+(+p.close||0), ann=r=>r==null||D<=0||r<=-1?null:Math.pow(1+r,12/D)-1;
-  const mk=(key,name,loan,fee,lotInt,drawInt,loans,perMonth,draw,lotAmt)=>{const interest=lotInt+drawInt,other=otherCost(loans),fin=fee+interest+other,spent=base+fin,profit=netSell-spent,cash=base-loan+fin;
+  const D=pre+bm+(+close||0), ann=r=>r==null||D<=0||r<=-1?null:Math.pow(1+r,12/D)-1;
+  // got = the part of the loan actually received before the sale (default: the whole loan)
+  const mk=(key,name,loan,fee,lotInt,drawInt,loans,perMonth,draw,lotAmt,got)=>{const interest=lotInt+drawInt,other=otherCost(loans),fin=fee+interest+other,spent=base+fin,profit=netSell-spent,cash=base-(got==null?loan:got)+fin;
     const peak=draw?Math.max(cash,prePeak-lotAmt+lotInt):cash;
-    return {key,name,loan,lotAmt,fee,lotInt,drawInt,interest,other,fin,spent,profit,cash,peak,roi:cash>0?profit/cash:0,roiPeak:peak>0?profit/peak:0,annRoi:ann(cash>0?profit/cash:0),annPeak:ann(peak>0?profit/peak:0),perMonth};};
+    return {key,name,loan,lotAmt,fee,lotInt,drawInt,interest,other,fin,spent,profit,cash,peak,roi:cash>0?profit/cash:null,roiPeak:peak>0?profit/peak:null,annRoi:ann(cash>0?profit/cash:null),annPeak:ann(peak>0?profit/peak:null),perMonth};};
   const L=p.lotLoan, lotLoan=L.ltv*p.lot;
   const apLoan=p.ap.ltv*lb, pvLoan=p.priv.ltv*lb, apLotMonths=Math.max(0,+p.ap.lotMonths||0);
   // Private: down payment at purchase, draw 1 at purchase = rest of the lot + extra, rest split equally at completion points
-  const pre=+p.preBuild||0, pEnd=pre+bm+(+p.close||0), pDown=lb-pvLoan;
+  const pEnd=pre+bm+(+close||0), pDown=lb-pvLoan;
   const pFirst=Math.min(pvLoan,Math.max(0,p.lot-pDown)+(+p.priv.first||0));
   const pMs=(p.priv.ms&&p.priv.ms.length?p.priv.ms:[0.3,0.6,1]).map(x=>Math.min(1,Math.max(0,+x||0)));
   const pEach=pMs.length?Math.max(0,pvLoan-pFirst)/pMs.length:0;
@@ -4304,21 +4312,23 @@ function calc(p,co){
   const C=p.cp||{},cpBase=C.base==='build'?(+p.build||0):lb,cpA=Math.max(0,(+C.ltv||0)*cpBase),cpRate=+C.rate||0;
   let cpLeft=cpA;const cpdraws=(C.draws||[]).map((d,i)=>{const want=Math.max(0,C.mode==='amt'?(+d.v||0):(+d.v||0)*cpA),amt=Math.min(want,cpLeft);cpLeft-=amt;
     const after=Math.max(0,+d.at||0),at=pre+after,out=Math.max(0,pEnd-at);return {label:'Draw '+(i+1),after,want,amt,at,out,int:amt*cpRate*out/12,late:at>=pEnd&&amt>0};});
-  const cpDrawn=sum(cpdraws.map(d=>d.amt)),cpInt=sum(cpdraws.map(d=>d.int)),cpWant=sum(cpdraws.map(d=>d.want)),cpFee=cpA*(+C.fee||0);
+  const cpDrawn=sum(cpdraws.map(d=>d.amt)),cpLate=sum(cpdraws.filter(d=>d.late).map(d=>d.amt)),cpInt=sum(cpdraws.map(d=>d.int)),cpWant=sum(cpdraws.map(d=>d.want)),cpFee=cpA*(+C.fee||0);
   const cp={approved:cpA,base:cpBase,drawn:cpDrawn,undrawn:Math.max(0,cpA-cpDrawn),over:Math.max(0,cpWant-cpA),fee:cpFee,int:cpInt};
   {let before=0;const spendAt=t=>p.lot+upOther+buildNet*(bm>0?Math.min(1,Math.max(0,(t-pre)/bm)):1);cp.peakPts=cpdraws.map(d=>{const v=spendAt(d.at)+(before>0?cpFee:0)-before;before+=d.amt;return v;});}
-  const opts=[mk('lot','A Lender',lotLoan,0,lotLoan*L.rate*L.months/12,0,L.loans,lotLoan*L.rate/12,0,lotLoan),
-    mk('ap','A Lender + Private',apLoan,apLoan*p.ap.fee,lotLoan*L.rate*apLotMonths/12,apLoan*p.ap.rate*yrs,p.ap.loans,apLoan*p.ap.rate/12,1,lotLoan),
+  // A Lender + Private: draws adding up to less than 100% mean only that share of the loan is received
+  const apGot=drawTotal<0.9995?apLoan*Math.max(0,drawTotal):null;
+  const opts=[mk('lot','A Lender',lotLoan,0,lotLoan*L.rate*nn(L.months)/12,0,L.loans,lotLoan*L.rate/12,0,lotLoan),
+    mk('ap','A Lender + Private',apLoan,apLoan*p.ap.fee,lotLoan*L.rate*apLotMonths/12,apLoan*p.ap.rate*yrs,p.ap.loans,apLoan*p.ap.rate/12,1,lotLoan,apGot),
     mk('priv','Private',pvLoan,pvLoan*p.priv.fee,0,pvInt,p.priv.loans,pvLoan*p.priv.rate/12,0,0),
-    mk('cp','Cash + Private',cpDrawn,cpFee,0,cpInt,C.loans,cpDrawn*cpRate/12,0,0),
+    mk('cp','Cash + Private',cpDrawn,cpFee,0,cpInt,C.loans,cpDrawn*cpRate/12,0,0,cpLate>0?cpDrawn-cpLate:null),
     mk('cash','All cash',0,0,0,0,[],0,0,0)];
-  {const o=opts.find(x=>x.key==='cp');o.peak=Math.max(o.cash,...cp.peakPts);o.roiPeak=o.peak>0?o.profit/o.peak:0;o.annPeak=ann(o.roiPeak);}
+  {const o=opts.find(x=>x.key==='cp');o.peak=Math.max(o.cash,...cp.peakPts);o.roiPeak=o.peak>0?o.profit/o.peak:null;o.annPeak=ann(o.roiPeak);}
   const inv=p.investors.map(i=>({name:i.name||'Investor',cash:+i.amount||0,earn:(+i.amount||0)*rate0}));
   const invCash=sum(inv.map(i=>i.cash)), invEarn=sum(inv.map(i=>i.earn));
   const s=opts.find(o=>o.key===p.use)||opts[0];
   const coCash=s.cash-invCash, coNet=profit0-invEarn-s.fin;
-  return {side,realtorBoth,realtorHD,realtor,netSell,gstIn,gstCredit,gstNet,buildNet,buildGst,tax,taxAuto,ohCalc,ohCo,overhead,costs,base,profit0,rate0,upOther,
-    T,buildM,bm,done,loanAt,prePeak,draws,drawTotal,pdraws,pDown,pEnd,cpdraws,cp,opts,inv,invCash,invEarn,sel:s,coCash,coNet,coRoi:coCash>0?coNet/coCash:null,coAnn:coCash>0?ann(coNet/coCash):null,D,annInv:ann(rate0)};
+  return {side,realtorBoth,realtorHD,realtor,netSell,gstIn,gstCredit,gstNet,buildNet,buildGst,tax,taxAuto,ohCalc,ohCo,ohBad,overhead,costs,base,profit0,rate0,upOther,
+    T,buildM,bm,done,loanAt,beforeIn,beforeMax,beforeCut,prePeak,draws,drawTotal,pdraws,pDown,pEnd,cpdraws,cp,opts,inv,invCash,invEarn,sel:s,coCash,coNet,coRoi:coCash>0?coNet/coCash:null,coAnn:coCash>0?ann(coNet/coCash):null,D,annInv:ann(rate0)};
 }
 /*END*/
 /*BACKUP*/
@@ -4335,10 +4345,11 @@ function buildBackup(store,calc,source,when){
   const span=(a,b)=>b==null||b===a?String(a):a+' to '+b;
   const P=[],INV=[];
   (store.projects||[]).forEach(p=>{const r=resolve(p),e=r?{...p,build:r.total}:p,co=p.co||store.company;
-    const lo=calc(e,co),hi=calc({...e,preBuild:pick(e.preBuildMax,n(e.preBuild)),buildMonths:pick(e.buildMonthsMax,n(e.buildMonths)),close:pick(e.closeMax,n(e.close))},co),s=lo.sel;
+    const rg=[['preBuild','preBuildMax'],['buildMonths','buildMonthsMax'],['close','closeMax']],sw=rg.filter(([k,x])=>pick(e[x],n(e[k]))<n(e[k]));
+    const lo=calc(sw.length?{...e,...Object.fromEntries(sw.map(([k,x])=>[k,pick(e[x],n(e[k]))]))}:e,co),hi=calc({...e,...Object.fromEntries(rg.map(([k,x])=>[k,Math.max(n(e[k]),pick(e[x],n(e[k])))]))},co),s=lo.sel;
     const a1=lo.annInv==null?'':lo.annInv,a2=hi.annInv==null?'':hi.annInv;
     P.push([txt(p.name),s.name,n(p.sell),lo.netSell,n(p.lot),n(e.build),r?txt(r.b.name+' · '+r.v.label+' · '+r.src):'Typed in',span(n(p.preBuild),pick(p.preBuildMax,null)),span(n(p.buildMonths),pick(p.buildMonthsMax,null)),span(n(p.close),pick(p.closeMax,null)),
-      p.sale==='hd'?'Honest Door':'Outside realtors',lo.overhead,lo.base,lo.profit0,lo.rate0,a1===''||a2===''?a1:Math.max(a1,a2),a1===''||a2===''?a2:Math.min(a1,a2),s.fin,s.profit,s.cash,s.roi,lo.invCash,lo.invEarn]);
+      p.sale==='hd'?'Honest Door':'Outside realtors',lo.overhead,lo.base,lo.profit0,lo.rate0,a1===''||a2===''?a1:Math.max(a1,a2),a1===''||a2===''?a2:Math.min(a1,a2),s.fin,s.profit,s.cash,s.roi==null?'':s.roi,lo.invCash,lo.invEarn]);
     lo.inv.forEach(i=>INV.push([txt(p.name),txt(i.name),i.cash,lo.rate0,i.earn,'=C'+(INV.length+2)+'+E'+(INV.length+2)]));});
   const B=[],IT=[],PAY=[],IV=[],cur=[];
   (store.budgets||[]).forEach(b=>{const vs=b.versions,L=vs[vs.length-1];
@@ -4991,7 +5002,7 @@ function buildForm(){
       ${F('% of lot financed','lotLoan.ltv','p')}${F('Interest rate','lotLoan.rate','p')}${F('Months until the draw loan starts','ap.lotMonths','n',{u:'mo',hint:'From lot purchase to the first draw'})}</div><p class="note" id="lotnote"></p></div>`:`${p.use==='cp'?`<p class="note">Lot and early build are paid in cash. A private draw loan starts after the build begins.</p>`:`<p class="note">The draw loan is ${pc(get('priv.ltv'))} of lot + build. You pay the other ${pc(1-(+get('priv.ltv')||0))} at purchase; Draw 1 (also at purchase) covers the rest of the lot price plus the extra amount.</p>`}`}
     ${p.use==='ap'?`<div class="lender"><h3>Draw schedule <span>A Lender + Private</span></h3>
       <div class="fields">${F('Draw loan starts','sched.before','n',{u:'mo before finish',hint:'Early build is paid in cash until then'})}</div>
-      <p class="note" id="schednote"></p>
+      <p class="note" id="schednote"></p><div id="schedwarn"></div>
       <div class="draws" style="margin-top:10px">${p.sched.draws.map((d,i)=>`<div class="draw"><span>Draw ${i+1}</span><span class="in p"><input data-p="sched.draws.${i}" data-t="p" inputmode="decimal" aria-label="Draw ${i+1} percent" value="${esc(show(d,'p'))}"></span>${X('sched.draws',i)}<span class="when" id="when${i}"></span></div>`).join('')}</div>
       <button class="add" data-act="add" data-path="sched.draws">Add draw</button><div id="drawwarn"></div></div>`:''}
     ${p.use==='ap'?`<div class="lender"><h3>A Lender + Private <span>Draw mortgage</span></h3><div class="fields">
@@ -5019,7 +5030,7 @@ function buildForm(){
       <label class="opt${P().co.ohMode==='flat'?' on':''}"><input type="radio" name="ohMode" data-radio="co.ohMode" value="flat"${P().co.ohMode==='flat'?' checked':''}><span><b>Flat charge</b><small>One fixed amount for this project</small></span></label>
     </div>
     ${P().co.ohMode==='flat'?`<div class="fields" style="margin-top:10px">${F('Flat charge per project','co.ohFlat','m')}</div>`:`<div class="fields" style="margin-top:10px">${F('Employee salary','co.salary','m')}${F('Payroll extra','co.raise','p')}${F('Office cost','co.office','m')}${F('Misc overhead','co.misc','m')}${F('Projects per year','co.projects','n')}</div>`}
-    <div class="calc"><span>Overhead for this project</span><b id="c-oh"></b></div>
+    <div class="calc"><span>Overhead for this project</span><b id="c-oh"></b></div><div id="ohwarn"></div>
 
     <h3>Realtor</h3><div class="fields">${F('First tier','co.tier','m')}${F('Rate on first tier, per side','co.firstRate','p')}${F('Rate on the rest, per side','co.restRate','p')}${F('Honest Door flat fee','co.hdFlat','m')}</div>
     <h3>Rates</h3><div class="fields">${F('GST','co.gstRate','p')}${F('Property tax (yearly)','co.taxRate','p')}${F('Lawyer fee paid up front','co.lawyerUp','p',{hint:'Rest comes out of sale proceeds'})}</div></details></div>
@@ -5046,11 +5057,13 @@ function refreshForm(){
   const q=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
   q('c-len',mo(R.D));{const r=resolveBudget(P());if(r&&!r.missing){q('c-bud',m(r.total));}}q('amt-hd',m(R.realtorHD));q('amt-both',m(R.realtorBoth));q('c-gst',m(R.gstNet));q('c-net',m(R.netSell));q('c-gstin',m(R.gstIn));q('c-gstcr',m(neg(R.gstCredit)));q('c-tax',m(R.tax));q('c-oh',m(R.ohCo));q('c-ohp',m(R.overhead));q('c-ohl',R.overhead!==R.ohCo||(P().ohOv!=null&&P().ohOv!=='')?'Overhead (entered for this project)':P().co.ohMode==='flat'?'Overhead (flat charge)':'Overhead (formula)');
   q('schednote',R.bm?`Loan starts at month ${rnum(R.loanAt)} of a ${mo(R.bm)} build, when about ${pc(R.done)} of the build is done. Draw 1 usually covers that work, so it is often the biggest. Loan is paid off ${mo(R.T)} after the first draw, when the sale closes.`:`Loan is paid off ${mo(R.T)} after the first draw. Enter the build time to see how much is built before the loan starts.`);
+  {const sw=$('#schedwarn');if(sw)sw.innerHTML=RL.beforeCut||RH.beforeCut?`<div class="warn">The draw loan can’t start before the lot is bought. “Draw loan starts” is ${mo(R.beforeIn)} before the finish, but the lot is bought only ${mo(R.beforeMax)} before it (lot held + build). Counted as ${mo(R.beforeMax)}.</div>`:'';}
+  {const ow=$('#ohwarn');if(ow)ow.innerHTML=RL.ohBad?`<div class="warn">Projects per year must be more than 0. Until then the flat charge of ${m0(+P().co.ohFlat||0)} is used.</div>`:'';}
   R.draws.forEach((d,i)=>q('when'+i,`Taken at month ${rnum(d.at)} of the loan, interest for ${mo(d.out)}`));
-  {const p=P(),H=hiP(p),cl=mkR(+p.close||0,H.close);
+  {const p=P(),H=hiP(p),Lo=loP(p),cl=mkR(+Lo.close||0,H.close);
     q('c-taxl',p.taxOv!=null&&p.taxOv!==''&&!isNaN(p.taxOv)?'Property tax (entered by hand)':`Property tax: lot × ${pc(p.co.taxRate)}`+(p.taxWait?` + net sell price × ${pc(p.co.taxRate)} × ${rnum(cl)}/12 (finished home waiting to close)`:''));
-    const gives=mkR((+p.preBuild||0)+RL.loanAt,H.preBuild+RH.loanAt),lm=+p.ap.lotMonths||0,ln=$('#lotnote');
-    if(ln)ln.innerHTML=`Your timing gives ${mo(gives)} from lot purchase to the draw loan (lot held ${mo(mkR(+p.preBuild||0,H.preBuild))} + build start to draw loan ${mo(R.loanAt)}).`+(lm<lo(gives)-0.05||lm>hi(gives)+0.05?`<span class="warn" style="display:block">“Months until the draw loan starts” is ${mo(lm)}, but your timing gives ${mo(gives)}. Lot mortgage interest is worked out on ${mo(lm)}.</span>`:'');
+    const gives=mkR((+Lo.preBuild||0)+RL.loanAt,H.preBuild+RH.loanAt),lm=+p.ap.lotMonths||0,ln=$('#lotnote');
+    if(ln)ln.innerHTML=`Your timing gives ${mo(gives)} from lot purchase to the draw loan (lot held ${mo(mkR(+Lo.preBuild||0,H.preBuild))} + build start to draw loan ${mo(R.loanAt)}).`+(lm<lo(gives)-0.05||lm>hi(gives)+0.05?`<span class="warn" style="display:block">“Months until the draw loan starts” is ${mo(lm)}, but your timing gives ${mo(gives)}. Lot mortgage interest is worked out on ${mo(lm)}.</span>`:'');
     const ll=$('#lotlnote'),lmo=+p.lotLoan.months||0;if(ll)ll.innerHTML=lmo>hi(R.D)+0.05?`<div class="warn">Interest runs for ${mo(lmo)}, but the project (lot purchase to sale closing) is ${mo(R.D)}. Months after the sale are still counted as interest.</div>`:'';
     const pw=$('#pvwarn'),ms=(p.priv.ms||[]).map(x=>+x||0);if(pw)pw.innerHTML=ms.some((x,i)=>i&&x<ms[i-1])?`<div class="warn">The draw points go down (${ms.map(x=>Math.round(x*100)+'%').join(', ')}). Usually each draw is at a higher % built than the one before. Check the order.</div>`:'';}
   const pp=$('#pvplan');if(pp)pp.innerHTML=R.pdraws.map((d,i)=>`<tr><td>${i?'Draw\u00a0'+(i+1)+' · '+esc(RL.pdraws[i].label.replace('At ','')):'Draw\u00a01 · lot purchase'}</td><td>${m(d.amt)}</td><td>month ${rnum(d.at)} after purchase</td><td>${mo(d.out)}</td><td>${m(d.int)}</td></tr>`).join('')+`<tr class="tot"><td>Total</td><td>${m(R.opts[2].loan)}</td><td></td><td></td><td>${m(R.opts[2].drawInt)}</td></tr>`;
@@ -5058,13 +5071,13 @@ function refreshForm(){
     cpp.innerHTML=(cd.length?cd.map((d,i)=>`<tr><td>Draw&nbsp;${i+1}${RL.cpdraws[i].want>RL.cpdraws[i].amt+0.005?' <span class="tag">capped</span>':''}</td><td>${m(d.amt)}</td><td>month ${rnum(d.after)} of build</td><td>${mo(d.out)}</td><td>${m(d.int)}</td></tr>`).join(''):'<tr><td colspan="5">No draws</td></tr>')+`<tr class="tot"><td>Total&nbsp;drawn</td><td>${m(c.drawn)}</td><td></td><td></td><td>${m(c.int)}</td></tr>`;
     q('cpappr',`Approved loan: ${m(c.approved)} (${pc(P().cp.ltv)} of ${P().cp.base==='build'?'build':'lot + build'} ${m(c.base)}). Drawn: ${m(c.drawn)}. Not drawn: ${m(c.undrawn)}.`);
     const cf=$('#cpfee');if(cf)cf.innerHTML=`Loan cost counted in profit: fee ${pc(P().cp.fee)} × ${m(c.approved)} approved = <b>${m(c.fee)}</b> + interest on draws <b>${m(c.int)}</b>${RL.opts.find(o=>o.key==='cp').other?` + short loans <b>${m(R.opts.find(o=>o.key==='cp').other)}</b>`:''} = <b>${m(R.opts.find(o=>o.key==='cp').fin)}</b>. Loan is paid off when the sale closes, ${mo(R.pEnd)} after lot purchase.`;
-    const w=$('#cpwarn');if(w){const late=RL.cpdraws.filter(d=>d.late).length;w.innerHTML=(RL.cp.over>0.5?`<div class="warn">Draws add up to ${m(RL.cp.over+RL.cp.approved)}, more than the ${m(RL.cp.approved)} approved. Later draws are capped at what is left.</div>`:'')+(late?`<div class="warn">${late} draw${late>1?'s are':' is'} after the sale closes and would pay no interest. Check the months.</div>`:'')+
+    const w=$('#cpwarn');if(w){const late=RL.cpdraws.filter(d=>d.late).length;w.innerHTML=(RL.cp.over>0.5?`<div class="warn">Draws add up to ${m(RL.cp.over+RL.cp.approved)}, more than the ${m(RL.cp.approved)} approved. Later draws are capped at what is left.</div>`:'')+(late?`<div class="warn">${late} draw${late>1?'s are':' is'} after the sale closes, so ${late>1?'they are':'it is'} left out: no interest, and Cash needed doesn’t count ${late>1?'them':'it'}. Check the months.</div>`:'')+
       (P().cp.draws||[]).map((d,i)=>{const at=+d.at||0;return RL.cpdraws[i]&&!RL.cpdraws[i].late&&at>lo(R.bm)+1e-9?`<div class="warn">Draw ${i+1} is at month ${rnum(at)} of the build, but the build takes ${mo(R.bm)}. Check the months.</div>`:'';}).join('');}}
   const pvf=$('#pvfee');if(pvf){const o=R.opts.find(x=>x.key==='priv');pvf.innerHTML=`Loan cost counted in profit: fee ${pc(P().priv.fee)} × ${m(o.loan)} loan = <b>${m(o.fee)}</b> + interest on draws <b>${m(o.drawInt)}</b>${RL.opts.find(x=>x.key==='priv').other?` + short loans <b>${m(o.other)}</b>`:''} = <b>${m(o.fin)}</b>.`;}
   const apf=$('#apfee');if(apf){const o=R.opts.find(x=>x.key==='ap');apf.innerHTML=`Loan cost counted in profit: fee ${pc(P().ap.fee)} × ${m(o.loan)} loan = <b>${m(o.fee)}</b> + lot mortgage interest <b>${m(o.lotInt)}</b> + draw interest <b>${m(o.drawInt)}</b>${RL.opts.find(x=>x.key==='ap').other?` + short loans <b>${m(o.other)}</b>`:''} = <b>${m(o.fin)}</b>.`;}
   {const iw=$('#invwarn');if(iw)iw.innerHTML=invOver();}
-  const dw=$('#drawwarn');if(dw)dw.innerHTML=Math.abs(R.drawTotal-1)>0.0005?`<div class="warn">Draws add up to ${pc(R.drawTotal)}. They should add up to 100%.</div>`:'';
-  const ub=$('#usebox');if(ub)ub.innerHTML=R.opts.map(o=>`<label class="opt${P().use===o.key?' on':''}"><input type="radio" name="use" data-radio="use" value="${o.key}"${P().use===o.key?' checked':''}><span><b>${o.name}</b><small>Profit ${m0(o.profit)} · ROI ${pc(o.roi)}</small></span></label>`).join('');
+  const dw=$('#drawwarn');if(dw)dw.innerHTML=Math.abs(R.drawTotal-1)>0.0005?`<div class="warn">Draws add up to ${pc(R.drawTotal)}. They should add up to 100%.${lo(R.drawTotal)<0.9995?` Cash needed counts only the ${pc(R.drawTotal)} of the loan that is drawn.`:''}</div>`:'';
+  const ub=$('#usebox');if(ub)ub.innerHTML=R.opts.map(o=>`<label class="opt${P().use===o.key?' on':''}"><input type="radio" name="use" data-radio="use" value="${o.key}"${P().use===o.key?' checked':''}><span><b>${o.name}</b><small>Profit ${m0(o.profit)} · ROI ${pcn(o.roi)}</small></span></label>`).join('');
   document.querySelectorAll('[data-auto]').forEach(i=>{i.placeholder='Auto '+m(i.dataset.auto==='oh'?R.ohCo:R.taxAuto);});
 }
 
@@ -5083,13 +5096,13 @@ function renderLive(){const s=R.sel,p=P(),has=x=>lo(x)!==0||hi(x)!==0,ded=x=>'�
     <div class="lbl">Profit after financing</div><div class="big${hi(s.profit)<0?' neg':''}${rg(s.profit)}">${m0(s.profit)}</div>${typeof p2ZeroFlag==='function'?p2ZeroFlag():''}${nosell?'<p class="note" style="margin:2px 0 4px">Enter a sell price to see the profit.</p>':''}
     ${row('Profit before financing',m0(R.profit0))}
     ${k==='cash'?row('Financing','None','all cash','sub'):fin.join('')+row('Total financing cost',ded(s.fin),'','tot')}
-    ${row('Cash needed',m0(s.cash))}${row('ROI on cash',pc(s.roi))}${row('ROI, annualized',s.annRoi==null?'n/a':pc(s.annRoi))}</div>
+    ${row('Cash needed',m0(s.cash))}${row('ROI on cash',pcn(s.roi))}${row('ROI, annualized',s.annRoi==null?'n/a':pc(s.annRoi))}</div>
   <div class="selbox co"><div class="selhd"><span>Builder (EliteCraft)</span><b>${esc(s.name)}</b></div>
     <div class="lbl">Builder earnings</div><div class="big${hi(R.coNet)<0?' neg':''}${rg(R.coNet)}">${m0(R.coNet)}</div>
     ${row('Profit after financing',m0(s.profit))}${R.inv.length?row('Paid to investors',ded(R.invEarn),`${pc(R.rate0)} on ${m0(R.invCash)}`,'sub'):''}
     ${row('Builder cash in',m0(R.coCash),'',ngv(R.coCash)?'neg':'')}${row('Return on builder cash',R.coRoi==null?'n/a':pc(R.coRoi))}${row('Return, annualized',R.coAnn==null?'n/a':pc(R.coAnn))}${R.inv.length&&ngv(R.coCash)?`<div class="warn" style="margin-top:8px">Investor cash is ${m0(neg(R.coCash))} more than ${esc(s.name)} needs.</div>`:''}</div>
   <h3>Compare financing</h3><p class="note" style="margin:0 0 6px">Profit after financing. Click one to switch.</p><div class="cmp">
-  ${R.opts.map(x=>`<button type="button" class="crow${x===s?' on':''}" data-pick="${x.key}" aria-pressed="${x===s}"><span class="n">${esc(x.name)}</span><span class="v"><b>${m0(x.profit)}</b><small>ROI ${pc(x.roi)}</small></span></button>`).join('')}</div>
+  ${R.opts.map(x=>`<button type="button" class="crow${x===s?' on':''}" data-pick="${x.key}" aria-pressed="${x===s}"><span class="n">${esc(x.name)}</span><span class="v"><b>${m0(x.profit)}</b><small>ROI ${pcn(x.roi)}</small></span></button>`).join('')}</div>
   <div class="selbox lvinv"><div class="selhd"><span>Investor level · before financing</span></div>
     <div class="lbl">Profit before financing</div><div class="big${ngv(R.profit0)?' neg':''}${rg(R.profit0)}">${m0(R.profit0)}</div>
     ${row('Investor return',nosell?'n/a':pc(R.rate0))}${row('Investor return, annualized',nosell||R.annInv==null?'n/a':pc(R.annInv))}${row('Project cost',m0(R.base))}
@@ -5107,7 +5120,7 @@ function refocusAfter(fn){const k=focusKey(document.activeElement);fn();refocus(
 
 function renderBuilder(){const p=P(),S=R.opts;
   const rows=[['Draw loan amount',x=>m(x.key==='lot'?0:x.loan)],['Lot mortgage (A Lender)',x=>m(x.lotAmt)],['Fixed fees',x=>m(x.fee)],['Lot mortgage interest',x=>m(x.lotInt)],['Draw loan interest',x=>m(x.drawInt)],['Short private loans',x=>m(x.other)],
-    ['Total financing cost',x=>m(x.fin),1],['Total spent',x=>m(x.spent)],['Profit',x=>m(x.profit),1],['Peak cash before first draw',x=>m(x.peak)],['Cash needed after loan',x=>m(x.cash)],['ROI on cash needed',x=>pc(x.roi),1],['ROI on peak cash',x=>pc(x.roiPeak)],['Annualized ROI on cash needed',x=>x.annRoi==null?'n/a':pc(x.annRoi),1],['Annualized ROI on peak cash',x=>x.annPeak==null?'n/a':pc(x.annPeak)],['Interest per extra month',x=>m(x.perMonth)]];
+    ['Total financing cost',x=>m(x.fin),1],['Total spent',x=>m(x.spent)],['Profit',x=>m(x.profit),1],['Peak cash before first draw',x=>m(x.peak)],['Cash needed after loan',x=>m(x.cash)],['ROI on cash needed',x=>pcn(x.roi),1],['ROI on peak cash',x=>pcn(x.roiPeak)],['Annualized ROI on cash needed',x=>x.annRoi==null?'n/a':pc(x.annRoi),1],['Annualized ROI on peak cash',x=>x.annPeak==null?'n/a':pc(x.annPeak)],['Interest per extra month',x=>m(x.perMonth)]];
   const max=Math.max(1,...S.map(x=>Math.max(x.profit,0)));
   const warn=hi(R.coCash)<0||lo(R.coCash)<0?`<div class="warn">Investor cash is ${m0(neg(R.coCash))} more than this option needs. Borrow less or pick another option.</div>`:'';
   $('#v-builder').innerHTML=`
@@ -5115,10 +5128,10 @@ function renderBuilder(){const p=P(),S=R.opts;
   <div class="tile"><div class="lbl">Profit before financing</div><div class="v">${m0(R.profit0)}</div></div>
   <div class="tile"><div class="lbl">Investor return (${R.annInv==null?'n/a':pc(R.annInv)} a year)</div><div class="v">${pc(R.rate0)}</div></div>
   <div class="tile"><div class="lbl">Company return, ${R.sel.name} (${R.coAnn==null?'n/a':pc(R.coAnn)} a year)</div><div class="v">${R.coRoi==null?'n/a':pc(R.coRoi)}</div></div></div>
-  <div class="card"><h2>Profit after financing</h2><div class="bars">${S.map(x=>`<div class="bar"><span>${x.name}</span><div class="track"><div class="fill" style="width:${Math.max(0,x.profit)/max*100}%"></div></div><b class="${x.profit<0?'neg':''}">${m0(x.profit)}</b></div>`).join('')}</div></div>
+  <div class="card"><h2>Profit after financing</h2><div class="bars">${S.map(x=>`<div class="bar"><span>${x.name}</span><div class="track"><div class="fill" style="width:${Math.max(0,x.profit)/max*100}%"></div></div><b class="${ngv(x.profit)?'neg':''}">${m0(x.profit)}</b></div>`).join('')}</div></div>
   <div class="card"><h2>Financing comparison</h2><p class="lead">Highlighted column is the option you picked on Project setup.</p><div class="scroll"><table>
   <thead><tr><th>Line</th>${S.map(x=>`<th class="${x===R.sel?'selcol':''}">${x.name}</th>`).join('')}</tr></thead>
-  <tbody>${rows.map(([l,f,t])=>`<tr class="${t?'tot':''}"><td>${l}</td>${S.map(x=>`<td class="${x===R.sel?'selcol':''}${l==='Profit'&&x.profit<0?' neg':''}">${f(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
+  <tbody>${rows.map(([l,f,t])=>`<tr class="${t?'tot':''}"><td>${l}</td>${S.map(x=>`<td class="${x===R.sel?'selcol':''}${l==='Profit'&&ngv(x.profit)?' neg':''}">${f(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
   <div class="card"><h2>Draw schedule: A Lender + Private</h2><p class="lead">Loan starts ${mo(R.buildM)} before the build is finished (about ${pc(R.done)} built), then ${mo(mkR(+p.close||0,pickMax(p.closeMax,+p.close||0)))} to close. Paid off ${mo(R.T)} after the first draw.</p><div class="scroll"><table>
   <thead><tr><th>Draw</th><th>Share</th><th>Taken at</th><th>Interest for</th><th>Interest</th></tr></thead><tbody>
   ${R.draws.map((d,i)=>`<tr><td>Draw ${i+1}</td><td>${pc(d.share)}</td><td>month ${rnum(d.at)} of loan</td><td>${mo(d.out)}</td><td>${m(mkR(RL.opts[1].loan*RL.draws[i].share*p.ap.rate*RL.draws[i].out/12,RH.opts[1].loan*RH.draws[i].share*p.ap.rate*RH.draws[i].out/12))}</td></tr>`).join('')}
@@ -5138,7 +5151,7 @@ function renderBuilder(){const p=P(),S=R.opts;
   <div class="card"><h2>Settlement on ${R.sel.name}</h2><p class="lead">Investors earn the project return on their cash. The company carries all financing.</p><div class="scroll"><table>
   <thead><tr><th>Party</th><th>Cash in</th><th>Earnings</th><th>Return</th><th>Annualized</th><th>Payout</th></tr></thead><tbody>
   ${R.inv.map(i=>`<tr><td>${esc(i.name)}</td><td>${m(i.cash)}</td><td>${m(i.earn)}</td><td>${pc(R.rate0)}</td><td>${R.annInv==null?'n/a':pc(R.annInv)}</td><td>${m(add(i.cash,i.earn))}</td></tr>`).join('')}
-  <tr><td>EliteCraft (company)</td><td>${m(R.coCash)}</td><td class="${R.coNet<0?'neg':''}">${m(R.coNet)}</td><td>${R.coRoi==null?'n/a':pc(R.coRoi)}</td><td>${R.coAnn==null?'n/a':pc(R.coAnn)}</td><td>${m(add(R.coCash,R.coNet))}</td></tr>
+  <tr><td>EliteCraft (company)</td><td>${m(R.coCash)}</td><td class="${ngv(R.coNet)?'neg':''}">${m(R.coNet)}</td><td>${R.coRoi==null?'n/a':pc(R.coRoi)}</td><td>${R.coAnn==null?'n/a':pc(R.coAnn)}</td><td>${m(add(R.coCash,R.coNet))}</td></tr>
   <tr class="tot"><td>Total</td><td>${m(add(R.invCash,R.coCash))}</td><td>${m(add(R.invEarn,R.coNet))}</td><td></td><td></td><td>${m(add(R.invCash,R.invEarn,R.coCash,R.coNet))}</td></tr></tbody></table></div>
   <p class="note">Company earnings = ${m(R.profit0)} profit before financing − ${m(R.invEarn)} to investors − ${m(R.sel.fin)} financing.</p>${warn}</div>`;}
 
@@ -5201,7 +5214,7 @@ function renderBuilderReport(){const el=$('#v-breport');if(!el)return;const p=P(
   <h2 style="margin-top:18px">Builder breakdown</h2>${brkt([['Project profit before financing',m(R.profit0)],['Financing cost',dd(s.fin),esc(s.name)],['Profit after financing',m(s.profit),'','tot',ngv(s.profit)],
     ['Paid to investors',dd(R.invEarn),R.inv.length?`${pc(R.rate0)} on ${m0(R.invCash)} investor cash (${R.inv.length} investor${R.inv.length>1?'s':''})`:'No investors on this project'],['Builder earnings',m(R.coNet),'','tot',ngv(R.coNet)]])}
   <h3>Builder cash and returns</h3>${brkt([['Cash needed for the project',m(s.cash),'project cost − loan + financing'],['Investor cash',dd(R.invCash)],['Builder cash in',m(R.coCash),'','tot',ngv(R.coCash)],['Return on builder cash',nan(R.coRoi),'builder earnings ÷ builder cash in','tot'],['Annualized return on builder cash',nan(R.coAnn),`over ${mo(R.D)}, compounded yearly`],
-    ['Peak cash',m(s.peak),k==='ap'?'before the first draw':k==='cp'?'most cash in at once, before the draws arrive':''],['ROI on cash needed',pc(s.roi)],['Annualized ROI on cash needed',nan(s.annRoi)],['ROI on peak cash',pc(s.roiPeak)],['Annualized ROI on peak cash',nan(s.annPeak)]])}
+    ['Peak cash',m(s.peak),k==='ap'?'before the first draw':k==='cp'?'most cash in at once, before the draws arrive':''],['ROI on cash needed',nan(s.roi)],['Annualized ROI on cash needed',nan(s.annRoi)],['ROI on peak cash',nan(s.roiPeak)],['Annualized ROI on peak cash',nan(s.annPeak)]])}
   <p class="note">Builder earnings = ${m(R.profit0)} profit before financing − ${m(s.fin)} financing − ${m(R.invEarn)} paid to investors. Returns are before income tax. Annualized returns spread the return over the ${mo(R.D)} from lot purchase to sale closing, compounded yearly.</p>${warn}</div>`;}
 // ---- PDF: model from report markup ----
 function repModel(sec){const hd=sec&&sec.querySelector('.rephead'),rep=sec&&sec.querySelector('.rep');if(!hd||!rep)return null;
@@ -5405,9 +5418,10 @@ function setB(path,val){const b=curBud();if(!b)return;if(/:name$/.test(path)&&va
 function fillBar(){try{viewSave();}catch(_){}const b=curBud();const sel=$('#bsel');sel.innerHTML=store.budgets.length?store.budgets.map(x=>`<option value="${esc(x.id)}"${b&&x.id===b.id?' selected':''}>${esc(x.name)}</option>`).join(''):'<option value="">No budgets yet</option>';
   ['b-rename','b-dup','b-del'].forEach(k=>{const e=document.querySelector('#budbar [data-act="'+k+'"]');if(e)e.disabled=!b;});}
 const pickMax=(mx,mn)=>mx!==null&&mx!==undefined&&mx!==''&&!isNaN(mx)?+mx:mn;
-const hiP=p=>({...p,preBuild:pickMax(p.preBuildMax,+p.preBuild||0),buildMonths:pickMax(p.buildMonthsMax,+p.buildMonths||0),close:pickMax(p.closeMax,+p.close||0)});
+const hiP=p=>({...p,preBuild:Math.max(+p.preBuild||0,pickMax(p.preBuildMax,+p.preBuild||0)),buildMonths:Math.max(+p.buildMonths||0,pickMax(p.buildMonthsMax,+p.buildMonths||0)),close:Math.max(+p.close||0,pickMax(p.closeMax,+p.close||0))});
+const loP=p=>{const o={...p};let sw=0;[['preBuild','preBuildMax'],['buildMonths','buildMonthsMax'],['close','closeMax']].forEach(([k,x])=>{const a=+p[k]||0,b=pickMax(p[x],a);if(b<a){o[k]=b;sw=1;}});return sw?o:p;};
 let RL=null,RH=null;
-function refresh(){try{localStorage.setItem('ec-view',JSON.stringify({cur:store.cur,bud:store.curBudget}));}catch(_){}const e=effP(P());RL=calc(e,P().co);RH=calc(hiP(e),P().co);R=mergeR(RL,RH);R.sel=R.opts.find(o=>o.key===RL.sel.key);fillBar();renderLive();renderMini();renderBuilder();renderInvestor();renderBuilderReport();refreshForm();document.querySelectorAll('.tile .v').forEach(v=>v.classList.toggle('rg',/ – /.test(v.textContent)));
+function refresh(){try{localStorage.setItem('ec-view',JSON.stringify({cur:store.cur,bud:store.curBudget}));}catch(_){}const e=effP(P());RL=calc(loP(e),P().co);RH=calc(hiP(e),P().co);R=mergeR(RL,RH);R.sel=R.opts.find(o=>o.key===RL.sel.key);fillBar();renderLive();renderMini();renderBuilder();renderInvestor();renderBuilderReport();refreshForm();document.querySelectorAll('.tile .v').forEach(v=>v.classList.toggle('rg',/ – /.test(v.textContent)));
   $('#proj').innerHTML=store.projects.map(x=>`<option value="${esc(x.id)}"${x.id===store.cur?' selected':''}>${esc(x.name)}</option>`).join('');}
 
 const blank={extras:{label:'',amount:0,up:1},investors:{name:'',amount:0},loans:{label:'Private loan',amount:0,fee:0,rate:0.1,months:6},cpd:{at:0,v:0}};
@@ -5418,6 +5432,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.p||t.tagNam
 function fieldIssue(t){const ty=t.dataset.t,pa=t.dataset.p||'';if(!ty||ty==='t')return '';const raw=t.value.replace(/[$,%\s]/g,'');if(raw==='')return '';
   if(!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(raw)){const x=parseFloat(raw);return 'Numbers only: this is read as '+(isNaN(x)?'0':String(x))+(ty==='p'?'%':'')+' for now.';}
   const v=parseFloat(raw);
+  if(pa==='co.projects'&&v<=0)return 'Must be more than 0. The flat charge is used until then.';
   if(v<0&&(ty==='n'||ty==='on'||/\.at$|months$|lotMonths$|sched\.before$/.test(pa)))return 'Negative months count as 0.';
   if(v<0&&(ty==='m'||ty==='o'))return 'This is a negative amount. Check it.';
   if(v<0&&ty==='p')return 'Negative percent. Check it.';
@@ -15080,7 +15095,7 @@ try{window.__fm={parse:x=>moneyParse(x),numIn:x=>numIn(x),BIG:FM_BIG};}catch(_){
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}
 
-try{window.__dbg={calc,effP,P,pdf:{builder:()=>pdfBytes('builder'),investor:()=>pdfBytes('investor')},repModel};}catch(_){}
+try{window.__dbg={calc,effP,P,loP,hiP,pdf:{builder:()=>pdfBytes('builder'),investor:()=>pdfBytes('investor')},repModel};}catch(_){}
 try{const s=JSON.parse(sessionStorage.getItem(T_RE)||'null');if(s&&s.reopen==='types'&&Date.now()-s.at<120000&&viewOf((location.hash||'').slice(1))!=='budget')history.replaceState(null,'','#budget');}catch(_){}
 addEventListener('hashchange',route);route();buildForm();markDirty();tReopen();
 if(window.claude&&claude.use){claude.use('artifact').then(x=>{artifact=x&&typeof syWrapArt==='function'?syWrapArt(x):x;}).catch(()=>{});claude.use('downloads').then(x=>{downloads=x;pdfBtns();}).catch(()=>{});claude.use('mcp').then(x=>{mcp=x;}).catch(()=>{});}

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-13 — Profit calculator edge cases (bug-fix batch engine: P2–P10)
+- Months below 0 count as 0 in every calculation (P2). The draw loan can't start before the lot is bought: counted as lot
+  held + build, with a warning (P3). First realtor rate only on the price up to the tier (P4).
+- Cash needed leaves out a Cash + Private draw after the sale (P5) and counts only the drawn share when A Lender + Private
+  draws add up to under 100 % (P6). Time ranges typed high-to-low read as low-to-high (P7, also in the backup Summary).
+- ROI shows "n/a" when cash needed is 0 or less (P8). Red loss styling checks both ends of a range (P9). Formula overhead
+  with 0/blank/negative projects per year keeps the flat charge and warns (P10). P11, P12 left for the owner.
+- Normal projects give exactly the same numbers (checked against the frozen old engine). Tests: `tests/fix_engine_test.py`.
+
 ## 2026-12-13 — Budget, version and project actions (bug-fix batch budact)
 - New / Duplicate budget and Duplicate project work again with unsaved changes (B1, B2). New project starts empty (P1).
 - New budgets ask for a unique name; rename refuses a used one (U8). Version names stay unique (B18).
