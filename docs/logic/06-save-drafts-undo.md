@@ -44,6 +44,11 @@ payments, upgrades, versions, item types) and the set of changed item ids (row m
 * Discard all → `askQ` "Discard your unsaved changes?" (lists the count) → `discard()` = reload `PRISTINE`, clear draft
   and undo, re-render, and `tcOnDiscard()`.
 * Browser leave (`beforeunload`) warns while dirty (with real differences) and not saving, and while To check rows are staged.
+* A refused (red) amount box (R16, `fixmoney`: `fmRed()` = a money box marked `fm-bad` / `aria-invalid` on the page
+  being looked at or in an open window) blocks **Save for team**: nothing is published, an error toast "Not saved. Fix
+  the amount marked in red first…", the box is opened (closed `<details>`), scrolled to, marked with the search highlight
+  (`hlMark`) and focused. Leaving / reloading the page asks first (`beforeunload`); changing page in the planner asks
+  "Leave the amount marked in red?" (Discard / Go back, `wnLost` → `wnLeave`).
 * See what changed (`#chmodal`): the list + **Save for team / Discard all changes / Close**.
 * Destructive actions (delete project/budget/version/item/invoice/type) use `confirmBox` with a typed word (`delete`).
 
@@ -64,7 +69,7 @@ payments, upgrades, versions, item types) and the set of changed item ids (row m
    "Saved for the team. A change made while it was saving is not saved yet: click Save for team again." (S7)
    Only now does the background Google Sheets backup start, with the copy that was saved; a failed save starts no
    backup (K3).
-6. Errors: `not_granted|not_writer` → "You can view this calculator but not save it"; `conflict` → "Someone saved at the
+6. Errors (all warning / error style, R18): `not_granted|not_writer` → "You can view this calculator but not save it"; `conflict` → "Someone saved at the
    same time. The page reloads to their version." (the AWS adapter reloads after 2.5 s; the draft then becomes a stale
    draft with Download); otherwise "Save failed. Your changes are still on this device."
 
@@ -171,6 +176,22 @@ Every save publishes a new version of the page and the host reloads every open c
   scenarios of later batches print `XFAIL <id>`).
 - Nothing about what is saved changes: one shared copy, same data. Without `room` (signed out / public link) only the
   field rule applies.
+
+### 6.9.R8 Half-typed text in every open form survives a reload (`coedit` 5, R8)
+* Invoices and payments and New version: as before (`ec-win-reopen`); now also the Money in / out choice (We paid /
+  Refund back / Credit note, Money already received) and New invoice's Invoice / Credit note, and the New version window
+  counts as typed in when its name was changed (`verPending`).
+* Every other window (`#comodal`: Home "Add a vendor invoice", Bills to pay, vendors, enquiries, client invoice windows…;
+  `#qmodal`: New budget name…): the click that opened it is noted (only a click made while no window was open and that
+  changed no data, `draftAt` / `dirty` unchanged) with the page, the window title and, once something is typed, the
+  values (by id, else by position). Kept in sessionStorage `ec-form-keep` for 2 minutes. After the reload the page is
+  shown, the same opener is clicked again and, if the same window opens, the values are put back (choices first, then
+  text), focus returns, and a note says so. Page forms not added yet (`#dn-name`, `#bnewcat`, `#nt-input`) keep their
+  text the same way. An open form with typed text counts as typing for the others' saves (`coForm`).
+* Presence also carries `name` (the Sales "Who are you?" name on this browser) and `saved` (the team copy this
+  browser saved last): the "someone saved" note says "Ana saved changes." when the person who saved it is known (R17).
+* Waiting on someone typing: "Your changes save within 15 seconds" (Save for team) / "…when they pause, within 90
+  seconds" (automatic saves) (R17).
 
 ## 6.10 Combining copies after a reload (`sync`, batch merge: S4 S6 S8 S9 S10 S11 S12 S15 U10 O6)
 After the merge in 6.9 (`syApply`), `syPost` tidies the merged copy and makes the "Please check" notes. Nothing is

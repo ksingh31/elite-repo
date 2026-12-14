@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-14 — Save messages and forms (retest batch rforms: R8 R16 R17 R18 R24 R25)
+- R8: every open form keeps its half-typed text over a colleague's save (any #comodal / #qmodal window by replaying
+  its opener, page forms, Money in / out mode, New invoice credit note, New version name).
+- R16: a red (refused) amount blocks Save for team (scrolled to, highlighted, focused); leaving asks first.
+- R17: "Press Save for team" said once; failure messages cleared by a successful save; "within 15 seconds"; the
+  "someone saved" note names the person (Sales "Who are you?" name in presence).
+- R18: failure messages use the warning / error style (explicit kinds + status() safety net).
+- R24: phones with a window open: messages at the top of the visible screen, above the keyboard.
+- R25: the Undo message stays 10 s and pauses on hover / focus.
+- Tests: `tests/fix_rforms_test.py`; `multiuser_test` R8 checks are real checks now.
+
 ## 2026-12-14 — Presence and stale check (retest batch rsync: R1 R3 R4 R11 R12 R13)
 - R1: after a save the saver announces the new copy (ver + chain), also from a tab that follows the save; a colleague's
   out-of-date save is refused instead of wiping the change (2 and 3 people).
