@@ -3997,6 +3997,11 @@ mark.bs-hl{background:light-dark(#fde68a,#6b5310);color:light-dark(#3b2f00,#fff7
 .sync-ban .sync-done{font-weight:700;color:var(--teal);min-height:44px;display:inline-flex;align-items:center}
 .sync-ban .sync-who:empty{display:none}
 @media(max-width:640px){.sync-ban .sync-la{flex:1 1 100%}.sync-ban .sync-la button{flex:1 1 auto}}
+/* R4 / R11: a save that was stopped: error style, with "Load their version" / "Reload" */
+.sync-ban.sync-err{border-left:5px solid var(--red);border-bottom-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--card))}
+.sync-ban.sync-err button{border-color:var(--red)}
+.sync-ban.sync-err button.sync-p{background:var(--red);border-color:var(--red);color:var(--card)}
+.sync-ban.sync-err button:focus-visible{outline-color:var(--red)}
 /* ==== MODULE: bulk ==== */
 /* bulk: one email to many enquiries (list selection, Bulk email window, Campaigns) */
 .bm-bar{display:flex;flex-direction:column;gap:8px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--alt)}
@@ -6014,6 +6019,7 @@ let saving=false;
 function setBusy(on,t,sub){saving=!!on;const b=$('#busy');if(!b)return;b.hidden=!on;if(on){$('#busyt').textContent=t||'Saving for the team…';$('#busys').textContent=sub||'Please wait. Don’t close or refresh this page.';}
   document.querySelectorAll('[data-act="save"],[data-act="ch-save"],[data-act="m-save"],[data-act="bk-now"],[data-act="sync-go"],[data-act="nb-discard"],[data-act="m-discard"]').forEach(x=>x.disabled=!!on);}
 async function saveTeam(){if(saving)return;if(!artifact){status('Team save is not available in this view. Changes stay on this device.');return;}
+  if(typeof syNothing==='function'&&syNothing())return true;
   setBusy(true,'Saving for the team…','This takes a few seconds. Don’t close or refresh this page.');let fsSnap=mcp?structuredClone(store):null,fsGo=false;try{
     if(fsSnap&&(store.budgets||[]).some(b=>b.versions&&b.versions.length&&!b.sheetId)){fsSnap=null;setBusy(true,'Saving for the team…','Making the Google Sheets backup for a new budget first. Don’t close or refresh this page.');try{await writeBackup('Save for team',store);}catch(e){status('The Google Sheets backup didn’t work: '+bkErr(e),'warn');}}
     if(false){try{await writeBackup('Save for team',store);}catch(e){status('Saved, but the Google Sheets backup didn\u2019t work: '+bkErr(e),'warn');}}
@@ -6031,7 +6037,7 @@ async function saveTeam(){if(saving)return;if(!artifact){status('Team save is no
       if(same){dirty=false;try{localStorage.removeItem('ec-calc5');}catch(_){}markDirty();status('Saved for the team. Everyone now sees these numbers.');}
       else{persist();status('Saved for the team. A change made while it was saving is not saved yet: click Save for team again.','warn');}
       return true;}
-    catch(err){const c=err&&(err.code||err.message)||'';status(/not_granted|not_writer/.test(c)?'You can view this calculator but not save it. Ask the owner for edit access.':/conflict/.test(c)?'Someone saved at the same time. The page reloads to their version.':'Save failed. Your changes are still on this device.');}
+    catch(err){const c=err&&(err.code||err.message)||'',sx=typeof syErrText==='function'?syErrText(err):'';status(/not_granted|not_writer/.test(c)?'You can view this calculator but not save it. Ask the owner for edit access.':sx?sx:/conflict/.test(c)?'Someone saved at the same time. The page reloads to their version.':'Save failed. Your changes are still on this device.',typeof syErrKind==='function'?syErrKind(err,undefined):undefined);}
   }finally{setBusy(false);if(fsSnap&&fsGo)fsBackup(fsSnap);}return false;}
 function bNameUsed(n,skip){/* U8: every budget has its own name */const k=String(n||'').trim().toLowerCase();return (store.budgets||[]).some(x=>x!==skip&&String(x.name||'').trim().toLowerCase()===k);}
 function bNameFree(base){if(!bNameUsed(base))return base;for(let k=2;;k++){const n=base+' '+k;if(!bNameUsed(n))return n;}}
@@ -6292,7 +6298,8 @@ async function saveTypes(mut,msg,focus){if(saving){status('Still saving. Try aga
     if(same){dirty=false;try{localStorage.removeItem('ec-calc5');localStorage.removeItem('ec-calc5-stale');}catch(_){}markDirty();}else persist();
     tSnap=snapNow();status(okMsg,'ok');return true;}
   catch(err){const c=err&&(err.code||err.message)||'';try{sessionStorage.removeItem(T_RE);}catch(_){}persist();
-    status((/not_granted|not_writer/.test(c)?'You can view this calculator but not save it.':/conflict/.test(c)?'Someone saved at the same time. The page reloads to their version.':'Couldn\u2019t save the item types for the team.')+' The change is kept on this device as an unsaved change.','warn');return false;}
+    const sx=typeof syErrText==='function'?syErrText(err):'';
+    status(sx||(/not_granted|not_writer/.test(c)?'You can view this calculator but not save it.':/conflict/.test(c)?'Someone saved at the same time. The page reloads to their version.':'Couldn\u2019t save the item types for the team.')+' The change is kept on this device as an unsaved change.',typeof syErrKind==='function'?syErrKind(err,'warn'):'warn');return false;}
   finally{setBusy(false);after();}}
 let pFocusInv=null;
 let pEdit=null,pForm=null,pQ='',pUnpaid=false,bflt='',bcatAll=null;try{bcatAll=localStorage.getItem('ec-cats');}catch(_){}
@@ -11044,8 +11051,8 @@ async function isPublish(){if(!artifact||restoreMark)return false;
   catch(err){isPendAt=null;const c=String(err&&(err.code||err.message)||'');try{iaLsSet({pend:null});}catch(_){}isForget();
     // put the device copy back on the old save (the change stays an unsaved change)
     isQuiet(()=>persist());
-    isSt='fail';isErr=/not_granted|not_writer/.test(c)?'You can view this calculator but not save it. Ask the owner for edit access.':/conflict/.test(c)?'Someone saved at the same time. The page reloads to their version.':'Couldn’t save the client invoices for the team. They are kept on this device.';
-    isPaint();status(isErr,'warn');return false;}
+    isSt='fail';isErr=/not_granted|not_writer/.test(c)?'You can view this calculator but not save it. Ask the owner for edit access.':typeof syErrText==='function'&&syErrText(err)?syErrText(err):/conflict/.test(c)?'Someone saved at the same time. The page reloads to their version.':'Couldn’t save the client invoices for the team. They are kept on this device.';
+    isPaint();status(isErr,typeof syErrKind==='function'?syErrKind(err,'warn'):'warn');return false;}
   isPendAt=null;PRISTINE=json;_dc={k:null,v:null};store.savedAt=savedAt;
   const now=JSON.stringify({...store,savedAt:0})===JSON.stringify({...base,savedAt:0});
   if(now){dirty=false;try{localStorage.removeItem('ec-calc5');localStorage.removeItem('ec-calc5-stale');}catch(_){}markDirty();}else isQuiet(()=>persist());
@@ -12418,7 +12425,7 @@ function esRun(){clearTimeout(ESS.tm);ESS.tm=null;if(ESS.runP){ESS.again=true;re
 async function esSaveNow(){clearTimeout(ESS.tm);ESS.tm=null;if(!esCan())return false;
   if(ESS.runP){ESS.again=true;try{await ESS.runP;}catch(_){}}if(!esChanged())return true;return esRun();}
 // a failed save tries again on its own (network back, a moment later); view-only and conflicts do not
-function esRetryLater(){if(/view this calculator|same time/.test(ESS.err))return;clearTimeout(ESS.retryTm);const n=Math.min(ESS.retryN++,5);
+function esRetryLater(){if(/view this calculator|same time|newer version|was updated/.test(ESS.err))return;clearTimeout(ESS.retryTm);const n=Math.min(ESS.retryN++,5);
   ESS.retryTm=setTimeout(()=>{if(ESS.st==='fail'&&esChanged())esRun();},[5e3,15e3,3e4,6e4,12e4,3e5][n]);}
 addEventListener('online',()=>{if(ESS.st==='fail'&&esChanged())esRun();});
 
@@ -12451,8 +12458,8 @@ async function esPublish(){if(!esCan())return false;
     if(!base||(r&&r.skipped))return true;}
   catch(err){try{console.error('[enqsave] enquiry save failed:',err&&err.code,err&&err.message,err);}catch(_){}ESS.pendAt=null;if(savedAt)esLsSet({bkPend:bk0});esForget();const c=String(err&&(err.code||err.message)||'');
     esQuiet(()=>persist());// the device copy goes back on the old save: the change stays an unsaved change
-    ESS.st='fail';ESS.err=/not_granted|not_writer/.test(c)?'You can view this calculator but not save it. Ask the owner for edit access.':/conflict/.test(c)?'Someone saved at the same time. The page reloads to their version.':'Couldn\u2019t save the enquiries for the team. They are kept on this device and saved again in a moment.';
-    esPaint();status(ESS.err,'warn');return false;}
+    ESS.st='fail';ESS.err=/not_granted|not_writer/.test(c)?'You can view this calculator but not save it. Ask the owner for edit access.':typeof syErrText==='function'&&syErrText(err)?syErrText(err):/conflict/.test(c)?'Someone saved at the same time. The page reloads to their version.':'Couldn\u2019t save the enquiries for the team. They are kept on this device and saved again in a moment.';
+    esPaint();status(ESS.err,typeof syErrKind==='function'?syErrKind(err,'warn'):'warn');return false;}
   ESS.pendAt=null;PRISTINE=json;_dc={k:null,v:null};store.savedAt=savedAt;
   const now=JSON.stringify({...store,savedAt:0})===JSON.stringify({...base,savedAt:0});
   if(now){dirty=false;try{localStorage.removeItem('ec-calc5');localStorage.removeItem('ec-calc5-stale');}catch(_){}markDirty();}else esQuiet(()=>persist());
@@ -14086,6 +14093,12 @@ function syPaint(){const el=syBanEl();if(!el)return;const b=SY.ban;if(!b){el.hid
   const F=b.flags||[],O=b.told||[];
   const flags=F.length?'<div class="sync-d sync-f"><b>Please check:</b><ul>'+syList(F,'f')+'</ul></div>':'';
   const told=O.length?'<div class="sync-d sync-f"><b>What happened to your last save:</b><ul>'+syList(O,'o')+'</ul></div>':'';
+  if(b.kind==='refused'||b.kind==='build'){el.className='sync-ban sync-err';el.setAttribute('role','alert');
+    el.innerHTML='<span class="sync-t">'+(b.kind==='build'?'<b>The planner was updated since you opened this page.</b> Saving from this page is stopped so the update isn’t undone. Your changes are kept on this device. Reload to get the new version, then save again.':
+      '<b>Your save was stopped.</b> Someone else saved a newer version. Your changes are kept on this device. Load their version: your changes are put back on top of it, then press Save for team.')+'</span>'+
+      '<span class="sync-b"><button type="button" class="sync-p" data-act="sync-load">'+(b.kind==='build'?'Reload':'Load their version')+'</button>'+x+'</span>'+told;el.hidden=false;return;}
+  el.setAttribute('role','status');
+  if(b.kind==='fork'){el.className='sync-ban sync-warn';el.innerHTML='<span class="sync-t"><b>Your save may have replaced someone else’s.</b> '+esc(b.conf[0]&&b.conf[0].t||'')+'</span>'+x+told;el.hidden=false;return;}
   if(b.kind==='info'){el.className='sync-ban'+(F.length||O.length?' sync-warn':'');el.innerHTML='<span class="sync-t"><b>Someone else saved changes.</b> You now see their latest version. '+who+'</span>'+x+told+flags;el.hidden=false;return;}
   if(b.kind==='lost'){const w=b.conf[0]&&b.conf[0].t?' at '+esc(b.conf[0].t):'';el.className='sync-ban sync-warn';
     el.innerHTML='<span class="sync-t"><b>Your last save was replaced.</b> Someone saved from an older copy, so what you saved'+w+' was undone for the team. Your changes are back here as unsaved changes. Press Save for team to save them again.</span>'+
@@ -14109,6 +14122,25 @@ function syUse(g,i,j){const b=SY.ban;if(!b)return;const L=g==='f'?b.flags:g==='o
   syPaint();try{status(e.done+((a.puts||[]).length&&dirty?' Press Save for team to save it.':''),'ok');}catch(_){}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act="sync-use"]');if(!t)return;e.preventDefault();syUse(t.dataset.g,t.dataset.i,t.dataset.j);});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act="sync-x"]');if(!t)return;syBan(null);});
+// R4 / R11: load the newest version (the host serves it on reload); this device's unsaved changes are kept first and are
+// put back on top of it when the page opens (syBoot), with the usual note
+function syLoadTheirs(){try{syRecord(true);if(dirty){localStorage.setItem('ec-calc5',JSON.stringify({base:store.savedAt,data:store,at:draftAt||new Date().toISOString(),restore:restoreMark}));}}catch(_){}
+  // the unsaved-changes "leave page?" question is not asked for this reload (nothing is lost)
+  try{saving=true;setTimeout(()=>{saving=false;},3000);}catch(_){}
+  try{(typeof window.__ecReload==='function'?window.__ecReload:()=>location.reload())();}catch(_){try{location.reload();}catch(_){}}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act="sync-load"]');if(!t)return;e.preventDefault();syLoadTheirs();});
+// R4 / R11 / R13: the words a refused or unanswered save shows (callers: Save for team, item types, autosaves)
+function syErrText(err){if(!err)return '';if(err.build)return 'Not saved: the planner was updated since you opened this page. Your changes are kept on this device. Click Reload at the top, then save again.';
+  if(err.stale)return 'Not saved: someone else saved a newer version. Your changes are kept on this device. Click Load their version at the top to put them on top of it.';
+  if(err.timeout)return 'Couldn’t save, try again. The save got no answer for 30 seconds. Your changes are still here.';return '';}
+function syErrKind(err,def){const c=String(err&&(err.code||err.message)||'');return err&&(err.build||err.stale||err.timeout)||/conflict/.test(c)?'err':def;}
+/* ----- R12: Save for team with nothing changed: nothing is published (no reload for everyone) ----- */
+function syNothing(){try{if(restoreMark)return false;
+    // a budget that still needs its Google Sheets backup made: Save for team makes it first, as before
+    if(typeof mcp!=='undefined'&&mcp&&(store.budgets||[]).some(b=>b&&Array.isArray(b.versions)&&b.versions.length&&!b.sheetId))return false;
+    const B=syBase();if(!B||!sySame(store,B))return false;
+    if(dirty){dirty=false;try{localStorage.removeItem('ec-calc5');}catch(_){}markDirty();}
+    status('Everything is already saved.','ok');return true;}catch(_){return false;}}
 /* ---------- on load: put this user's changes back on top of a newer team save ---------- */
 function syBoot(){const cur=store.savedAt||'',rec=syRecGet(),pubs=syPubs(),ours=!!cur&&pubs.includes(cur);
   const seen=syRead(':seen',true);let shown=false;SY.boot={cur,rec:rec?{base:rec.base,n:(rec.ops||[]).length,pend:rec.pend&&rec.pend.base,r:!!rec.r}:null,draftLoaded,ours,seen};
@@ -14159,7 +14191,7 @@ function syNewer(ops,ts,from){if(!ts)return ops;return ops.filter(op=>{if(op.t!=
   if(l&&(l.t>ts||(l.t===ts&&String(l.tab)>String(from))))return false;SY.fts.set(k,{t:ts,tab:from});return true;});}
 /* ---------- another tab changed something ---------- */
 function syGot(m){if(!m||m.from===SY_TAB)return;SY.got++;
-  try{if(m.t==='ops'){if((m.base||'')!==(store.savedAt||''))return;
+  try{if(m.t==='hello'){syBuildHeard(m.b,m.t0);return;}if(m.t==='ops'){if((m.base||'')!==(store.savedAt||''))return;
       SY.busy++;try{const r=syApply(store,syNewer(m.ops||[],m.ts,m.from),'force',null);if(r.lost.length)console.warn('sync: changes from another tab could not all be applied',r.lost.length);
         restoreMark=m.rm||null;draftAt=m.at||draftAt;dirty=!!m.dirty;draftLoaded=false;syKeepDraft();}
       finally{SY.busy--;}
@@ -14171,7 +14203,10 @@ function syGot(m){if(!m||m.from===SY_TAB)return;SY.got++;
         dirty=!sySame(store,P);if(!dirty)restoreMark=null;draftLoaded=false;}
       finally{SY.busy--;}
       SY.tab={j:JSON.stringify(store),o:syClone(store),base:store.savedAt,dirty:!!dirty};syRecord(true);syWrite(':seen',store.savedAt||'',true);
-      if(SY.ban&&(SY.ban.kind==='merged'||SY.ban.kind==='lost')&&!dirty)SY.ban=null;syRedraw();return;}}
+      if(SY.ban&&(SY.ban.kind==='merged'||SY.ban.kind==='lost')&&!dirty)SY.ban=null;
+      // R1: this tab now holds the new team copy: say so in the room (the save's own tab may close before anyone hears it)
+      try{if(Array.isArray(m.chain))syHeardAdd({ver:m.savedAt,chain:m.chain});syAnnounce();}catch(_){}
+      sySavedRedraw();return;}}
   catch(e){console.error(e);}}
 // redraw now, or when the tab is shown again / the field being typed in is left (typing is never interrupted)
 function syTyping(){const a=document.activeElement;return !!(a&&a.matches&&a.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,select,[contenteditable="true"]'));}
@@ -14179,6 +14214,13 @@ function syRedraw(){if(document.hidden||syTyping()){SY.need=true;try{markDirty()
   SY.busy++;try{rerender();}catch(e){console.error(e);}
   try{if(typeof enqIsSales==='function'&&enqIsSales()&&typeof enqDraw==='function')enqDraw();}catch(e){console.error(e);}
   finally{SY.busy--;}syPaint();}
+// R12: saves close together (say 10 in a row from another tab) redraw this tab once at the start and once a few
+// seconds after the last one, not once per save; the data itself is moved onto each save at once
+const SY_RDGAP=2500;SY.rdN=0;SY.rdTm=null;SY.svAt=0;
+function sySavedRedraw(){const now=Date.now(),quiet=!SY.svAt||now-SY.svAt>SY_RDGAP;SY.svAt=now;clearTimeout(SY.rdTm);SY.rdTm=null;
+  if(quiet){SY.rdN++;syRedraw();return;}
+  try{markDirty();}catch(_){}syPaint();
+  SY.rdTm=setTimeout(()=>{SY.rdTm=null;SY.rdN++;syRedraw();},SY_RDGAP);}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SY.need)syRedraw();});
 document.addEventListener('focusout',()=>{if(SY.need)setTimeout(()=>{if(SY.need&&!syTyping())syRedraw();},0);});
 /* ---------- every publish goes through here ---------- */
@@ -14195,7 +14237,7 @@ document.addEventListener('focusout',()=>{if(SY.need)setTimeout(()=>{if(SY.need&
 //      save is kept on this device until a later copy shows it is included (S2).
 const SY_WRAPPED=new WeakSet();
 const SY_ROCODE=/not_granted|not_writer|consent_required|capability_disabled|capability_removed|not_declared/;
-const SY_LOSTMAX=7*24*3600*1000;
+const SY_LOSTMAX=7*24*3600*1000,SY_PUBMAX=30000;
 function syLocks(){try{const L=navigator.locks;return L&&typeof L.request==='function'?L:null;}catch(_){return null;}}
 /* ----- S14: after the first "view only" refusal this copy is view only ----- */
 let SY_RO=false;
@@ -14211,7 +14253,71 @@ const SY_META=(()=>{try{const e=document.getElementById('ec-pub');const o=e?JSON
 SY.chain={at:(()=>{try{return syBase().savedAt||'';}catch(_){return '';}})(),list:SY_META&&Array.isArray(SY_META.chain)?SY_META.chain.map(String):[]};
 // the team copies the copy saved at `at` was built on (oldest first), when known
 function syChainOf(at){return SY.chain&&SY.chain.at===at?SY.chain.list:[];}
-function syVer(){let at='';try{at=syBase().savedAt||'';}catch(_){}return {ver:at,chain:syChainOf(at).slice(-12)};}
+function syVer(){let at='';try{at=syBase().savedAt||'';}catch(_){}const o={ver:at,chain:syChainOf(at).slice(-12)};
+  // R3: the newest team copies this page has heard of, passed on so the news outlives the tab that saved them
+  try{const t=SY_HEARD.filter(r=>r.ver!==at).slice(-3).map(r=>({ver:r.ver,chain:r.chain.slice(-12)}));if(t.length)o.top=t;}catch(_){}
+  // R11: which app code this page runs, and since when
+  try{o.b=syBuild();o.t0=SY_T0;const nb=syNewestBuild();if(nb&&nb.b!==o.b)o.nb=nb;}catch(_){}
+  return o;}
+/* ----- R1 / R3: the newest team copies heard of in the room (each person's presence says which copy they have and
+   which newer copies they have heard of); a save built on a copy one of them was built on is refused ----- */
+const SY_HEARD=[];
+const syIsVer=v=>typeof v==='string'&&v.length>0&&v.length<=40;
+function syHeardAdd(r){try{if(!r||!syIsVer(r.ver)||!Array.isArray(r.chain))return false;const chain=r.chain.filter(syIsVer).slice(-12);if(!chain.length)return false;
+    const o=SY_HEARD.find(x=>x.ver===r.ver);if(o){if(chain.length>o.chain.length)o.chain=chain;return false;}
+    SY_HEARD.push({ver:r.ver,chain,t:Date.now()});SY_HEARD.sort((a,b)=>a.ver<b.ver?-1:a.ver>b.ver?1:0);while(SY_HEARD.length>8)SY_HEARD.shift();return true;}
+  catch(_){return false;}}
+// every copy this page knows of right now: the people here (their copy and what they heard) and what was heard before
+function syKnown(){const out=SY_HEARD.slice();
+  try{if(typeof coOthers==='function')coOthers().forEach(p=>{const q=p&&p.presence;if(!q||typeof q!=='object')return;
+    if(syIsVer(q.ver)&&Array.isArray(q.chain))out.push({ver:q.ver,chain:q.chain.filter(syIsVer)});
+    if(Array.isArray(q.top))q.top.slice(0,6).forEach(r=>{if(r&&syIsVer(r.ver)&&Array.isArray(r.chain))out.push({ver:r.ver,chain:r.chain.filter(syIsVer)});});});}catch(_){}
+  return out;}
+// listen to the room: keep what was heard (so it is still known after that person leaves), pass on news, and check
+// whether our own last save replaced someone's (R3)
+function syHear(){let n=0;try{if(typeof coOthers==='function')coOthers().forEach(p=>{const q=p&&p.presence;if(!q||typeof q!=='object')return;
+    if(syIsVer(q.ver)&&Array.isArray(q.chain)&&q.chain.length&&syHeardAdd({ver:q.ver,chain:q.chain}))n++;
+    if(Array.isArray(q.top))q.top.slice(0,6).forEach(r=>{if(syHeardAdd(r))n++;});
+    syBuildHeard(q.b,q.t0);if(q.nb&&typeof q.nb==='object')syBuildHeard(q.nb.b,q.nb.t0);});}catch(_){}
+  if(n){try{syAnnounce();}catch(_){}}
+  if(n||!SY.forkInit){SY.forkInit=1;try{syForkCheck();}catch(e){console.error(e);}}
+  try{if(syNewerBuild()&&!SY.buildTold&&!(SY.ban&&SY.ban.kind==='build')){SY.buildTold=1;syBan('build');}}catch(_){}}
+setInterval(syHear,1000);
+// tell the room again (same typing state as before)
+function syAnnounce(p){if(typeof coPres!=='function')return;let ty=false;try{ty=!!CO.typing;}catch(_){}coPres(Object.assign({typing:ty,at:Date.now()},p||{}));}
+/* ----- R3: our last save was built on the same copy as a save someone else made just before it: ours replaced
+   theirs. They get their changes back when they open the planner again (S2); this person is told too. ----- */
+function syForkCheck(){const L=syLastGet();if(!L||!syIsVer(L.at)||!syIsVer(L.base)||!(Date.now()-(+L.t||0)<SY_LOSTMAX))return;
+  const mine=syChainOf(L.at);
+  let told=[];try{told=syRead(':forks',true)||[];}catch(_){}
+  syKnown().forEach(r=>{if(r.ver===L.at||r.ver>L.at||told.includes(r.ver)||mine.includes(r.ver))return;
+    if(r.chain.indexOf(L.base)<0||r.chain.indexOf(L.at)>=0)return;
+    told.push(r.ver);syWrite(':forks',told.slice(-20),true);
+    const tm=x=>{try{return new Date(x).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});}catch(_){return '';}};
+    const t='Your save at '+tm(L.at)+' replaced a colleague’s save from '+tm(r.ver)+': both were made on the same copy, and only the later one is kept. They get their changes back as unsaved changes when they next open the planner. Check with them that nothing is missing.';
+    if(SY.ban&&SY.ban.kind!=='fork'){SY.ban.told=(SY.ban.told||[]).concat([{t}]);syPaint();}else syBan('fork',[{t}]);
+    try{status(t,'warn');}catch(_){}});}
+// our own last save, if a later copy replaced it (S2): passed on in the room as well, so whoever replaced it is told
+try{const L0=syLastGet(),cur0=(syBase()||{}).savedAt||'';if(L0&&syIsVer(L0.at)&&syIsVer(L0.base)&&L0.at!==cur0&&L0.base!==cur0&&syChainOf(cur0).indexOf(L0.at)<0&&(Date.now()-(+L0.t||0)<SY_LOSTMAX))
+  syHeardAdd({ver:L0.at,chain:[L0.base]});}catch(_){}
+/* ----- R11: the app code itself. Its id is worked out from the page's own code (the same code always gives the same
+   id). A page opened later than this one that runs other code means a newer build was published: this page's saves
+   are refused (they would put the old code back for everyone), its changes are kept, and it is asked to reload. ----- */
+const SY_T0=Date.now(),SY_NB={b:null,t0:0};
+// the id: from the text of the app's main script (the one running now: every part of the app's code is in it)
+const SY_BUILD=(()=>{let h1=0x811c9dc5,h2=5381;
+  try{const t=(document.currentScript&&document.currentScript.textContent)||'';
+    for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,16777619);h2=(Math.imul(h2,33)+c)|0;}}catch(_){}
+  return (h1>>>0).toString(36)+'-'+(h2>>>0).toString(36);})();
+function syBuild(){return SY_BUILD;}
+function syBuildHeard(b,t0){if(typeof b!=='string'||!b||b.length>40||!(+t0>0))return;if(b===syBuild())return;if(+t0>SY_NB.t0){SY_NB.b=b;SY_NB.t0=+t0;}}
+function syNewestBuild(){try{const pre=SY_K+':b:';for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(pre)===0)syBuildHeard(k.slice(pre.length),+localStorage.getItem(k));}}catch(_){}
+  return SY_NB.b&&SY_NB.t0>SY_T0?{b:SY_NB.b,t0:SY_NB.t0}:null;}
+function syNewerBuild(){return !!syNewestBuild();}
+// this device: the newest page opened says which code it runs (another tab of the same browser reads it before saving)
+// (one note per build, so two builds never overwrite each other's note) and the open tabs are told at once
+try{localStorage.setItem(SY_K+':b:'+SY_BUILD,String(SY_T0));}catch(_){}
+try{sySend({t:'hello',b:SY_BUILD,t0:SY_T0});}catch(_){}
 /* ----- S17: a clean copy of the app ----- */
 let SY_CLEAN=null;
 function syClean(){if(SY_CLEAN!==null)return SY_CLEAN;let t=TEMPLATE;
@@ -14237,7 +14343,9 @@ function syClean(){if(SY_CLEAN!==null)return SY_CLEAN;let t=TEMPLATE;
 function syPage(json,meta){const mj=JSON.stringify(meta).replace(/</g,'\\'+'u003c');
   return syClean().replace(/(<script id="store" type="application\/json">)[\s\S]*?(<\/script>)/,(_,x,y)=>x+json+y+'<script id="ec-pub" type="application/json">'+mj+'<\/script>');}
 /* ----- S2: refuse a save built on a copy that someone else has already built a newer one on ----- */
-function syStale(){try{if(typeof coOthers!=='function')return false;const me=syVer().ver;if(!me)return false;
+function syStale(){try{syHear();const me=syVer().ver;if(!me)return false;
+  if(syKnown().some(r=>r.ver!==me&&r.chain.indexOf(me)>=0))return true;
+  if(typeof coOthers!=='function')return false;
   return coOthers().some(p=>{const q=p&&p.presence;return !!(q&&q.ver&&q.ver!==me&&Array.isArray(q.chain)&&q.chain.indexOf(me)>=0);});}catch(_){return false;}}
 function syWrapArt(a0){if(!a0||SY_WRAPPED.has(a0))return a0;let f=null;try{f=a0.publish;}catch(_){f=null;}if(typeof f!=='function')return a0;
   const pub=async function(x){
@@ -14249,13 +14357,17 @@ function syWrapArt(a0){if(!a0||SY_WRAPPED.has(a0))return a0;let f=null;try{f=a0.
       html=String(html);
       try{const mm=html.match(/<script id="store" type="application\/json">([\s\S]*?)<\/script>/);if(mm){json=mm[1];P=JSON.parse(json);}}catch(_){P=null;}
       sAt=P&&P.savedAt||null;
+      if(P&&syNewerBuild()){const e=new Error('A newer build of the planner was published');e.code='conflict';e.build=true;throw e;}
       if(P&&syStale()){const e=new Error('A newer team copy is open elsewhere');e.code='conflict';e.stale=true;throw e;}
       if(sAt){const B=syBase(),bAt=B&&B.savedAt||'';
         meta={base:bAt,chain:[...syChainOf(bAt),bAt].filter(Boolean).slice(-40)};
         html=syPage(json,meta);
         try{let PM=P;try{PM=migrate(syClone(P));}catch(_){}last={at:sAt,base:bAt,ops:B?syDiff(B,PM,[],[],true):[],t:Date.now()};}catch(e){console.error(e);last=null;}
         try{syPubAdd(sAt);SY.pend={base:sAt,P:migrate(syClone(P))};syRecord(true);}catch(e){console.error(e);}}
-      return f.call(a0,html);};
+      // R13: a publish that never answers is given up after 30 s: the edits stay, the lock and the screen are let go
+      const max=+window.__ecPubMax>0?+window.__ecPubMax:SY_PUBMAX;let tm=null;
+      try{return await Promise.race([f.call(a0,html),new Promise((_,no)=>{tm=setTimeout(()=>{const e=new Error('The save got no answer');e.code='timeout';e.timeout=true;no(e);},max);})]);}
+      finally{clearTimeout(tm);}};
     // Web Locks keep tabs from saving at the same moment; where the page may not use them (sandboxed frame), or the lock
     // is not given within 20 s (a stuck tab), save directly
     const run=async()=>{const L=syLocks();if(!L)return go();
@@ -14271,10 +14383,13 @@ function syWrapArt(a0){if(!a0||SY_WRAPPED.has(a0))return a0;let f=null;try{f=a0.
         // that save's changes in the list too, so a later check sees everything we saved
         if(last){try{const pv=syLastGet();if(pv&&pv.at===last.base&&Array.isArray(pv.ops)&&Date.now()-(+pv.t||0)<SY_LOSTMAX)last.ops=pv.ops.concat(last.ops).slice(-2000);}catch(_){}syLastPut(last);}
         try{if(json)sySend({t:'saved',savedAt:sAt,json,chain:meta?meta.chain:[]});}catch(_){}
-        try{if(typeof coPres==='function')coPres({typing:false,at:Date.now()});}catch(_){}}
+        // R1: tell the room the NEW copy (the page's own baseline is only moved by the caller after this returns)
+        try{if(typeof coPres==='function')coPres(meta?{ver:sAt,chain:meta.chain.slice(-12),typing:false,at:Date.now()}:{typing:false,at:Date.now()});}catch(_){}}
       if(SY.ban)SY.ban=null;setTimeout(()=>{try{syRecord(true);syPaint();}catch(_){}},0);return r;}
     catch(err){SY.pend=null;try{syRecord(true);}catch(_){}
       try{const c=String(err&&(err.code||err.message)||'');if(SY_ROCODE.test(c))sySetRO();}catch(_){}
+      // R4 / R11: a refused save says so in the error style, with the way out (changes are kept on this device)
+      try{if(err&&err.build)syBan('build');else if(err&&(err.stale||/conflict/.test(String(err.code||''))))syBan('refused');}catch(_){}
       throw err;}};
   // a Proxy over a plain stand-in (not over the host object), so the frozen-object rules of Proxy never apply
   const get=k=>{if(k==='publish')return pub;if(k==='__sy')return true;let v;try{v=a0[k];}catch(_){return undefined;}return typeof v==='function'?v.bind(a0):v;};
@@ -14355,7 +14470,7 @@ function syEntryWrap(f){return function(){let it=null,before=null;try{it=payCtx(
 try{if(typeof addInv==='function')addInv=syEntryWrap(addInv);}catch(e){console.error(e);}
 try{if(typeof addPay==='function')addPay=syEntryWrap(addPay);}catch(e){console.error(e);}
 try{window.__sync={key:SY_K,tab:SY_TAB,diff:(a,b)=>syDiff(a,b,[],[],true),apply:(T,o,m,mine)=>syApply(T,o,m||'merge',mine),rec:()=>syRecGet(),
-  boot:()=>SY.boot,ban:()=>SY.ban&&JSON.parse(JSON.stringify(SY.ban)),stats:()=>({sent:SY.sent,got:SY.got,need:SY.need}),pristine:()=>PRISTINE,wrapped:()=>!!(artifact&&SY_WRAPPED.has(artifact)),ro:()=>SY_RO,noSend:()=>syNoSend(),last:()=>syLastGet(),meta:()=>SY_META,chain:()=>SY.chain,lost:()=>SY.lost||null,
+  boot:()=>SY.boot,ban:()=>SY.ban&&JSON.parse(JSON.stringify(SY.ban)),stats:()=>({sent:SY.sent,got:SY.got,need:SY.need,redraws:SY.rdN}),build:()=>syBuild(),newerBuild:()=>syNewerBuild(),heard:()=>JSON.parse(JSON.stringify(SY_HEARD)),ver:()=>syVer(),pristine:()=>PRISTINE,wrapped:()=>!!(artifact&&SY_WRAPPED.has(artifact)),ro:()=>SY_RO,noSend:()=>syNoSend(),last:()=>syLastGet(),meta:()=>SY_META,chain:()=>SY.chain,lost:()=>SY.lost||null,
   edit:f=>{f(store);persist();},discard:()=>discard(),listMerge:(o,v,c)=>syListMerge(o,v,c),dedup:()=>SY.dedup||0,
   post:(M,B,T,ops)=>{const r={conf:[],lost:[]};const f=syPost(M,B,T,ops,r,null);return {M,flags:f,conf:r.conf};},use:(g,i,j)=>syUse(g,i,j)};}catch(_){}
 /* ==================== MODULE: bulk ==================== */

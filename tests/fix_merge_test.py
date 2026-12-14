@@ -186,7 +186,8 @@ with sync_playwright() as p:
     Z = save(A, 's8-z.html')   # A keeps its own amount
     go(B, Z); tb = ban(B)
     check('S8', 'someone else changed it after you saved' in tb and 'Yours: $11,000' in tb and 'Theirs: $12,000' in tb, 'B is told, with both values', tb[:400])
-    check('S8', B.locator('#sync-ban button', has_text='Use yours').count() == 1, 'B can put its value back')
+    # (the line's own entry; per-device Enquiries backup ids made by the mock in each context can be listed too)
+    check('S8', B.locator('#sync-ban li', has_text='Engineering: budget amount').locator('button', has_text='Use yours').count() == 1, 'B can put its value back')
     go(C, Z)
     check('S8', 'Yours: $13,000' in ban(C) and 'Theirs: $12,000' in ban(C), '3 people: C sees its value and the team value', ban(C)[:300])
     click_ban(C, 'Use theirs')

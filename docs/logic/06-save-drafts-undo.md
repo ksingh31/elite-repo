@@ -125,6 +125,26 @@ Every save publishes a new version of the page and the host reloads every open c
   - **refuse a stale save** (S2): presence also carries `ver` (this copy's team save) and `chain` (the saves it was built
     on). If another open copy's chain holds this copy's `ver`, this save is refused as `conflict`; the change stays
     unsaved and is merged after the host's reload.
+  - **the saver announces the new copy** (R1): after a publish that worked the wrapper sends presence
+    `{ver: <new savedAt>, chain: <its chain, last 12>, typing: false}` straight away (the page's own baseline only moves
+    when the caller returns), and a tab that follows a save made in another tab (`syGot "saved"`) announces it too.
+  - **the news outlives the saver's tab** (R3): every copy keeps the newest copies it has heard of in the room (in
+    memory, at most 8) and passes them on in its own presence (`top`: up to 3 `{ver, chain}`), so a stale save is
+    refused even after the saver closed. A page whose last save (`:last`) was replaced passes that save on as well;
+    the person whose save replaced it (built on the same copy, made later) is told once: *"Your save at … replaced a
+    colleague's save from … They get their changes back as unsaved changes when they next open the planner."*
+    The room keeps nothing once everyone has left: then only the S2 note on the saver's device is left.
+  - **newer app code** (R11): the build id is a hash of the app's main script (`syBuild()`, the same code gives the
+    same id). Presence carries `b` (build) and `t0` (when the page was opened) and the newest other build heard (`nb`);
+    each page also leaves `localStorage[<key>:b:<build>] = t0` and tells the other tabs (`hello`). A page opened earlier
+    than a page running other code refuses every publish (`conflict`, `err.build`): the change stays, and the note
+    says the planner was updated, with **Reload**.
+  - **a refused save** (R4): an error-style note above the yellow bar (*"Your save was stopped. Someone else saved a
+    newer version. Your changes are kept on this device…"*) with **Load their version**: the device copy is written,
+    the page reloads (no leave-page question), and the changes are put back on top of the newest copy (6.10). The
+    callers' messages use `syErrText()` / `syErrKind()` (error style); enquiry autosaves don't retry a refused save.
+  - **time limit** (R13): a publish that has not answered after 30 s (`SY_PUBMAX`) fails with `timeout`: *"Couldn't
+    save, try again. …"*, the changes stay, the busy screen and the tab lock are let go.
   - **clean page** (S17): the page is the app as written, not the live page: `<html>` gets its written attributes back
     (`window.__ecH0`, `data-theme="light"`, no `style`), and nodes the app never writes are dropped (elements beside
     head/body, custom elements, scripts with attributes other than the data block, extension links/styles).
@@ -140,7 +160,14 @@ Every save publishes a new version of the page and the host reloads every open c
 - **Restore point showing** (C4): the same actions are off ("A restore point is showing. Sending, marking as sent and
   numbering are off until you click Save for team or Undo restore."), so no send record or invoice number is made on
   the restored copy and the inbox check does not run against old data.
-- Tests: `tests/fix_save_test.py` (S2, S3, S5, S7, S14, C4, K3, S16, S17; 2 and 3 people).
+- **Nothing changed** (R12): Save for team when the copy equals the team copy (`sySame`, restore point not showing, no
+  budget waiting for its first backup sheet) publishes nothing and says *"Everything is already saved."*
+- **Saves close together** (R12): a tab that follows team saves made in another tab moves its data at once, but redraws
+  at the first save and then once 2.5 s after the last one (not once per save). The host's own reload after each
+  publish is not the page's to delay.
+- Tests: `tests/fix_save_test.py` (S2, S3, S5, S7, S14, C4, K3, S16, S17; 2 and 3 people), `tests/fix_rsync_test.py`
+  (R1 R3 R4 R11 R12 R13) and `tests/multiuser_test.py` (the retest's multi-user save list, 2 and 3 people;
+  scenarios of later batches print `XFAIL <id>`).
 - Nothing about what is saved changes: one shared copy, same data. Without `room` (signed out / public link) only the
   field rule applies.
 

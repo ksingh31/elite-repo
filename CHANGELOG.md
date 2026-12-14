@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-14 — Presence and stale check (retest batch rsync: R1 R3 R4 R11 R12 R13)
+- R1: after a save the saver announces the new copy (ver + chain), also from a tab that follows the save; a colleague's
+  out-of-date save is refused instead of wiping the change (2 and 3 people).
+- R3: copies heard of are kept and passed on in the room, so the check works after the saver closed; when nobody could
+  know, the person whose save replaced another is told too.
+- R4: a refused save shows an error-style note with "Load their version" (changes kept, put back on top after the reload).
+- R11: the app code carries a build id; a page opened before newer code was published can't save (changes kept, Reload).
+- R12: Save with nothing changed: "Everything is already saved", nothing published; tabs following many saves redraw
+  a few times, not once per save.
+- R13: a publish with no answer for 30 s: "Couldn't save, try again", changes kept, screen and lock let go.
+- Tests: `tests/fix_rsync_test.py`, `tests/multiuser_test.py` (new; later batches' scenarios print XFAIL);
+  `fix_save_test` S5 changes data before each save (R12);
+  `fix_merge_test` S8 checks the line's own "Use yours" button.
+
 ## 2026-12-14 — Job budget on phones (redesign batch mobud: M1–M7)
 - Phones: 4 summary tiles, category chips (screen only), compact category cards with one bar, an opened category with
   its summary and two-row lines that open the full line card. Figures wrap inside their cards (the "$27,078.14 owed ·
