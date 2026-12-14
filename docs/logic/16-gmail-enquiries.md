@@ -34,6 +34,8 @@ Built search: `in:inbox -from:me -from:typeform.com -from:typeform.io [-from:<sk
 Decisions in To check are kept on the record (`review`: `check` / `kept` / `rejected`, or the record is merged away with its thread ids moved to the target). A thread id stays on a record for good, so it is never asked about or added again.
 
 **Daily sync**: at the morning-check time (the irep/morning time and time zone), once a day, every 10 minutes while the page is open, and only after a first sync by hand. It waits while the morning run is busy. It also runs once when the Gmail list opens if the last sync is more than an hour old.
+An unexpected error during a sync never leaves "Syncing…" on: the button and the daily sync work again, and a note says
+the sync stopped (O4).
 
 ## Who counts as a client (sorting new emails)
 Only prospective clients are added: someone building or renovating their own home (custom home, infill, rebuild, renovation, a quote for their lot, house plans, a site visit), someone buying one of our homes or lots (**Pre-sale enquiry**), and **Open house RSVPs**. Each new thread that is not the same person as an existing enquiry (email or phone) is sorted:
@@ -62,6 +64,7 @@ The data saves through enqsave's enquiry-only publish (`esPublish`/`ESS`) and it
 
 ## Bulk email
 The Quick pick in the list adds Gmail: all / build enquiries / open house RSVPs, and All enquiries (Typeform and Gmail). The Bulk email window gets "1. Who gets it?" (Typeform enquiries · Gmail enquiries · All enquiries, people counted once by address, "(K in both)") and Quick pick chips (Open house RSVPs · N, Build enquiries · N, New this month, Gone quiet). Gmail enquiries get the email as a reply in their own newest conversation. Unchanged: the 1.5 s gap, at most 100 per run, Do not email, the STOP line, the confirm step, and never sending on its own. To check and hidden enquiries are left out.
+Campaigns > **Send to the N not sent** with a different "Who gets it?" group: people who were not in that campaign are added to it (pending, or skipped with the reason) before the run, so everyone is emailed and recorded (O2).
 
 ## Note for merging
 bulk.js keeps its functions inside `__bmMod`, so it needs one hook line (`window.__bmX`, read and replace) for gmenq to extend it.

@@ -78,9 +78,9 @@ const u=window.claude.use;window.claude.use=n=>u(n).then(x=>{if(n!=='mcp'||!x)re
 INF = r"""(()=>{window.__inf=0;window.__maxInf=0;const u=window.claude.use;window.claude.use=n=>u(n).then(x=>{if(n!=='mcp'||!x)return x;return {callTool:async(s,t,i)=>{
   if(s!=='Google Sheets')return x.callTool(s,t,i);window.__inf++;window.__maxInf=Math.max(window.__maxInf,window.__inf);try{return await x.callTool(s,t,i);}finally{window.__inf--;}}};});})();"""
 F = 0
-def check(c, msg):
+def check(c, msg, extra=None):
     global F
-    print(('ok   ' if c else 'FAIL ') + msg)
+    print(('ok   ' if c else 'FAIL ') + msg + ('  ' + str(extra)[:300] if (not c and extra is not None) else ''))
     if not c: F += 1
 def page(br, w=1300, scheme='light', h='#enq', n=3, pre=''):
     ctx = br.new_context(viewport={'width': w, 'height': 900}, color_scheme=scheme)
@@ -300,14 +300,22 @@ with sync_playwright() as p:
     sv = saved(pg); cs = next(e for e in sv['enquiries'] if e['id'] == C)
     check(len(st['projects']) == np0 + 1 and c['convertedProjectId'] == newp['id'], 'f project made and linked')
     check(cs['status'] == 'won' and cs['convertedProjectId'] == newp['id'] and cs['statusHistory'][-1]['by'] == 'Convert to project', 'f enquiry Won + link saved for the team')
-    check(not any(p['id'] == newp['id'] for p in sv['projects']) and dirty(pg), 'f the new project is NOT saved on its own (normal project rule: unsaved change)')
-    check(any('unsaved change' in t for t in pg.locator('#toasts .toast span').all_inner_texts()), 'f message says the project is an unsaved change')
+    # S13 (batch sales): the new project goes in the same save, so teammates never get a Won enquiry linked to nothing
+    check(any(p['id'] == newp['id'] for p in sv['projects']) and not dirty(pg), 'f the new project is saved with the enquiry (no unsaved change left)')
+    check(any('saved for the team' in t for t in pg.locator('#toasts .toast span').all_inner_texts()), 'f message says the enquiry and the project are saved')
     en = cells_wait(pg, sid, 'Enquiries'); hdr = en[0]; rc = next(r for r in en if r[0] == C)
-    check('not saved for the team yet' in rc[hdr.index('Converted project')], 'f sheet: converted project not saved yet (%r)' % rc[hdr.index('Converted project')])
-    nbar_discard(pg); pg.wait_for_timeout(300); idle(pg)
-    c = next(e for e in enqs(pg) if e['id'] == C)
-    check(len(pg.evaluate('window.__co.store().projects')) == np0 and c['status'] == 'won' and c['convertedProjectId'] == '' and 'discarded before it was saved' in c['notes'][-1]['text'], 'f Discard: project gone, enquiry stays Won, link cleared with a note')
-    check(not dirty(pg) and next(e for e in saved(pg)['enquiries'] if e['id'] == C)['convertedProjectId'] == '', 'f that is saved too')
+    check(rc[hdr.index('Converted project')] == newp['name'], 'f sheet: converted project name (%r)' % rc[hdr.index('Converted project')])
+    # a save that fails: Discard still takes the unsaved project away and clears the link with a note
+    pg.evaluate("(id=>{const s=window.__co.store(),e=s.enquiries.find(x=>x.id===id);s.projects=s.projects.filter(p=>p.id!==e.convertedProjectId);e.convertedProjectId='';e.status='new';window.__es.persist();})('%s')" % C)
+    pg.wait_for_timeout(800); idle(pg); pg.evaluate('window.__pubFail=true')
+    open_enq(pg, C)
+    pg.click('.enq-dacts [data-act="enq-convert"]'); pg.wait_for_timeout(900)
+    np2 = pg.evaluate("(id=>window.__co.store().enquiries.find(x=>x.id===id).convertedProjectId)('%s')" % C)
+    nbar_discard(pg); pg.wait_for_timeout(300)
+    c = pg.evaluate("(id=>window.__co.store().enquiries.find(x=>x.id===id))('%s')" % C)
+    check(np2 and not pg.evaluate("(id=>window.__co.store().projects.some(p=>p.id===id))('%s')" % np2) and c['status'] == 'won' and c['convertedProjectId'] == '' and 'discarded before it was saved' in c['notes'][-1]['text'], 'f save failed + Discard: project gone, enquiry stays Won, link cleared with a note', [np2, c['status'], c['convertedProjectId'], c['notes'][-1:]])
+    pg.evaluate('window.__pubFail=false'); pg.evaluate('window.__es.persist()'); pg.wait_for_timeout(800); idle(pg)
+    check(not dirty(pg) and next(e for e in saved(pg)['enquiries'] if e['id'] == C)['convertedProjectId'] == '', 'f that is saved too', [dirty(pg), next(e for e in saved(pg)['enquiries'] if e['id'] == C)['convertedProjectId']])
     pg.evaluate("location.hash='home'"); pg.wait_for_timeout(300); pg.evaluate("location.hash='enq'"); pg.wait_for_timeout(300)
     check(not pg.errs, 'c/d/f/h no page errors %s' % pg.errs[:2])
 
