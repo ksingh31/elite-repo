@@ -8927,8 +8927,8 @@ const HD_T={home:'opening Home',inputs:'opening Project setup',builder:'opening 
 /* simple line icons for the side menu (shown on wide screens; the only thing left when the menu is collapsed) */
 const HD_I={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',inputs:'M5 3h14v18H5z M9 8h6 M9 12h6 M9 16h3',builder:'M12 3a9 9 0 1 0 9 9h-9z M15 2.6A8 8 0 0 1 21.4 9H15z',investors:'M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5',breport:'M4 20h16 M7 16v-5 M12 16V7 M17 16v-8',budget:'M5 3h14v18H5z M8 7h8 M8 12h2 M14 12h2 M8 16h2 M14 16h2',tocheck:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M8 12l3 3 5-6',payables:'M3 6h18v12H3z M3 10h18 M7 15h4',vendors:'M3 18h18 M5 18a7 7 0 0 1 14 0 M12 6v5 M10 6h4',billing:'M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6'};
 /* collapsed side menu (wide screens only): remembered on this device */
-let HD_C=false;try{HD_C=localStorage.getItem('ec-sb')==='1';}catch(_){}
-function hdCollapse(c,focus){HD_C=!!c;try{localStorage.setItem('ec-sb',HD_C?'1':'0');}catch(_){}document.body.classList.toggle('sbc',HD_C);
+let HD_C=false,HD_SHR=null;try{HD_C=localStorage.getItem('ec-sb')==='1';}catch(_){}
+function hdCollapse(c,focus){HD_C=!!c;try{localStorage.setItem('ec-sb',HD_C?'1':'0');}catch(_){}document.body.classList.toggle('sbc',HD_C);if(HD_SHR)try{hdShift();}catch(e){console.error(e);}
   const b=$('#sbtog');if(b){b.setAttribute('aria-expanded',HD_C?'false':'true');b.setAttribute('aria-label',HD_C?'Show the full menu':'Make the menu smaller');b.title=HD_C?'Show the full menu':'Make the menu smaller';const t=b.querySelector('.ntx');if(t)t.textContent='Collapse menu';if(focus)b.focus();}}
 const HD_MQ=window.matchMedia?window.matchMedia('(min-width:1100px)'):null;
 const hdSide=()=>!!(HD_MQ&&HD_MQ.matches);
@@ -8944,16 +8944,22 @@ function hdNames(tabs){
   Object.keys(L).forEach(s=>{const e=document.querySelector(s+' .ctxlbl');if(e)e.textContent=L[s];});}
 /* Beside the side menu the page is 232px narrower than the window. The page layouts are tuned by window width, so once at
    start-up every width rule is given a second range: the same rule, 232px later, for when the side menu is showing.
-   Result: at window width W with the menu, each page lays out exactly as it does at W-232 without it. Layout only. */
-function hdShift(){const SH=232,BP=1100,px=n=>(Math.round(n*100)/100)+'px';
-  const one=t=>{if(/^\s*screen/.test(t)||t.indexOf(',')>=0||!/width/.test(t))return null;
+   Result: at window width W with the menu, each page lays out exactly as it does at W-232 without it. Layout only.
+   O8: the shift is the menu's real width: 232px open, 72px collapsed. The rules and their original text are kept from the
+   first pass, so collapsing or opening the menu sets them again from the original. */
+// one width rule -> its two ranges: as written below 1100px, and SH px later from 1100px (null: left as it is)
+function hdShiftOne(t,SH,BP,px){if(/^\s*screen/.test(t)||t.indexOf(',')>=0||!/width/.test(t))return null;
     const mn=/\(\s*min-width\s*:\s*([\d.]+)px\s*\)/.exec(t),mx=/\(\s*max-width\s*:\s*([\d.]+)px\s*\)/.exec(t);
     if(t.replace(/\(\s*m(in|ax)-width\s*:\s*[\d.]+px\s*\)/g,'').replace(/\band\b/g,'').trim())return null;
     const lo=mn?+mn[1]:0,hi=mx?+mx[1]:Infinity,out=[];
     if(lo<BP)out.push([lo>0?'(min-width:'+px(lo)+')':'','(max-width:'+px(Math.min(hi,BP-.02))+')'].filter(Boolean).join(' and '));
     if(hi+SH>=BP)out.push(['(min-width:'+px(Math.max(lo+SH,BP))+')',hi<Infinity?'(max-width:'+px(hi+SH)+')':''].filter(Boolean).join(' and '));
-    if(hi<BP&&hi+SH<BP)return null;return out.length?out.join(', '):null;};
-  const walk=rules=>{for(const r of rules){try{if(r.media&&r.cssRules&&r.media.mediaText){const n=one(r.media.mediaText);if(n)r.media.mediaText=n;}if(r.cssRules&&!(r.media&&/^\s*screen/.test(r.media.mediaText)))walk(r.cssRules);}catch(_){}}};
+    if(hi<BP&&hi+SH<BP)return null;return out.length?out.join(', '):null;}
+function hdShift(){const SH=HD_C?72:232,BP=1100,px=n=>(Math.round(n*100)/100)+'px',one=t=>hdShiftOne(t,SH,BP,px);
+  // later calls (menu collapsed or opened): the same rules again, from their original text
+  if(HD_SHR){HD_SHR.forEach(([r,t])=>{try{const n=one(t)||t;if(r.media.mediaText!==n)r.media.mediaText=n;}catch(_){}});return;}
+  HD_SHR=[];
+  const walk=rules=>{for(const r of rules){try{if(r.media&&r.cssRules&&r.media.mediaText){const t0=r.media.mediaText,n=one(t0);if(n||hdShiftOne(t0,232,BP,px)){HD_SHR.push([r,t0]);if(n)r.media.mediaText=n;}}if(r.cssRules&&!(r.media&&/^\s*screen/.test(r.media.mediaText)))walk(r.cssRules);}catch(_){}}};
   for(const sh of document.styleSheets){try{walk(sh.cssRules);}catch(_){}}}
 /* side menu: the name block sits at the top of the menu on wide screens and in the top bar otherwise */
 function hdPlace(){const top=document.querySelector('.top.h2');if(!top)return;const hb=top.querySelector('.hbrand'),tabs=top.querySelector('.tabs'),bar=top.querySelector('.hbar');if(!hb||!tabs||!bar)return;
@@ -12029,7 +12035,9 @@ let esOk=null,esLockP=Promise.resolve();
 const esSleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- what is saved ---------- */
-const esPart=s=>({enquiries:s?s.enquiries:undefined,salesSettings:s?s.salesSettings:undefined,sales:s&&s.emailTemplates?s.emailTemplates.sales:undefined});
+// O3: the bulk email campaigns (store.campaigns) go with the enquiries (an empty list counts as none)
+const esPart=s=>({enquiries:s?s.enquiries:undefined,salesSettings:s?s.salesSettings:undefined,sales:s&&s.emailTemplates?s.emailTemplates.sales:undefined,
+  campaigns:s&&Array.isArray(s.campaigns)&&s.campaigns.length?s.campaigns:undefined});
 const esJ=s=>JSON.stringify(esPart(s));
 function esSavedJ(){if(ESS.savedK!==PRISTINE){ESS.savedK=PRISTINE;try{ESS.savedV=esJ(migrate(JSON.parse(PRISTINE)));}catch(_){ESS.savedV='';}}return ESS.savedV;}
 const esChanged=()=>esJ(store)!==esSavedJ();
@@ -12075,6 +12083,8 @@ async function esPublish(){if(!esCan())return false;
     if(P.enquiries!==undefined)base.enquiries=structuredClone(P.enquiries);
     if(P.salesSettings!==undefined)base.salesSettings=structuredClone(P.salesSettings);
     if(P.sales!==undefined)base.emailTemplates=Object.assign({},base.emailTemplates&&typeof base.emailTemplates==='object'?base.emailTemplates:{},{sales:structuredClone(P.sales)});
+    if(Array.isArray(store.campaigns))base.campaigns=structuredClone(store.campaigns);
+    esLinkedProjects(base);
     savedAt=new Date().toISOString();json=JSON.stringify({...base,savedAt}).replace(/</g,'\\u003c');
     const same=JSON.stringify({...store,savedAt:0})===JSON.stringify({...base,savedAt:0});
     ESS.st='saving';ESS.err='';esPaint();
@@ -12135,7 +12145,8 @@ function esPendRestore(){const o=esPend(),ids=Object.keys(o);if(!ids.length)retu
 {const esD0=discard;discard=function(){const keep=esCan()?structuredClone(esPart(store)):null;const r=esD0.apply(this,arguments);
   try{let kept=false;
     if(keep&&JSON.stringify(keep)!==esSavedJ()){if(keep.enquiries!==undefined)store.enquiries=keep.enquiries;if(keep.salesSettings!==undefined)store.salesSettings=keep.salesSettings;
-      if(keep.sales!==undefined)store.emailTemplates=Object.assign({},store.emailTemplates&&typeof store.emailTemplates==='object'?store.emailTemplates:{},{sales:keep.sales});kept=true;}
+      if(keep.sales!==undefined)store.emailTemplates=Object.assign({},store.emailTemplates&&typeof store.emailTemplates==='object'?store.emailTemplates:{},{sales:keep.sales});
+      if(keep.campaigns!==undefined)store.campaigns=keep.campaigns;kept=true;}
     // a project made from an enquiry and never saved is gone now: the enquiry stays Won, its link is cleared with a note
     enqList().forEach(e=>{if(e.convertedProjectId&&!store.projects.some(p=>p.id===e.convertedProjectId)){e.convertedProjectId='';enqNote(e,'The project made from this enquiry was discarded before it was saved for the team. Use Convert to project to make it again.','status');kept=true;}});
     if(typeof syViewOnly==='function'&&syViewOnly())esPendPut({});
@@ -12145,11 +12156,17 @@ function esPendRestore(){const o=esPend(),ids=Object.keys(o);if(!ids.length)retu
     if(enqIsSales())enqDraw();}catch(e){console.error(e);}
   return r;};}
 
-/* ---------- convert to project: the enquiry is saved now, the project follows Save for team ---------- */
+/* ---------- convert to project: the enquiry and the new project are saved together (S13) ----------
+   The enquiry-only save carries a project that an enquiry (form or Gmail) links to and the team copy does not have yet,
+   as it is in this window. Otherwise teammates would get a Won enquiry linked to nothing and see Convert to project again.
+   Later edits to that project stay unsaved changes until Save for team, as before. Additive: only a missing project is added. */
+function esLinkedProjects(base){try{if(!Array.isArray(base.projects)||!Array.isArray(store.projects))return;const have=new Set(base.projects.map(p=>p&&p.id));
+  const L=(base.enquiries||[]).concat((base.salesSettings&&Array.isArray(base.salesSettings.gmailEnquiries))?base.salesSettings.gmailEnquiries:[]);
+  L.forEach(e=>{const id=e&&e.convertedProjectId;if(!id||have.has(id))return;const p=store.projects.find(x=>x&&x.id===id);if(!p)return;base.projects.push(structuredClone(p));have.add(id);});}catch(er){console.error(er);}}
 function esToast(re,t){document.querySelectorAll('#toasts .toast span').forEach(sp=>{if(re.test(sp.textContent))sp.textContent=t;});}
 {const esCv0=enqConvert;enqConvert=function(id){const e=enqGet(id),had=!!(e&&e.convertedProjectId&&store.projects.some(p=>p.id===e.convertedProjectId));const r=esCv0.apply(this,arguments);
   try{const x=enqGet(id),p=x&&x.convertedProjectId&&store.projects.find(q=>q.id===x.convertedProjectId);
-    if(!had&&p&&esCan())esToast(/made and linked/,'Project "'+p.name+'" made and linked. The enquiry is saved. The new project is an unsaved change: fill in its numbers, then click Save for team.');}catch(er){console.error(er);}
+    if(!had&&p&&esCan())esToast(/made and linked/,'Project "'+p.name+'" made and linked. The enquiry and the new project are saved for the team. Fill in its numbers, then click Save for team.');}catch(er){console.error(er);}
   return r;};}
 {const esAS0=enqAddSave;enqAddSave=function(){const r=esAS0.apply(this,arguments);if(esCan())esToast(/ Save for team so everyone sees it\.$/,'Enquiry added. It saves for the team on its own.');return r;};}
 
@@ -12594,7 +12611,13 @@ function mnDoneToday(){const m=mnMark(),c=irCfg();if(!m||m.lastRun!==irDayIn(c.t
   if(m.state==='done'&&Array.isArray(m.errs)&&m.errs.length&&m.by!==mnDev()&&mnFailDay()!==m.lastRun)return false;
   // a run that started but never finished (page closed) is tried again after 30 minutes
   return !(m.state==='running'&&!(Date.now()-Date.parse(m.at||0)<MN_STALE));}
+// O5: not on a copy that can't save (view only, S14): its marker never reaches the team, so it would run again after each
+// reload. The run saves its "running" marker first; when that save is refused as view only, it stops before reading
+// anything and this device skips the run for the rest of the day (localStorage ec-mn-ro = the day).
+function mnRoDay(v){try{if(v!==undefined)localStorage.setItem('ec-mn-ro',v);return localStorage.getItem('ec-mn-ro')||'';}catch(_){return '';}}
+const mnRO=()=>typeof syViewOnly==='function'&&!!syViewOnly();
 function mnDue(){try{if(mnBusy||!mnHas())return false;if(typeof restoreMark!=='undefined'&&restoreMark)return false;const c=irCfg();
+    if(mnRO()||mnRoDay()===irDayIn(c.tz))return false;
     if(irNowIn(c.tz)<irMin(c.time)||mnDoneToday())return false;
     return mnWantSync()||mnWantCheck()||mnWantInv();}catch(e){console.error(e);return false;}}
 
@@ -12603,6 +12626,9 @@ const mnWait=async(f,ms)=>{const t0=Date.now();while(f()&&Date.now()-t0<ms)await
 async function mnRun(){if(!mnDue())return null;mnBusy=true;const c=irCfg(),at=new Date().toISOString();
   const W=enqSetW(),prev=W.morning,M={lastRun:irDayIn(c.tz),by:mnDev(),at,state:'running'};W.morning=M;persist();mnPaint();
   const R={newEnq:0,enqReplies:0,invReplies:0,errs:[],ran:[]};
+  // O5: the marker is saved before anything is read, so a view-only copy stops here
+  try{if(typeof esSaveNow==='function'&&typeof esCan==='function'&&esCan())await Promise.race([esSaveNow(),new Promise(r=>setTimeout(r,20000))]);}catch(_){}
+  if(mnRO()){mnRoDay(M.lastRun);mnBusy=false;const W3=enqSetW();if(prev===undefined)delete W3.morning;else W3.morning=prev;persist();mnPaint();return null;}
   try{
     await mnWait(()=>ES.busy.sync,60000);
     if(mnWantSync()){R.ran.push('sync');try{const n=await enqSync({auto:true});
@@ -12848,7 +12874,7 @@ function aimLead(e){const L=[],add=(l,v)=>{v=aimCut(v,600);if(v)L.push(l+': '+v)
   L.push('\nTheir latest reply:'+(r?(r.at?' ('+enqDay(r.at)+')':'')+'\nSubject: '+aimCut(r.subject,200)+'\n'+aimCut(String(r.body||r.snippet||'').split('\n').filter(l=>!/^\s*>/.test(l)).join('\n'),3000):' none'));
   return L.join('\n');}
 function aimPrompt(e,tk,ins){const rep=aimRep(e),co=aimCo();
-  const I=String(ins==null?aimGet().instructions:ins).replace(/\{company\}/g,co).replace(/\{rep\}/g,rep);
+  const I=String(ins==null?aimGet().instructions:ins).replace(/\{company\}/g,()=>co).replace(/\{rep\}/g,()=>rep);
   const first=(e.emails||[])[0],th=enqThread(e);
   return I+'\n\nEmail to write: '+(AIM_TYPES[tk]||tk)+'. '+(AIM_WHAT[tk]||'')
     +'\nToday is '+enqToday()+'. Sign the email as '+rep+(co!=='our company'?', '+co:'')+'.'
@@ -12879,11 +12905,13 @@ function aimPaint(){const C=enqC,bar=$('#aim-bar');if(!bar||!C||!C.ai)return;con
   const b=$('#enq-m-body'),s=$('#enq-m-sub');[b,s].forEach(x=>{if(x)x.setAttribute('aria-busy',A.st==='busy'?'true':'false');});
   if(b)b.placeholder=A.st==='busy'?'Writing…':'';}
 async function aimWrite(C){if(!C||!aimOn(C.tpl))return;const e=enqGet(C.id);if(!e)return;
+  if(C.ai&&(C.ai.user||C.ai.stopped))return; /* O1: Stop or typing before the writer started */
   const tok=++AIM.tok,tk=C.tpl,fb={subject:C.subject,body:C.body};
   if(C.ai&&C.ai.ctl)try{C.ai.ctl.abort();}catch(_){}
   C.ai={st:'busy',tok,tk,fb,msg:'Getting the AI writer ready…'};aimPaint();
   const live=()=>enqC===C&&C.ai&&C.ai.tok===tok;
   const h=await aimHandle();if(!live())return;
+  if(C.ai.user||C.ai.stopped||C.ai.st!=='busy')return; /* O1: Stop or typing while it was getting ready: keep their text */
   if(!h){C.ai={st:'na',tok,tk,fb,msg:AIM.no||'The AI writer is not available here, so the template is used.'};aimPaint();return;}
   const ctl=new AbortController();Object.assign(C.ai,{ctl,msg:'Writing with AI… You can edit when it is done, or press Stop.',user:false});
   aimBoxes(C,'','');C.init=aimSnapI();aimPaint();
@@ -12918,8 +12946,8 @@ function aimDecorate(){const C=enqC,m=document.querySelector('#comodal .enq-m');
   const lbl=m.querySelector('label[for="enq-m-sub"]');if(lbl)lbl.parentNode.insertBefore(bar,lbl);else m.querySelector('.enq-mb').appendChild(bar);
   aimPaint();}
 /* typing in a box while the AI writes stops the writing and keeps what is there */
-document.addEventListener('input',ev=>{const t=ev.target;if(!t||(t.id!=='enq-m-sub'&&t.id!=='enq-m-body'))return;const C=enqC;if(!C||!C.ai||C.ai.st!=='busy'||!C.ai.ctl)return;
-  C.ai.user=true;try{C.ai.ctl.abort();}catch(_){}C.ai.st='done';C.ai.msg='Stopped because you started typing. Edit as you like.';enqComposeRead();aimPaint();},true);
+document.addEventListener('input',ev=>{const t=ev.target;if(!t||(t.id!=='enq-m-sub'&&t.id!=='enq-m-body'))return;const C=enqC;if(!C||!C.ai||C.ai.st!=='busy')return;
+  C.ai.user=true;try{C.ai.ctl&&C.ai.ctl.abort();}catch(_){}C.ai.st='done';C.ai.msg='Stopped because you started typing. Edit as you like.';enqComposeRead();aimPaint();},true);
 /* no sending while it is still writing */
 {const aimG0=enqComposeGo;enqComposeGo=async function(){const C=enqC;if(C&&C.ai&&C.ai.st==='busy'){C.ai.msg='Still writing. Wait for it to finish, or press Stop, then send.';aimPaint();return;}return aimG0.apply(this,arguments);};}
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-act^="aim-"]');if(!t)return;const a=t.dataset.act;
@@ -14220,7 +14248,7 @@ function bmProg(){if(!BM.C||(BM.C.step!=='send'&&BM.C.step!=='done'))return;cons
 
 /* ---------- AI writer (on click only) ---------- */
 function bmAiPrompt(C){const g=aimGet(),rep=g.rep.trim()||'the sales team',co=g.company.trim()||'our company';
-  const I=String(g.instructions).replace(/\{company\}/g,co).replace(/\{rep\}/g,rep),evt=BM_EVT(C.type);
+  const I=String(g.instructions).replace(/\{company\}/g,()=>co).replace(/\{rep\}/g,()=>rep),evt=BM_EVT(C.type);
   const evl=evt?['Event date: '+(bmEvDate(C.ev.date)||'(not set)'),'Event time: '+(C.ev.time||'(not set)'),'Event address: '+(C.ev.addr||'(not set)'),'RSVP: '+(C.ev.rsvp?'a link is given':'they reply to the email')].join('\n'):'';
   const st=BM_START[C.type]||BM_START.custom,draft=String(C.body||'').trim()&&C.body!==st.body?String(C.body).slice(0,3000):'';
   return I+'\n\nThis time write ONE email that goes to many leads at once, one copy each (a bulk email). It is not a reply to one person.'
@@ -14240,6 +14268,7 @@ async function bmAi(){const C=BM.C;if(!C||C.step!=='write')return;bmRead();const
   C.ai={st:'busy',tok,msg:'Getting the AI writer ready…'};bmAiPaint();
   const live=()=>BM.C===C&&C.ai&&C.ai.tok===tok;
   const h=await aimHandle();if(!live())return;
+  if(C.ai.user||C.ai.stopped||C.ai.st!=='busy')return; /* O1: Stop or typing while it was getting ready */
   if(!h){C.ai={st:'na',tok,msg:(AIM.no||'The AI writer is not available here.')+' Write the email yourself or use a template.'};bmAiPaint();const b=$('#bm-aigo');if(b)b.hidden=true;return;}
   const ctl=new AbortController(),prompt=bmAiPrompt(C);Object.assign(C.ai,{ctl,msg:'Writing with AI… Typing in the boxes stops it.'});bmAiPaint();
   let last={subject:'',body:''};
@@ -14275,6 +14304,10 @@ function bmCampFor(C){const L=bmCampsW();let c=C.campId&&L.find(x=>x.id===C.camp
     const S=bmSplit(C.ids);S.send.forEach(e=>c.recipients.push({enqId:e.id,name:e.name||'',email:String(e.email).trim(),status:'pending',error:''}));
     S.skip.forEach(x=>c.recipients.push({enqId:x.id,name:(x.e&&x.e.name)||'',email:(x.e&&x.e.email)||'',status:'skipped',error:x.why}));
     L.push(c);C.campId=c.id;}
+  else{/* O2: resending an old campaign to a different "Who gets it?" group: people not in it yet are added to it */
+    const has=new Set((c.recipients||[]).map(r=>r.enqId)),S=bmSplit(C.ids);if(!Array.isArray(c.recipients))c.recipients=[];
+    S.send.forEach(e=>{if(!has.has(e.id))c.recipients.push({enqId:e.id,name:e.name||'',email:String(e.email).trim(),status:'pending',error:''});});
+    S.skip.forEach(x=>{if(!has.has(x.id))c.recipients.push({enqId:x.id,name:(x.e&&x.e.name)||'',email:(x.e&&x.e.email)||'',status:'skipped',error:x.why});});}
   return c;}
 async function bmGo(){const C=BM.C;if(!C||C.step!=='confirm'||(BM.run&&BM.run.active))return;
   if(!enqHasMcp()){C.step='write';C.err='Gmail is not available here, so nothing was sent.';bmDraw();return;}
@@ -14388,17 +14421,14 @@ document.addEventListener('change',ev=>{const t=ev.target;if(!t||!t.closest)retu
   if(t.id==='bm-incl'){BM.incl=t.checked;if(!BM.incl){let k=0;bmSelList().forEach(e=>{if(bmClosed(e)){BM.sel.delete(e.id);k++;}});BM.msg=k?bmPl(k,'Lost or Won lead was','Lost or Won leads were')+' taken off.':'';}enqDraw();return;}
   if(t.dataset.bm==='dne'){bmSetDne(t.dataset.id,t.checked);return;}});
 document.addEventListener('input',ev=>{const t=ev.target;if(!t||!t.closest||!t.closest('#comodal .bm-m'))return;const C=BM.C;if(!C)return;
-  if(t.id==='bm-sub'||t.id==='bm-body'){BM.lastBox=t.id;if(C.ai&&C.ai.st==='busy'&&C.ai.ctl){C.ai.user=true;try{C.ai.ctl.abort();}catch(_){}C.ai.st='done';C.ai.msg='Stopped because you started typing. Edit as you like.';bmAiPaint();}}
+  if(t.id==='bm-sub'||t.id==='bm-body'){BM.lastBox=t.id;if(C.ai&&C.ai.st==='busy'){C.ai.user=true;try{C.ai.ctl&&C.ai.ctl.abort();}catch(_){}C.ai.st='done';C.ai.msg='Stopped because you started typing. Edit as you like.';bmAiPaint();}}
   clearTimeout(bmPv._t);bmPv._t=setTimeout(()=>{if(BM.C===C){bmRead();bmPv();}},150);},true);
 document.addEventListener('focusin',ev=>{const t=ev.target;if(t&&(t.id==='bm-sub'||t.id==='bm-body'))BM.lastBox=t.id;});
 window.addEventListener('beforeunload',e=>{if(BM.run&&BM.run.active){e.preventDefault();e.returnValue='';}});
 
-/* ---------- saving: store.campaigns goes with the enquiry autosave (enqsave saves only enquiries and Sales settings) ---------- */
-// The enquiry-only save builds from the last team copy (PRISTINE). For that one save, the copy carries the current campaigns,
-// so the published page holds them; if the save fails, the copy is put back as it was.
-{const bmEP0=esPublish;esPublish=async function(){let P0=null,mine=null;
-  try{if(Array.isArray(store.campaigns)){const o=JSON.parse(PRISTINE),w=JSON.stringify(store.campaigns);if(JSON.stringify(o.campaigns||[])!==w){P0=PRISTINE;o.campaigns=JSON.parse(w);mine=JSON.stringify(o).replace(/</g,'\\u003c');PRISTINE=mine;_dc={k:null,v:null};}}}catch(er){console.error(er);}
-  try{return await bmEP0.apply(this,arguments);}finally{if(mine&&PRISTINE===mine){PRISTINE=P0;_dc={k:null,v:null};}}};}
+/* ---------- saving: store.campaigns goes with the enquiry autosave (enqsave saves enquiries, Sales settings and campaigns) ---------- */
+// O3: enqsave saves store.campaigns itself (part of what it compares and builds), so a campaign change on its own is
+// saved too. (Before, the campaigns were slipped into the last team copy for each enquiry save, which hid a campaign-only change.)
 // Discard keeps the campaigns when it keeps the enquiries (their sent emails belong together)
 {const bmDc0=discard;discard=function(){const keep=Array.isArray(store.campaigns)?JSON.parse(JSON.stringify(store.campaigns)):null;const r=bmDc0.apply(this,arguments);
   try{if(keep&&typeof esCan==='function'&&esCan()&&JSON.stringify(keep)!==JSON.stringify(store.campaigns||[])){store.campaigns=keep;persist();}}catch(er){console.error(er);}return r;};}
@@ -14836,6 +14866,7 @@ function gqBody(v){const C=GQ.C;if(!C)return;C.body=v;const b=$('#gq-r-body');if
 async function gqAiGo(){const C=GQ.C,e=C&&gqGet(C.id);if(!e)return;gqRead();
   const tk=['first','fu1','fu2','reply'].includes(C.tpl)?C.tpl:gqDefTk(e);const tok=++C.tok,fb=C.body;const live=()=>GQ.C===C&&C.tok===tok;
   C.ai={st:'busy',msg:'Getting the AI writer ready…'};gqAiPaint();const h=await aimHandle();if(!live())return;
+  if(C.ai&&(C.ai.user||C.ai.stopped||C.ai.st!=='busy'))return; /* O1: Stop or typing while it was getting ready */
   if(!h){C.ai={st:'na',msg:(typeof AIM!=='undefined'&&AIM.no)||'The AI writer is not available here. Pick a template instead.'};gqAiPaint();return;}
   const ctl=new AbortController();C.ai={st:'busy',ctl,msg:'Writing with AI… You can edit when it is done, or press Stop.'};gqAiPaint();
   const prompt=aimPrompt(gqLead(e),tk).replace('came in through our website form','came in by email (shown as Their message)')+'\nThis email goes in the same email thread, so the subject must be "'+gqRe(e.subject)+'".';
@@ -14885,7 +14916,7 @@ function gqConvert(id){const e=gqGet(id);if(!e)return;
   e.convertedProjectId=p.id;gqSetStatus(e,'won','project made');gqNote(e,'Project "'+p.name+'" made in Project setup.','status');persist();try{buildForm();}catch(_){}
   if(location.hash!==h){try{history.replaceState(null,'',h);}catch(_){}}
   setTimeout(()=>{if(location.hash!=='#enq')location.hash='enq';else{try{route();}catch(_){}}enqDraw();},0);
-  status('Project "'+p.name+'" made and linked. The new project is an unsaved change: fill in its numbers, then click Save for team.','ok');}
+  status('Project "'+p.name+'" made and linked. '+(typeof esCan==='function'&&esCan()?'The enquiry and the new project are saved for the team. Fill in its numbers, then click Save for team.':'The new project is an unsaved change: fill in its numbers, then click Save for team.'),'ok');}
 
 /*GM-SPLIT-3*/
 /* ---------- screens ---------- */
@@ -15159,7 +15190,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.clos
   if(a==='gq-sum'){const e=gqGet(id);if(!e)return;t.disabled=true;GQ.sum.off=false;gqSummarize(e).then(how=>{persist();enqDraw();status(how==='ai'?'Summary written by AI.':'The AI summary is off or not available, so a short piece of the email is shown.',how==='ai'?'ok':'warn');});return;}
   if(a==='gq-note'){const e=gqGet(id),v=($('#gq-note')||{}).value||'';if(!e||!v.trim()){const n=$('#gq-note');if(n)n.focus();return;}gqNote(e,v.trim(),'note');persist();enqDraw();status('Note added.','ok');return;}});
 document.addEventListener('input',ev=>{const t=ev.target;if(!t)return;if(t.id==='gq-q'){GQ.q=t.value;clearTimeout(gqPaint._q);gqPaint._q=setTimeout(enqDraw,160);}
-  if(t.id==='gq-r-body'){const C=GQ.C;if(C){C.body=t.value;C.note='';if(C.ai&&C.ai.st==='busy'&&C.ai.ctl){C.ai.user=true;try{C.ai.ctl.abort();}catch(_){}C.ai.st='done';C.ai.msg='Stopped because you started typing. Edit as you like.';gqAiPaint();}}}
+  if(t.id==='gq-r-body'){const C=GQ.C;if(C){C.body=t.value;C.note='';if(C.ai&&C.ai.st==='busy'){C.ai.user=true;try{C.ai.ctl&&C.ai.ctl.abort();}catch(_){}C.ai.st='done';C.ai.msg='Stopped because you started typing. Edit as you like.';gqAiPaint();}}}
   if(t.dataset&&t.dataset.gqs&&GQ.S){gqSRead();}
   if(t.dataset&&t.dataset.gq==='f'){const e=gqGet(t.dataset.id);if(e){gqDStage(e,t.dataset.k,t.value.trim());gqDBarPaint(e);}}},true);
 document.addEventListener('change',ev=>{const t=ev.target;if(!t||!t.closest||!t.closest('#v-enq'))return;
@@ -15179,6 +15210,11 @@ document.addEventListener('change',ev=>{const t=ev.target;if(!t||!t.closest||!t.
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-act="enq-nav"]');if(t&&(ES.sub==='gdetail'||ES.sub==='gsettings'))ES.sub='list';},false);
 window.addEventListener('beforeunload',e=>{if(gqDirty()||gqSDirty()||gqDDirty()){e.preventDefault();e.returnValue='';}});
 
+/* O4: an unexpected error in a sync never leaves "Syncing…" on (the button and the daily auto-sync work again) */
+{const gqSy0=gqSync;gqSync=async function(o){const was=GQ.busy;
+  try{return await gqSy0.apply(this,arguments);}
+  catch(er){console.error(er);if(!was){GQ.msg='The Gmail sync stopped because of an error ('+String(er&&(er.message||er.code)||er).slice(0,120)+'). Press Sync Gmail now to try again.';GQ.busy=false;gqPaint();if(!(o&&o.auto))status(GQ.msg,'warn');}return null;}
+  finally{if(!was&&GQ.busy){GQ.busy=false;gqPaint();}}};}
 /* ---------- daily automatic sync (same time as the morning check) and once when the Gmail list opens ---------- */
 function gqDue(){try{const S=gqSet();if(!S.lastSync||S.autoOn===false||GQ.busy||!gqHas())return false;if(typeof restoreMark!=='undefined'&&restoreMark)return false;
   if(typeof mnBusy!=='undefined'&&mnBusy)return false;const c=irCfg();if(irNowIn(c.tz)<irMin(c.time))return false;return !mnAfterSet(S.lastSync);}catch(e){console.error(e);return false;}}

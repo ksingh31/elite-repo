@@ -43,6 +43,17 @@
   your own copy; a warning on entry (S10, S12). Lists without ids keep both people's entries (S11). Two tabs end with the
   newer value (S15). The same Gmail conversation synced twice becomes one record (O6). Tests: `tests/fix_merge_test.py`.
 
+## 2026-12-13 — Sales and email tools (bug-fix batch sales: O1 O2 O3 O4 O5 O7 O8 S13)
+- AI writer: typing or Stop while it says "Getting the AI writer ready" keeps your text; the AI no longer writes over it
+  (Send email, Bulk email, Gmail reply) (O1). `$` in the company or rep name reaches the AI as typed (O7).
+- Campaigns: "Send to the N not sent" with a bigger "Who gets it?" group adds the new people to the campaign and emails
+  everyone (O2). A campaign change on its own (say every email failed) autosaves with the enquiries (O3).
+- Sync Gmail now is never left stuck on "Syncing…" after an unexpected error (O4). The morning run stops before reading
+  anything on a view-only copy and is not retried there that day (O5).
+- Collapsed side menu: pages lay out for the menu's real width (72 px) on wide windows (O8).
+- Convert to project / Make it a project: the new project is saved together with the Won enquiry, so teammates see Open
+  project, never Convert to project again (S13). Tests: `tests/fix_sales_test.py`; `tests/enqsave_test.py` part f updated.
+
 ## 2026-12-13 — Profit calculator edge cases (bug-fix batch engine: P2–P10)
 - Months below 0 count as 0 in every calculation (P2). The draw loan can't start before the lot is bought: counted as lot
   held + build, with a warning (P3). First realtor rate only on the price up to the tier (P4).

@@ -42,7 +42,10 @@ Won / Lost set `closedAt`. Every status change is a timeline note and a `statusH
   dragged to another column; "Move to…" does the same with keyboard or touch.
 * **Convert to project**: uses the app's own New project action, names it from the enquiry, sets
   `project.client {name, email, phone, address, enquiryId}`, links `e.convertedProjectId` and sets the status to Won.
-  The enquiry saves on its own; the new project stays an unsaved change until Save for team.
+  The enquiry saves on its own and the new project goes in the same save (S13), so teammates never get a Won enquiry
+  linked to a project they don't have (and never see Convert to project again). Later edits to that project stay
+  unsaved changes until Save for team. If that save fails and the user discards, the project goes and the link is cleared
+  with a note. Gmail enquiries' **Make it a project** works the same way.
 
 ## 14.3 Email (Gmail, never automatic)
 * Templates First reply, Follow-up 1, Follow-up 2 (editable in Sales settings, stored in `emailTemplates.sales` only once
@@ -71,11 +74,17 @@ Won / Lost set `closedAt`. Every status change is a timeline note and a `statusH
   No company or person names live in the code. Settings: `salesSettings.ai {on, company, rep, instructions}`.
 * Text streams into the Subject and Message boxes; they stay editable (typing stops the writing). **Rewrite** writes
   again. If `sample` is missing, declined or fails, the templates fill the boxes and a short note says why.
+* Typing in Subject or Message, or pressing **Stop**, while it still says "Getting the AI writer ready" (the first-use
+  consent wait) cancels that run: when the AI becomes ready nothing is written over the boxes and Send is not blocked (O1).
+  Same in the Bulk email window and the Gmail reply ("Write it for me").
+* `{company}` and `{rep}` are put in as plain text, so a `$` in a name stays as typed (O7; also in the bulk email prompt).
 * Nothing is ever sent automatically: only Send from Gmail sends.
 
 ## 14.6 Saving and the Enquiries backup sheet (`enqsave`)
 * **Enquiry-only save**, the same path as client invoices ([15](15-client-invoice-email.md#151-autosave)): the last team
-  copy with only `enquiries`, `salesSettings` and `emailTemplates.sales` replaced. Other unsaved changes stay unsaved on
+  copy with only `enquiries`, `salesSettings`, `emailTemplates.sales` and the bulk email `campaigns` replaced (a campaign
+  change on its own, say a run where every email failed, is saved too: O3), plus a project an enquiry was just converted
+  into when the team copy doesn't have it yet (S13). Other unsaved changes stay unsaved on
   this device. At once after an email is sent, about 0.35 s after other changes, 2 s after the last key while typing.
   One publish at a time across the app (shared lock with the client invoice autosave; Save for team and item types wait).
 * **Discard** keeps the enquiries. A sent email is also kept in a local pending record until a save holds it, so it is
@@ -100,6 +109,9 @@ Each part saves itself (autosave). It never sends email. A team-shared marker
 errs[]}` is saved with the enquiries, so another device that opens the app later that day does nothing. A run that started
 but never finished is tried again after 30 minutes. Result: a toast and a Home line ("Morning check done 8:05 AM · 2 new
 enquiries · 2 replies"). With nothing to do (both checks off, no form) there is no run and no marker.
+The run saves its "running" marker before it reads anything. On a copy that can't save (the save is refused as view
+only, S14) it stops there, reads nothing, and that device skips the morning run for the rest of the day (localStorage
+`ec-mn-ro`), so it does not start again after each reload (O5).
 
 ## 14.8 Home rows
 `inboxglue` adds open enquiries to the Home **Daily inbox check** card ([12](12-home.md)): "<name> wrote back"

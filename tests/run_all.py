@@ -14,10 +14,10 @@ FEATURES = ['tc_test','tc_dup_test','home_test', 'reopen_test', 'noreload_test',
 # later modules; they run against the same app (sample store) and seed their own made-up data where needed
 MODULES = ['fix_engine_test', 'fix_budact_test', 'fix_save_test', 'fix_money_test', 'fix_backups_test',
            'fix_billsend_test', 'fix_billmoney_test', 'fix_budtab_test', 'fix_vendors_test', 'fix_merge_test',
-           'coedit_test', 'fdjump_test', 'drvroot_test', 'gtab_test', 'gmenq_test', 'pick_test', 'bsearch_test',
-           'paynow_test', 'tfix_test', 'enq_test', 'enqsave_test', 'aimail_test', 'assign_test', 'bulk_test',
-           'sandbox_test', 'morning_test', 'gmail_test', 'irep_test', 'irset_test', 'dirty_test', 'invsave_test',
-           'invarch_test']
+           'fix_sales_test', 'coedit_test', 'fdjump_test', 'drvroot_test', 'gtab_test', 'gmenq_test', 'pick_test',
+           'bsearch_test', 'paynow_test', 'tfix_test', 'enq_test', 'enqsave_test', 'aimail_test', 'assign_test',
+           'bulk_test', 'sandbox_test', 'morning_test', 'gmail_test', 'irep_test', 'irset_test', 'dirty_test',
+           'invsave_test', 'invarch_test']
 SMOKE = ['standalone_smoke']
 GROUPS = {'regression': REGRESSION, 'features': FEATURES, 'modules': MODULES, 'smoke': SMOKE}
 args = sys.argv[1:] or ['all']

@@ -55,7 +55,8 @@ section is open.
 From 1100 px wide the section links become a fixed left side menu (232 px, navy) listing every page under its section,
 with the app name and a "Working on" line (current project / budget / whole company) at the top. Below 1100 px the top
 bar with four section tabs stays. Page layouts tuned by window width get a second range shifted by 232 px at start-up
-(`hdShift`), so a page beside the menu lays out as it would in a window 232 px narrower.
+(`hdShift`), so a page beside the menu lays out as it would in a window 232 px narrower. The shift is the menu's real
+width: 72 px when the menu is collapsed; collapsing or opening it sets the ranges again from the original rules (O8).
 
 Visible names (hashes and code keys unchanged): Home · Project: Project setup (#inputs), Profit split (#builder), Investor
 statement (#investors), Builder statement (#breport) · Job costing: Job budget (#budget), Invoice review (#tocheck) ·
