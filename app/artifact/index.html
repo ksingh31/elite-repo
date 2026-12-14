@@ -5890,7 +5890,7 @@ function closePay(){$('#pmodal').hidden=true;pItem=null;pEdit=null;pEditSnap=nul
 const KINDS=['Trade','Material','Service','Other'];
 const r2=x=>Math.round((+x||0)*100)/100;
 function moneyParse(x){if(typeof x==='number')return isFinite(x)&&Math.abs(x)<1e15?{ok:true,v:Math.sign(x)*Math.round(+(Math.abs(x)+'e2'))/100,empty:false}:{ok:false,v:0,empty:false};
-  let s=String(x??'').replace(/[\s\u00a0\u202f$]/g,'').replace(/[\u2212\u2012\u2013\u2014]/g,'-');if(s==='')return {ok:true,v:0,empty:true};
+  let s=String(x??'').replace(/[\s$]/g,'').replace(/[−‒–—]/g,'-');if(s==='')return {ok:true,v:0,empty:true};
   let neg=false;if(s[0]==='-'){neg=true;s=s.slice(1);}
   if(!/\d/.test(s)||!/^(\d{1,3}(,\d{3})+|\d+)?(\.\d*)?$/.test(s))return {ok:false,v:0,empty:false};
   const n=parseFloat(s.replace(/,/g,''));if(!isFinite(n)||n>=1e15)return {ok:false,v:0,empty:false};
@@ -7935,7 +7935,7 @@ const bilCt=x=>{x=+x||0;const a=Math.round(+Math.abs(x).toFixed(6));return x<0?-
 const bilC=x=>bilCt((+x||0)*100);
 const bilQP=x=>Math.round((+x||0)*1e4)/1e4;
 // quantity / unit price box: read with all its decimals (numIn rounds to cents)
-const bilNum=x=>{const n=parseFloat(String(x??'').replace(/[$,\s\u00a0\u202f]/g,''));return isFinite(n)?n:0;};
+const bilNum=x=>{const n=parseFloat(String(x??'').replace(/[$,\s]/g,''));return isFinite(n)?n:0;};
 const bilOld=iv=>!!(iv&&iv.no&&!iv.cents);
 const bilLineAmt=(l,old)=>old?r2((+l.q||0)*(+l.p||0)):bilC((+l.q||0)*(+l.p||0))/100;
 function bilTot(iv){const rate=iv.gstRate==null?0.05:+iv.gstRate;
@@ -9879,7 +9879,7 @@ function bksIdsPut(o,ids){let got=false;const F=ids.bkFolders||{},S0=o.bkFolders
 function bksFold(){let ids=null;try{ids=JSON.parse(localStorage.getItem(BKS_IDK)||'null');}catch(_){}if(!ids||typeof ids!=='object')return;
   let P=null;try{P=JSON.parse(PRISTINE);}catch(_){return;}
   if(!bksIdsPut(P,ids)){try{localStorage.removeItem(BKS_IDK);}catch(_){}}   // the team copy has them already
-  else{PRISTINE=JSON.stringify(P).replace(/</g,'\\u003c');try{_dc={k:null,v:null};}catch(_){}}
+  else{PRISTINE=JSON.stringify(P).replace(/</g,'\\'+'u003c');try{_dc={k:null,v:null};}catch(_){}}
   if(bksIdsPut(store,ids)){if(dirty)persist();else try{markDirty();}catch(_){}}}
 try{bksFold();}catch(e){console.error(e);}
 // one budget: the same steps as the old loop body
@@ -13625,7 +13625,7 @@ function syPost(M,B,T,ops,res,mine){const out=[],touched=new Set();ops=ops||[];r
     // on the current version: S12 same line twice, S10 same invoice twice / paid over its amount
     const Lc=b.versions[b.versions.length-1],tL=T0&&T0.versions.find(v=>v.id===Lc.id),bL=B0&&B0.versions&&B0.versions[B0.versions.length-1];
     const tItems=new Set(tL?(tL.items||[]).map(i=>i.id):[]),bItems=bL?new Set((bL.items||[]).map(i=>i.id)):null,vp=['budgets',syK(b.id),'versions',syK(Lc.id),'items'];
-    const groups=new Map();(Lc.items||[]).forEach(i=>{const n=String(i&&i.name||'').trim().toLowerCase();if(!n)return;const k=i.cat+'\u0001'+n;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i);});
+    const groups=new Map();(Lc.items||[]).forEach(i=>{const n=String(i&&i.name||'').trim().toLowerCase();if(!n)return;const k=i.cat+'\x01'+n;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i);});
     groups.forEach(g=>{if(g.length<2)return;const mineI=g.filter(i=>!tItems.has(i.id));if(!mineI.length||mineI.length===g.length)return;
       if(bItems&&!g.some(i=>tItems.has(i.id)&&!bItems.has(i.id)))return;
       const e={k:'same',t:b.name+' › '+g[0].cat+': '+g.length+' lines called “'+g[0].name+'” ('+g.map(i=>syMo(i.amt)).join(' and ')+'). Someone else added the same line. Check them and keep one.'};
@@ -13685,7 +13685,7 @@ function syConfList(res,ref){const out=[],seen=new Set();
         acts:[{l:'Keep it',puts:[],done:'Kept.'},{l:'Remove it again',puts:[{p:c.p,d:1},...rl.map(x=>({p:['projects',syK(x.id),'budget','use'],v:false}))],done:'Removed again.'}]};}
     else if(c.ord)e={t:syLabel(c.p,ref)+': order'};
     else e={t:syLabel(c.p,ref),y:syVal(c.mine,c.p),th:c.hasT?syVal(c.theirs,c.p):'(removed)',acts:[{l:'Use theirs',puts:[{p:c.p,v:c.theirs,d:!c.hasT}],done:'Using theirs.'}]};
-    const k=e.t+'\u0001'+(e.y||'')+'\u0001'+(e.th||'');if(!seen.has(k)){seen.add(k);out.push(e);}});
+    const k=e.t+'\x01'+(e.y||'')+'\x01'+(e.th||'');if(!seen.has(k)){seen.add(k);out.push(e);}});
   res.lost.forEach(p=>{const t=syLabel(p,ref)+': could not be put back';if(!seen.has(t)){seen.add(t);out.push({t});}});
   return out;}
 /* ---------- the kept list of changes ---------- */
@@ -13887,7 +13887,7 @@ function syClean(){if(SY_CLEAN!==null)return SY_CLEAN;let t=TEMPLATE;
   // (by position, never by a text search over the whole page: the app's own code holds these words too)
   {const o='<script id="ec-pub" type="application/json">',i=t.indexOf(o),k=t.indexOf("const TEMPLATE='<!DOCTYPE html>");if(i>=0&&k>i){const j=t.indexOf('<\/script>',i);if(j>i&&j<k)t=t.slice(0,i)+t.slice(j+9);}}
   SY_CLEAN=t;return t;}
-function syPage(json,meta){const mj=JSON.stringify(meta).replace(/</g,'\\u003c');
+function syPage(json,meta){const mj=JSON.stringify(meta).replace(/</g,'\\'+'u003c');
   return syClean().replace(/(<script id="store" type="application\/json">)[\s\S]*?(<\/script>)/,(_,x,y)=>x+json+y+'<script id="ec-pub" type="application/json">'+mj+'<\/script>');}
 /* ----- S2: refuse a save built on a copy that someone else has already built a newer one on ----- */
 function syStale(){try{if(typeof coOthers!=='function')return false;const me=syVer().ver;if(!me)return false;
