@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-14 — Merge and recovery (retest batch rmerge: R5 R6 R7 R9 R10 R14 R15)
+- R5: "Your last save was replaced" goes through the same merge: values someone changed after the save are listed
+  (Yours / Theirs, Use theirs) instead of being overwritten without asking.
+- R6 / R9: the last save keeps an outline of the copy it was built on; the recovery merge gets it as the base, so
+  invoices / payments added to a version that a new version made old are copied to the current one.
+- R7: Delete it again for a budget also stops its projects using it; link fields have plain names (no "financing").
+- R10: Manage item types refused as out of date closes its window so Load their version can be reached; multiuser_test
+  M7 R10 is now a real check (stopped, then merged).
+- R14: the "replaced" note is kept on the device until Close / save / discard.
+- R15: Invoiced on a line with invoices is left out of the "changed after you saved" list.
+- Reload (fix_save_test C4): a device draft / restore point written just before a reload could be dropped by Chromium;
+  it is mirrored in sessionStorage and put back. fix_save_test C4 uses its original steps again.
+- Tests: `tests/fix_rmerge_test.py`.
+
 ## 2026-12-14 — Presence and stale check (retest batch rsync: R1 R3 R4 R11 R12 R13)
 - R1: after a save the saver announces the new copy (ver + chain), also from a tab that follows the save; a colleague's
   out-of-date save is refused instead of wiping the change (2 and 3 people).

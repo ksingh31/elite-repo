@@ -5233,6 +5233,15 @@ const resolveBudget=p=>{const bl=p.budget;if(!bl||!bl.use)return null;const bud=
 const effP=p=>{const r=resolveBudget(p);return r&&!r.missing?{...p,build:r.total}:p;};
 let store=migrate(JSON.parse(PRISTINE)), dirty=false, R=null;
 let draftAt=null,draftLoaded=false,restoreMark=null;
+(function(){let L,S;try{L=window.localStorage;S=window.sessionStorage;}catch(_){return;}if(!L||!S||typeof Storage!=='function')return;
+  const K=['ec-calc5','ec-calc5-undo'],P=Storage.prototype,set=P.setItem,rm=P.removeItem,get=P.getItem,clr=P.clear;
+  const mark=(k,v)=>{const t=Date.now();try{set.call(L,k+':t',String(t));}catch(_){}
+    try{set.call(S,k+':m',JSON.stringify(v===null?{t,gone:1}:{t,v}));}catch(_){try{rm.call(S,k+':m');}catch(_){}}};
+  P.setItem=function(k,v){const r=set.call(this,k,v);if(this===L&&K.indexOf(k)>=0)mark(k,String(v));return r;};
+  P.removeItem=function(k){const r=rm.call(this,k);if(this===L&&K.indexOf(k)>=0)mark(k,null);return r;};
+  P.clear=function(){const r=clr.call(this);if(this===L)K.forEach(k=>{try{set.call(S,k+':m',JSON.stringify({t:Date.now(),gone:1}));}catch(_){}});return r;};
+  K.forEach(k=>{try{const m=JSON.parse(get.call(S,k+':m')||'null');if(!m||!(+m.t>0))return;const lt=+get.call(L,k+':t')||0;if(m.t<=lt)return;
+    if(m.gone)rm.call(L,k);else if(typeof m.v==='string')set.call(L,k,m.v);set.call(L,k+':t',String(m.t));}catch(_){}});})();
 try{const d=JSON.parse(localStorage.getItem('ec-calc5')||'null');
   if(d&&d.base===store.savedAt&&d.data&&d.data.v===4){store=migrate(d.data);dirty=true;draftLoaded=true;draftAt=d.at||null;restoreMark=d.restore||null;}
   else if(d&&d.data){try{localStorage.setItem('ec-calc5-stale',JSON.stringify({at:d.at||null,data:d.data}));}catch(_){}localStorage.removeItem('ec-calc5');localStorage.removeItem('ec-calc5-undo');}}catch(e){}
@@ -6379,6 +6388,7 @@ async function saveTypes(mut,msg,focus){if(saving){status('Still saving. Try aga
     tSnap=snapNow();status(okMsg,'ok');return true;}
   catch(err){const c=err&&(err.code||err.message)||'';try{sessionStorage.removeItem(T_RE);}catch(_){}persist();
     const sx=typeof syErrText==='function'?syErrText(err):'';
+    if(err&&(err.stale||err.build)){try{$('#tmodal').hidden=true;tSnap=null;}catch(_){}}
     status(sx||(/not_granted|not_writer/.test(c)?'You can view this calculator but not save it.':/conflict/.test(c)?'Someone saved at the same time. The page reloads to their version.':'Couldn\u2019t save the item types for the team.')+' The change is kept on this device as an unsaved change.',typeof syErrKind==='function'?syErrKind(err,'warn'):'warn');return false;}
   finally{setBusy(false);after();}}
 let pFocusInv=null;
@@ -14056,7 +14066,8 @@ const SY_FLD={amt:'amount',act:'invoiced',note:'note',notes:'notes',name:'name',
   hist:'send history',statusHistory:'status history',ups:'upgrades',done:'finished',no:'invoice no.',vendor:'vendor',kind:'type',ref:'reference',method:'paid by',cust:'customer',job:'job',terms:'terms',
   assignee:'assigned to',nextFollowUp:'next follow-up',status:'status',owner:'owner',replies:'replies',messages:'emails',threadIds:'Gmail conversations',investors:'investors',draws:'draws',loans:'loans',
   extras:'extra costs',payments:'payments',cats:'categories',versions:'versions',designs:'designs',d:'description',q:'quantity',p:'price',inv:'invoice it pays',est:'estimate'};
-const SY_FLD2={items:{amt:'budget amount',name:'item',note:'notes'},ups:{name:'upgrade',yes:'Yes / No',by:'paid by'},budgets:{name:'budget name'},
+const SY_FLD2={items:{amt:'budget amount',name:'item',note:'notes'},budget:{use:'uses the budget',id:'linked budget',ver:'budget version',src:'cost taken from',cont:'contingency',manual:'typed build cost',design:'budget design'},
+  invoices:{proj:'project',gst:'GST',gstRate:'GST rate',issuedAt:'finished on',replaces:'replaces invoice',replacedBy:'replaced by invoice'},ups:{name:'upgrade',yes:'Yes / No',by:'paid by'},budgets:{name:'budget name'},
   versions:{above:'sq ft above grade',base:'basement sq ft',rate:'basement $ per sq ft',note:'note'},enquiries:{name:'name',lostReason:'reason lost'},investors:{name:'investor'},extras:{label:'name'}};
 const SY_MONEY=new Set(['amt','act','p','sell','lot','build','lawyer','amount','manual','ohFlat','salary','office','misc','gst']);
 function syName(e){if(e==null)return '';if(typeof e!=='object')return String(e);
@@ -14097,6 +14108,10 @@ function syPut(root,p,v,del){const par=syNav(root,p.slice(0,-1)),last=p[p.length
 function syAct(it){if(it&&Array.isArray(it.invs)&&it.invs.length)it.act=Math.round(it.invs.reduce((t,v)=>t+(+(v&&v.amt)||0),0)*100)/100;}
 function syItemOf(root,p){const i=p.indexOf('items');if(i<0||!p[i+1]||typeof p[i+1]!=='object')return null;const it=syNav(root,p.slice(0,i+2));return it&&typeof it==='object'?it:null;}
 const syMo=x=>typeof m==='function'?m(+x||0):String(x);
+// R6 / R9: the outline of a team copy that syPost needs as B (budgets, versions, lines, invoice and payment ids), kept with
+// our last save so the "your last save was replaced" merge knows what was new since
+function sySkel(st){try{if(!st||!Array.isArray(st.budgets))return null;const ids=a=>(Array.isArray(a)?a:[]).filter(x=>x&&x.id!=null).map(x=>({id:x.id}));
+  return {budgets:st.budgets.filter(Boolean).map(b=>({id:b.id,name:b.name,versions:(b.versions||[]).filter(Boolean).map(v=>({id:v.id,label:v.label,items:(v.items||[]).filter(Boolean).map(i=>({id:i.id,invs:ids(i.invs),pays:ids(i.pays)}))}))}))};}catch(_){return null;}}
 // M: the merged copy (theirs + my changes), B: the copy my changes started from (or null), T: theirs, mine: my copy
 // returns notes for the banner ("Please check"); res.conf (places changed by both) is tidied in place
 function syPost(M,B,T,ops,res,mine){const out=[],touched=new Set();ops=ops||[];res=res||{conf:[]};
@@ -14249,7 +14264,7 @@ function syWho(){try{const n=typeof coOthers==='function'?coOthers().length:0;re
 function syLi(e,g,i){const acts=e.done?'<span class="sync-done">'+esc(e.done)+'</span>':(e.acts||[]).map((a,j)=>'<button type="button" class="sync-use" data-act="sync-use" data-g="'+g+'" data-i="'+i+'" data-j="'+j+'">'+esc(a.l)+'</button>').join('');
   return '<li><span class="sync-lt">'+esc(e.t)+(e.y!==undefined?'<span class="sync-yt"><span>Yours: <b>'+esc(e.y)+'</b></span><span>Theirs: <b>'+esc(e.th)+'</b></span></span>':'')+'</span>'+(acts?'<span class="sync-la">'+acts+'</span>':'')+'</li>';}
 function syList(L,g,max){max=max||12;return L.slice(0,max).map((e,i)=>syLi(e,g,i)).join('')+(L.length>max?'<li>…and '+(L.length-max)+' more</li>':'');}
-function syPaint(){const el=syBanEl();if(!el)return;const b=SY.ban;if(!b){el.hidden=true;el.innerHTML='';return;}
+function syPaint(){try{syLostNote();}catch(_){}const el=syBanEl();if(!el)return;const b=SY.ban;if(!b){el.hidden=true;el.innerHTML='';return;}
   const x='<button type="button" class="sync-x" data-act="sync-x" aria-label="Close this note">Close</button>',who='<span class="sync-who">'+esc(syWho())+'</span>';
   const F=b.flags||[],O=b.told||[];
   const flags=F.length?'<div class="sync-d sync-f"><b>Please check:</b><ul>'+syList(F,'f')+'</ul></div>':'';
@@ -14261,9 +14276,11 @@ function syPaint(){const el=syBanEl();if(!el)return;const b=SY.ban;if(!b){el.hid
   el.setAttribute('role','status');
   if(b.kind==='fork'){el.className='sync-ban sync-warn';el.innerHTML='<span class="sync-t"><b>Your save may have replaced someone else’s.</b> '+esc(b.conf[0]&&b.conf[0].t||'')+'</span>'+x+told;el.hidden=false;return;}
   if(b.kind==='info'){el.className='sync-ban'+(F.length||O.length?' sync-warn':'');el.innerHTML='<span class="sync-t"><b>Someone else saved changes.</b> You now see their latest version. '+who+'</span>'+x+told+flags;el.hidden=false;return;}
-  if(b.kind==='lost'){const w=b.conf[0]&&b.conf[0].t?' at '+esc(b.conf[0].t):'';el.className='sync-ban sync-warn';
+  if(b.kind==='lost'){const w=b.when?' at '+esc(b.when):'',C=b.conf||[],n=C.length;el.className='sync-ban sync-warn';
+    // R5: places someone else changed after the save that was replaced: the same Yours / Theirs list as a merge
+    const list=n?'<details class="sync-d"'+(b.open!==false&&n<=8?' open':'')+'><summary>'+n+' place'+(n===1?' was':'s were')+' also changed by someone else after your save. We kept yours.</summary><ul>'+syList(C,'c')+'</ul></details>':'';
     el.innerHTML='<span class="sync-t"><b>Your last save was replaced.</b> Someone saved from an older copy, so what you saved'+w+' was undone for the team. Your changes are back here as unsaved changes. Press Save for team to save them again.</span>'+
-      '<span class="sync-b"><button type="button" class="sync-p" data-act="save">Save for team</button><button type="button" data-act="ch-open">See what changed</button>'+x+'</span>';el.hidden=false;return;}
+      '<span class="sync-b"><button type="button" class="sync-p" data-act="save">Save for team</button><button type="button" data-act="ch-open">See what changed</button>'+x+'</span>'+list+flags+told;el.hidden=false;return;}
   const C=b.conf,n=C.length;
   const list=n?'<details class="sync-d"'+(b.open!==false&&n<=8?' open':'')+'><summary>'+n+' place'+(n===1?' was':'s were')+' changed by both of you. We kept yours.</summary><ul>'+syList(C,'c')+'</ul></details>':'';
   el.className='sync-ban'+(n||F.length||O.length?' sync-warn':'');
@@ -14523,7 +14540,7 @@ function syWrapArt(a0){if(!a0||SY_WRAPPED.has(a0))return a0;let f=null;try{f=a0.
       if(sAt){const B=syBase(),bAt=B&&B.savedAt||'';
         meta={base:bAt,chain:[...syChainOf(bAt),bAt].filter(Boolean).slice(-40)};
         html=syPage(json,meta);
-        try{let PM=P;try{PM=migrate(syClone(P));}catch(_){}last={at:sAt,base:bAt,ops:B?syDiff(B,PM,[],[],true):[],t:Date.now()};}catch(e){console.error(e);last=null;}
+        try{let PM=P;try{PM=migrate(syClone(P));}catch(_){}last={at:sAt,base:bAt,ops:B?syDiff(B,PM,[],[],true):[],sk:sySkel(B),t:Date.now()};}catch(e){console.error(e);last=null;}
         try{syPubAdd(sAt);SY.pend={base:sAt,P:migrate(syClone(P))};syRecord(true);}catch(e){console.error(e);}}
       // R13: a publish that never answers is given up after 30 s: the edits stay, the lock and the screen are let go
       const max=+window.__ecPubMax>0?+window.__ecPubMax:SY_PUBMAX;let tm=null;
@@ -14542,7 +14559,7 @@ function syWrapArt(a0){if(!a0||SY_WRAPPED.has(a0))return a0;let f=null;try{f=a0.
         // kept until a later load shows it is included (S2)
         // a save built straight on our previous save (say the enquiry autosave right after Save for team) keeps
         // that save's changes in the list too, so a later check sees everything we saved
-        if(last){try{const pv=syLastGet();if(pv&&pv.at===last.base&&Array.isArray(pv.ops)&&Date.now()-(+pv.t||0)<SY_LOSTMAX)last.ops=pv.ops.concat(last.ops).slice(-2000);}catch(_){}syLastPut(last);}
+        if(last){try{const pv=syLastGet();if(pv&&pv.at===last.base&&Array.isArray(pv.ops)&&Date.now()-(+pv.t||0)<SY_LOSTMAX){last.ops=pv.ops.concat(last.ops).slice(-2000);last.sk=pv.sk||null;}}catch(_){}syLastPut(last);}
         try{if(json)sySend({t:'saved',savedAt:sAt,json,chain:meta?meta.chain:[]});}catch(_){}
         // R1: tell the room the NEW copy (the page's own baseline is only moved by the caller after this returns)
         try{if(typeof coPres==='function')coPres(meta?{ver:sAt,chain:meta.chain.slice(-12),typing:false,at:Date.now()}:{typing:false,at:Date.now()});}catch(_){}}
@@ -14571,22 +14588,54 @@ function syLostCheck(){const L=syLastGet();if(!L||!L.at)return;const T=syBase();
   if(syChainOf(cur).indexOf(L.at)>=0||!(Date.now()-(+L.t||0)<SY_LOSTMAX)||!SY_META||!Array.isArray(L.ops)||!L.ops.length){drop();return;}
   const M=syClone(T);syApply(M,L.ops,'merge',null);let MM=M;try{MM=migrate(M);}catch(_){}
   if(sySame(MM,T)){drop();return;}
-  // someone saved over our save from an older copy: put what we saved back as unsaved changes and say so
-  const S=syClone(store),res=syApply(S,L.ops,'merge',null);try{syPost(S,null,store,L.ops,res,null);}catch(e){console.error(e);}let SS=S;try{SS=migrate(S);}catch(_){}
+  // someone saved over our save from an older copy: put what we saved back as unsaved changes and say so. It goes through
+  // the same merge as any other: R6 / R9 with the outline of the copy our save was built on (a new version made since
+  // gets the invoices and payments added to the old one), R5 places someone else changed after us are listed (Yours / Theirs)
+  const B=syIsObj(L.sk)&&Array.isArray(L.sk.budgets)?L.sk:null;
+  const S=syClone(store),res=syApply(S,L.ops,'merge',null);let flags=[];try{flags=syPost(S,B,store,L.ops,res,null)||[];}catch(e){console.error(e);}let SS=S;try{SS=migrate(S);}catch(_){}
   drop();
   if(sySame(SS,store))return;
   SS.savedAt=store.savedAt;store=SS;dirty=true;draftLoaded=false;draftAt=new Date().toISOString();syKeepDraft();
   let when='';try{when=new Date(L.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});}catch(_){}
-  SY.lost={at:L.at,n:res.n};syBan('lost',[{t:when}]);
+  const conf=syConfList(res,store),back=conf.filter(c=>c.back);
+  SY.lost={at:L.at,n:res.n,conf:conf.length-back.length};
+  const told=SY.ban&&SY.ban.told;SY.ban={kind:'lost',when,conf:conf.filter(c=>!c.back),flags:back.concat(flags)};if(told)SY.ban.told=told;syPaint();
   SY.tab={j:JSON.stringify(store),o:syClone(store),base:store.savedAt};syRecord(true);}
+/* ----- R14: the "your last save was replaced" note is kept on this device (with its list and what was done with it) until
+   it is dealt with: saved for the team, discarded, closed, or the changes are gone ----- */
+function syLostNote(){if(!SY.lostReady)return;const b=SY.ban;
+  if(b&&b.kind==='lost'){const j=JSON.stringify(b);if(SY.lostJ===j)return;SY.lostJ=j;syLastBanPut({base:store.savedAt||'',t:Date.now(),ban:JSON.parse(j)});return;}
+  if(SY.lostJ!==null){SY.lostJ=null;syLastBanPut(null);}}
+function syLastBanGet(){const a=syRead(':lostban'),b=syRead(':lostban',true);if(!a)return b;if(!b)return a;return (+b.t||0)>(+a.t||0)?b:a;}
+function syLastBanPut(v){syWrite(':lostban',v);syWrite(':lostban',v,true);}
+function syLostBack(){SY.lostJ=undefined;try{const n=syLastBanGet();if(!n)return;SY.lostJ=JSON.stringify(n.ban||null);
+    if(!(n.ban&&n.ban.kind==='lost')||(SY.ban&&SY.ban.kind==='lost'))return;
+    // only while the changes it is about are still here, on the same team copy
+    if(!dirty||n.base!==(store.savedAt||'')||!(Date.now()-(+n.t||0)<SY_LOSTMAX)){SY.lostJ='';return;}
+    const told=SY.ban&&SY.ban.told;SY.ban=n.ban;if(told)SY.ban.told=told;SY.lostJ=JSON.stringify(SY.ban);}
+  catch(e){console.error(e);}}
 /* ----- S8 / S9: someone saved over what I saved a moment ago (a value I set, a line or budget I deleted): say so ----- */
 function syToldCheck(){const L=syLastGet();if(!L||!L.at||!Array.isArray(L.ops)||!L.ops.length)return;const T=syBase();if(!T)return;const cur=T.savedAt||'';
   if(cur===L.at||syChainOf(cur).indexOf(L.at)<0||!(Date.now()-(+L.t||0)<6*3600*1000))return;
   if(SY.boot&&SY.boot.ours)return;
   const told=[],seen=new Set();
+  // R7: budgets I deleted: the projects' links to them (use / build cost) are part of that delete, not a change of their own
+  const gone=new Set();L.ops.forEach(op=>{if(op&&op.t==='del'&&Array.isArray(op.p)&&op.p.length===1&&op.p[0]==='budgets'&&typeof op.k==='string')gone.add(op.k.slice(2));});
+  const pjOf=p=>Array.isArray(p)&&p[0]==='projects'&&p[1]&&typeof p[1]==='object'&&(p[2]==='budget'||p[2]==='build')?syNav(T,p.slice(0,2)):null;
+  const linked=(p,id)=>{const pj=pjOf(p);return !!(pj&&pj.budget&&String(pj.budget.id)===id);};
   L.ops.forEach(op=>{try{
     if(op.t==='del'){const now=syNav(T,[...op.p,{k:op.k}]);if(now===undefined)return;const t=syLabel([...op.p,{k:op.k}],T)+': you deleted it, and someone who had changed it put it back.';
-      if(!seen.has(t)){seen.add(t);told.push({t,acts:[{l:'Delete it again',puts:[{p:[...op.p,{k:op.k}],d:1}],done:'Deleted again. Press Save for team to save it.'}]});}return;}
+      const puts=[{p:[...op.p,{k:op.k}],d:1}];
+      // R7: Delete it again does what deleting a budget does: the projects using it go back to my link settings and cost,
+      // and any other project linked to it stops using it (its build cost becomes the budget's total, as on delete)
+      if(op.p.length===1&&op.p[0]==='budgets'&&gone.has(op.k.slice(2))){const id=op.k.slice(2),done=new Set();
+        L.ops.forEach(o=>{if(o&&o.t==='set'&&linked(o.p,id)){puts.push(o.d?{p:o.p,d:1}:{p:o.p,v:o.v});done.add(syKeyOf(o.p[1])||o.p[1].k);}});
+        (T.projects||[]).forEach(pj=>{if(!pj||!pj.budget||String(pj.budget.id)!==id||!pj.budget.use||done.has('i:'+pj.id))return;const pp=['projects',syK(pj.id)];
+          puts.push({p:[...pp,'budget','use'],v:false});try{const r=typeof resolveBudget==='function'?resolveBudget(pj):null;if(r&&!r.missing&&isFinite(r.total))puts.push({p:[...pp,'build'],v:Math.round(r.total*100)/100});}catch(_){}});}
+      if(!seen.has(t)){seen.add(t);told.push({t,acts:[{l:'Delete it again',puts,done:'Deleted again. Press Save for team to save it.'}]});}return;}
+    if(op.t==='set'&&[...gone].some(id=>linked(op.p,id)))return;
+    // R15: Invoiced on a line with invoices is worked out from them, never a choice of its own
+    if(op.t==='set'&&op.p[op.p.length-1]==='act'){const it=syItemOf(T,op.p);if(it&&Array.isArray(it.invs)&&it.invs.length)return;}
     if(op.t==='set'&&!op.d){const now=syNav(T,op.p);if(now===undefined||syEq(now,op.v)||typeof op.v==='object'&&op.v!==null)return;
       const t=syLabel(op.p,T);if(seen.has(t))return;seen.add(t);
       told.push({t:t+': someone else changed it after you saved.',y:syVal(op.v,op.p),th:syVal(now,op.p),acts:[{l:'Use yours',puts:[{p:op.p,v:op.v}],done:'Using yours. Press Save for team to save it.'}]});}}
@@ -14595,6 +14644,8 @@ function syToldCheck(){const L=syLastGet();if(!L||!L.at||!Array.isArray(L.ops)||
   if(SY.ban&&(SY.ban.kind==='info'||SY.ban.kind==='merged')){SY.ban.told=told;syPaint();}else{SY.ban={kind:'info',conf:[],flags:[],told};syPaint();}}
 try{syToldCheck();}catch(e){console.error(e);}
 try{syLostCheck();}catch(e){console.error(e);}
+try{syLostBack();}catch(e){console.error(e);}
+SY.lostReady=1;try{syPaint();}catch(e){console.error(e);}
 /* ----- S14 / C4: sending, marking as sent, numbering and the inbox check are off for a view-only copy and while a
    restore point is shown (a send record made then would be lost by Undo restore, and saving the restore point would
    roll the numbering back) ----- */

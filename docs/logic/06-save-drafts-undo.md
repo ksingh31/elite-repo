@@ -19,6 +19,12 @@
 load it (`dirty = true`, `draftLoaded`, `draftAt`, `restoreMark`). If a draft exists but its base differs (someone saved
 since) → move it to `ec-calc5-stale` and drop it (+ the undo copy). Without a draft, the device view (`ec-view`) picks
 the project/budget.
+**A write just before a reload** (retest C4 investigation): Chromium can open the reloaded page before a localStorage
+write made a moment earlier has landed; the new page then reads the old value and the write is dropped (reproduced on a
+bare page that reads localStorage at start, about 1 reload in 6; and on the app before and after the retest fixes).
+So every write / remove / clear of `ec-calc5` and `ec-calc5-undo` is also kept in this tab's sessionStorage
+(`<key>:m = {t, v | gone}`) with its time also in localStorage (`<key>:t`). Before the draft is read, a mirror newer than
+the localStorage time (this tab's own write that went missing) is written back; a later write from another tab wins.
 
 ## 6.3 Editing
 `persist()` sets `dirty`, writes the device draft and repaints the save state (`#savestate`: "Unsaved changes" /
@@ -155,6 +161,14 @@ Every save publishes a new version of the page and the host reloads every open c
     changed). On a later load: our save is the team copy → keep; the team copy was built on it (chain) or holds those
     changes → drop; otherwise (someone saved over it from an older copy) the changes are put back as unsaved changes
     with the note *"Your last save was replaced. … Press Save for team to save them again."* Kept at most 7 days.
+    This goes through the same merge as any other (R5 R6 R9): `:last` also keeps an outline of the copy the save was
+    built on (`sk`: budgets, versions, lines, invoice / payment ids), passed to `syPost` as the base, so invoices and
+    payments added meanwhile to a version that our new version made old are copied to it (and the other way round);
+    places someone changed after our save are listed in the note (*"N places were also changed by someone else after
+    your save. We kept yours."*, Yours / Theirs, **Use theirs**), with the "Please check" notes under it.
+    The note itself (R14) is kept on this device (`<key>:lostban`, localStorage + sessionStorage, with the team copy it is
+    on) and shown again after a reload while those unsaved changes are still here on the same team copy; it is dropped
+    when it is dealt with (Close, Save for team, Discard / nothing left unsaved).
 - **View only** (S14): the first `not_granted / not_writer / consent_required / capability_*` refusal marks the copy
   view only: client invoice and enquiry autosaves stop (no retries), Discard drops their changes, and Send / Mark as
   sent / numbering / bulk and Gmail-reply sends / the inbox check are off with a short reason.
@@ -168,7 +182,10 @@ Every save publishes a new version of the page and the host reloads every open c
   publish is not the page's to delay.
 - Tests: `tests/fix_save_test.py` (S2, S3, S5, S7, S14, C4, K3, S16, S17; 2 and 3 people), `tests/fix_rsync_test.py`
   (R1 R3 R4 R11 R12 R13) and `tests/multiuser_test.py` (the retest's multi-user save list, 2 and 3 people;
-  scenarios of later batches print `XFAIL <id>`).
+  scenarios of later batches print `XFAIL <id>`), `tests/fix_rmerge_test.py` (R5 R6 R7 R9 R10 R14 R15, reload RL).
+- **Manage item types from an old page** (R10): the same stale check and merge as Save for team (built inside the lock
+  from the newest team copy); when it is stopped the item types window closes (the change is kept as an unsaved change)
+  so **Load their version** can be clicked.
 - Nothing about what is saved changes: one shared copy, same data. Without `room` (signed out / public link) only the
   field rule applies.
 
@@ -189,7 +206,11 @@ published on load; everything below is an unsaved change until Save for team.
 - **The other person is told** (S8, S9): `:last` (our last save; now also in sessionStorage, and saves built straight on
   it add to it) is compared with the next team copy built on it: a value we saved that is now different is listed
   ("someone else changed it after you saved", Yours / Theirs, **Use yours**); a line or budget we deleted that is back
-  is listed (**Delete it again**). Within 6 hours of our save.
+  is listed (**Delete it again**). Within 6 hours of our save. Invoiced on a line with invoices is never listed (R15:
+  worked out from them). A budget we deleted (R7): our changes to the projects' links (uses the budget, build cost) are
+  part of that delete, not listed on their own, and **Delete it again** also puts them back (projects that someone else
+  linked to it stop using it, their build cost = the budget's total, as on delete). Link fields have on-screen names
+  ("uses the budget", "budget version"…), never "financing" or internal keys.
 - **Deleted but changed here** (S9): the line / budget comes back (as before) and the note asks **Keep it** /
   **Remove it again**. A budget that comes back is linked again to the projects that used it on this device.
 - **Likely duplicates** (S10, S12): on the current version, the same invoice twice on a line (vendor + number, or

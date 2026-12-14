@@ -2,7 +2,7 @@
 usage: python3 tests/multiuser_test.py [app.html]
 Each person is a separate browser context; the room (presence) and the host's reload after a save are simulated
 (tests/mu_common.py: tick() delivers presence, go() is the reload to the newest published page).
-Scenarios owned by later batches (R8, R10) print "XFAIL <id>" while they fail (not counted) and "XPASS <id>" once they pass:
+Scenarios owned by later batches (R8) print "XFAIL <id>" while they fail (not counted) and "XPASS <id>" once they pass:
 switch them on (xf=None) when that batch lands.
 M1  one save; 5 fast clicks on Save = 1 publish; 10 saves in a row: a colleague's tab does not redraw 10 times
 M2  Save with nothing changed: "Everything is already saved", no publish
@@ -10,7 +10,7 @@ M3  two people change different lines and save a few seconds apart, before the s
 M4  three people, each saving from a page that has not reloaded yet: all three changes survive
 M5  two people change the same amount: the Yours / Theirs list
 M6  Ana saves and closes; Ben saves from an old page (R3)
-M7  delete versus add; a new version made at the same time; Manage item types from an old page (R10)
+M7  delete versus add; a new version made at the same time; Manage item types from an old page (R10: stopped, then merged)
 M8  two people press Finish on different client invoices at the same moment: unique numbers (R2)
 M9  half-typed text survives a colleague's save (Invoices and payments, New version; other forms R8); a publish
     that never returns times out (R13)"""
@@ -169,19 +169,21 @@ with sync_playwright() as p:
     cur = st['budgets'][0]['versions'][-1] if st else {}
     check('M7', bool(st) and cur.get('id') == 'm7-v2' and any(x.get('id') == 'm7-inv' for i in cur.get('items', []) for x in (i.get('invs') or [])), "new version at the same time: Ben's invoice is on the new current version")
     errs += A.errs + B.errs; cA.close(); cB.close()
-    # R10: Ben saves an amount; Ana (old page, nobody told her) adds an item type: Ben's amount stays
-    cA, cB = H.ctx(room=False), H.ctx(room=False)
-    A, B = H.page(cA, V0), H.page(cB, V0)
-    H.edit(B, "I(a).amt=5150;", I0[2]); Y = H.save(B)
+    # R10: Ben saves an amount; Ana (old page, the room told her of Ben's save) adds an item type: her save is stopped like
+    # Save for team, she loads their version and saves: Ben's amount stays and her type is added
+    cA, cB = H.ctx(), H.ctx()
+    A, B = H.page(cA, V0), H.page(cB, V0); H.tick([A, B])
+    H.edit(B, "I(a).amt=5150;", I0[2]); Y = H.save(B); H.tick([A, B])
     n = ev(A, 'window.__pub', default=0) or 0
     try:
-        A.click('[data-act="t-open"]'); A.wait_for_timeout(200); A.fill('#tadd-2', 'M7 type'); A.click('[data-act="t-add"][data-c="2"]')
-        A.wait_for_function('window.__pub>%d' % n, timeout=8000); A.wait_for_timeout(300)
-        Z = H.file('m7-types.html', A.evaluate('window.__html'))
-    except Exception: Z = None
-    its = items_of(Z) if Z else {}
-    check('M7', bool(its) and its[I0[2]]['amt'] == 5150, "Manage item types from an old page keeps a teammate's amount", (its[I0[2]]['amt'] if its else None), xf='R10')
-    errs += B.errs; cA.close(); cB.close()
+        A.click('[data-act="t-open"]'); A.wait_for_timeout(200); A.fill('#tadd-2', 'M7 type'); A.click('[data-act="t-add"][data-c="2"]'); A.wait_for_timeout(1500)
+    except Exception: pass
+    check('M7', ev(A, 'window.__pub') == n and ev(A, "document.getElementById('tmodal').hidden"), 'Manage item types from an old page: stopped, window closed (Load their version reachable)')
+    if Y: load_theirs(A, Y)
+    Z = H.save(A); its = items_of(Z) if Z else {}
+    st = store_of(open(Z, encoding='utf-8').read()) if Z else {}
+    check('M7', bool(its) and its[I0[2]]['amt'] == 5150 and 'M7 type' in st['catalog'][2]['items'], "Manage item types from an old page keeps a teammate's amount", (its[I0[2]]['amt'] if its else None))
+    errs += A.errs + B.errs; cA.close(); cB.close()
 
     # ---------------- M8 ----------------
     print('== M8 Finish on two client invoices at the same moment (R2)')
