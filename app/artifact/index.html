@@ -4180,6 +4180,109 @@ td>small.fm-x{min-width:120px}
 #v-budget tr.btgone td.c-chg small.upcap{display:block}
 #v-budget .tag.bt-kept{background:light-dark(#d8efe9,#123a35);color:light-dark(#0b4f48,#8fe3d6)}
 #v-budget input[data-b$=":amt"]::placeholder{color:var(--mute);opacity:1;font-style:italic;font-size:14px}
+/* ==== MODULE: refund ==== */
+/* refund: Invoices and payments window (line header, activity list, Money in / out form). Light + dark via light-dark(). */
+:root{--mio-ref:light-dark(#6b2fa3,#d6bcff);--mio-refbg:light-dark(#f2e9fb,#2a1c45);--mio-refbd:light-dark(#c9b3e6,#5a3f8f);
+  --mio-inv:light-dark(#1f4fa3,#9cc4ff);--mio-invbg:light-dark(#e8eefb,#15294a);
+  --mio-pay:light-dark(#14684e,#7be6c4);--mio-paybg:light-dark(#e6f4ee,#0f3a2f);
+  --mio-exp:light-dark(#8a3f00,#ffc27a);--mio-expbg:light-dark(#fdecd6,#3a2a10);
+  --mio-due:light-dark(#a24a07,#ffc27a);--mio-duebg:light-dark(#fdecdc,#3a2a10)}
+#pmt{overflow-wrap:anywhere}
+#pbody .ctrl:first-child>div:first-child{min-width:0;flex:1 1 0}
+.mio-nw{white-space:nowrap;font-variant-numeric:tabular-nums}
+.mio-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* R1 */
+.mio-pillrow{margin-top:6px}
+.mio-pill{display:inline-block;max-width:100%;box-sizing:border-box;font-size:12.5px;font-weight:800;padding:3px 9px;border-radius:999px;line-height:1.35;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.mio-po,.mio-pc{color:var(--mio-ref);background:var(--mio-refbg)}
+.mio-pw{color:var(--mio-due);background:var(--mio-duebg)}
+.mio-pk{color:var(--mio-pay);background:var(--mio-paybg)}
+.mio-pn{color:var(--mute);background:var(--alt)}
+.mio-hd{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px;min-width:0}
+.mio-cols{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px}
+.mio-cols>div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.mio-cols span{font-size:11.5px;color:var(--mute);font-weight:600}
+.mio-cols b{font-size:clamp(11.5px,3.2vw,15px);letter-spacing:-.01em;font-weight:800;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;line-height:1.25}
+.mio-cols .mio-ci{color:var(--mio-inv)}.mio-cols .mio-cp{color:var(--mio-pay)}
+.mio-prompt{background:var(--mio-refbg);border:1px solid var(--mio-refbd);border-radius:10px;padding:9px 10px;font-size:13.5px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+.mio-prompt.mio-kept{background:var(--alt);border-color:var(--line)}
+.mio-pacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.mio-pbtn{min-height:44px;padding:0 12px;border-radius:9px;border:1px solid var(--mio-refbd);background:var(--card);font:inherit;font-weight:700;font-size:14px;color:var(--mio-ref);cursor:pointer;white-space:normal;text-align:left}
+.mio-kept .mio-pbtn{border-color:var(--line);color:var(--teal)}
+/* R2 */
+.mio-w{margin-top:14px;min-width:0}
+.mio-sw{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--alt);border:1px solid var(--line);padding:4px;border-radius:11px;max-width:420px;margin:0 0 10px;box-sizing:border-box}
+.mio-sw button{min-height:44px;border:0;border-radius:8px;background:transparent;font:inherit;font-weight:600;font-size:14px;color:var(--ink);cursor:pointer}
+.mio-sw button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.18);font-weight:800}
+.pb-w>.mio-sw{margin-top:14px}
+.mio-find{margin:0 0 8px}
+.mio-h{font-size:12px!important;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:10px 2px 6px!important}
+.mio-list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mio-row{border-top:1px solid var(--line)}
+.mio-row:first-child{border-top:0}
+.mio-row.hl{box-shadow:inset 4px 0 0 #e8a33d}
+.mio-r-exp{background:light-dark(#fffaf3,#1a160e)}
+.mio-main{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 12px;margin:0;background:none;border:0;border-radius:0;text-align:left;font:inherit;color:inherit;box-sizing:border-box;min-width:0}
+button.mio-main{cursor:pointer}
+button.mio-main:hover{background:var(--alt)}
+button.mio-main:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.mio-tag{width:36px;height:30px;flex:none;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;letter-spacing:.02em}
+.mio-t-inv{color:var(--mio-inv);background:var(--mio-invbg)}
+.mio-t-pay{color:var(--mio-pay);background:var(--mio-paybg)}
+.mio-t-ref,.mio-t-cr{color:var(--mio-ref);background:var(--mio-refbg)}
+.mio-t-exp{color:var(--mio-exp);background:var(--mio-expbg);outline:1.5px dashed var(--mio-exp);outline-offset:-3px}
+.mio-wh{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.mio-who{font-size:14px;font-weight:600;overflow-wrap:anywhere;line-height:1.3}
+.mio-sub{font-size:12.5px;color:var(--mute);overflow-wrap:anywhere;line-height:1.35}
+.mio-am{flex:none;font-size:14px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right;max-width:52%}
+.mio-am small{display:block;font-size:11px;font-weight:600}
+.mio-a-inv{color:var(--mio-inv)}.mio-a-pay{color:var(--mio-pay)}.mio-a-ref,.mio-a-cr{color:var(--mio-ref)}.mio-a-exp{color:var(--mio-exp)}
+.mio-acts{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px 58px}
+.mio-acts:empty{display:none}
+.mio-ab{min-height:44px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--card);font:inherit;font-weight:700;font-size:13.5px;color:var(--teal);cursor:pointer}
+.mio-ab[data-act="p-invpay"],.mio-ab[data-act="mio-xrecv"]{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#06231f)}
+.mio-ed{padding:0 8px 10px}
+.mio-ed .ihead.edit,.mio-ed .pline.edit{margin:0}
+.mio-more{display:block;width:100%;min-height:44px;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);font:inherit;font-weight:700;color:var(--teal);cursor:pointer}
+.mio-none{padding:14px 12px;color:var(--mute);font-size:14px}
+/* R3: Money in / out */
+.mio-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--alt);border:1px solid var(--line);padding:4px;border-radius:11px;margin:0 0 10px;max-width:520px;box-sizing:border-box}
+.mio-ivk{grid-template-columns:repeat(2,minmax(0,1fr));max-width:360px;margin:0}
+.mio-mb{min-height:44px;border-radius:8px;border:0;background:transparent;font:inherit;font-weight:600;font-size:13.5px;color:var(--ink);cursor:pointer;padding:0 6px;line-height:1.2}
+.mio-mb[aria-checked=true]{background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.18);font-weight:800}
+.mio-form[data-mode=ref] .mio-mb[aria-checked=true],.mio-form[data-mode=cr] .mio-mb[aria-checked=true],.mio-cnf .mio-ivk .mio-mb[aria-checked=true]{color:var(--mio-ref)}
+.mio-mb:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+#pbody .mio-fx[hidden],#pbody .mio-quick [hidden]{display:none!important}
+.mio-ivkw{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.mio-ivh{color:var(--mute);font-size:12.5px}
+.mio-quick{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.mio-qb{min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:inherit;font-weight:700;font-size:13.5px;color:var(--ink);cursor:pointer;white-space:normal}
+.mio-recvw{display:flex;align-items:center;margin:6px 0 0}
+#pbody .mio-chk{pointer-events:none!important;cursor:default!important;display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--ink);font-size:14px;line-height:1.3;font-weight:600}
+#pbody .mio-chk input[type=checkbox]{appearance:none;-webkit-appearance:none;width:44px;height:44px;margin:0 0 0 -10px;border:0;border-radius:6px;background:var(--cbu) center/24px 24px no-repeat;cursor:pointer;flex:none;pointer-events:auto!important}
+#pbody .mio-chk input[type=checkbox]:checked{background-image:var(--cbc)}
+#pbody .mio-chk input[type=checkbox]:focus-visible{outline:2px solid var(--teal);outline-offset:-7px}
+#pbody .mio-chk small{display:block;color:var(--mute);font-size:12.5px;font-weight:500}
+.mio-prev{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--ink);background:var(--alt);border-radius:9px;padding:8px 10px;overflow-wrap:anywhere}
+.mio-pn2{display:block;color:var(--mute)}
+@media(max-width:640px){
+ #pbody>.tiles,#pbody>.pbar{display:none}
+ .mio-cols{display:grid}
+ #pbody .pbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #pbody .pbtns .btn{margin:0;white-space:normal;line-height:1.2;padding:6px 8px}
+ #pbody .pbtns [data-act="pw-receipt"]{grid-column:1/-1;order:3}
+ .mio-acts{padding-left:12px}
+ .mio-mb{font-size:13px}
+ .mio-sw{max-width:none}
+}
+/* Money in / out on phones: what it is for, vendor and reference across; amount and date side by side */
+@media(max-width:640px){
+ #pbody .mio-form .fields.addrow{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #pbody .mio-form .fields.addrow>label{grid-column:1/-1;min-width:0}
+ #pbody .mio-form .fields.addrow>label:has(#pn-amt),#pbody .mio-form .fields.addrow>label:has(#pn-date){grid-column:auto}
+ #pbody .mio-form .fields.addrow .in,#pbody .mio-form .fields.addrow input,#pbody .mio-form .fields.addrow select{min-width:0;max-width:100%;box-sizing:border-box}
+}
+.mio-row.pw-new{box-shadow:inset 0 0 0 3px var(--pb-payline,var(--teal));transition:box-shadow .4s}
 /* ==== MODULE: bilsend ==== */
 /* bilsend: "may already have been sent" check, duplicate invoice numbers */
 .bsn-what{margin:8px 0 10px;overflow-wrap:anywhere}
@@ -15482,7 +15585,9 @@ try{window.__co2={dirty:()=>dirty,persist:()=>persist(),save:()=>saveTeam(),pub:
    spaces and a leading minus where refunds are allowed. Anything else is refused with a warning and the box is marked
    red with a short note under it; nothing is saved. Amounts are rounded to cents. At or above FM_BIG we ask
    "Is $X right?" first. A "Refund / credit note" box on the invoice and payment forms (and Home's quick add) makes the
-   amount negative, for phones whose number keypad has no minus key. No new data fields; amounts and sums unchanged. */
+   amount negative, for phones whose number keypad has no minus key. No new data fields; amounts and sums unchanged.
+   (Redesign batch "refund": in the Invoices and payments window the box is replaced by mods/refund.js: an Invoice /
+   Credit note choice on New invoice (mioInvCN) and the "Money in / out" form instead of the payment form's box.) */
 const FM_BIG=250000;
 const FM_FMT='Use numbers only, with a dot for cents, e.g. 1500.50.';
 function fmRefundBox(id){return `<div class="f fm-refw"><label class="chk fm-chk"><input type="checkbox" id="${id}" aria-describedby="${id}-h"> <span>Refund / credit note<small id="${id}-h">Money coming back: saved as a minus amount.</small></span></label></div>`;}
@@ -15542,12 +15647,12 @@ document.addEventListener('focusout',e=>{const t=e.target;if(!t||t.tagName!=='IN
   const okV=!!vn.value.trim();if(okV)fmOk(vn);else fmBad(vn,'Enter who the invoice is from.',false);
   const r=fmCheck(a,{neg:true,req:'Enter the invoice amount.',warn:false});
   if(!okV||!r){const f=!okV?vn:a;status((fmNote(f,false)||{}).textContent,'warn');f.focus();return;}
-  const rf=$('#in-refund'),v=rf&&rf.checked?-Math.abs(r.v):r.v;
+  const rf=$('#in-refund'),v=(rf&&rf.checked)||(typeof mioInvCN==='function'&&mioInvCN())?-Math.abs(r.v):r.v;
   const go=()=>{const a2=$('#in-amt');if(!a2)return;a2.value=String(v);return f0.apply(self,args);};
   if(Math.abs(v)>=FM_BIG){fmAskBig(v,'one invoice',go,()=>{const a2=$('#in-amt');if(a2)a2.focus();});return;}
   return go();};}
 {const f0=addPay;addPay=function(amt){if(amt!=null)return f0.apply(this,arguments);const a=$('#pn-amt');if(!a)return f0.apply(this,arguments);const self=this;
-  const r=fmCheck(a,{neg:true,req:'Enter an amount. For a refund or credit, tick Refund / credit note.'});if(!r){a.focus();return;}
+  const r=fmCheck(a,{neg:!$('#pbody .mio-form'),req:$('#pn-refund')?'Enter an amount. For a refund or credit, tick Refund / credit note.':'Enter the amount paid.'});if(!r){a.focus();return;}
   const rf=$('#pn-refund'),v=rf&&rf.checked?-Math.abs(r.v):r.v;
   const go=()=>{if(!$('#pn-amt'))return;return f0.call(self,v);};
   if(Math.abs(v)>=FM_BIG){fmAskBig(v,'one payment',go,()=>{const a2=$('#pn-amt');if(a2)a2.focus();});return;}
@@ -15686,6 +15791,293 @@ function btAskFirst(fn){if(typeof wnLost!=='function'||!wnLost()){fn();return;}w
   if(!sw||document.querySelector('.modal:not([hidden])'))return _fg.apply(self,a);btAskFirst(()=>_fg.apply(self,a));};}
 
 try{window.__bt={pinItems:btPinItems,owed:btOwed,keep:BT,noBud:btNoBud};}catch(_){}
+/* ==================== MODULE: refund ==================== */
+/* refund (redesign batch "refund", R1-R6): the Invoices and payments window of one budget line, phone first.
+   R1 Line header: a status pill under the name (Owe / Overpaid / Credit / Paid) and, on phones, Budget · Invoiced · Paid
+      in 3 columns (the Invoiced / Paid / Still owed tiles stay on wider screens).
+   R2 Activity list: invoices, payments, refunds, credit notes and expected refunds, newest first, one row each
+      (INV / PAY / REF / CR tag, vendor, short detail, amount; refunds and credit notes in purple with a minus).
+      Tap a row for its actions (+ Pay, Paid in full, Edit (with Delete), Move…, Link to invoice, Refund on this…).
+      Long lists show the latest 6 + "Show N more". The cards "By invoice" stay one tap away (default above 640 px).
+   R3 "+ Money in / out" (was "+ Add payment"): We paid / Refund back / Credit note. Same data as before:
+        We paid     = a payment (addPay, unchanged),
+        Refund back = a minus payment, method "Refund / credit" (inv = the linked payment's invoice or the credit note),
+        Credit note = a minus invoice (syncAct as for any invoice).
+      New optional fields (additive, ignored by every sum): payment.forPay (the payment a refund is for),
+      invoice.forInv (the invoice a credit note is for), payment.vendor (existing field: a refund not on an invoice).
+      The New invoice form's Refund tick became an Invoice / Credit note choice.
+   R4 "Money already received" unticked: no payment is made; item.expRefunds [{id,amt,vendor,date,forPay?,inv?,ref?}]
+      holds the promise until "Mark received" (adds the normal minus payment with its date) or Remove.
+   R5 Overpaid line: "Vendor refunds it" (form on Refund back with All overpaid filled) / "Keep as credit"
+      (item.keepCredit {amt,date}: the prompt hides and the pill says Credit $X; cleared when invoices use it up).
+   No calculation, saving or Sheets change: the backup sheets do not carry the new fields (kept in the app data). */
+const MIO_PHONE='(max-width: 640px)';
+const mioR=x=>Math.round((+x||0)*100)/100;
+const mioVk=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
+const mioDate=d=>!d?'No date':/^\d{4}-\d{2}-\d{2}$/.test(String(d))&&typeof pDate==='function'?pDate(d):String(d);
+let mioView=null;// 'act' | 'inv' | null = by screen width
+const mioOpen=new Set();let mioAllFor=null,mioItem=null;
+const mioFresh=it=>({item:it||null,mode:'pay',recv:true,init:null,fresh:true,touched:new Set()});
+let MIO=mioFresh(null),mioInvCNOn=false;
+function mioViewNow(){return mioView||(window.matchMedia&&matchMedia(MIO_PHONE).matches?'act':'inv');}
+function mioNums(it){const act=mioR(+it.act||0),pd=mioR(paid(it)),rem=mioR(act-pd);
+  return {act,pd,rem,owe:Math.max(0,rem),over:Math.max(0,-rem),bud:mioR(lineTot(it))};}
+function mioPayVendor(it,p,deep){const iv=p.inv&&(it.invs||[]).find(x=>x.id===p.inv);if(iv&&iv.vendor)return iv.vendor;if(p.vendor)return p.vendor;
+  if(p.forPay&&!deep){const q=(it.pays||[]).find(x=>x.id===p.forPay);if(q)return mioPayVendor(it,q,1);}return '';}
+// net paid to one vendor on this line (all payments when no vendor is given)
+function mioPaidTo(it,vendor){const k=mioVk(vendor);return mioR((it.pays||[]).reduce((t,p)=>t+(!k||mioVk(mioPayVendor(it,p))===k?(+p.amt||0):0),0));}
+// most a refund from this vendor can be: paid to them, plus payments with no vendor name (they may be theirs)
+function mioCap(it,vendor){if(!mioVk(vendor))return mioPaidTo(it,'');return mioR(mioPaidTo(it,vendor)+(it.pays||[]).reduce((t,p)=>t+(!mioPayVendor(it,p)&&(+p.amt||0)>0?(+p.amt||0):0),0));}
+function mioVendors(it){const s=new Map();(it.invs||[]).forEach(x=>{if(x.vendor)s.set(mioVk(x.vendor),x.vendor.trim());});(it.pays||[]).forEach(p=>{if(p.vendor)s.set(mioVk(p.vendor),p.vendor.trim());});return [...s.values()];}
+const mioExpSum=it=>mioR((it.expRefunds||[]).reduce((t,x)=>t+(+x.amt||0),0));
+
+/* ---------- R1: status pill + header ---------- */
+function mioPill(it){const N=mioNums(it),any=(it.invs||[]).length||(it.pays||[]).length||N.act;
+  if(N.over>0.005)return it.keepCredit?`<span class="mio-pill mio-pc">Credit ${m(N.over)}</span>`:`<span class="mio-pill mio-po">Overpaid ${m(N.over)}</span>`;
+  if(N.owe>0.005)return `<span class="mio-pill mio-pw">Owe ${m(N.owe)}</span>`;
+  return any?'<span class="mio-pill mio-pk">Paid</span>':'<span class="mio-pill mio-pn">Nothing invoiced yet</span>';}
+// R5: overpaid line
+function mioPrompt(it,ed){const N=mioNums(it);if(N.over<=0.005)return '';const exp=mioExpSum(it);
+  if(it.keepCredit)return `<div class="mio-prompt mio-kept" role="note"><span>Kept as credit: <b class="mio-nw">${m(N.over)}</b>. The next invoice on this line uses it up.</span>${ed?'<div class="mio-pacts"><button type="button" class="mio-pbtn" data-act="mio-unkeep">Undo keep as credit</button></div>':''}</div>`;
+  if(exp>=N.over-0.005)return `<div class="mio-prompt mio-kept" role="note"><span>Refund expected: <b class="mio-nw">${m(exp)}</b>. Mark it received in the list below when the money arrives.</span></div>`;
+  return `<div class="mio-prompt" role="note"><span>You paid <b class="mio-nw">${m(N.over)}</b> more than the invoices.${ed?' Choose what happens to it:':''}</span>${ed?'<div class="mio-pacts"><button type="button" class="mio-pbtn" data-act="mio-overref">Vendor refunds it</button><button type="button" class="mio-pbtn" data-act="mio-keep">Keep as credit</button></div>':''}</div>`;}
+function mioHead(it,ed){const N=mioNums(it);
+  return `<div class="mio-hd"><div class="mio-cols"><div><span>Budget</span><b>${m(N.bud)}</b></div><div><span>Invoiced</span><b class="mio-ci">${m(N.act)}</b></div><div><span>Paid</span><b class="mio-cp">${m(N.pd)}</b></div></div>${mioPrompt(it,ed)}</div>`;}
+
+/* ---------- R2: activity list ---------- */
+const MIO_TAG={inv:'INV',pay:'PAY',ref:'REF',cr:'CR',exp:'REF'},MIO_TW={inv:'Invoice',pay:'Payment',ref:'Refund',cr:'Credit note',exp:'Refund expected'};
+function mioRows(it){const invs=it.invs||[],pays=it.pays||[],ids=new Set(invs.map(x=>x.id)),R=[];
+  invs.forEach(iv=>{const a=mioR(iv.amt),cn=a<0,pd=mioR(pays.reduce((t,p)=>t+(p.inv===iv.id?(+p.amt||0):0),0)),o=mioR(a-pd),fi=cn&&iv.forInv&&invs.find(x=>x.id===iv.forInv);
+    const st=cn?(Math.abs(o)<0.005?'refunded':o<0?m(-o)+' to come back':''):Math.abs(o)<0.005?(a?'paid':''):o>0?m(o)+' owed':m(-o)+' overpaid';
+    R.push({k:'i:'+iv.id,id:iv.id,t:cn?'cr':'inv',date:iv.date||'',who:iv.vendor||MIO_TW[cn?'cr':'inv'],amt:a,o,iv,
+      sub:[cn?'Credit note'+(iv.no?' #'+iv.no:''):'Invoice '+(iv.no?'#'+iv.no:'(no number)'),mioDate(iv.date),fi?'for invoice '+(fi.no?'#'+fi.no:m(+fi.amt||0)):'',cn&&iv.note?iv.note:'',st].filter(Boolean)});});
+  pays.forEach(p=>{const a=mioR(p.amt),neg=a<0,loose=!p.inv||!ids.has(p.inv),fp=p.forPay&&pays.find(x=>x.id===p.forPay),meth=p.method||'',ref=(p.ref||'').trim(),civ=!loose&&neg&&invs.find(x=>x.id===p.inv&&(+x.amt||0)<0);
+    R.push({k:'p:'+p.id,id:p.id,t:neg?'ref':'pay',date:p.date||'',who:mioPayVendor(it,p)||MIO_TW[neg?'ref':'pay'],amt:a,p,loose,
+      sub:[neg?'Refund':'Paid',mioDate(p.date),neg&&meth==='Refund / credit'?'':meth,ref&&ref.toLowerCase()!==meth.toLowerCase()?ref:'',fp?'for the '+m(+fp.amt||0)+' payment of '+mioDate(fp.date):'',civ?'on credit note'+(civ.no?' #'+civ.no:''):'',loose?'not linked to an invoice':''].filter(Boolean)});});
+  (it.expRefunds||[]).forEach(x=>{const fp=x.forPay&&pays.find(p=>p.id===x.forPay);
+    R.push({k:'x:'+x.id,id:x.id,t:'exp',date:x.date||'',who:x.vendor||'Refund',amt:-mioR(x.amt),x,
+      sub:['Refund expected '+m(mioR(x.amt)),'promised '+mioDate(x.date),fp?'for the '+m(+fp.amt||0)+' payment of '+mioDate(fp.date):'',x.ref||''].filter(Boolean)});});
+  const rank=r=>r.t==='pay'||r.t==='ref'?0:1;
+  return R.sort((a,b)=>((a.t==='exp'?0:1)-(b.t==='exp'?0:1))||((!a.date)-(!b.date))||String(b.date).localeCompare(String(a.date))||(rank(a)-rank(b)));}
+function mioActs(r,ed){if(!ed)return '';const B=(act,txt,id,x)=>`<button type="button" class="mio-ab" data-act="${act}" data-id="${esc(id)}"${x||''}>${txt}</button>`,it=payCtx().it,hasInv=it&&(it.invs||[]).length>0;
+  if(r.t==='exp')return B('mio-xrecv','Mark received',r.id)+B('mio-xdel','Remove',r.id);
+  if(r.t==='inv'||r.t==='cr'){const L=[];
+    if(r.t==='inv'&&r.o>0.004){L.push(B('p-invpay','+ Pay',r.id,` aria-label="Add a payment to invoice ${esc(r.iv.no||r.iv.vendor||'')}"`));if(typeof pwFull==='function')L.push(B('pw-full','Paid in full',r.id));}
+    if(r.t==='cr'&&r.o<-0.004)L.push(B('mio-crref','Refund received…',r.id));
+    L.push(B('p-invedit','Edit',r.id),B('p-invmove','Move…',r.id,' aria-label="Move this invoice to another line"'));
+    if(r.iv.vendor)L.push(`<button type="button" class="mio-ab" data-act="ven-vlink" data-v="${esc(r.iv.vendor)}">Vendor page</button>`);return L.join('');}
+  const L=[];if(r.t==='pay')L.push(B('mio-refof','Refund on this…',r.id));
+  if(r.loose&&hasInv)L.push(B('p-payedit','Link to invoice',r.id,' data-pblink="1"'));
+  L.push(B('p-payedit','Edit',r.id),B('p-paymove','Move…',r.id,' aria-label="Move this payment to another line"'));return L.join('');}
+function mioRow(r,ed){const edit=pEdit===r.k,hl=r.t==='inv'||r.t==='cr'?pFocusInv===r.id:false,open=ed&&(edit||mioOpen.has(r.k)||r.t==='exp'||(hl&&pForm!=='pay'));
+  const amt=r.t==='exp'?`<span class="mio-am mio-a-exp"><small>expected</small>${m(-r.amt)}</span>`:`<span class="mio-am mio-a-${r.t}">${m(r.amt)}</span>`;
+  const inner=`<span class="mio-tag mio-t-${r.t}" aria-hidden="true">${MIO_TAG[r.t]}</span><span class="mio-wh"><span class="mio-who"><span class="mio-sr">${MIO_TW[r.t]}: </span>${esc(r.who)}</span><span class="mio-sub">${esc(r.sub.join(' · '))}</span></span>${amt}`;
+  const main=ed&&r.t!=='exp'?`<button type="button" class="mio-main" data-act="mio-tog" data-k="${esc(r.k)}" aria-expanded="${open}">${inner}</button>`:`<div class="mio-main">${inner}</div>`;
+  const da=r.t==='inv'||r.t==='cr'?` data-pbi="${esc(r.id)}"`:r.t==='exp'?` data-mio-x="${esc(r.id)}"`:` data-pbp="${esc(r.id)}"`;
+  return `<div class="mio-row mio-r-${r.t}${hl?' hl':''}${edit?' mio-editing':''}" role="listitem"${da}>${main}${open?`<div class="mio-acts">${edit?'':mioActs(r,ed)}</div>`:''}${edit?`<div class="mio-ed" data-mio-ed="${esc(r.k)}"></div>`:''}</div>`;}
+const MIO_LIM=6;
+function mioList(it,ed){let R=mioRows(it);const q=String(pQ||'').trim().toLowerCase();if(q)R=R.filter(r=>(r.who+' '+r.sub.join(' ')).toLowerCase().includes(q));
+  const all=mioAllFor===it.id;let shown=R;
+  if(!all&&R.length>MIO_LIM+1){const must=new Set([pEdit,pFocusInv?'i:'+pFocusInv:null].filter(Boolean));let n=0;shown=R.filter(r=>{if(r.t==='exp'||must.has(r.k))return true;return ++n<=MIO_LIM;});}
+  const more=R.length-shown.length,none=!R.length?`<div class="mio-none">${q?'Nothing matches “'+esc(pQ)+'”.':'No invoices or payments yet. When a bill comes in, tap + Add invoice.'}</div>`:'';
+  return `<div class="mio-list" role="list" aria-label="Invoices, payments, refunds and credit notes, newest first">${shown.map(r=>mioRow(r,ed)).join('')}${none}</div>`
+    +(more?`<button type="button" class="mio-more" data-act="mio-more">Show ${more} more</button>`:all&&R.length>MIO_LIM+1?'<button type="button" class="mio-more" data-act="mio-less">Show the latest only</button>':'');}
+const mioSw=v=>`<div class="mio-sw" role="group" aria-label="How to show the list"><button type="button" data-act="mio-view" data-v="act" aria-pressed="${v==='act'}">Activity</button><button type="button" data-act="mio-view" data-v="inv" aria-pressed="${v==='inv'}">By invoice</button></div>`;
+
+/* ---------- R3: Money in / out form (the payment form, re-laid out) ---------- */
+const MIO_F=['pn-inv','pn-date','pn-method','pn-amt','pn-ref','mio-for','mio-vendor','mio-no'];
+// only what the user changed is kept (an invoice picked by the app, an amount that follows it, are worked out again)
+function mioSnap(){const P=$('#pbody');if(!P||!P.querySelector('.mio-form'))return null;const o={item:MIO.item,v:{}};
+  MIO_F.forEach(id=>{const x=P.querySelector('#'+id);if(x&&MIO.touched.has(id))o.v[id]={v:x.value,a:x.dataset.auto};});return o;}
+function mioForOpts(it,mode,sel){const invs=it.invs||[],pays=it.pays||[];
+  if(mode==='cr'){const L=invs.filter(x=>(+x.amt||0)>0);return `<option value="">Not for one invoice</option>`+L.map(iv=>`<option value="i:${esc(iv.id)}"${sel==='i:'+iv.id?' selected':''}>${esc('Invoice '+(iv.no?'#'+iv.no:'(no number)')+' · '+m(+iv.amt||0)+(iv.vendor?' · '+iv.vendor:''))}</option>`).join('');}
+  const P=pays.filter(p=>(+p.amt||0)>0).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))),C=invs.filter(x=>(+x.amt||0)<0);
+  return `<option value="">Not for one payment</option>`+(P.length?`<optgroup label="Payments">${P.map(p=>{const v=mioPayVendor(it,p);return `<option value="p:${esc(p.id)}"${sel==='p:'+p.id?' selected':''}>${esc('Payment '+mioDate(p.date)+' · '+m(+p.amt||0)+(v?' · '+v:''))}</option>`;}).join('')}</optgroup>`:'')
+    +(C.length?`<optgroup label="Credit notes">${C.map(iv=>`<option value="i:${esc(iv.id)}"${sel==='i:'+iv.id?' selected':''}>${esc('Credit note '+(iv.no?'#'+iv.no+' ':'')+m(+iv.amt||0)+(iv.vendor?' · '+iv.vendor:''))}</option>`).join('')}</optgroup>`:'');}
+function mioForm(it,keep){const P=$('#pbody'),a=P&&P.querySelector('#pn-amt');if(!a)return;const box=a.closest('.addbox');if(!box||box.classList.contains('mio-form'))return;box.classList.add('mio-form');
+  const h3=box.querySelector('h3');if(h3)h3.textContent='Money in / out';
+  box.querySelectorAll(':scope > p.note,.fm-refw').forEach(x=>x.remove());
+  const B=(m0,t)=>`<button type="button" role="radio" class="mio-mb" data-act="mio-mode" data-m="${m0}" aria-checked="false" tabindex="-1">${t}</button>`;
+  if(h3)h3.insertAdjacentHTML('afterend',`<div class="mio-modes" role="radiogroup" aria-label="What happened">${B('pay','We paid')}${B('ref','Refund back')}${B('cr','Credit note')}</div>`);
+  const fl=box.querySelector('.fields'),lab=id=>{const x=box.querySelector('#'+id);return x&&x.closest('label');};
+  fl.insertAdjacentHTML('afterbegin',`<label class="f mio-fx" data-for="ref cr"><span id="mio-forl">For which payment</span><span class="in"><select id="mio-for"></select></span></label>`
+    +`<label class="f mio-fx" data-for="ref cr"><span>Vendor</span><span class="in"><input id="mio-vendor" list="vendlist" autocomplete="off" placeholder="Who it is from"></span><small class="fm-x" id="mio-vendor-x" hidden></small></label>`
+    +`<label class="f mio-fx" data-for="cr"><span>Credit note no. (optional)</span><span class="in"><input id="mio-no" autocomplete="off"></span></label>`);
+  // order: what it is for, amount, date, how it was paid, reference
+  const la=lab('pn-amt'),li=lab('pn-inv'),ld=lab('pn-date'),lm=lab('pn-method'),lr=lab('pn-ref'),ln=lab('mio-no');
+  if(li){li.classList.add('mio-fx');li.dataset.for='pay';fl.prepend(li);}if(lm){lm.classList.add('mio-fx');lm.dataset.for='pay';}
+  if(la){(ln||fl.lastElementChild).after(la);const s=la.querySelector(':scope > span:first-child');if(s)s.id='mio-amtl';}
+  if(ld&&la)la.after(ld);if(lm&&ld)ld.after(lm);if(lr){fl.append(lr);const s=lr.querySelector(':scope > span:first-child');if(s)s.id='mio-refl';}
+  const ctl=box.querySelector(':scope > .ctrl');
+  const extra=`<div class="mio-quick mio-fx" data-for="ref"><button type="button" class="mio-qb" data-act="mio-allover" hidden></button><button type="button" class="mio-qb" data-act="mio-part">Part of it</button></div>
+    <div class="mio-recvw mio-fx" data-for="ref"><label class="chk mio-chk"><input type="checkbox" id="mio-recv"${MIO.recv?' checked':''} aria-describedby="mio-recv-h"> <span>Money already received<small id="mio-recv-h">Untick if the vendor only promised it: it is noted on the line and counts once you mark it received.</small></span></label></div>
+    <p class="mio-prev" id="mio-prev" role="status" aria-live="polite"></p>`;
+  if(ctl)ctl.insertAdjacentHTML('beforebegin',extra);else box.insertAdjacentHTML('beforeend',extra);
+  // keep what was typed when the window redraws; an opener (Vendor refunds it, Refund on this…) fills it once
+  if(keep&&keep.item===it.id&&!MIO.fresh)Object.entries(keep.v).forEach(([id,o])=>{const x=box.querySelector('#'+id);if(!x)return;
+    if(id==='mio-for'){x.dataset.keep=o.v;return;}x.value=o.v;if(o.a!=null)x.dataset.auto=o.a;else delete x.dataset.auto;});
+  if(MIO.init){const I=MIO.init;if(I.for)($('#mio-for')||{}).dataset.keep=I.for;if(I.amt!=null){a.value=I.amt;a.dataset.auto=I.amt;}MIO.init=null;}
+  MIO.fresh=false;mioMode(MIO.mode,false);}
+function mioMode(mode,user){const P=$('#pbody'),box=P&&P.querySelector('.mio-form');if(!box)return;const {it}=payCtx();if(!it)return;const prev=MIO.mode;MIO.mode=mode;
+  box.dataset.mode=mode;box.querySelectorAll('.mio-mb').forEach(b=>{const on=b.dataset.m===mode;b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1;});
+  box.querySelectorAll('.mio-fx').forEach(x=>{x.hidden=!String(x.dataset.for||'').split(' ').includes(mode);});
+  const sel=$('#mio-for');if(sel&&mode!=='pay'){const want=sel.dataset.keep!=null?sel.dataset.keep:sel.value;delete sel.dataset.keep;sel.innerHTML=mioForOpts(it,mode,want);if(![...sel.options].some(o=>o.value===want))sel.value='';}
+  const T=(id,t)=>{const x=$('#'+id);if(x)x.textContent=t;};
+  T('mio-forl',mode==='cr'?'For which invoice (optional)':'For which payment (optional)');
+  T('mio-amtl',mode==='ref'?'Amount back':mode==='cr'?'Credit amount':'Amount');T('mio-refl',mode==='cr'?'What it is for (optional)':mode==='ref'?'Reference (optional)':'Reference');
+  const a=$('#pn-amt');if(a&&user&&prev!==mode&&(prev==='pay'||mode==='pay')&&a.value!==''&&a.value===a.dataset.auto){a.value='';a.dataset.auto='';fmOk(a);}
+  if(a)a.placeholder='0.00';const rf=$('#pn-ref');if(rf)rf.placeholder=mode==='cr'?'e.g. returned fixtures':'e.g. CHQ-251';
+  P.querySelectorAll('.mio-row.hl').forEach(x=>x.classList.toggle('hl',mode==='pay'));
+  const N=mioNums(it),ao=box.querySelector('[data-act="mio-allover"]');if(ao){ao.hidden=!(N.over>0.005);ao.textContent='All overpaid '+m(N.over);ao.dataset.v=N.over.toFixed(2);}
+  const v=$('#mio-vendor');if(v&&mode!=='pay'&&(v.value===''||v.value===v.dataset.auto)){const L=mioVendors(it),f=mioForTarget(it);const nv=f&&f.vendor?f.vendor:L.length===1?L[0]:'';v.value=nv;v.dataset.auto=nv;}
+  const r=$('#mio-recv');if(r)r.checked=MIO.recv;
+  mioBtn();mioPreview();}
+function mioForTarget(it){const s=($('#mio-for')||{}).value||'';if(!s)return null;const id=s.slice(2);
+  if(s[0]==='p'){const p=(it.pays||[]).find(x=>x.id===id);return p?{kind:'p',p,vendor:mioPayVendor(it,p),inv:p.inv&&(it.invs||[]).some(x=>x.id===p.inv)?p.inv:null}:null;}
+  const iv=(it.invs||[]).find(x=>x.id===id);return iv?{kind:'i',iv,vendor:iv.vendor||'',inv:iv.id}:null;}
+function mioBtn(){const b=$('#pbody .mio-form [data-act="p-add"]');if(!b)return;b.textContent=MIO.mode==='pay'?'Add payment':MIO.mode==='cr'?'Save credit note':MIO.recv?'Save refund':'Save expected refund';}
+// "After this": the line's sums with the new entry, using the same sums as the app (paid, syncAct)
+function mioPreview(){const el=$('#mio-prev'),{it}=payCtx();if(!el||!it)return;const r=moneyParse(($('#pn-amt')||{}).value||''),mode=MIO.mode;
+  const c={act:it.act,invs:(it.invs||[]).map(x=>({amt:x.amt})),pays:(it.pays||[]).map(x=>({amt:x.amt}))};let note='';
+  if(r.ok&&!r.empty&&r.v>0){if(mode==='pay')c.pays.push({amt:r.v});else if(mode==='ref'){if(MIO.recv)c.pays.push({amt:-r.v});else note=' Nothing changes until the money arrives.';}else{c.invs.push({amt:-r.v});syncAct(c);}}
+  else note=r.ok&&r.v<0?' Enter the amount without a minus.':'';
+  const act=mioR(+c.act||0),pd=mioR(paid(c)),rem=mioR(act-pd),B=x=>`<b class="mio-nw">${m(x)}</b>`;
+  el.innerHTML='After this: '+(mode==='cr'?'Invoiced '+B(act)+' · ':'')+'Paid '+B(pd)+' · Owed '+B(Math.max(0,rem))+' · Overpaid '+B(Math.max(0,-rem))+(note?'<span class="mio-pn2">'+esc(note.trim())+'</span>':'');}
+
+// Save: We paid goes on to addPay (unchanged); Refund back and Credit note are saved here, in the same shapes
+function mioAmt(){const a=$('#pn-amt');if(!a)return null;const r=moneyParse(a.value),mode=MIO.mode;
+  if(!r.ok){fmBad(a,'“'+fmShort(a.value)+'” isn’t an amount. '+FM_FMT);a.focus();return null;}
+  if(r.empty||!r.v){fmBad(a,mode==='ref'?'Enter the amount that comes back.':mode==='cr'?'Enter the credit note amount.':'Enter the amount paid.');a.focus();return null;}
+  if(r.v<0){fmBad(a,mode==='pay'?'Enter the amount without a minus. Money coming back? Choose Refund back or Credit note.':'Enter the amount without a minus: it is saved as money coming back.');a.focus();return null;}
+  fmOk(a);return r.v;}
+function mioClean(it){if(it&&it.keepCredit&&mioR(paid(it))-mioR(+it.act||0)<=0.005)delete it.keepCredit;}
+function mioDone(it,msg){mioClean(it);pForm=null;pFocusInv=null;MIO=mioFresh(it.id);persist();renderPay();renderBudget();refresh();status(msg+' Not saved for the team yet.','ok');}
+function mioSaveRef(v){const {it,ed}=payCtx();if(!it||!ed)return;const f=mioForTarget(it),vin=$('#mio-vendor');let vendor=(vin&&vin.value||'').trim();if(!vendor&&f)vendor=f.vendor||'';
+  const date=($('#pn-date')||{}).value||today(),ref=(($('#pn-ref')||{}).value||'').trim(),recv=MIO.recv,id=it.id,a=$('#pn-amt');
+  const go=()=>{const c=payCtx();if(!c.it||c.it.id!==id)return;const L=c.it;
+    if(recv){if(!Array.isArray(L.pays))L.pays=[];const p={id:uid(),date,method:'Refund / credit',amt:-v,ref,inv:f&&f.inv?f.inv:null};if(f&&f.kind==='p')p.forPay=f.p.id;if(!p.inv&&vendor)p.vendor=vendor;
+      L.pays.push(p);mioDone(L,m(v)+' refund'+(vendor?' from '+vendor:'')+' added to '+L.name+'.');}
+    else{if(!Array.isArray(L.expRefunds))L.expRefunds=[];const x={id:uid(),amt:v,vendor,date};if(f&&f.kind==='p')x.forPay=f.p.id;if(f&&f.inv)x.inv=f.inv;if(ref)x.ref=ref;
+      L.expRefunds.push(x);mioDone(L,'Refund of '+m(v)+(vendor?' from '+vendor:'')+' noted as expected on '+L.name+'. It counts once you mark it received.');}};
+  const cap=mioCap(it,vendor);
+  const chk=()=>{if(v>cap+0.005){askQ('More than was paid?',`<p>Only <b class="mio-nw">${m(Math.max(0,cap))}</b> was paid${vendor?' to <b>'+esc(vendor)+'</b>':''} on this line${vendor?' (with payments that have no vendor name)':''}, after earlier refunds. A refund of <b class="mio-nw">${m(v)}</b> is more than that.</p><p>Check the amount. Save it anyway?</p>`,'Save refund of '+m(v)+' anyway',go);return;}go();};
+  if(v>=FM_BIG){fmAskBig(v,'one refund',chk,()=>{if(a&&a.isConnected)a.focus();});return;}chk();}
+function mioSaveCr(v){const {it,ed}=payCtx();if(!it||!ed)return;const f=mioForTarget(it),vin=$('#mio-vendor');let vendor=(vin&&vin.value||'').trim();if(!vendor&&f)vendor=f.vendor||'';
+  if(!vendor){if(vin){fmBad(vin,'Enter who the credit note is from.');vin.focus();}return;}if(vin)fmOk(vin);
+  const date=($('#pn-date')||{}).value||'',no=(($('#mio-no')||{}).value||'').trim(),note=(($('#pn-ref')||{}).value||'').trim(),id=it.id,a=$('#pn-amt');
+  const go=()=>{const c=payCtx();if(!c.it||c.it.id!==id)return;const L=c.it;if(!Array.isArray(L.invs))L.invs=[];
+    const iv={id:uid(),vendor,no,date,kind:f&&f.iv&&f.iv.kind||'Trade',amt:-v,note};if(f&&f.kind==='i')iv.forInv=f.iv.id;
+    L.invs.push(iv);syncAct(L);mioDone(L,'Credit note from '+vendor+' for '+m(-v)+' added. Invoiced is now '+m(L.act)+'.');};
+  if(v>=FM_BIG){fmAskBig(v,'one credit note',go,()=>{if(a&&a.isConnected)a.focus();});return;}go();}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#pbody .mio-form [data-act="p-add"]');if(!b)return;
+  const v=mioAmt();if(v==null||MIO.mode!=='pay'){e.stopImmediatePropagation();e.preventDefault();}if(v==null)return;
+  if(MIO.mode==='ref')mioSaveRef(v);else if(MIO.mode==='cr')mioSaveCr(v);},true);
+// typed text in the new boxes counts for the "Discard what you typed?" question when the window is closed
+{const mioPP=payPending;payPending=function(){if(mioPP.apply(this,arguments))return true;const t=x=>{const n=$('#'+x);return !!(n&&n.value.trim()!==''&&n.value!==n.dataset.auto);};return t('mio-vendor')||t('mio-no');};}
+
+/* ---------- New invoice form: Invoice / Credit note instead of the Refund tick ---------- */
+function mioInvCN(){return !!($('#in-amt')&&mioInvCNOn);}
+function mioInvForm(){const P=$('#pbody'),a=P&&P.querySelector('#in-amt');if(!a)return;const box=a.closest('.addbox');if(!box||box.querySelector('.mio-ivk'))return;
+  const w=box.querySelector('.fm-refw');const h=`<div class="f mio-ivkw"><div class="mio-modes mio-ivk" role="radiogroup" aria-label="Invoice or credit note"><button type="button" role="radio" class="mio-mb" data-act="mio-ivk" data-m="inv">Invoice</button><button type="button" role="radio" class="mio-mb" data-act="mio-ivk" data-m="cn">Credit note</button></div><small class="mio-ivh">A credit note is money off from the vendor: it is saved as a minus invoice.</small></div>`;
+  if(w)w.outerHTML=h;else{const fl=box.querySelector('.fields');if(fl)fl.insertAdjacentHTML('beforeend',h);}
+  mioInvSet(mioInvCNOn);}
+function mioInvSet(on){mioInvCNOn=!!on;const P=$('#pbody');if(!P)return;P.querySelectorAll('.mio-ivk .mio-mb').forEach(b=>{const x=(b.dataset.m==='cn')===mioInvCNOn;b.setAttribute('aria-checked',String(x));b.tabIndex=x?0:-1;});
+  const box=P.querySelector('.mio-ivk');if(!box)return;const ab=box.closest('.addbox');if(ab)ab.classList.toggle('mio-cnf',mioInvCNOn);
+  const h3=ab&&ab.querySelector('h3'),now=!!($('#pw-now')||{}).checked;if(h3)h3.textContent=mioInvCNOn?(now?'New credit note, refunded now':'New credit note'):(now?'New paid receipt':'New invoice');
+  const b=ab&&ab.querySelector('[data-act="p-invadd"]');if(b)b.textContent=mioInvCNOn?(now?'Add credit note and refund':'Add credit note'):(now?'Add invoice and payment':'Add invoice');}
+if(typeof pwBtn==='function'){const mioPB=pwBtn;pwBtn=function(){const r=mioPB.apply(this,arguments);try{if(mioInvCNOn&&$('#pbody .mio-ivk'))mioInvSet(true);}catch(_){}return r;};}
+
+/* ---------- paint (after every other renderPay pass) ---------- */
+function mioPaint(keep){const P=$('#pbody');if(!P)return;const {ed,it}=payCtx();if(!it)return;
+  if(mioItem!==it.id){mioItem=it.id;mioOpen.clear();mioAllFor=null;}
+  const h2=P.querySelector('#pmt');if(h2&&!P.querySelector('.mio-pillrow'))h2.parentElement.insertAdjacentHTML('beforeend',`<div class="mio-pillrow">${mioPill(it)}</div>`);
+  const anc=P.querySelector(':scope > .pbar')||P.querySelector(':scope > .tiles');if(anc&&!P.querySelector('.mio-hd'))anc.insertAdjacentHTML('afterend',mioHead(it,ed));
+  const sp=P.querySelector('.pbtns [data-act="p-showpay"]');if(sp){sp.textContent='+ Money in / out';sp.title='A payment, a refund back from a vendor, or a credit note';}
+  if(sp)sp.setAttribute('aria-pressed',String(pForm==='pay'));
+  if(pForm==='pay')mioForm(it,keep);
+  if(pForm==='inv')mioInvForm();
+  const w=P.querySelector('.pb-w');if(!w)return;const v=mioViewNow();
+  if(v==='inv'){w.insertAdjacentHTML('afterbegin',mioSw(v));return;}
+  const box=document.createElement('div');box.className='mio-w';const many=mioRows(it).length>8;
+  box.innerHTML=mioSw(v)+(many?`<div class="pfind mio-find"><span class="in"><input id="pq" type="search" placeholder="Search vendor, invoice no. or amount" aria-label="Search this line's invoices and payments" value="${esc(pQ||'')}"></span></div>`:'')
+    +'<h3 class="mio-h">Activity · newest first</h3>'+mioList(it,ed);
+  const h=box.querySelector('.mio-h');w.querySelectorAll('.pay-stbox').forEach(x=>box.insertBefore(x,h));
+  if(pEdit){const n=w.querySelector(pEdit.startsWith('i:')?'.ihead.edit':'.pline.edit'),s=box.querySelector('[data-mio-ed="'+CSS.escape(pEdit)+'"]');if(n&&s)s.append(n);}
+  w.replaceWith(box);}
+{const mio0=renderPay;renderPay=function(){let keep=null;try{keep=pForm==='pay'?mioSnap():null;const {it}=payCtx();
+      if(pForm!=='pay'||!it||MIO.item!==it.id)MIO=mioFresh(it&&it.id);
+      if(pForm!=='inv')mioInvCNOn=false;
+      if(mioViewNow()==='act'){pbFlt='all';pUnpaid=false;}}catch(e){console.error(e);}
+    const r=mio0.apply(this,arguments);try{mioPaint(keep);}catch(e){console.error(e);}return r;};}
+try{matchMedia(MIO_PHONE).addEventListener('change',()=>{const pm=$('#pmodal');if(!mioView&&pm&&!pm.hidden)renderPay();});}catch(_){}
+// open the Money in / out form on one choice, with things filled in
+function mioOpenForm(mode,init){const {it,ed}=payCtx();if(!it||!ed)return;pEdit=null;pForm='pay';pFocusInv=null;MIO=Object.assign(mioFresh(it.id),{mode,init:init||null});renderPay();
+  const box=$('#pbody .mio-form');if(box)try{box.scrollIntoView({block:'nearest'});}catch(_){}const a=$('#pn-amt');if(a)a.focus();}
+
+// a receipt just added (paynow): its row opens and glows, like its card does in By invoice
+if(typeof pwShow==='function'){const mioPS=pwShow;pwShow=function(id){if(mioViewNow()!=='act'||!$('#pbody .mio-w'))return mioPS.apply(this,arguments);
+  mioOpen.add('i:'+id);renderPay();const r=document.querySelector('#pbody .mio-row[data-pbi="'+CSS.escape(id)+'"]');if(!r)return;r.classList.add('pw-new');
+  try{r.scrollIntoView({block:'nearest'});}catch(_){}const f=r.querySelector('[data-act="p-invedit"]');if(f)f.focus({preventScroll:true});setTimeout(()=>r.classList.remove('pw-new'),2600);};}
+
+/* ---------- R4: expected refunds ---------- */
+function mioRecv(id){const {it,ed}=payCtx();if(!it||!ed)return;const x=(it.expRefunds||[]).find(z=>z.id===id);if(!x)return;
+  askQ('Mark this refund received?',`<p>Adds the refund of <b class="mio-nw">${m(+x.amt||0)}</b>${x.vendor?' from <b>'+esc(x.vendor)+'</b>':''} to Paid (a minus payment, “Refund / credit”) and takes it off the expected list.</p>
+    <div class="fields pw-qf"><label class="f"><span>Date received</span><span class="in"><input type="date" id="mio-xd" value="${esc(today())}"></span></label></div>`,'Mark '+m(+x.amt||0)+' received',()=>{
+    const c=payCtx();if(!c.it||c.it.id!==it.id)return;const L=c.it,k=(L.expRefunds||[]).findIndex(z=>z.id===id);if(k<0)return;const X=L.expRefunds[k],date=($('#mio-xd')||{}).value||today();
+    if(!Array.isArray(L.pays))L.pays=[];const ids=new Set((L.invs||[]).map(z=>z.id)),p={id:uid(),date,method:'Refund / credit',amt:-mioR(X.amt),ref:X.ref||'',inv:X.inv&&ids.has(X.inv)?X.inv:null};
+    if(X.forPay)p.forPay=X.forPay;if(!p.inv&&X.vendor)p.vendor=X.vendor;L.pays.push(p);L.expRefunds.splice(k,1);if(!L.expRefunds.length)delete L.expRefunds;mioClean(L);
+    persist();renderPay();renderBudget();refresh();status('Refund of '+m(+X.amt||0)+' received and added to Paid on '+L.name+'. Not saved for the team yet.','ok');});
+  const d=$('#mio-xd');if(d)d.focus();}
+function mioXDel(id){const {it,ed}=payCtx();if(!it||!ed)return;const x=(it.expRefunds||[]).find(z=>z.id===id);if(!x)return;
+  confirmBox('Remove this expected refund?','This removes the note that '+(x.vendor||'the vendor')+' will refund '+m(+x.amt||0)+' on "'+it.name+'". Paid does not change. You can still discard this until you click Save for team.','Remove',()=>{
+    const c=payCtx();if(!c.it)return;const L=c.it;L.expRefunds=(L.expRefunds||[]).filter(z=>z.id!==id);if(!L.expRefunds.length)delete L.expRefunds;persist();renderPay();status('Expected refund removed.','ok');},true);}
+
+/* ---------- R5: keep as credit; an invoice that uses it up clears it ---------- */
+{const mioSA=syncAct;syncAct=function(it){const r=mioSA.apply(this,arguments);try{mioClean(it);}catch(_){}return r;};}
+
+/* ---------- clicks ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#pbody [data-act]');if(!t)return;const a=t.dataset.act;
+  if(a==='p-invpay'||a==='p-showpay'){MIO=mioFresh(null);return;}// a new payment form (base handler goes on)
+  if(a==='p-showinv'||a==='pw-receipt'){if(pForm!=='inv')mioInvCNOn=false;return;}
+  if(a==='fxc-ploose'&&mioViewNow()==='act'){mioView='inv';pbFlt='unl';renderPay();return;}// "See these payments": the Not linked cards
+  if(!a.startsWith('mio-'))return;e.preventDefault();const {it,ed}=payCtx();if(!it)return;
+  if(a==='mio-view'){mioView=t.dataset.v;renderPay();const b=$('#pbody [data-act="mio-view"][data-v="'+mioView+'"]');if(b)b.focus();return;}
+  if(a==='mio-tog'){const k=t.dataset.k;mioOpen.has(k)?mioOpen.delete(k):mioOpen.add(k);renderPay();const b=document.querySelector('#pbody [data-act="mio-tog"][data-k="'+CSS.escape(k)+'"]');if(b)b.focus({preventScroll:true});return;}
+  if(a==='mio-more'||a==='mio-less'){mioAllFor=a==='mio-more'?it.id:null;renderPay();const b=$('#pbody .mio-more')||$('#pbody .mio-list');if(b&&b.focus)b.focus({preventScroll:true});return;}
+  if(!ed)return;
+  if(a==='mio-mode'){mioMode(t.dataset.m,true);t.focus();return;}
+  if(a==='mio-ivk'){mioInvSet(t.dataset.m==='cn');t.focus();return;}
+  if(a==='mio-allover'){const x=$('#pn-amt');if(x){x.value=t.dataset.v;x.dataset.auto=t.dataset.v;MIO.touched.add('pn-amt');fmOk(x);x.focus();}mioPreview();return;}
+  if(a==='mio-part'){const x=$('#pn-amt');if(x){x.focus();try{x.select();}catch(_){}}return;}
+  if(a==='mio-overref'){const N=mioNums(it);mioOpenForm('ref',{amt:N.over.toFixed(2)});return;}
+  if(a==='mio-refof'){mioOpenForm('ref',{for:'p:'+t.dataset.id});return;}
+  if(a==='mio-crref'){const iv=(it.invs||[]).find(x=>x.id===t.dataset.id);if(!iv)return;const left=mioR(-((+iv.amt||0)-invPaid(it,iv)));mioOpenForm('ref',{for:'i:'+iv.id,amt:left>0.004?left.toFixed(2):null});return;}
+  if(a==='mio-keep'){const N=mioNums(it);if(N.over<=0.005)return;it.keepCredit={amt:N.over,date:today()};persist();renderPay();status('Kept '+m(N.over)+' as credit on '+it.name+'. The next invoice uses it up. Not saved for the team yet.','ok');const f=$('#pbody [data-act="mio-unkeep"]');if(f)f.focus();return;}
+  if(a==='mio-unkeep'){delete it.keepCredit;persist();renderPay();status('No longer kept as credit.','ok');const f=$('#pbody [data-act="mio-overref"]');if(f)f.focus();return;}
+  if(a==='mio-xrecv'){mioRecv(t.dataset.id);return;}
+  if(a==='mio-xdel'){mioXDel(t.dataset.id);return;}},true);
+// arrow keys move between the choices (radio group)
+document.addEventListener('keydown',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('mio-mb'))return;const k=e.key;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(k))return;
+  const L=[...t.parentElement.querySelectorAll('.mio-mb')],i=L.indexOf(t),n=k==='Home'?0:k==='End'?L.length-1:(i+(k==='ArrowLeft'||k==='ArrowUp'?-1:1)+L.length)%L.length;e.preventDefault();L[n].click();});
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#pbody .mio-form'))return;if(t.id)MIO.touched.add(t.id);if(t.id==='pn-amt')mioPreview();if(t.id==='mio-vendor'&&t.value.trim())fmOk(t);});
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#pbody .mio-form'))return;if(t.id)MIO.touched.add(t.id);
+  if(t.id==='mio-recv'){MIO.recv=t.checked;mioBtn();mioPreview();return;}
+  if(t.id==='mio-for'){const {it}=payCtx(),f=it&&mioForTarget(it),v=$('#mio-vendor');if(v&&f&&f.vendor&&(v.value===''||v.value===v.dataset.auto)){v.value=f.vendor;v.dataset.auto=f.vendor;fmOk(v);}return;}
+  if(t.id==='pn-amt'||t.id==='pn-inv')mioPreview();});
+
+/* ---------- change list ("See what changed") ---------- */
+function mioDiff(A,B,R){const ba=new Map((A.budgets||[]).map(b=>[b.id,b]));
+  (B.budgets||[]).forEach(b=>{const o=ba.get(b.id);if(!o)return;const G='Budget: '+b.name,va=new Map((o.versions||[]).map(v=>[v.id,v]));
+    (b.versions||[]).forEach(v=>{const ov=va.get(v.id);if(!ov)return;const pre=(o.versions||[]).length>1||(b.versions||[]).length>1?v.label+' · ':'',ia=new Map((ov.items||[]).map(i=>[i.id,i]));
+      (v.items||[]).forEach(i=>{const oi=ia.get(i.id);if(!oi)return;const P=pre+i.name+': ',add=(t,c)=>{R.list.push({g:G,t:P+t,c:c||''});try{R.items.add(i.id);}catch(_){}};
+        const xa=new Map((oi.expRefunds||[]).map(x=>[x.id,x])),xb=new Set((i.expRefunds||[]).map(x=>x.id)),xl=x=>m(+x.amt||0)+(x.vendor?' from '+x.vendor:'');
+        (i.expRefunds||[]).forEach(x=>{if(!xa.has(x.id))add('refund of '+xl(x)+' expected','add');});
+        (oi.expRefunds||[]).forEach(x=>{if(!xb.has(x.id))add('expected refund of '+xl(x)+' '+((i.pays||[]).some(p=>!(oi.pays||[]).some(q=>q.id===p.id)&&Math.abs((+p.amt||0)+(+x.amt||0))<0.005)?'marked received':'removed'),'del');});
+        if(!oi.keepCredit&&i.keepCredit)add('overpaid '+m(+i.keepCredit.amt||0)+' kept as credit','add');else if(oi.keepCredit&&!i.keepCredit)add('no longer kept as credit','del');});});});}
+{const mioDS=diffStores;diffStores=function(A,B){const r=mioDS.apply(this,arguments);try{if(r&&Array.isArray(r.list))mioDiff(A||{},B||{},r);}catch(e){console.error(e);}return r;};}
+try{_dc={k:null,v:null};}catch(_){}
+try{window.__mio={nums:it=>mioNums(it),rows:it=>mioRows(it),ctx:()=>payCtx(),state:()=>({MIO,mioView,view:mioViewNow(),inv:mioInvCNOn}),paid:it=>paid(it),lineTot:it=>lineTot(it),
+  setView:v=>{mioView=v;},render:()=>renderPay(),cap:(it,v)=>mioCap(it,v)};}catch(_){}
 /* ==================== MODULE: bilsend ==================== */
 /* bilsend: client invoice numbers and Gmail send records (bug log C1, C2, C3).
    C1  Two people could give two invoices the same number. Right before numbering, any save in progress is waited for and

@@ -147,34 +147,29 @@ with sync_playwright() as p:
         pg.close()
     section('B13', b13)
 
-    # ---------------- U1: Refund / credit note switch (no minus key on iPhone keypads) ----------------
+    # ---------------- U1: money coming back without a minus key (iPhone keypads) ----------------
+    # (redesign batch "refund": the payment form's tick box became the "Refund back" choice of Money in / out and the
+    #  invoice form's tick box an Invoice / Credit note choice; the data saved is the same)
     def u1():
         pg = page(); openLine(pg, 'Engineering review'); payForm(pg); before = E(pg, IT)
-        ck(E(pg, "!!document.querySelector('#pn-refund')"), 'U1 payment form has a "Refund / credit note" box')
-        pg.select_option('#pn-inv', ''); pg.fill('#pn-amt', '200')
-        if pg.query_selector('#pn-refund'): pg.check('#pn-refund')
+        ck(E(pg, "!!document.querySelector('#pbody .mio-mb[data-m=ref]')"), 'U1 payment form has a "Refund back" choice')
+        pg.click('#pbody .mio-mb[data-m="ref"]'); W(pg, 150); pg.fill('#pn-amt', '200')
         pg.click('#pbody [data-act="p-add"]'); W(pg)
         new = E(pg, IT)['pays'][len(before['pays']):]
-        ck(len(new) == 1 and new[0]['amt'] == -200 and new[0]['method'] == 'Refund / credit', 'U1 ticked: saved as -200, method "Refund / credit" (as a typed minus did)', new)
+        ck(len(new) == 1 and new[0]['amt'] == -200 and new[0]['method'] == 'Refund / credit', 'U1 Refund back: saved as -200, method "Refund / credit" (as a typed minus did)', new)
         ck('Refund' in E(pg, "document.querySelector('#pbody').textContent"), 'U1 shows with the Refund badge')
         invForm(pg); before = E(pg, IT)
-        ck(E(pg, "!!document.querySelector('#in-refund')"), 'U1 invoice form has the box too')
+        ck(E(pg, "!!document.querySelector('#pbody .mio-ivk [data-m=cn]')"), 'U1 invoice form has a Credit note choice')
         pg.fill('#in-vendor', 'Credit Co'); pg.fill('#in-amt', '300')
-        if pg.query_selector('#in-refund'): pg.check('#in-refund')
+        pg.click('#pbody .mio-ivk [data-m="cn"]'); W(pg, 100)
         pg.click('#pbody [data-act="p-invadd"]'); W(pg)
         new = E(pg, IT)['invs'][len(before['invs']):]
-        ck(len(new) == 1 and new[0]['amt'] == -300, 'U1 invoice ticked: saved as a -300 credit note', new)
+        ck(len(new) == 1 and new[0]['amt'] == -300, 'U1 Credit note: saved as a -300 credit note', new)
         ck(abs(E(pg, IT)['act'] - (before['act'] - 300)) < 0.005, 'U1 Invoiced total goes down by 300')
         ck('Credit note' in E(pg, "document.querySelector('#pbody').textContent"), 'U1 shows as a Credit note')
-        # a typed minus still works, box unticked
+        # Money in / out takes amounts as positive: a typed minus is refused with a hint to pick Refund back
         payForm(pg); before = E(pg, IT); pg.select_option('#pn-inv', ''); pg.fill('#pn-amt', '-50'); pg.click('#pbody [data-act="p-add"]'); W(pg)
-        new = E(pg, IT)['pays'][len(before['pays']):]
-        ck(len(new) == 1 and new[0]['amt'] == -50, 'U1 a typed minus amount still works', new)
-        # only the box is clickable
-        payForm(pg)
-        if pg.query_selector('#pn-refund'):
-            bb = pg.query_selector('.fm-chk small').bounding_box(); pg.mouse.click(bb['x'] + bb['width'] - 10, bb['y'] + bb['height'] / 2); W(pg, 100)
-            ck(not E(pg, "document.querySelector('#pn-refund').checked"), 'U1 clicking the words does not tick the box')
+        ck(len(E(pg, IT)['pays']) == len(before['pays']) and 'Refund back' in (E(pg, "(document.querySelector('#pn-amt-x')||{}).textContent") or ''), 'U1 a typed minus asks for Refund back instead')
         pg.close()
         # Home quick add
         pg = page(hash='#home'); pg.click('[data-act="hm-addinv"]'); W(pg)
