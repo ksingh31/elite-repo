@@ -213,8 +213,10 @@ table). No conditional formats (they would pile up). `finalize` is `null`.
 **Deleted sheet (app):** when the remembered company sheet can't be read and Google says it no longer exists
 (not found / 404), the backup finds or makes a new `Company – backup` (same search as above) and remembers its id.
 Folder ids and the company sheet id found while backing up the copy taken at Save for team (background backup) are
-copied into the store (unsaved change, "click Save for team so the calculator remembers it"), and that backup looks
-folders up in its own copy, so nothing is made twice.
+kept without making the page "unsaved" (they are bookkeeping, not someone's change): they go into the store **and** the
+last team copy (`PRISTINE`), and are kept on this device in `localStorage['ec-bk-ids']` (folded in again on every load
+until a team copy holds them), so the next save of any kind (Save for team, client invoice / enquiry autosave, item
+types) carries them. That backup looks folders up in its own copy, so nothing is made twice.
 
 **Up to date:** the app skips the company sheet when the last dated Backup log row has the same hash (F) **and** the same
 `savedAt` (G) ("Company sheet already up to date"). The daily task / Lambda skip when F matches and G matches or the row

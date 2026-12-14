@@ -9849,6 +9849,23 @@ function bksKeepIds(data,coWas){if(!data||data===store)return false;let got=0;
     if(Object.keys(add).length){store.bkFolders={...S0,...add};got++;}}
   if(data.coSheet&&data.coSheet!==store.coSheet&&(!store.coSheet||store.coSheet===coWas)){store.coSheet=data.coSheet;got++;}
   return got>0;}
+// The ids are backup bookkeeping, not someone's change: they are not left as an unsaved change (the page stays
+// "All changes saved"). They are kept on this device and folded into both the store and the last team copy, so the
+// next save of any kind (Save for team, client invoice / enquiry autosave, item types) carries them; the note is
+// dropped once a team copy holds them. (K5 + save batch K3: backup runs after the save, never leaves the page dirty.)
+const BKS_IDK='ec-bk-ids';
+function bksIdsNote(data,coWas){try{let o=null;try{o=JSON.parse(localStorage.getItem(BKS_IDK)||'null');}catch(_){}o=o&&typeof o==='object'?o:{};
+  o.bkFolders=Object.assign({},o.bkFolders||{},data.bkFolders||{},store.bkFolders||{});if(data.coSheet){o.coSheet=data.coSheet;o.coWas=coWas||null;}
+  localStorage.setItem(BKS_IDK,JSON.stringify(o));}catch(_){}bksFold();}
+function bksIdsPut(o,ids){let got=false;const F=ids.bkFolders||{},S0=o.bkFolders&&typeof o.bkFolders==='object'?o.bkFolders:{},add={};
+  Object.keys(F).forEach(k=>{if(F[k]&&!S0[k])add[k]=F[k];});if(Object.keys(add).length){o.bkFolders={...S0,...add};got=true;}
+  if(ids.coSheet&&o.coSheet!==ids.coSheet&&(!o.coSheet||o.coSheet===ids.coWas)){o.coSheet=ids.coSheet;got=true;}return got;}
+function bksFold(){let ids=null;try{ids=JSON.parse(localStorage.getItem(BKS_IDK)||'null');}catch(_){}if(!ids||typeof ids!=='object')return;
+  let P=null;try{P=JSON.parse(PRISTINE);}catch(_){return;}
+  if(!bksIdsPut(P,ids)){try{localStorage.removeItem(BKS_IDK);}catch(_){}}   // the team copy has them already
+  else{PRISTINE=JSON.stringify(P).replace(/</g,'\\u003c');try{_dc={k:null,v:null};}catch(_){}}
+  if(bksIdsPut(store,ids)){if(dirty)persist();else try{markDirty();}catch(_){}}}
+try{bksFold();}catch(e){console.error(e);}
 // one budget: the same steps as the old loop body
 async function bksOne(b,source,data,when,force,S){
   const f=await bksLock(()=>step('finding the '+b.name+' sheet',()=>sheetFor(b)));if(f.isNew||b.sheetId!==f.id){b.sheetId=f.id;S.created++;}
@@ -9886,8 +9903,7 @@ writeBackup=async function(source,data){if(bksOld)return bksWB0(source,data);
     await Promise.all(Array.from({length:n},(_,k)=>lane(k)));
   }finally{bkBusy=false;}
   if((S.created||bkIdsChanged)&&data===store)persist();
-  else if(data!==store&&bkIdsChanged&&(bksKeepIds(data,coWas)||JSON.stringify(store.bkFolders||{})!==fWas)){persist();
-    try{status('Backed up. A new Google backup folder or sheet was found or made: click Save for team so the calculator remembers it.','warn');}catch(_){}}
+  else if(data!==store&&bkIdsChanged&&(bksKeepIds(data,coWas)||JSON.stringify(store.bkFolders||{})!==fWas))bksIdsNote(data,coWas);
   const big=S.size>=BKS_BIG?'. The restore copy is now '+S.size.toLocaleString('en-CA')+' characters; it still works, but ask for the backups to be checked before it passes 2,000,000':'';
   if(big){console.warn('restore point size',S.size);if(source==='Save for team'&&!bErr)try{status('Backed up'+big+'.','warn');}catch(_){}}
   if(bErr){if(typeof bErr==='object'&&coMsg)bErr.coMsg=coMsg;throw bErr;}

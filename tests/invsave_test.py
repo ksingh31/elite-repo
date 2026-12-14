@@ -285,7 +285,9 @@ with sync_playwright() as p:
     pg.evaluate("(()=>{window.__bil.iv('iv7').notes='Thanks again';window.__is.persist();})()"); pg.wait_for_timeout(200)
     check(pg.evaluate('window.__is.queued()'), 'b change during a running Save for team: the billing save is queued')
     wait_idle(pg, 15000); pg.evaluate('window.__pubDelay=0')
-    check(pub(pg) == p0 + 2 and not dirty(pg) and 'Thanks again' in pg.evaluate('window.__html'), 'b both saves ran, the second holds the change (publish +%d)' % (pub(pg) - p0))
+    # since the save batch (S3) Save for team builds its page when it really goes (after the typing gate, inside the lock),
+    # so the change may already be in it (+1) or follow in the billing save (+2); either way the last copy holds it
+    check(pub(pg) in (p0 + 1, p0 + 2) and not dirty(pg) and 'Thanks again' in pg.evaluate('window.__html'), 'b both changes saved, the last copy holds the change (publish +%d)' % (pub(pg) - p0))
     check(not pg.errs, 'b no page errors %s' % pg.errs[:2])
     pg.context.close()
 

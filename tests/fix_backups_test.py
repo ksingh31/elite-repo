@@ -188,7 +188,13 @@ with sync_playwright() as p:
     save_team(pg)
     got = pg.evaluate("[" + ST + ".coSheet||null,Object.keys(" + ST + ".bkFolders||{}).sort(),window.__co.isDirty()]")
     print('   K5 after Save for team:', got)
-    check('K5', got[0] and got[1] == ['budgets', 'company', 'snapshots'] and got[2], 'folders and the company sheet found by the background backup are kept (unsaved change)', got)
+    # (save batch follow-up) ids found by the background backup are bookkeeping, not a change: kept in the store and in
+    # the last team copy (so the next save of any kind carries them) and on this device, and the page stays saved
+    check('K5', got[0] and got[1] == ['budgets', 'company', 'snapshots'] and not got[2] and got[0] in pg.evaluate('window.__sync.pristine()')
+          and bool(pg.evaluate("localStorage.getItem('ec-bk-ids')")), 'folders and the company sheet found by the background backup are kept, without an unsaved change', got)
+    pg.evaluate("()=>{const s=" + ST + ";s.budgets[0].versions.at(-1).items[0].note='K5 again';window.__co2.persist();}")
+    save_team(pg)
+    check('K5', got[0] in pg.evaluate('window.__html') and '"snapshots"' in pg.evaluate('window.__html'), 'the next save carries them')
     pg.evaluate("()=>{" + ST + ".budgets[0].versions.at(-1).items[0].note='K5b';window.__co2.persist();}")
     save_team(pg)
     made = pg.evaluate("window.__calls.filter(c=>c[1]==='create_file').map(c=>c[2].title)")
