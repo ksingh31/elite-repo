@@ -2564,6 +2564,13 @@ button.add{min-height:44px!important}
 #wuinew .wui-dlgx{color:var(--mute);margin:0 0 12px}
 #wuinew .f{display:flex;flex-direction:column;gap:6px}
 #wuinew .wui-err{color:var(--red);font-size:14px;margin:6px 0 0}
+/* R26: "Copy financing too?" (only the box is clickable; 24 px box inside a 44 px tap area, same drawing as the other checkboxes) */
+#wuinew .wui-fin{margin:10px 0 0}
+#wuinew .wui-finchk{pointer-events:none!important;cursor:default!important;display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--ink);font-size:14px;font-weight:600}
+#wuinew .wui-finchk input[type=checkbox]{appearance:none;-webkit-appearance:none;width:44px;height:44px;margin:0 0 0 -10px;border:0;border-radius:6px;background:var(--cbu) center/24px 24px no-repeat;cursor:pointer;flex:none;pointer-events:auto!important}
+#wuinew .wui-finchk input[type=checkbox]:checked{background-image:var(--cbc)}
+#wuinew .wui-finchk input[type=checkbox]:focus-visible{outline:2px solid var(--teal);outline-offset:-7px}
+#wuinew .wui-finn{color:var(--mute);font-size:13px;margin:2px 0 0;overflow-wrap:anywhere}
 
 /* no selling price yet */
 .wui-np{font-size:16px!important;line-height:1.35!important;font-weight:600!important;color:var(--mute)!important;letter-spacing:0!important}
@@ -4526,15 +4533,17 @@ const m0_b=v=>(v<0?'-':'')+'$'+Math.round(Math.abs(v)).toLocaleString('en-CA');
 const pc_b=v=>isFinite(v)?(v*100).toFixed(2)+'%':'n/a';
 const mo0=v=>(Math.round(v*10)/10)+' mo';
 class Rg{constructor(a,b){this.lo=a;this.hi=b;}valueOf(){return this.lo;}}
-const RF=f=>v=>{if(!(v instanceof Rg))return f(v);const a=Math.min(v.lo,v.hi),b=Math.max(v.lo,v.hi),fa=f(a),fb=f(b);return fa===fb?fa:fa+' – '+fb;};
+const RF=f=>v=>{if(!(v instanceof Rg))return f(v);if(v.lo==null||v.hi==null){const x=v.lo==null?v.hi:v.lo,fx=x==null?'n/a':f(x);return 'n/a – '+fx;}const a=Math.min(v.lo,v.hi),b=Math.max(v.lo,v.hi),fa=f(a),fb=f(b);return fa===fb?fa:fa+' – '+fb;};
 const lo=x=>x instanceof Rg?x.lo:x,hi=x=>x instanceof Rg?x.hi:x;
 const mkR=(a,b)=>a==null||b==null?(a??b):(Math.abs(a-b)<1e-9?a:new Rg(a,b));
 const add=(...xs)=>mkR(xs.reduce((t,x)=>t+(+lo(x)||0),0),xs.reduce((t,x)=>t+(+hi(x)||0),0));
 const neg=x=>mkR(-lo(x),-hi(x));
 const m=RF(m_b),m0=RF(m0_b),pc=RF(pc_b),mo=RF(mo0),pcn=x=>x==null?'n/a':pc(x);
 const rnum=RF(v=>String(Math.round(v*10)/10));
-const mergeR=(a,b)=>{if(typeof a==='number'&&typeof b==='number')return mkR(a,b);if(Array.isArray(a)&&Array.isArray(b))return a.map((x,i)=>mergeR(x,b[i]));
-  if(a&&b&&typeof a==='object'&&typeof b==='object'){const o={};for(const k in a)o[k]=mergeR(a[k],b[k]);return o;}return a;};
+// R36: a return that is n/a (null) at one end of a range only keeps both ends (new Rg with a null end; RF shows "n/a – x")
+const RG_NA=/^(roi|roiPeak|annRoi|annPeak|coRoi|coAnn|annInv)$/;
+const mergeR=(a,b,k)=>{if(typeof a==='number'&&typeof b==='number')return mkR(a,b);if(k&&RG_NA.test(k)&&(a==null)!==(b==null)&&(typeof a==='number'||typeof b==='number'))return new Rg(a,b);if(Array.isArray(a)&&Array.isArray(b))return a.map((x,i)=>mergeR(x,b[i]));
+  if(a&&b&&typeof a==='object'&&typeof b==='object'){const o={};for(const k in a)o[k]=mergeR(a[k],b[k],k);return o;}return a;};
 
 /*ENGINE*/
 function calc(p,co){
@@ -4562,8 +4571,9 @@ function calc(p,co){
   const upOther=sum(costs.filter(c=>!c.lb).map(c=>c.v*c.up));
   // draw schedule: draws evenly spaced from first draw to build complete; all paid off at sale
   // the draw loan cannot start before the lot is bought: at most lot held + build months before the finish
+  // (R27: build months of 0 or blank count as not set, 0: the start is still capped, at lot held)
   const pre=Math.max(0,+p.preBuild||0), bm=Math.max(0,+p.buildMonths||0);
-  const beforeIn=Math.max(0,+p.sched.before||0), beforeMax=bm>0?pre+bm:null, beforeCut=beforeMax!=null&&beforeIn>beforeMax;
+  const beforeIn=Math.max(0,+p.sched.before||0), beforeMax=pre+bm, beforeCut=beforeIn>beforeMax;
   const before=beforeCut?beforeMax:beforeIn, T=before+close, buildM=before, N=p.sched.draws.length;
   const done=bm>0?Math.min(1,Math.max(0,(bm-before)/bm)):0, loanAt=Math.max(0,bm-before);
   const draws=p.sched.draws.map((d,k)=>{const at=N>1?k*buildM/(N-1):0;return {share:+d||0,at,out:Math.max(0,T-at)};});
@@ -5342,7 +5352,7 @@ function refreshForm(){
   const q=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
   q('c-len',mo(R.D));{const r=resolveBudget(P());if(r&&!r.missing){q('c-bud',m(r.total));}}q('amt-hd',m(R.realtorHD));q('amt-both',m(R.realtorBoth));q('c-gst',m(R.gstNet));q('c-net',m(R.netSell));q('c-gstin',m(R.gstIn));q('c-gstcr',m(neg(R.gstCredit)));q('c-tax',m(R.tax));q('c-oh',m(R.ohCo));q('c-ohp',m(R.overhead));q('c-ohl',R.overhead!==R.ohCo||(P().ohOv!=null&&P().ohOv!=='')?'Overhead (entered for this project)':P().co.ohMode==='flat'?'Overhead (flat charge)':'Overhead (formula)');
   q('schednote',R.bm?`Loan starts at month ${rnum(R.loanAt)} of a ${mo(R.bm)} build, when about ${pc(R.done)} of the build is done. Draw 1 usually covers that work, so it is often the biggest. Loan is paid off ${mo(R.T)} after the first draw, when the sale closes.`:`Loan is paid off ${mo(R.T)} after the first draw. Enter the build time to see how much is built before the loan starts.`);
-  {const sw=$('#schedwarn');if(sw)sw.innerHTML=RL.beforeCut||RH.beforeCut?`<div class="warn">The draw loan can’t start before the lot is bought. “Draw loan starts” is ${mo(R.beforeIn)} before the finish, but the lot is bought only ${mo(R.beforeMax)} before it (lot held + build). Counted as ${mo(R.beforeMax)}.</div>`:'';}
+  {const sw=$('#schedwarn');if(sw)sw.innerHTML=RL.beforeCut||RH.beforeCut?`<div class="warn">The draw loan can’t start before the lot is bought. “Draw loan starts” is ${mo(R.beforeIn)} before the finish, but the lot is bought only ${mo(R.beforeMax)} before it (lot held + build). Counted as ${mo(R.beforeMax)}.${lo(R.bm)>0&&hi(R.bm)>0?'':' Build time is not set (0 or blank), so only the months the lot is held count. Enter the build time.'}</div>`:'';}
   {const ow=$('#ohwarn');if(ow)ow.innerHTML=RL.ohBad?`<div class="warn">Projects per year must be more than 0. Until then the flat charge of ${m0(+P().co.ohFlat||0)} is used.</div>`:'';}
   R.draws.forEach((d,i)=>q('when'+i,`Taken at month ${rnum(d.at)} of the loan, interest for ${mo(d.out)}`));
   {const p=P(),H=hiP(p),Lo=loP(p),cl=mkR(+Lo.close||0,H.close);
@@ -5773,8 +5783,18 @@ document.addEventListener('change',e=>{const t=e.target;
 let delArm=0,artifact=null,downloads=null;
 // New / Duplicate project. Runs straight away (B2: the unsaved-changes check used to click the button again, which the
 // browser ignores). New starts empty (P1): no budget link, no client or enquiry, company rates.
-function projNewDup(a){const p=P();const c=structuredClone(p);c.id='p'+Date.now();
-    if(a==='new'){Object.assign(c,{co:structuredClone(store.company),ohOv:null,preBuild:0,name:'New project',buildGst:true,sell:0,lot:0,build:0,close:0,lawyer:0,sale:'hd',taxWait:false,taxOv:null,extras:[],investors:[],buildMonths:10,preBuildMax:null,buildMonthsMax:null,closeMax:null,sched:{before:4,draws:[0.3333,0.3333,0.3334]},budget:{use:false,id:null,ver:'latest'}});['lotLoan','ap','priv'].forEach(k=>c[k].loans=[]);delete c.client;}
+// R26: financing starts clean too (A Lender, no loans or draws, default months; the lender rates are kept), unless
+// the person ticks "Copy financing too?" (fin=true): then financing, the draw schedule and the loans are copied.
+function projFinClean(c){c.use='lot';c.sched={before:4,draws:[0.3333,0.3333,0.3334]};['lotLoan','ap','priv'].forEach(k=>{c[k]=c[k]||{};c[k].loans=[];});
+  c.lotLoan.months=18;c.ap.lotMonths=6;c.priv.first=200000;c.priv.ms=[0.3,0.6,1];
+  c.cp={...(c.cp||{}),base:'lb',mode:'pct',draws:[{at:3,v:0.3333},{at:6,v:0.3333},{at:9,v:0.3334}],loans:[]};}
+// the project has financing a new project would not start with (so "Copy financing too?" is worth asking)
+function projFinHas(p){if(!p)return false;const F=['use','sched','lotLoan','ap','priv','cp'],j=x=>JSON.stringify(F.map(f=>x[f]??null));
+  const c=structuredClone(p);projFinClean(c);return j(c)!==j(p);}
+let projNewFin=false;
+function projNewDup(a,fin){const p=P();const c=structuredClone(p);c.id='p'+Date.now();
+    if(a==='new'){Object.assign(c,{co:structuredClone(store.company),ohOv:null,preBuild:0,name:'New project',buildGst:true,sell:0,lot:0,build:0,close:0,lawyer:0,sale:'hd',taxWait:false,taxOv:null,extras:[],investors:[],buildMonths:10,preBuildMax:null,buildMonthsMax:null,closeMax:null,sched:{before:4,draws:[0.3333,0.3333,0.3334]},budget:{use:false,id:null,ver:'latest'}});
+      if(fin)c.sched=structuredClone(p.sched);else projFinClean(c);delete c.client;}
     else c.name=p.name+' (copy)';store.projects.push(c);store.cur=c.id;persist();buildForm();location.hash='inputs';}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,p=P();
@@ -5814,10 +5834,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
     saveTeam().then(ok=>{if(ok&&f&&!dirty)f();});return;}
   if(a==='m-discard'){const f=pending&&pending.fn;closeModal();discard();if(f)f();return;}
   if(a==='m-cancel'){closeModal();return;}
-  if((a==='new'||a==='dup')&&dirty){guard(()=>projNewDup(a),{what:a==='new'?'making a new project':'duplicating this project'});return;}
+  if((a==='new'||a==='dup')&&dirty){const f=projNewFin;guard(()=>projNewDup(a,f),{what:a==='new'?'making a new project':'duplicating this project'});return;}
   if(a==='c-ok'){if($('#cmok').disabled)return;const f=cfn;closeConfirm();if(f)f();return;}
   if(a==='c-cancel'){closeConfirm();return;}
-  if(a==='new'||a==='dup'){projNewDup(a);return;}
+  if(a==='new'||a==='dup'){projNewDup(a,projNewFin);return;}
   if(a==='del'){if(store.projects.length<2){status('Keep at least one project.');return;}
     const r=resolveBudget(p);confirmBox('Delete project "'+p.name+'"?','This removes the project, its investors and its financing settings.'+(r&&!r.missing?' Its budget "'+r.bud.name+'" is not deleted and stays available to other projects.':'')+' You can still discard this until you click Save for team.','Delete project',()=>{store.projects=store.projects.filter(x=>x!==p);store.cur=store.projects[0].id;persist();buildForm();renderBudget();status('Project deleted. Save for team to make it permanent, or discard.');});return;}
   if(a==='ml-go'){const l=$('#live');l.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});l.tabIndex=-1;l.focus({preventScroll:true});return;}
@@ -5844,6 +5864,7 @@ function bkErr(e){const c=String(e&&(e.code||e.message)||'');
   if(/server_not_connected/.test(c))return 'Google Sheets isn’t connected for you. Connect it in Claude’s connector settings, then try again.';
   if(/needs_reauth/.test(c))return 'Google Sheets needs you to sign in again. Reconnect it in Claude’s connector settings.';
   if(/denied|not_granted|consent/.test(c))return 'Permission to use Google Sheets wasn’t given.';
+  if(e&&(e.gone||e.step&&/not.?found|does not exist|no longer exists|has been deleted/i.test(String(e.message||e.code||''))))return 'The backup '+(e.budget?'of '+e.budget+' ':'')+'didn’t happen: '+(e.gone?e.message||'its Google sheet can’t be found':'its Google sheet can’t be found (it may have been deleted)')+'. Your calculator data is not affected. Click Back up now to try again; a new sheet is made if the old one is gone.';
   if(e&&e.step)return 'The backup '+(e.budget?'of '+e.budget+' ':'')+'stopped while '+e.step+': '+(e.message||e.code||'unknown error')+'. Your sheet still has the previous backup; nothing was lost.';
   return 'Google Sheets didn’t accept the request ('+errText(e)+'). Your sheet still has the previous backup.';}
 let BACKUP_FOLDER='YOUR_BACKUP_FOLDER_ID',FOLDER_URL='https://drive.google.com/drive/folders/'+BACKUP_FOLDER;
@@ -5852,7 +5873,7 @@ const sheetUrl=id=>'https://docs.google.com/spreadsheets/d/'+id+'/edit';
 const tabsOf=r=>{const pl=r&&r.payload,shs=(pl&&(pl.sheets||(pl.content&&pl.content.sheets)))||[];return shs.map(s=>s.properties||s).filter(p=>p&&p.title!=null);};
 async function sheetsCall(tool,input){const go=()=>mcp.callTool('Google Sheets',tool,input);let last;
   for(const wait of [0,2000,6000,15000]){if(wait)await new Promise(r=>setTimeout(r,wait));
-    try{return await go();}catch(e){last=e;const c=String(e&&(e.code||e.message)||'');if(/server_not_connected|needs_reauth|denied|not_granted|consent/.test(c)||/invalid request|no sheet with|no grid with|already exists|duplicate/i.test(errText(e)))throw e;}}
+    try{return await go();}catch(e){last=e;const c=String(e&&(e.code||e.message)||'');if(/server_not_connected|needs_reauth|denied|not_granted|consent/.test(c)||/invalid request|no sheet with|no grid with|already exists|duplicate|not.?found|does not exist|no longer exists|has been deleted/i.test(errText(e)))throw e;}}
   throw last;}
 const errText=e=>{const c=String(e&&(e.code||'')||''),m=String(e&&(e.message||e.detail||'')||'');return (c&&m&&!m.includes(c)?c+': '+m:(m||c)).slice(0,160);};
 async function step(label,fn){try{return await fn();}catch(e){if(e&&e.step)throw e;throw {step:label,code:e&&e.code,message:errText(e),orig:e};}}
@@ -6015,7 +6036,6 @@ function setBusy(on,t,sub){saving=!!on;const b=$('#busy');if(!b)return;b.hidden=
   document.querySelectorAll('[data-act="save"],[data-act="ch-save"],[data-act="m-save"],[data-act="bk-now"],[data-act="sync-go"],[data-act="nb-discard"],[data-act="m-discard"]').forEach(x=>x.disabled=!!on);}
 async function saveTeam(){if(saving)return;if(!artifact){status('Team save is not available in this view. Changes stay on this device.');return;}
   setBusy(true,'Saving for the team…','This takes a few seconds. Don’t close or refresh this page.');let fsSnap=mcp?structuredClone(store):null,fsGo=false;try{
-    if(fsSnap&&(store.budgets||[]).some(b=>b.versions&&b.versions.length&&!b.sheetId)){fsSnap=null;setBusy(true,'Saving for the team…','Making the Google Sheets backup for a new budget first. Don’t close or refresh this page.');try{await writeBackup('Save for team',store);}catch(e){status('The Google Sheets backup didn’t work: '+bkErr(e),'warn');}}
     if(false){try{await writeBackup('Save for team',store);}catch(e){status('Saved, but the Google Sheets backup didn\u2019t work: '+bkErr(e),'warn');}}
     let savedAt='',json='';
     // the page is built when the save really goes (inside the save lock, after any wait), from the newest copy
@@ -9552,9 +9572,12 @@ function fsChip(st,msg){let c=$('#fschip');const bar=document.querySelector('.hb
   if(st==='ok')fsChip.t=setTimeout(()=>{c.hidden=true;},6000);}
 async function fsBackup(snap){if(fsRun){fsNext=snap;return;}fsRun=true;fsChip('run','Backing up to Sheets…');
   try{await writeBackup('Save for team',snap);
-    // a backup that made a new sheet: remember its id (same as the old in-line backup did)
-    let got=0;(snap.budgets||[]).forEach(sb=>{const b=(store.budgets||[]).find(x=>x.id===sb.id);if(b&&sb.sheetId&&b.sheetId!==sb.sheetId){b.sheetId=sb.sheetId;got++;}});
-    if(got){persist();status('Backed up. A new Google sheet was made: click Save for team so the calculator remembers it.','warn');}
+    // a backup that made a new sheet (R20: a new budget; R21: its old sheet was deleted): its id is kept like the other
+    // backup ids (bksSheetIds: in the store and the last team copy, carried by the next save; no unsaved change)
+    const ids={},made=[],remade=[];(snap.budgets||[]).forEach(sb=>{const b=(store.budgets||[]).find(x=>x.id===sb.id);if(!b||!sb.sheetId||b.sheetId===sb.sheetId)return;
+      ids[sb.id]=[sb.sheetId,b.sheetId||null];(b.sheetId?remade:made).push(b.name||sb.name);});
+    if(made.length||remade.length){try{bksSheetIds(ids);}catch(e){console.error(e);}
+      status('Backed up.'+(made.length?' A new Google sheet was made for '+made.join(', ')+'.':'')+(remade.length?' The Google sheet for '+remade.join(', ')+' could not be found (it may have been deleted), so a new one was made.':''),remade.length?'warn':'ok');}
     fsChip('ok','Backed up to Sheets');}
   catch(e){fsChip('bad','Sheets backup didn’t work');status('Saved for the team, but the Google Sheets backup didn’t work: '+bkErr(e),'warn');}
   finally{fsRun=false;if(fsNext){const n=fsNext;fsNext=null;fsBackup(n);}}}
@@ -10115,7 +10138,14 @@ function bksIdsNote(data,coWas){try{let o=null;try{o=JSON.parse(localStorage.get
   localStorage.setItem(BKS_IDK,JSON.stringify(o));}catch(_){}bksFold();}
 function bksIdsPut(o,ids){let got=false;const F=ids.bkFolders||{},S0=o.bkFolders&&typeof o.bkFolders==='object'?o.bkFolders:{},add={};
   Object.keys(F).forEach(k=>{if(F[k]&&!S0[k])add[k]=F[k];});if(Object.keys(add).length){o.bkFolders={...S0,...add};got=true;}
-  if(ids.coSheet&&o.coSheet!==ids.coSheet&&(!o.coSheet||o.coSheet===ids.coWas)){o.coSheet=ids.coSheet;got=true;}return got;}
+  if(ids.coSheet&&o.coSheet!==ids.coSheet&&(!o.coSheet||o.coSheet===ids.coWas)){o.coSheet=ids.coSheet;got=true;}
+  // R20 / R21: a budget sheet made by the background backup (new budget, or its old sheet was deleted): {budgetId:[new id, id it replaced]}
+  const SH=ids.sheets&&typeof ids.sheets==='object'?ids.sheets:{};
+  Object.keys(SH).forEach(bid=>{const b=(o.budgets||[]).find(x=>x&&x.id===bid),nw=SH[bid]&&SH[bid][0],was=SH[bid]&&SH[bid][1]||null;
+    if(b&&nw&&b.sheetId!==nw&&(!b.sheetId||b.sheetId===was)){b.sheetId=nw;got=true;}});return got;}
+// keep budget sheet ids found or made by the background backup (same way as the folder and company sheet ids)
+function bksSheetIds(map){if(!map||!Object.keys(map).length)return;try{let o=null;try{o=JSON.parse(localStorage.getItem(BKS_IDK)||'null');}catch(_){}o=o&&typeof o==='object'?o:{};
+  o.sheets=Object.assign({},o.sheets||{},map);localStorage.setItem(BKS_IDK,JSON.stringify(o));}catch(_){}bksFold();}
 function bksFold(){let ids=null;try{ids=JSON.parse(localStorage.getItem(BKS_IDK)||'null');}catch(_){}if(!ids||typeof ids!=='object')return;
   let P=null;try{P=JSON.parse(PRISTINE);}catch(_){return;}
   if(!bksIdsPut(P,ids)){try{localStorage.removeItem(BKS_IDK);}catch(_){}}   // the team copy has them already
@@ -10128,7 +10158,15 @@ async function bksOne(b,source,data,when,force,S){
   try{
     let sig=null;try{sig=bksSig(data,source,b);}catch(e){console.warn('backup check skipped',e);sig=null;}
     if(!force&&sig&&!f.isNew&&await bksUnchanged(f.id,b,sig)){S.skipped++;return;}
-    const ex=tabsOf(await step('reading the sheet',()=>sheetsCall('get_spreadsheet',{spreadsheetId:f.id,fields:['sheets.properties.sheetId','sheets.properties.title','sheets.properties.gridProperties']})));
+    const rd=()=>step('reading the sheet',()=>sheetsCall('get_spreadsheet',{spreadsheetId:f.id,fields:['sheets.properties.sheetId','sheets.properties.title','sheets.properties.gridProperties']}));
+    let ex;try{ex=tabsOf(await rd());}
+    catch(e){if(f.isNew||!bkGone(e))throw e;
+      // R21: Google says the remembered sheet no longer exists: find or make a new one (and remember it), like the company sheet (K5)
+      const old=f.id;bksForget(old);let nf=null,err=null;
+      try{nf=await bksLock(()=>bkSheetIn(b.name+' – backup','budgets',b.name,data));}catch(e2){err=e2;}
+      if(!nf||!nf.id||nf.id===old)throw {step:'making a new sheet',gone:true,message:'its Google sheet can’t be found (it may have been deleted) and a new one couldn’t be made'+(err?' ('+(err.code||errText(err))+')':''),orig:e};
+      f.id=nf.id;f.isNew=true;b.sheetId=nf.id;S.created++;(S.remade=S.remade||[]).push(b.name);
+      ex=tabsOf(await rd());}
     const plan=buildSheets(data,calc,source,when,ex,{budget:b.id});
     await writePlan(f.id,plan);
     const cv=vals(await step('checking the result',()=>sheetsCall('get_values',{spreadsheetId:f.id,range:"'Summary'!A2"})));
@@ -10164,7 +10202,8 @@ writeBackup=async function(source,data){if(bksOld)return bksWB0(source,data);
   if(big){console.warn('restore point size',S.size);if(source==='Save for team'&&!bErr)try{status('Backed up'+big+'.','warn');}catch(_){}}
   if(bErr){if(typeof bErr==='object'&&coMsg)bErr.coMsg=coMsg;throw bErr;}
   const head=S.head||(S.skipped?'Nothing changed since the last backup':'');
-  return head+(S.created?'. A new sheet was made for '+S.created+' budget'+(S.created>1?'s':'')+'; click Save for team so the calculator remembers it':'')+coMsg+big;};
+  const remade=S.remade&&S.remade.length?'. The Google sheet for '+S.remade.join(', ')+' could not be found (it may have been deleted), so a new sheet was made and backed up':'';
+  return head+remade+(S.created?'. A new sheet was made for '+S.created+' budget'+(S.created>1?'s':'')+'; click Save for team so the calculator remembers it':'')+coMsg+big;};
 try{window.__bkspeed={sig:(id,src)=>{const b=(store.budgets||[]).find(x=>x.id===id);return b?bksSig(store,src||'Save for team',b):null;},
   run:src=>writeBackup(src||'Back up now',store),lanes:n=>{if(n)BKS_LANES=n;return BKS_LANES;},rate:()=>bksRateHit,old:on=>{bksOld=!!on;return bksOld;},key:id=>bksGet(id)};}catch(_){}
 /* ==================== MODULE: wbud ==================== */
@@ -10537,26 +10576,32 @@ function wuiNewDlg(){let d=$('#wuinew');if(d)return d;d=document.createElement('
     +'<p class="wui-dlgx">It starts empty, with your company rates. You can change the name later.</p>'
     +'<label class="f"><span>Project name</span><span class="in t"><input id="wuinewn" autocomplete="off" maxlength="80"></span></label>'
     +'<p class="wui-err" id="wuinewe" hidden>Type a name for the project.</p>'
+    /* R26: a project with financing: ask whether to copy it (default No = clean financing) */
+    +'<div class="wui-fin" id="wuinewfw" hidden><label class="chk wui-finchk"><input type="checkbox" id="wuinewf" aria-describedby="wuinewfn"><span>Copy financing too?</span></label>'
+    +'<p class="wui-finn" id="wuinewfn">Leave it unticked to start clean: A Lender, no loans or draws, default months (lender rates are kept). Tick it to copy the financing, draw schedule and loans of <b id="wuinewfp"></b>.</p></div>'
     +'<div class="ctrl" style="margin-top:14px"><button type="button" class="btn pri" id="wuinewok">Make project</button><button type="button" class="ghost" id="wuinewno">Cancel</button></div></div>';
   document.body.appendChild(d);
   const close=()=>{d.hidden=true;const b=document.querySelector('#projbar [data-act=new]');if(b&&b.offsetParent)b.focus();};
   const ok=()=>{const v=$('#wuinewn').value.trim();if(!v){$('#wuinewe').hidden=false;$('#wuinewn').focus();return;}
     d.hidden=true;const b=document.querySelector('[data-act=new]');if(!b)return;
     /* unsaved work stays on this device: run the app's own New action without its unsaved-work detour (persist() marks it unsaved again) */
-    const was=dirty;wuiNewGo=true;try{dirty=false;b.click();}finally{wuiNewGo=false;if(was&&!dirty){dirty=true;try{markDirty();}catch(_){}}}
+    const src=P(),fin=!$('#wuinewfw').hidden&&$('#wuinewf').checked;
+    const was=dirty;wuiNewGo=true;try{dirty=false;projNewFin=fin;b.click();}finally{wuiNewGo=false;projNewFin=false;if(was&&!dirty){dirty=true;try{markDirty();}catch(_){}}}
     try{const p=P();if(p&&p.name==='New project'&&v!=='New project'){p.name=v;persist();buildForm();}}catch(e){console.error(e);}
-    try{status('Project "'+v+'" made. Save for team so everyone sees it.');}catch(_){}};
+    try{status('Project "'+v+'" made'+(fin&&src?', with the financing of "'+src.name+'"':'')+'. Save for team so everyone sees it.');}catch(_){}};
   $('#wuinewok').onclick=ok;$('#wuinewno').onclick=close;
   d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}
     else if(e.key==='Enter'&&e.target.id==='wuinewn'){e.preventDefault();ok();}
-    else if(e.key==='Tab'){const f=[$('#wuinewn'),$('#wuinewok'),$('#wuinewno')];const i=f.indexOf(document.activeElement);
+    else if(e.key==='Tab'){const f=[$('#wuinewn'),...($('#wuinewfw').hidden?[]:[$('#wuinewf')]),$('#wuinewok'),$('#wuinewno')];const i=f.indexOf(document.activeElement);
       if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}}});
   d.addEventListener('click',e=>{if(e.target===d)close();});
   $('#wuinewn').addEventListener('input',()=>{$('#wuinewe').hidden=true;});
   return d;}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="new"]');if(!b||wuiNewGo)return;
   e.preventDefault();e.stopImmediatePropagation();
-  const d=wuiNewDlg();$('#wuinewn').value='';$('#wuinewe').hidden=true;d.hidden=false;$('#wuinewn').focus();},true);
+  const d=wuiNewDlg();$('#wuinewn').value='';$('#wuinewe').hidden=true;
+  {let has=false,p=null;try{p=P();has=projFinHas(p);}catch(_){}$('#wuinewfw').hidden=!has;$('#wuinewf').checked=false;$('#wuinewfp').textContent=p?p.name:'';}
+  d.hidden=false;$('#wuinewn').focus();},true);
 
 /* ---------- 6. no selling price yet: neutral note, not a red profit ---------- */
 const WUI_NOPRICE='Add a selling price and build cost to see profit';
