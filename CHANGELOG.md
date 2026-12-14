@@ -51,6 +51,8 @@
   Tests: `tests/fix_budact_test.py`.
 
 ## 2026-12-13 — Save path fixes (bug log batch "save": S2 S3 S5 S7 S14 S16 S17 K3 C4)
+- Follow-up: ids found by the background backup (K5) no longer leave the page with unsaved changes; they are kept
+  on the device and in the last team copy and go out with the next save.
 - A save made from an older copy can no longer silently wipe your last save: it is kept on your device and put back
   as unsaved changes with a note; a copy that knows a newer one is open elsewhere refuses to save (S2).
 - Client invoice / enquiry / item-type saves build their page when the save really goes, from the newest copy (S3).
