@@ -101,7 +101,8 @@ and are kept by Discard. Tests (build workspace): `dirty_test.py`.
 ## 6.9 Several people at once (`sync` + `coedit`)
 Every save publishes a new version of the page and the host reloads every open copy (the saver's too).
 - **Unsaved work survives the reload** (`sync`): this person's changes are put back on top of the new team copy
-  (fields only they changed keep their value; a field both changed keeps theirs and is listed in the note).
+  (fields only they changed keep their value; a field both changed keeps yours and is
+  listed in the note with both values and a **Use theirs** button — see 6.10).
 - **Nobody is reloaded mid-word** (`coedit`, `room` capability): each open copy tells the others when it is typing
   (presence `typing:true`, cleared 6 s after the last key). Any save (Save for team or automatic) waits while someone
   else typed in the last 12 s, at most 90 s, with the note *"Someone else is typing. Your changes will save as soon as
@@ -142,3 +143,40 @@ Every save publishes a new version of the page and the host reloads every open c
 - Tests: `tests/fix_save_test.py` (S2, S3, S5, S7, S14, C4, K3, S16, S17; 2 and 3 people).
 - Nothing about what is saved changes: one shared copy, same data. Without `room` (signed out / public link) only the
   field rule applies.
+
+## 6.10 Combining copies after a reload (`sync`, batch merge: S4 S6 S8 S9 S10 S11 S12 S15 U10 O6)
+After the merge in 6.9 (`syApply`), `syPost` tidies the merged copy and makes the "Please check" notes. Nothing is
+published on load; everything below is an unsaved change until Save for team.
+- **Invoiced** (S6): every line whose invoices or Invoiced either side changed gets Invoiced = the sum of its invoices
+  (as the Invoices and payments window keeps it). "Invoiced" clashes on such lines are not listed (worked out again).
+- **New version made meanwhile** (S4): invoices and payments added (by anyone, since the copy this person started from)
+  to a version that is no longer the current one are **copied** to the current version (same line id, else same
+  category + item, else a new $0 line), with a note. Other changes to the old version stay there and are listed.
+  Both made a new version: this person's goes last (current) and gets a free name (`v3`), with a note.
+- **Places changed by both** (S8, U10): the note lists each place as "Budget › version › line: on-screen field name"
+  (budget amount, invoiced, notes, invoice no., send history, status history…; never internal keys) with
+  **Yours / Theirs** values and a **Use theirs** button (puts the team value back; when nothing differs any more the copy
+  is clean and the note closes). The note says how many others have the planner open (room presence; no names, which
+  the room does not give — owner decision for a full presence list).
+- **The other person is told** (S8, S9): `:last` (our last save; now also in sessionStorage, and saves built straight on
+  it add to it) is compared with the next team copy built on it: a value we saved that is now different is listed
+  ("someone else changed it after you saved", Yours / Theirs, **Use yours**); a line or budget we deleted that is back
+  is listed (**Delete it again**). Within 6 hours of our save.
+- **Deleted but changed here** (S9): the line / budget comes back (as before) and the note asks **Keep it** /
+  **Remove it again**. A budget that comes back is linked again to the projects that used it on this device.
+- **Likely duplicates** (S10, S12): on the current version, the same invoice twice on a line (vendor + number, or
+  vendor + amount + date without a number), an invoice paid over its amount, and two lines with the same category and
+  item, where one came from each person, are listed with **Delete my copy** / **Remove my payment** / **Remove my
+  line** (only for this person's record, and only when nothing hangs on it). On entry, adding an invoice already on the
+  line, or a payment that takes an invoice over its amount, adds a warning note (the record is still added).
+- **Lists without ids** (S11: send history, status history, invoice lines, investors, draws, loans…): when both
+  changed one, it is merged entry by entry (same length: position by position; otherwise their list + the entries
+  this person added − the ones removed). Saved shape unchanged; a real clash (same entry edited by both) is listed.
+- **Two tabs, same field, same moment** (S15): each tab message carries a time; a tab keeps its own change when it is
+  newer (same moment: the tab id decides, the same way in both), so both tabs end with the same value.
+- **Gmail** (O6): two Gmail enquiry records for the same conversation become one (the team's), with both sets of emails,
+  notes and status history; enquiry replies with the same Gmail id and client invoice replies with the same message id
+  are kept once; the morning run marker keeps the finished run, else the one that started first.
+- The device copy is also kept in this tab's sessionStorage (`<key>:mine`), because the localStorage copy can be lost in
+  the reload; it is only read by the merge.
+- Tests: `tests/fix_merge_test.py` (2 and 3 people, two tabs, banner at 375/390/768/1300 light + dark).

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-13 — Combining people's copies after a reload (bug-fix batch merge: S4 S6 S8 S9 S10 S11 S12 S15 U10 O6)
+- Invoiced is worked out again from the invoices after every merge (S6). Invoices/payments added to a version that is no
+  longer current are copied to the current one; two "v2"s become v2 + v3 (S4).
+- The clash note shows each place with its on-screen name and Yours / Theirs values, with Use theirs; the other person is
+  told when their saved value was changed; the number of others in the planner is shown (S8, U10).
+- A deleted line/budget that comes back asks Keep it / Remove it again; the budget is linked to its projects again (S9).
+- Likely duplicate invoices, overpaid invoices and same-name lines are flagged after a merge, with a one-click fix for
+  your own copy; a warning on entry (S10, S12). Lists without ids keep both people's entries (S11). Two tabs end with the
+  newer value (S15). The same Gmail conversation synced twice becomes one record (O6). Tests: `tests/fix_merge_test.py`.
+
 ## 2026-12-13 — Profit calculator edge cases (bug-fix batch engine: P2–P10)
 - Months below 0 count as 0 in every calculation (P2). The draw loan can't start before the lot is bought: counted as lot
   held + build, with a warning (P3). First realtor rate only on the price up to the tier (P4).
