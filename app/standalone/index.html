@@ -14936,7 +14936,8 @@ if(window.claude&&claude.use){claude.use('room').then(r=>{if(!r)return;CO.room=r
 window.addEventListener('pagehide',()=>{try{const a=document.activeElement;if(coEditable(a)){a.dispatchEvent(new Event('change',{bubbles:true}));}}catch(_){}});
 /* ---------- 4. a reload keeps the Invoices and payments window and the New version window (S5) ---------- */
 const CO_RE='ec-win-reopen',CO_REWIN=120000;
-function coWinNow(){const pm=document.getElementById('pmodal'),vm=document.getElementById('vmodal'),a=document.activeElement;
+// only a window whose form has typed text (that is what a reload would lose)
+function coWinNow(){if(!coForm())return null;const pm=document.getElementById('pmodal'),vm=document.getElementById('vmodal'),a=document.activeElement;
   const grab=root=>{const v={};root.querySelectorAll('input[id],select[id],textarea[id]').forEach(e=>{if(e.type==='checkbox'||e.type==='radio')v[e.id]={c:!!e.checked};else if(e.type!=='file')v[e.id]={v:e.value};});return v;};
   if(pm&&!pm.hidden&&typeof pItem!=='undefined'&&pItem)return {w:'pay',bud:store.curBudget||null,bview:typeof bview!=='undefined'?bview:null,item:pItem,form:pForm||null,inv:pFocusInv||null,
     vals:grab(document.getElementById('pbody')||pm),focus:a&&pm.contains(a)?a.id||'':''};

@@ -171,6 +171,9 @@ with sync_playwright() as p:
     if ev(B, "!document.getElementById('dmodal').hidden"): B.click('#d-discard'); B.wait_for_timeout(200)
     go(B, X2, wait=1200)
     check('S5', ev(B, "document.getElementById('vmodal').hidden") and ev(B, "document.getElementById('pmodal').hidden"), 'a window closed on purpose does not come back')
+    B.evaluate("id=>{const b=document.querySelector('[data-act=\"b-pay\"][data-id=\"'+id+'\"]');if(b)b.click();}", item); B.wait_for_timeout(300)
+    B.evaluate('location.reload()'); B.wait_for_timeout(1200)
+    check('S5', ev(B, "document.getElementById('pmodal').hidden") is True, 'a window left open with nothing typed is not brought back after a reload')
     check('S5', not A.errs and not B.errs, 'no page errors', A.errs + B.errs)
     cA.close(); cB.close()
 

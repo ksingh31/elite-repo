@@ -113,8 +113,9 @@ Every save publishes a new version of the page and the host reloads every open c
   payment form, or the New version window has a typed note, the presence stays `typing:true`.
 - **Windows come back after the reload** (S5, `coedit`): the Invoices and payments window (line, version, open form,
   everything typed, focus) and the New version window are kept in `sessionStorage['ec-win-reopen']` (on typing, on
-  open / close, on `pagehide`) and reopened on the next load within 2 minutes, with a note. A window closed on purpose
-  is not reopened; a line that no longer exists is not.
+  open / close, on `pagehide`) and reopened on the next load within 2 minutes, with a note — only when its form had
+  typed text (what a reload would lose). A window closed on purpose, or left open with nothing typed, is not reopened;
+  a line that no longer exists is not.
 - **One publish wrapper** (`sync`, S16): set on `artifact` the moment the host answers (and re-checked every 0.2 s for as
   long as the page is open: no fixed time after which it gives up). In order: the typing gate (`coGate`), one save at a
   time across tabs (Web Locks), then the caller's `build()` (S3), then:
