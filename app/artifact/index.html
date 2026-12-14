@@ -4159,6 +4159,17 @@ td>small.fm-x{min-width:120px}
 }
 @keyframes fmup{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){#pmodal .mbox.wide{animation:none}}
+/* ==== MODULE: budtab ==== */
+/* budtab: Undo on a message (U5), removed lines in Compare (B9), kept-in-view tag (U9), no-budget box (U13) */
+.toast.bt-undo{align-items:center}
+.toast.bt-undo .bt-ubtn{font-size:15px;font-weight:700;color:#7fe0d5;min-width:64px;min-height:44px;margin:-10px 0;padding:0 10px;border-radius:8px;text-decoration:underline;text-underline-offset:3px}
+.toast.bt-undo .bt-ubtn:hover,.toast.bt-undo .bt-ubtn:focus-visible{background:rgba(255,255,255,.12)}
+#v-budget tr.btgone>td{color:var(--mute)}
+#v-budget tr.btgone .btgn{text-decoration:line-through;text-decoration-thickness:1px}
+#v-budget tr.btgone .tag.btgtag{background:light-dark(#fde2e1,#4a1d1b);color:light-dark(#8a1c14,#ffb4ad)}
+#v-budget tr.btgone td.c-chg small.upcap{display:block}
+#v-budget .tag.bt-kept{background:light-dark(#d8efe9,#123a35);color:light-dark(#0b4f48,#8fe3d6)}
+#v-budget input[data-b$=":amt"]::placeholder{color:var(--mute);opacity:1;font-style:italic;font-size:14px}
 /* ==== MODULE: bilsend ==== */
 /* bilsend: "may already have been sent" check, duplicate invoice numbers */
 .bsn-what{margin:8px 0 10px;overflow-wrap:anywhere}
@@ -4354,7 +4365,11 @@ function buildBackup(store,calc,source,when){
   const vTot=v=>sum(v.items.map(i=>i.amt));
   const resolve=p=>{const bl=p.budget;if(!bl||!bl.use)return null;const b=(store.budgets||[]).find(x=>x.id===bl.id);if(!b||!b.versions.length)return null;
     const L=b.versions[b.versions.length-1],dz=!b.built&&bl.design&&Array.isArray(b.designs)?b.designs.find(d=>d.id===bl.design):null,v=dz||(bl.ver==='latest'?L:(b.versions.find(x=>x.id===bl.ver)||L));
-    let est=0,inv=0,pj=0,left=0;v.items.forEach(i=>{const a=(+i.amt||0)+(Array.isArray(i.ups)?i.ups:[]).reduce((t,u)=>t+(u&&u.yes?(+u.amt||0):0),0),x=+i.act||0;est+=a;inv+=x;if(i.done)pj+=x;else{pj+=Math.max(a,x);left+=Math.max(0,a-x);}});pj+=left*(+bl.cont||0);
+    let est=0,inv=0,pj=0,left=0;const pinL=(dz||v===L)?v.items:(()=>{const used=new Set(),hit=new Map();v.items.forEach(i=>{const x=L.items.find(y=>y.id===i.id&&!used.has(y));if(x){used.add(x);hit.set(i,x);}});
+      v.items.forEach(i=>{if(hit.has(i))return;const x=L.items.find(y=>!used.has(y)&&y.cat===i.cat&&y.name===i.name);if(x){used.add(x);hit.set(i,x);}});
+      const out=v.items.map(i=>{const x=hit.get(i);return Object.assign({},i,{act:x?+x.act||0:0,done:x?!!x.done:false});});
+      L.items.forEach(y=>{if(!used.has(y)&&Math.abs(+y.act||0)>0.004)out.push({id:y.id,cat:y.cat,name:y.name,amt:0,act:+y.act||0,done:!!y.done});});return out;})();
+    pinL.forEach(i=>{const a=(+i.amt||0)+(Array.isArray(i.ups)?i.ups:[]).reduce((t,u)=>t+(u&&u.yes?(+u.amt||0):0),0),x=+i.act||0;est+=a;inv+=x;if(i.done)pj+=x;else{pj+=Math.max(a,x);left+=Math.max(0,a-x);}});pj+=left*(+bl.cont||0);
     const src=['proj','inv','manual'].includes(bl.src)?bl.src:'budget',man=bl.manual,total=src==='proj'?pj:src==='inv'?inv:src==='manual'?(man!=null&&man!==''&&!isNaN(man)?+man:pj):est;
     return {b,v,total,src:{proj:'projected',budget:'budget estimate',inv:'invoiced so far',manual:'entered by hand'}[src]};};
   const pick=(mx,mn)=>mx!==null&&mx!==undefined&&mx!==''&&!isNaN(mx)?+mx:mn;
@@ -4920,7 +4935,7 @@ const budFigs=(v,cont)=>{let est=0,inv=0,proj=0,left=0,over=0,overN=0;(v.items||
 const SRCNAME={proj:'Expected final cost',budget:'Budget only',inv:'Invoiced so far',manual:'My own number'};
 const budSrc=bl=>SRCNAME[bl&&bl.src]?bl.src:'budget';
 const resolveBudget=p=>{const bl=p.budget;if(!bl||!bl.use)return null;const bud=store.budgets.find(x=>x.id===bl.id);if(!bud||!bud.versions.length)return {missing:true};
-  const latest=bud.versions[bud.versions.length-1], dz=!bud.built&&bl.design?dsOf(bud).find(d=>d.id===bl.design):null, v=dz||(bl.ver==='latest'?latest:(bud.versions.find(x=>x.id===bl.ver)||latest));const f=budFigs(v,p.budget.cont),src=budSrc(p.budget),man=p.budget.manual;const total=src==='proj'?f.proj:src==='inv'?f.inv:src==='manual'?(man!=null&&man!==''&&!isNaN(man)?+man:f.proj):f.est;
+  const latest=bud.versions[bud.versions.length-1], dz=!bud.built&&bl.design?dsOf(bud).find(d=>d.id===bl.design):null, v=dz||(bl.ver==='latest'?latest:(bud.versions.find(x=>x.id===bl.ver)||latest));const f=budFigs(dz||v===latest?v:{items:btPinItems(v,latest)},p.budget.cont),src=budSrc(p.budget),man=p.budget.manual;const total=src==='proj'?f.proj:src==='inv'?f.inv:src==='manual'?(man!=null&&man!==''&&!isNaN(man)?+man:f.proj):f.est;
   return {bud,v,total,figs:f,src,latest:v===latest,design:dz};};
 const effP=p=>{const r=resolveBudget(p);return r&&!r.missing?{...p,build:r.total}:p;};
 let store=migrate(JSON.parse(PRISTINE)), dirty=false, R=null;
@@ -5339,25 +5354,25 @@ function renderBudget(){const CHG=(typeof curDiff==='function'&&dirty)?curDiff()
     const used=new Set(v.items.filter(x=>x.cat===c&&x!==i).map(x=>x.name));const ts=catTypes(c).filter(t=>t===i.name||!used.has(t));if(i.name&&!ts.includes(i.name))ts.unshift(i.name);
     return `<span class="in"><select data-b="item:${esc(i.id)}:name" aria-label="Item type"${i.name?` title="${esc(i.name)}"`:''}>${i.name?'':'<option value="" selected>Choose an item</option>'}${ts.map(t=>`<option${t===i.name?' selected':''}>${esc(t)}</option>`).join('')}<option value="__new__">+ New item type…</option></select></span>`;};
   const inp=(path,val,num)=>ed?`<input data-b="${path}" value="${esc(num?fmtN(+val||0):val)}"${num?' inputmode="decimal"':''} aria-label="${({amt:'Budget amount',act:'Invoiced amount',name:'Item',note:'Note'})[path.split(':').pop()]||path.split(':').pop()}">`:esc(num?m(+val||0):val);
-  const cmpIt=cmp?Object.fromEntries(v.items.map(i=>[i.id,cmp.items.find(x=>x.id===i.id)||cmp.items.find(x=>x.cat===i.cat&&x.name===i.name)]).filter(e=>e[1])):{},cmpMap=Object.fromEntries(Object.entries(cmpIt).map(([k,x])=>[k,lineTot(x)]));
-  const catList=[...v.cats,...[...new Set(v.items.map(i=>i.cat))].filter(c=>!v.cats.includes(c))];
+  const cmpIt=cmp?Object.fromEntries(v.items.map(i=>[i.id,cmp.items.find(x=>x.id===i.id)||cmp.items.find(x=>x.cat===i.cat&&x.name===i.name)]).filter(e=>e[1])):{},cmpMap=Object.fromEntries(Object.entries(cmpIt).map(([k,x])=>[k,lineTot(x)])),BTG=btGone(v,cmp,cmpIt);
+  const catList=[...v.cats,...[...new Set(v.items.map(i=>i.cat))].filter(c=>!v.cats.includes(c)),...BTG.cats];
   const cols=1+(cmp?2:0)+1+(su?(cmp?1:2):0)+(bshowAct?4:0)+1+(ed?1:0);
-  const BF={over:i=>(+i.act||0)>lineTot(i)+0.005,owed:i=>(+i.act||0)-paid(i)>0.005,open:i=>!i.done};if(!BF[bflt])bflt='';bsReset();
-  const rows=catList.map((c,ci)=>{const its=v.items.filter(i=>i.cat===c),sub=its.reduce((t,i)=>t+lineTot(i),0),subC=cmp?its.reduce((t,i)=>t+(cmpMap[i.id]||0),0):0,subA=its.reduce((t,i)=>t+(+i.act||0),0),subP=its.reduce((t,i)=>t+paid(i),0),shown=bsShown(c,bflt?its.filter(BF[bflt]):its),open=bsOpen(c),subB=its.reduce((t,i)=>t+(+i.amt||0),0),subU=its.reduce((t,i)=>t+upYes(i),0),subN=its.reduce((t,i)=>t+upsOf(i).length,0);
+  const BF={over:i=>(+i.act||0)>lineTot(i)+0.005,owed:i=>(+i.act||0)-paid(i)>0.005,open:i=>!i.done,nob:btNoBud};if(!BF[bflt])bflt='';bsReset();
+  const rows=catList.map((c,ci)=>{const its=v.items.filter(i=>i.cat===c),sub=its.reduce((t,i)=>t+lineTot(i),0),subC=cmp?its.reduce((t,i)=>t+(cmpMap[i.id]||0),0)+btGoneSum(BTG,c):0,subA=its.reduce((t,i)=>t+(+i.act||0),0),subP=its.reduce((t,i)=>t+paid(i),0),shown=btKeep(its,bsShown(c,bflt?its.filter(BF[bflt]):its)),open=bsOpen(c),subB=its.reduce((t,i)=>t+(+i.amt||0),0),subU=its.reduce((t,i)=>t+upYes(i),0),subN=its.reduce((t,i)=>t+upsOf(i).length,0);
     if((bflt||bsOn())&&!shown.length)return '';
-    return `<tr class="cat"><td class="c-name"><button class="catbtn" data-act="b-toggle" data-cat="${esc(c)}" aria-expanded="${open}">${open?'▾':'▸'} ${esc(c)} <span class="lbl">${its.length} items</span></button></td>${cmp?`<td class="c-cmp" data-l="${esc(cmp.label)}">${m(subC)}</td>`:''}${su?upCatCells(subB,subU,subN,sub,cmp):`<td class="c-amt" data-l="Budget">${m(sub)}${subU?`<small class="upcap">incl. +${m0(subU)} upgrades</small>`:''}</td>`}${cmp?`<td class="c-chg ${cl(sub-subC)}" data-l="Change">${sg(sub-subC)}</td>`:''}${bshowAct?`<td class="c-act" data-l="Invoiced">${m(subA)}</td><td class="c-done"></td><td class="c-ou ${subA?cl(subA-sub):''}" data-l="Invoiced vs budget">${subA?ou(subA-sub,sub):'—'}</td><td class="paycell c-paid" data-l="Paid">${m(subP)}<small>${due(subA,subP)}</small></td>`:''}<td class="lbl c-note">${T?(sub/T*100).toFixed(1)+'% of budget':''}</td>${ed?'<td class="c-x"></td>':''}</tr>`+
+    return `<tr class="cat"><td class="c-name"><button class="catbtn" data-act="b-toggle" data-cat="${esc(c)}" aria-expanded="${open}">${open?'▾':'▸'} ${esc(c)} <span class="lbl">${its.length} items</span></button></td>${cmp?`<td class="c-cmp" data-l="${esc(cmp.label)}">${m(subC)}</td>`:''}${su?upCatCells(subB,subU,subN,sub,cmp):`<td class="c-amt" data-l="Budget">${m(sub)}${subU?`<small class="upcap">incl. ${btPl(subU,m0)} upgrades</small>`:''}</td>`}${cmp?`<td class="c-chg ${cl(sub-subC)}" data-l="Change">${sg(sub-subC)}</td>`:''}${bshowAct?`<td class="c-act" data-l="Invoiced">${m(subA)}</td><td class="c-done"></td><td class="c-ou ${subA?cl(subA-sub):''}" data-l="Invoiced vs budget">${subA?ou(subA-sub,sub):'—'}</td><td class="paycell c-paid" data-l="Paid">${m(subP)}<small>${btDue(its)}</small></td>`:''}<td class="lbl c-note">${T?(sub/T*100).toFixed(1)+'% of budget':''}</td>${ed?'<td class="c-x"></td>':''}</tr>`+
     (open?shown.map(i=>{const a=lineTot(i),ac=+i.act||0,inC=cmp&&(i.id in cmpMap),c0=cmpMap[i.id]||0,uo=su&&bupOpen.has(i.id);
-      return `<tr class="bitem${CHG.has(CK+i.id)?' chg':''}${i.done?' isdone':''}${uo?' upopen':''}" data-iid="${esc(i.id)}"><td class="c-name">${nameCell(i,c)}<span class="tcchipw" data-id="${esc(i.id)}">${tcChip(i)}</span>${CHG.has(CK+i.id)?'<span class="tag chgtag">Edited</span>':''}${cmp&&!inC?'<span class="tag">New in '+esc(v.label)+'</span>':''}</td>${cmp?`<td class="c-cmp" data-l="${esc(cmp.label)}">${inC?m(c0):'—'}</td>`:''}${upItemCells(i,v,ed,su,inp,cmp)}${cmp?`<td class="c-chg ${inC?cl(a-c0):''}" data-l="Change">${inC?sg(a-c0):'new'}${inC?upCmpCap(cmpIt[i.id],i):''}</td>`:''}${bshowAct?`<td class="num c-act" data-l="Invoiced">${(i.invs&&i.invs.length)?`<button class="actbtn" data-act="b-pay" data-id="${esc(i.id)}" aria-label="Open invoices and payments for ${esc(i.name)}" title="Open invoices and payments for ${esc(i.name)}">${m(ac)}<small>${i.invs.length} invoice${i.invs.length>1?'s':''}</small></button>`:`<button class="actbtn" data-act="b-payinv" data-id="${esc(i.id)}" aria-label="${esc(i.name)}: invoiced ${m(ac)}. ${ed?'Add an invoice':'No invoices'}">${m(ac)}<small>${ed?'Add invoice':'No invoices'}</small></button>`}</td><td class="c-done" data-l="Finished">${ed?`<input type="checkbox" class="donebox" data-done="${esc(i.id)}"${i.done?' checked':''} aria-label="Finished: ${esc(i.name||'this line')}" title="Finished: Projected uses this line's invoiced amount"><small class="donehint">Projected uses invoiced</small>`:(i.done?'<span class="donetag">✓ Finished</span>':'<span class="lbl" aria-label="Not finished">—</span>')}</td><td class="c-ou ${ac?cl(ac-a):''}" data-l="Invoiced vs budget">${ac?ou(ac-a,a):'—'}</td><td class="paycell c-paid" data-l="Paid"><button class="paybtn" data-act="b-pay" data-id="${esc(i.id)}" aria-label="Open invoices and payments for ${esc(i.name)}" title="Open invoices and payments for ${esc(i.name)}">${m(paid(i))}<small>${(i.pays||[]).length?(i.pays.length+' payment'+(i.pays.length>1?'s':'')+'<span class="psep"> · </span>'):''}${ac||paid(i)?due(ac,paid(i)):(ed?'Add payment':'No payments')}</small></button></td>`:''}<td class="c-note" data-l="Notes" style="white-space:normal">${inp('item:'+i.id+':note',i.note||'')}</td>${ed?`<td class="c-x"><span class="lacts"><button class="x lmv" data-act="b-moveline" data-id="${esc(i.id)}" aria-label="Move ${esc(i.name)} to another category or item type" title="Move line…"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="x" data-act="b-delitem" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">×</button></span></td>`:''}</tr>${uo?`<tr class="uprow" data-iid="${esc(i.id)}"><td colspan="${cols}">${upPanel(i,v,ed)}</td></tr>`:''}`;}).join('')+
-      (ed?`<tr class="baddrow"><td colspan="${cols}"><button class="add" style="margin:2px 0" data-act="b-additem" data-cat="${esc(c)}">+ Add item to ${esc(c)}</button>${its.length?'':`<button class="add" style="margin:6px 0 2px" data-act="b-delcat" data-cat="${esc(c)}">Remove empty category ${esc(c)}</button>`}</td></tr>`:''):'');}).join('');
+      return `<tr class="bitem${CHG.has(CK+i.id)?' chg':''}${i.done?' isdone':''}${uo?' upopen':''}" data-iid="${esc(i.id)}"><td class="c-name">${nameCell(i,c)}<span class="tcchipw" data-id="${esc(i.id)}">${tcChip(i)}</span>${CHG.has(CK+i.id)?'<span class="tag chgtag">Edited</span>':''}${btKeptTag(i)}${cmp&&!inC?'<span class="tag">New in '+esc(v.label)+'</span>':''}</td>${cmp?`<td class="c-cmp" data-l="${esc(cmp.label)}">${inC?m(c0):'—'}</td>`:''}${upItemCells(i,v,ed,su,inp,cmp)}${cmp?`<td class="c-chg ${inC?cl(a-c0):''}" data-l="Change">${inC?sg(a-c0):'new'}${inC?upCmpCap(cmpIt[i.id],i):''}</td>`:''}${bshowAct?`<td class="num c-act" data-l="Invoiced">${(i.invs&&i.invs.length)?`<button class="actbtn" data-act="b-pay" data-id="${esc(i.id)}" aria-label="Open invoices and payments for ${esc(i.name)}" title="Open invoices and payments for ${esc(i.name)}">${m(ac)}<small>${i.invs.length} invoice${i.invs.length>1?'s':''}</small></button>`:`<button class="actbtn" data-act="b-payinv" data-id="${esc(i.id)}" aria-label="${esc(i.name)}: invoiced ${m(ac)}. ${ed?'Add an invoice':'No invoices'}">${m(ac)}<small>${ed?'Add invoice':'No invoices'}</small></button>`}</td><td class="c-done" data-l="Finished">${ed?`<input type="checkbox" class="donebox" data-done="${esc(i.id)}"${i.done?' checked':''} aria-label="Finished: ${esc(i.name||'this line')}" title="Finished: Projected uses this line's invoiced amount"><small class="donehint">Projected uses invoiced</small>`:(i.done?'<span class="donetag">✓ Finished</span>':'<span class="lbl" aria-label="Not finished">—</span>')}</td><td class="c-ou ${ac?cl(ac-a):''}" data-l="Invoiced vs budget">${ac?ou(ac-a,a):'—'}</td><td class="paycell c-paid" data-l="Paid"><button class="paybtn" data-act="b-pay" data-id="${esc(i.id)}" aria-label="Open invoices and payments for ${esc(i.name)}" title="Open invoices and payments for ${esc(i.name)}">${m(paid(i))}<small>${(i.pays||[]).length?(i.pays.length+' payment'+(i.pays.length>1?'s':'')+'<span class="psep"> · </span>'):''}${ac||paid(i)?due(ac,paid(i)):(ed?'Add payment':'No payments')}</small></button></td>`:''}<td class="c-note" data-l="Notes" style="white-space:normal">${inp('item:'+i.id+':note',i.note||'')}</td>${ed?`<td class="c-x"><span class="lacts"><button class="x lmv" data-act="b-moveline" data-id="${esc(i.id)}" aria-label="Move ${esc(i.name)} to another category or item type" title="Move line…"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="x" data-act="b-delitem" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">×</button></span></td>`:''}</tr>${uo?`<tr class="uprow" data-iid="${esc(i.id)}"><td colspan="${cols}">${upPanel(i,v,ed)}</td></tr>`:''}`;}).join('')+btGoneRows(BTG,c,v,cmp,su,ed)+
+      (ed&&!BTG.only.has(c)?`<tr class="baddrow"><td colspan="${cols}"><button class="add" style="margin:2px 0" data-act="b-additem" data-cat="${esc(c)}">+ Add item to ${esc(c)}</button>${its.length?'':`<button class="add" style="margin:6px 0 2px" data-act="b-delcat" data-cat="${esc(c)}">Remove empty category ${esc(c)}</button>`}</td></tr>`:''):'');}).join('');
   const unlinked=store.projects.filter(p=>!used.includes(p));
-  const PJ=budFigs(v,0).proj,LOOSE=v.items.reduce((t,i)=>t+(i.pays||[]).reduce((q,y)=>q+(!y.inv&&(i.invs||[]).length?(+y.amt||0):0),0),0);
-  el.innerHTML=`${tcBanner(b)}${dEmpty(b)?'':`<div class="tiles"><div class="tile"><div class="lbl">Budget total (${esc(v.label)})</div><div class="v">${m0(T)}</div>${v.items.some(i=>upsOf(i).length)?`<small class="upsub">${m0(TB)} base + ${m0(TU)} upgrades</small>`:''}</div>
+  const BTO=btOwed(v.items),PJ=budFigs(v,0).proj,LOOSE=v.items.reduce((t,i)=>t+(i.pays||[]).reduce((q,y)=>q+(!y.inv&&(i.invs||[]).length?(+y.amt||0):0),0),0);
+  el.innerHTML=`${tcBanner(b)}${dEmpty(b)?'':`<div class="tiles"><div class="tile"><div class="lbl">Budget total (${esc(v.label)})</div><div class="v">${m0(T)}</div>${v.items.some(i=>upsOf(i).length)?`<small class="upsub">${m0(TB)} base ${TU<0?'−':'+'} ${m0(Math.abs(TU))} upgrades</small>`:''}</div>
     ${cmp?`<div class="tile"><div class="lbl">Change from ${esc(cmp.label)}</div><div class="v">${sg(T-TC).replace('.00','')}</div></div>`:''}
     <div class="tile"><div class="lbl">Per sq ft, all floors</div><div class="v">${ab+bs?m0(T/(ab+bs)):'—'}</div></div>
     <div class="tile"><div class="lbl">Per sq ft, above grade</div><div class="v">${ab?m0((T-bc)/ab):'—'}</div></div>
     <div class="tile"><div class="lbl">Invoiced so far</div><div class="v">${m0(TA)}</div></div>
     <div class="tile"><div class="lbl">Paid so far</div><div class="v">${m0(TP)}</div></div>
-    <div class="tile${TA-TP>0.5?' warn':''}"><div class="lbl">Still owed on invoices</div><div class="v">${m0(Math.max(0,TA-TP))}</div>${LOOSE>0.5?`<small class="upsub">${m0(LOOSE)} of payments are not tied to an invoice</small>`:''}${TA>0.5?`<button type="button" class="pay-blink" data-act="pay-frombud" data-bid="${esc(b.id)}">See who we owe →</button>`:''}</div>
+    <div class="tile${BTO.owed>0.5?' warn':''}"><div class="lbl">Still owed on invoices</div><div class="v">${m0(BTO.owed)}</div>${BTO.ahead>0.5?`<small class="upsub">Not taken off: ${m0(BTO.ahead)} paid ahead or overpaid on other lines</small>`:''}${LOOSE>0.5?`<small class="upsub">${m0(LOOSE)} of payments are not tied to an invoice</small>`:''}${TA>0.5?`<button type="button" class="pay-blink" data-act="pay-frombud" data-bid="${esc(b.id)}">See who we owe →</button>`:''}</div>
     ${TA>0.5?`<div class="tile${PJ-T>0.5?' warn':''}"><div class="lbl">Projected vs budget</div><div class="v">${Math.abs(PJ-T)<0.5?'On budget':(PJ>T?m0(PJ-T)+' over':m0(T-PJ)+' under')}</div></div>`:''}<div class="tile"><div class="lbl">Projected final cost <button type="button" class="info" data-act="b-info" title="Each line: budget (plus upgrades set to Yes), or invoices if higher. Finished lines use invoices." aria-label="How projected final cost is worked out">ⓘ</button></div><div class="v">${m0(PJ)}</div></div></div>${(()=>{if(!(TA>0.5))return '';
       const op=v.items.filter(i=>!i.done&&lineTot(i)-(+i.act||0)>0.005),left=op.reduce((t,i)=>t+lineTot(i)-(+i.act||0),0);if(left<0.5)return '';
       const paidUp=op.filter(i=>(+i.act||0)>0.005&&(+i.act||0)-paid(i)<0.005),withInv=op.filter(i=>(+i.act||0)>0.005),none=op.length-withInv.length;
@@ -5378,20 +5393,20 @@ function renderBudget(){const CHG=(typeof curDiff==='function'&&dirty)?curDiff()
     <div class="calc"><span>Basement: ${bs.toLocaleString('en-CA')} sq ft × $${rt}</span><b>${m(bc)}</b></div>
     <div class="calc"><span>Above grade: (total − basement) ÷ ${ab.toLocaleString('en-CA')} sq ft</span><b>${ab?m((T-bc)/ab)+' / sq ft':'Enter sq ft'}</b></div>
     <div class="calc"><span>All floors: total ÷ ${(ab+bs).toLocaleString('en-CA')} sq ft</span><b>${ab+bs?m(T/(ab+bs))+' / sq ft':'Enter sq ft'}</b></div></div>
-  ${upSummary(v)}<div class="card"><h2>Items</h2>${`<div class="bflt" role="group" aria-label="Show lines">${bsBox()}${!(bshowAct&&TA>0)?'':[['','All lines',v.items.length],['over','Over budget',v.items.filter(BF.over).length],['owed','Still owed',v.items.filter(BF.owed).length],['open','Not finished',v.items.filter(BF.open).length]].map(([k,l,n])=>`<button type="button" class="ghost" data-act="b-flt" data-f="${k}" aria-pressed="${bflt===k}">${l} <b>${n}</b></button>`).join('')}${(bflt||bsOn())&&!rows?'':`<button type="button" class="ghost bcall" data-act="b-catall">${catList.filter(c=>!bflt||v.items.some(i=>i.cat===c&&BF[bflt](i))).filter(bsHas).every(c=>bsOpen(c))?'Close all categories':'Open all categories'}</button>`}</div>`}${bsAfter(rows)}${bflt&&!rows&&!bsOn()?'<p class="note">No lines match this filter.</p>':''}<div class="scroll"><table class="btable${cmp?' cmp':''}${su?' ups':''}${bshowAct?' act':''}"><thead><tr><th>Item</th>${cmp?`<th>${esc(cmp.label)}${su?' total':''}</th>`:''}<th>${cmp?(su?'Budget ('+esc(v.label)+')':esc(v.label)):'Budget'}</th>${su?(cmp?'<th>Line total</th>':'<th class="uph">Upgrades</th><th>Line total</th>'):''}${cmp?'<th>Change</th>':''}${bshowAct?'<th>Invoiced</th><th class="doneh">Finished<button type="button" class="info" data-act="b-info" title="Tick when the work on a line is finished: the Projected final cost then uses that line\'s invoiced amount instead of its budget." aria-label="What Finished means">ⓘ</button></th><th>Invoiced vs budget</th><th>Paid</th>':''}<th class="noteh" style="text-align:left">Notes</th>${ed?'<th class="xh"></th>':''}</tr></thead>
-    <tbody>${rows}<tr class="tot"><td class="c-name">Total build cost</td>${cmp?`<td class="c-cmp" data-l="${esc(cmp.label)}">${m(TC)}</td>`:''}${su?upCatCells(TB,TU,v.items.reduce((t,i)=>t+upsOf(i).length,0),T,cmp):`<td class="c-amt" data-l="Budget">${m(T)}${TU?`<small class="upcap">incl. +${m0(TU)} upgrades</small>`:''}</td>`}${cmp?`<td class="c-chg" data-l="Change">${sg(T-TC)}</td>`:''}${bshowAct?`<td class="c-act" data-l="Invoiced">${m(TA)}</td><td class="c-done"></td><td class="c-ou" data-l="Invoiced vs budget">${TA?ou(TA-T,T):'—'}</td><td class="paycell c-paid" data-l="Paid">${m(TP)}<small>${due(TA,TP)}</small></td>`:''}<td class="c-note"></td>${ed?'<td class="c-x"></td>':''}</tr></tbody></table></div>
+  ${upSummary(v)}<div class="card"><h2>Items</h2>${`<div class="bflt" role="group" aria-label="Show lines">${bsBox()}${btFlts(bshowAct&&TA>0,v,BF).map(([k,l,n])=>`<button type="button" class="ghost" data-act="b-flt" data-f="${k}" aria-pressed="${bflt===k}">${l} <b>${n}</b></button>`).join('')}${(bflt||bsOn())&&!rows?'':`<button type="button" class="ghost bcall" data-act="b-catall">${catList.filter(c=>!bflt||v.items.some(i=>i.cat===c&&BF[bflt](i))).filter(bsHas).every(c=>bsOpen(c))?'Close all categories':'Open all categories'}</button>`}</div>`}${bsAfter(rows)}${bflt&&!rows&&!bsOn()?'<p class="note">No lines match this filter.</p>':''}<div class="scroll"><table class="btable${cmp?' cmp':''}${su?' ups':''}${bshowAct?' act':''}"><thead><tr><th>Item</th>${cmp?`<th>${esc(cmp.label)}${su?' total':''}</th>`:''}<th>${cmp?(su?'Budget ('+esc(v.label)+')':esc(v.label)):'Budget'}</th>${su?(cmp?'<th>Line total</th>':'<th class="uph">Upgrades</th><th>Line total</th>'):''}${cmp?'<th>Change</th>':''}${bshowAct?'<th>Invoiced</th><th class="doneh">Finished<button type="button" class="info" data-act="b-info" title="Tick when the work on a line is finished: the Projected final cost then uses that line\'s invoiced amount instead of its budget." aria-label="What Finished means">ⓘ</button></th><th>Invoiced vs budget</th><th>Paid</th>':''}<th class="noteh" style="text-align:left">Notes</th>${ed?'<th class="xh"></th>':''}</tr></thead>
+    <tbody>${rows}<tr class="tot"><td class="c-name">Total build cost</td>${cmp?`<td class="c-cmp" data-l="${esc(cmp.label)}">${m(TC)}</td>`:''}${su?upCatCells(TB,TU,v.items.reduce((t,i)=>t+upsOf(i).length,0),T,cmp):`<td class="c-amt" data-l="Budget">${m(T)}${TU?`<small class="upcap">incl. ${btPl(TU,m0)} upgrades</small>`:''}</td>`}${cmp?`<td class="c-chg" data-l="Change">${sg(T-TC)}</td>`:''}${bshowAct?`<td class="c-act" data-l="Invoiced">${m(TA)}</td><td class="c-done"></td><td class="c-ou" data-l="Invoiced vs budget">${TA?ou(TA-T,T):'—'}</td><td class="paycell c-paid" data-l="Paid">${m(TP)}<small>${btDue(v.items)}</small></td>`:''}<td class="c-note"></td>${ed?'<td class="c-x"></td>':''}</tr></tbody></table></div>
     ${ed?`<div class="ctrl" style="margin-top:12px"><label class="f" style="min-width:240px"><span>New category</span><span class="in"><input id="bnewcat" list="bcatlist" placeholder="e.g. Upgrades"></span><datalist id="bcatlist">${store.catalog.filter(x=>!catList.includes(x.cat)).map(x=>`<option value="${esc(x.cat)}">`).join('')}</datalist></label><button class="add" data-act="b-addcat">+ Add category</button></div>`:''}</div>`;}
 /* Upgrades (Pattern A: inline rows under the budget line) */
 const UPST=['Quoted','Approved','Declined'];
-function upCatCells(base,up,n,lt,cmp){if(cmp)return `<td class="c-amt" data-l="Budget">${m(base)}</td><td class="c-lt" data-l="Line total">${m(lt)}${n?`<small class="upcap">incl. +${m0(up)} upgrades</small>`:''}</td>`;
-  return `<td class="c-amt" data-l="Budget">${m(base)}</td><td class="c-ups" data-l="Upgrades">${up||n?`<span class="${up?'down':'lbl'}">+${m(up)}</span><small class="upcap">${n} upgrade${n===1?'':'s'}</small>`:'<span class="lbl">—</span>'}</td><td class="c-lt" data-l="Line total">${m(lt)}</td>`;}
+function upCatCells(base,up,n,lt,cmp){if(cmp)return `<td class="c-amt" data-l="Budget">${m(base)}</td><td class="c-lt" data-l="Line total">${m(lt)}${n?`<small class="upcap">incl. ${btPl(up,m0)} upgrades</small>`:''}</td>`;
+  return `<td class="c-amt" data-l="Budget">${m(base)}</td><td class="c-ups" data-l="Upgrades">${up||n?`<span class="${up?'down':'lbl'}">${btPl(up,m)}</span><small class="upcap">${n} upgrade${n===1?'':'s'}</small>`:'<span class="lbl">—</span>'}</td><td class="c-lt" data-l="Line total">${m(lt)}</td>`;}
 function upChip(i){const n=upsOf(i).length,y=upsOf(i).filter(u=>u.yes).length,u=upYes(i),ex=bupOpen.has(i.id);
-  return n?`<button type="button" class="uchip has" data-act="b-ups" data-id="${esc(i.id)}" aria-expanded="${ex}" aria-label="Upgrades on ${esc(i.name)}: ${n}, ${y} set to Yes, +${m0(u)}"><span class="chev" aria-hidden="true">▸</span><span class="n">${n}</span><span class="t">upgrade${n===1?'':'s'}<small>${y} of ${n} Yes</small></span><span class="v">${u?'+'+m0(u):'+$0'}</span></button>`
+  return n?`<button type="button" class="uchip has" data-act="b-ups" data-id="${esc(i.id)}" aria-expanded="${ex}" aria-label="Upgrades on ${esc(i.name)}: ${n}, ${y} set to Yes, ${btPl(u,m0)}"><span class="chev" aria-hidden="true">▸</span><span class="n">${n}</span><span class="t">upgrade${n===1?'':'s'}<small>${y} of ${n} Yes</small></span><span class="v">${u?btPl(u,m0):'+$0'}</span></button>`
     :`<button type="button" class="uchip none" data-act="b-ups" data-id="${esc(i.id)}" aria-expanded="${ex}" aria-label="Add an upgrade to ${esc(i.name)}"><span class="t">+ Upgrade</span></button>`;}
 function upItemCells(i,v,ed,su,inp,cmp){const a=+i.amt||0,u=upYes(i),lt=a+u;
-  if(!su)return `<td class="num c-amt" data-l="Budget (${esc(v.label)})">${u?`<b class="upfig">${m(lt)}</b><small class="upcap">incl. +${m0(u)} upgrades</small>`:inp('item:'+i.id+':amt',a,1)}</td>`;
-  if(cmp)return `<td class="num c-amt" data-l="Budget (${esc(v.label)})">${inp('item:'+i.id+':amt',a,1)}</td><td class="num c-lt c-ltups" data-l="Line total"><b>${m(lt)}</b><span class="c-ups">${upChip(i)}</span></td>`;
-  return `<td class="num c-amt" data-l="Budget">${inp('item:'+i.id+':amt',a,1)}</td><td class="c-ups">${upChip(i)}</td><td class="num c-lt" data-l="Line total"><b>${m(lt)}</b>${u?`<small class="upcap">${m0(a)} + ${m0(u)}</small>`:''}</td>`;}
+  if(!su)return `<td class="num c-amt" data-l="Budget (${esc(v.label)})">${btAmt(inp,i,a)}${u?`<small class="upcap">${btPl(u,m0)} upgrades · total ${m(lt)}</small>`:''}</td>`;
+  if(cmp)return `<td class="num c-amt" data-l="Budget (${esc(v.label)})">${btAmt(inp,i,a)}</td><td class="num c-lt c-ltups" data-l="Line total"><b>${m(lt)}</b><span class="c-ups">${upChip(i)}</span></td>`;
+  return `<td class="num c-amt" data-l="Budget">${btAmt(inp,i,a)}</td><td class="c-ups">${upChip(i)}</td><td class="num c-lt" data-l="Line total"><b>${m(lt)}</b>${u?`<small class="upcap">${m0(a)} ${u<0?'−':'+'} ${m0(Math.abs(u))}</small>`:''}</td>`;}
 function upCmpCap(o,i){const A=new Map(upsOf(o).map(u=>[u.id,u])),B=new Set(upsOf(i).map(u=>u.id));let ad=0,rm=0,ch=0;
   upsOf(i).forEach(u=>{const x=A.get(u.id);if(!x)ad++;else if(JSON.stringify(x)!==JSON.stringify(u))ch++;});upsOf(o).forEach(u=>{if(!B.has(u.id))rm++;});
   const d=upYes(i)-upYes(o),parts=[ad&&ad+' added',rm&&rm+' removed',ch&&ch+' changed'].filter(Boolean);
@@ -5400,11 +5415,11 @@ function upSummary(v){const L=v.items.flatMap(i=>upsOf(i).map(u=>({u,i})));if(!L
   const st={};UPST.forEach(k=>st[k]={n:0,s:0});let yn=0,ys=0,none=0;L.forEach(({u})=>{if(st[u.status]){st[u.status].n++;st[u.status].s+=+u.amt||0;}else none++;if(u.yes){yn++;ys+=+u.amt||0;}});
   const lines=v.items.filter(i=>upsOf(i).length).length,dot={Approved:'ok',Quoted:'due',Declined:'no'};
   return `<div class="card upsum"><div class="upsumh"><h2>Upgrades in ${esc(v.label)}</h2><p class="lbl">${L.length} upgrade${L.length===1?'':'s'} on ${lines} line${lines===1?'':'s'} in ${esc(v.label)}. Upgrades set to Yes are added to their line total, the budget total and the build cost.</p></div>
-    <div class="upchips">${UPST.map(k=>`<span class="schip"><span class="dot ${dot[k]}" aria-hidden="true"></span>${st[k].n} ${k.toLowerCase()} <b>${k==='Declined'?'':'+'}${m0(st[k].s)}</b></span>`).join('')}${none?`<span class="schip"><span class="dot" aria-hidden="true"></span>${none} no status</span>`:''}</div>
-    <div class="upyes"><span class="lbl">In totals (${yn} set to Yes)</span><b>+${m0(ys)}</b></div></div>`;}
+    <div class="upchips">${UPST.map(k=>`<span class="schip"><span class="dot ${dot[k]}" aria-hidden="true"></span>${st[k].n} ${k.toLowerCase()} <b>${k==='Declined'?m0(st[k].s):btPl(st[k].s,m0)}</b></span>`).join('')}${none?`<span class="schip"><span class="dot" aria-hidden="true"></span>${none} no status</span>`:''}</div>
+    <div class="upyes"><span class="lbl">In totals (${yn} set to Yes)</span><b>${btPl(ys,m0)}</b></div></div>`;}
 function upPanel(i,v,ed){const U=upsOf(i),a=+i.amt||0,u=upYes(i),id=esc(i.id),q=x=>esc(i.id)+':'+esc(x.id);
   const row=x=>{const cls=`ugrid ug${x.yes?'':' off'}${x.status==='Declined'?' declined':''}${bupFresh===x.id?' newrow':''}`;
-    if(!ed)return `<div class="${cls}"><div class="c-yn"><span class="ynro ${x.yes?'y':'n'}">${x.yes?'Yes':'No'}</span></div><div class="c-nm ro">${esc(x.name||'Upgrade')}</div><div class="c-pr ro num">+${m(+x.amt||0)}</div><div class="c-by ro">${esc(x.by||'')}</div><div class="c-st ro">${x.status?`<span class="stro st ${esc(x.status)}">${esc(x.status)}</span>`:''}</div><div class="c-note ro">${esc(x.note||'')}</div><div class="c-rm"></div></div>`;
+    if(!ed)return `<div class="${cls}"><div class="c-yn"><span class="ynro ${x.yes?'y':'n'}">${x.yes?'Yes':'No'}</span></div><div class="c-nm ro">${esc(x.name||'Upgrade')}</div><div class="c-pr ro num">${btPl(+x.amt||0,m)}</div><div class="c-by ro">${esc(x.by||'')}</div><div class="c-st ro">${x.status?`<span class="stro st ${esc(x.status)}">${esc(x.status)}</span>`:''}</div><div class="c-note ro">${esc(x.note||'')}</div><div class="c-rm"></div></div>`;
     return `<div class="${cls}"><div class="c-yn"><span class="yn" role="group" aria-label="Add to line total?"><button type="button" class="n" data-act="b-upyn" data-id="${id}" data-u="${esc(x.id)}" data-v="0" aria-pressed="${!x.yes}">No</button><button type="button" class="y" data-act="b-upyn" data-id="${id}" data-u="${esc(x.id)}" data-v="1" aria-pressed="${!!x.yes}">Yes</button></span></div>
       <div class="c-nm"><input data-up="${q(x)}:name" value="${esc(x.name||'')}" placeholder="Upgrade, e.g. Triple-pane glazing" aria-label="Upgrade name"></div>
       <div class="c-pr price"><span aria-hidden="true">+$</span><input data-up="${q(x)}:amt" inputmode="decimal" value="${+x.amt?esc(fmtN(+x.amt)):''}" placeholder="0" aria-label="Extra price"></div>
@@ -5418,16 +5433,16 @@ function upPanel(i,v,ed){const U=upsOf(i),a=+i.amt||0,u=upYes(i),id=esc(i.id),q=
 function upCtx(iid,uid0){const b=curBud();if(!b)return {};const vs=b.versions,latest=vs[vs.length-1],v=vs.find(x=>x.id===bview)||latest;if(v!==latest)return {};const it=v.items.find(x=>x.id===iid);return {it,u:it&&uid0?upsOf(it).find(x=>x.id===uid0):null};}
 function upRefocus(sel){renderBudget();refresh();if(sel){const n=document.querySelector(sel);if(n)n.focus({preventScroll:true});}}
 function upSet(path,val){const [iid,uid0,f]=path.split(':');const {it,u}=upCtx(iid,uid0);if(!u)return;
-  if(f==='amt')u.amt=r2(numIn(val));else if(f==='status'){u.status=val;if(val==='Declined')u.yes=false;if(val==='Approved')u.yes=true;}else u[f]=val;
+  if(f==='amt')u.amt=r2(numIn(val));else if(f==='status'){u.status=val;u.yes=val==='Approved';}else u[f]=val;
   persistClean();setTimeout(()=>{const a=document.activeElement,k=a&&a.dataset&&a.dataset.up;upRefocus(k?'[data-up="'+CSS.escape(k)+'"]':null);},0);}
 function upAct(a,b){const {it,u}=upCtx(b.dataset.id,b.dataset.u);
   if(a==='b-ups'){const id=b.dataset.id;if(bupOpen.has(id))bupOpen.delete(id);else bupOpen.add(id);upRefocus('[data-act="b-ups"][data-id="'+CSS.escape(id)+'"]');return;}
   if(!it)return;
   if(a==='b-upadd'){if(!Array.isArray(it.ups))it.ups=[];const x={id:uid(),name:'',amt:0,yes:false,by:'Buyer',status:'Quoted',note:''};it.ups.push(x);bupOpen.add(it.id);bupFresh=x.id;persist();upRefocus('[data-up="'+CSS.escape(it.id+':'+x.id)+':name"]');bupFresh=null;return;}
   if(!u)return;
-  if(a==='b-upyn'){const y=b.dataset.v==='1';u.yes=y;if(y&&(u.status==='Quoted'||u.status==='Declined'))u.status='Approved';if(!y&&u.status==='Approved')u.status='Quoted';persist();
-    upRefocus('[data-act="b-upyn"][data-u="'+CSS.escape(u.id)+'"][data-v="'+(y?1:0)+'"]');status((u.name||'Upgrade')+': '+(y?'Yes, +'+m0(+u.amt||0)+' added':'No, not counted')+'. Line total '+m0(lineTot(it))+'.');return;}
-  if(a==='b-uprm'){it.ups=upsOf(it).filter(x=>x!==u);const last=!it.ups.length;if(last){delete it.ups;bupOpen.delete(it.id);}persistClean();upRefocus(last?'[data-act="b-ups"][data-id="'+CSS.escape(it.id)+'"]':'[data-act="b-upadd"][data-id="'+CSS.escape(it.id)+'"]');status('Upgrade '+(u.name?'“'+u.name+'” ':'')+'removed. Discard changes to undo.');return;}}
+  if(a==='b-upyn'){const y=b.dataset.v==='1';u.yes=y;if(y&&u.status!=='Approved')u.status='Approved';if(!y&&u.status==='Approved')u.status='Quoted';persist();
+    upRefocus('[data-act="b-upyn"][data-u="'+CSS.escape(u.id)+'"][data-v="'+(y?1:0)+'"]');status((u.name||'Upgrade')+': '+(y?'Yes, '+btPl(+u.amt||0,m0)+' added':'No, not counted')+'. Line total '+m0(lineTot(it))+'.');return;}
+  if(a==='b-uprm'){const btS=btSnapUps(it);it.ups=upsOf(it).filter(x=>x!==u);const last=!it.ups.length;if(last){delete it.ups;bupOpen.delete(it.id);}persistClean();upRefocus(last?'[data-act="b-ups"][data-id="'+CSS.escape(it.id)+'"]':'[data-act="b-upadd"][data-id="'+CSS.escape(it.id)+'"]');btToast('Upgrade '+(u.name?'“'+u.name+'” ':'')+'removed.',btUndoUps(btS,u.name));return;}}
 function setB(path,val){const b=curBud();if(!b)return;if(/:name$/.test(path)&&val==='__new__'){bNewType=path.split(':')[1];return 'nt';}const v=b.versions.find(x=>x.id===bview)||b.versions[b.versions.length-1];const [k,a,f]=path.split(':');
   const num=x=>moneyParse(x).v;
   const bad=x=>{const r=moneyParse(x);return !r.ok||r.v<0;};
@@ -5840,7 +5855,7 @@ function budgetAct(a,b,go){const bud=curBud();
   if(v!==latest)return;
   if(a==='b-delver'){if(vs.length<2)return;const prev=vs[vs.length-2],pc=bvCarryPlan(v,prev);confirmBox('Delete version '+v.label+' of "'+bud.name+'"?','Only this version is removed. '+prev.label+' becomes the current version again and can be edited. Projects on the latest version, or pinned to '+v.label+', will use '+prev.label+'.'+(pc.nI||pc.nP||pc.nD?' Its '+bvCounts(pc)+' move to the matching lines of '+prev.label+(pc.added.length?' ('+pc.added.length+' line'+(pc.added.length>1?'s':'')+' not in '+prev.label+' '+(pc.added.length>1?'are':'is')+' added there at a $0 budget: '+pc.added.slice(0,6).map(i=>i.name||'(no name)').join(', ')+(pc.added.length>6?' and '+(pc.added.length-6)+' more':'')+')':'')+'. Nothing is deleted with it.':''),'Delete version',()=>{
     bvCarry(v,prev);vs.pop();if(v.design&&bud.built===v.design){const pv=vs[vs.length-1];if(pv.design&&dsOf(bud).some(d=>d.id===pv.design))bud.built=pv.design;else delete bud.built;}store.projects.forEach(p=>{if(p.budget&&p.budget.id===bud.id&&p.budget.ver===v.id)p.budget.ver='latest';});bview=null;bcmp=undefined;persist();renderBudget();refresh();buildForm();status('Version '+v.label+' deleted.'+(pc.nI||pc.nP||pc.nD?' Its '+bvCounts(pc)+' are now in '+prev.label+'.':''));});return;}
-  if(a==='b-additem'){const c=b.dataset.cat,used=new Set(v.items.filter(x=>x.cat===c).map(x=>x.name)),free=catTypes(c).find(t=>!used.has(t));const it={id:uid(),cat:c,name:free||'',amt:0,act:0,note:'',pays:[]};v.items.push(it);
+  if(a==='b-additem'){const c=b.dataset.cat,used=new Set(v.items.filter(x=>x.cat===c).map(x=>x.name)),free=catTypes(c).find(t=>!used.has(t));const it={id:uid(),cat:c,name:free||'',amt:0,act:0,note:'',pays:[]};v.items.push(it);btKeepAdd(it.id);
     if(!free)bNewType=it.id;persist();renderBudget();const f=free?document.querySelector('[data-b="item:'+it.id+':name"]'):$('#nt-input');if(f)f.focus();if(free)status('Added "'+free+'". Pick a different item type from its list if needed.');return;}
   if(a==='b-ntadd'){const it=v.items.find(x=>x.id===b.dataset.id),n=($('#nt-input')||{}).value?$('#nt-input').value.trim():'';if(!it)return;if(!n){status('Type a name for the new item type.');return;}
     const dup=v.items.find(x=>x!==it&&x.cat===it.cat&&x.name.toLowerCase()===n.toLowerCase());if(dup){status('"'+dup.name+'" is already in this budget under '+it.cat+'.');return;}
@@ -5853,7 +5868,7 @@ function budgetAct(a,b,go){const bud=curBud();
       v.cats=v.cats.filter(x=>x!==c);if(drop&&!catUse(c))store.catalog=store.catalog.filter(x=>x.cat!==c);persist();renderBudget();status('Category '+c+' removed'+(drop?' from this budget and the shared list.':' from this budget.'));});return;}
   if(a==='b-ntcancel'){const it=v.items.find(x=>x.id===b.dataset.id);bNewType=null;if(it&&!it.name)v.items=v.items.filter(x=>x!==it);renderBudget();return;}
   if(a==='b-delitem'){const it=v.items.find(i=>i.id===b.dataset.id);if(!it)return;const np=(it.pays||[]).length;
-    confirmBox('Delete item "'+it.name+'"?','This removes the item from '+v.label+' of "'+bud.name+'"'+(+it.amt?', with its budget of '+m(+it.amt):'')+(+it.act?', invoiced '+m(+it.act):'')+(np?' and its '+np+' payment'+(np>1?'s':''):'')+'. Older versions keep it. You can still discard this until you click Save for team.','Delete item',()=>{v.items=v.items.filter(i=>i!==it);persist();renderBudget();refresh();status('Item "'+it.name+'" deleted.');},fmNoMoney(it));return;}
+    const btS=btSnapLine(v,it);confirmBox('Delete item "'+it.name+'"?','This removes the item from '+v.label+' of "'+bud.name+'"'+(+it.amt?', with its budget of '+m(+it.amt):'')+(+it.act?', invoiced '+m(+it.act):'')+(np?' and its '+np+' payment'+(np>1?'s':''):'')+'. Older versions keep it. You can still discard this until you click Save for team.','Delete item',()=>{v.items=v.items.filter(i=>i!==it);persist();renderBudget();refresh();btToast('Item "'+it.name+'" deleted.',btUndoLine(btS));},fmNoMoney(it));return;}
   if(a==='b-addcat'&&!go){let n=$('#bnewcat').value.trim();if(!n)return;const ex=store.catalog.find(x=>x.cat.toLowerCase()===n.toLowerCase());
     if(!ex&&!v.cats.some(c=>c.toLowerCase()===n.toLowerCase())){askQ('Add the category "'+n+'" for all budgets?','<p>"'+esc(n)+'" becomes a category in this budget and in the shared list, so every new budget starts with it.</p><p>Check the spelling first. You can remove it from this budget while it has no lines, and delete it in Manage item types once no budget uses it.</p>','Add category',()=>budgetAct(a,b,true));return;}}
   if(a==='b-addcat'){let n=$('#bnewcat').value.trim();if(!n)return;const ex=store.catalog.find(x=>x.cat.toLowerCase()===n.toLowerCase());if(ex)n=ex.cat;else store.catalog.push({cat:n,items:[]});
@@ -5921,7 +5936,7 @@ function moveEntry(o){o=o||{};const err=e=>({ok:false,error:e});const b=curBud()
     lines.unshift(ln(F,fa,fp),ln(T,ta,tp));}
   else{const cat=(o.toCat||F.cat).trim(),name=(o.toName!=null?o.toName:F.name).trim();if(!cat)return err('Pick a category.');if(cat===F.cat&&name===F.name)return err('Pick a different category or item type.');
     if(V.items.some(i=>i!==F&&i.cat===cat&&i.name.toLowerCase()===name.toLowerCase()))return err('"'+name+'" is already a line in '+cat+'.');
-    const sub=c=>V.items.filter(i=>i.cat===c).reduce((t,i)=>t+(+i.amt||0),0),fc=F.cat,fn=nm(F),a=+F.amt||0,s0=sub(fc),s1=sub(cat);kind='line';
+    const sub=c=>V.items.filter(i=>i.cat===c).reduce((t,i)=>t+lineTot(i),0),fc=F.cat,fn=nm(F),a=lineTot(F),s0=sub(fc),s1=sub(cat);kind='line';
     F.cat=cat;F.name=name;if(!V.cats.includes(cat))V.cats.push(cat);
     title='Line '+fn+' ('+fc+')';
     summary=cat!==fc?fc+' −'+m(a)+' → '+cat+' +'+m(a):fn+' becomes '+nm(F)+' in '+cat;
@@ -6432,7 +6447,7 @@ function tcEffect(ops,dir=1,plain){const MN=plain?(s=>s):tcMN,E=plain?(s=>String
   const rv=dir<0;
   ops.filter(o=>o.op==='field'&&o.key!=='amt'||o.op==='pfield').forEach(o=>{const from=rv?o.to:o.from,to=rv?o.from:o.to;
     const lab={no:'Invoice no.',date:'Date',note:'Note',vendor:'Vendor',inv:'Payment linked to',ref:'Payment note',est:'Estimate',deposit:'Deposit'}[o.key];if(!lab||o.key==='est'||o.key==='deposit')return;
-    const f=v=>o.key==='date'?(v?tcFd(v):'none'):o.key==='inv'?(v?(o.label&&!rv?o.label:'an invoice'):'no invoice'):(v?'“'+E(v)+'”':'none');
+    const f=v=>o.key==='date'?(v?E(tcFd(v)):'none'):o.key==='inv'?(v?(o.label&&!rv?E(o.label):'an invoice'):'no invoice'):(v?'“'+E(v)+'”':'none');
     parts.push(`${lab} ${f(from)} → ${plain?f(to):'<strong>'+f(to)+'</strong>'}`);});
   if(!parts.length)return 'No change to the budget';
   if(!money)parts.push('totals unchanged');
@@ -6443,7 +6458,7 @@ function tcSugLine(x,f){const v=tcVer();if(!v)return null;const cur=f&&f.it;cons
 function tcDetailOps(x,f){const e=tcS.edits[x.key]||{},ops=[];if(!f||!f.iv)return ops;
   const want=k=>e[k]!==undefined?e[k]:(k==='date'&&x.type==='date'?tcSugDate(x,f):(f.iv[k]||''));
   ['no','date'].forEach(k=>{const v=String(want(k)||'').trim(),cur=f.iv[k]||'';if(v!==cur)ops.push({op:'field',item:f.it.id,iv:f.iv.id,key:k,from:cur,to:v});});return ops;}
-function tcSugDate(x,f){const d=(f&&f.iv&&f.iv.date)||x.date;if(!d||!/^\d{4}-\d\d-\d\d$/.test(d))return d||'';let [y,mo,da]=d.split('-').map(Number);mo-=1;if(mo<1){mo=12;y-=1;}return `${y}-${String(mo).padStart(2,'0')}-${String(da).padStart(2,'0')}`;}
+function tcSugDate(x,f){const d=(f&&f.iv&&f.iv.date)||x.date;if(!d||!/^\d{4}-\d\d-\d\d$/.test(d))return d||'';let [y,mo,da]=d.split('-').map(Number);mo-=1;if(mo<1){mo=12;y-=1;}da=Math.min(da,new Date(y,mo,0).getDate());return `${y}-${String(mo).padStart(2,'0')}-${String(da).padStart(2,'0')}`;}
 function tcMoveOps(f,toId){return [{op:'move',iv:f.iv.id,from:f.it.id,to:toId}];}
 function tcActs(x){const f=tcFind(x),A=[];const v=tcVer();
   if(!f||(!f.iv&&!f.py&&x.type!=='ownline')){A.push({k:'mark',label:'Mark as answered',cls:'pri',ops:[],res:'Marked resolved (no change in the calculator)',sub:'This row isn’t in the calculator’s budget, so nothing changes there'});A.forEach(a=>a.nf=true);return {A,f};}
@@ -6480,11 +6495,11 @@ function tcActs(x){const f=tcFind(x),A=[];const v=tcVer();
     A.push({k:'deposit',label:'Record as a deposit / prepayment',ops:[{op:'pfield',item:f.it.id,py:f.py.id,key:'ref',from:f.py.ref||'',to:('Deposit / prepayment'+(f.py.ref?' · '+f.py.ref:'')).slice(0,200)},{op:'pfield',item:f.it.id,py:f.py.id,key:'deposit',from:f.py.deposit,to:true}],res:'Recorded as a deposit / prepayment',subX:' · stays on '+f.it.name+', not tied to an invoice yet'});
     A.push({k:'leave',label:'Leave for now',ops:[],res:'Left unlinked for now',sub:'Stays an unlinked payment · no change to the budget'});}
   if(x.type==='ownline'){const misc=v.items.find(i=>i!==f.it&&/^miscellaneous$/i.test(i.name));const n=(f.it.invs||[]).length;
-    A.push({k:'keep',label:'Keep as its own line',cls:'pri',ops:[],res:`Kept ${f.it.name} as its own line`,sub:`Stays as “${f.it.name}” · no change to totals`});
+    A.push({k:'keep',label:'Keep as its own line',cls:'pri',ops:[],res:`Kept ${f.it.name} as its own line`,sub:`Stays as “${esc(f.it.name)}” · no change to totals`});
     if(misc)A.push({k:'merge',label:`Merge into ${misc.name}`,sug:true,ops:[{op:'mvall',from:f.it.id,to:misc.id},{op:'dropline',item:f.it.id}],res:`Merged into ${misc.name}`,subX:` · ${n} receipt${n===1?'':'s'} move`});
     A.push({k:'mergeto',label:'Merge into another line…',open:'picker',sub:'Pick the line the receipts should join'});
     A.push({k:'exclude',label:'Exclude from budget',cls:'dng',ops:[{op:'dropline',item:f.it.id}],res:'Excluded from the budget',subX:' · receipts stay in the invoice sheet'});}
-  A.forEach(a=>{if(a.ops&&a.sub===undefined)a.sub=tcEffect(a.ops)+(a.subX||'');});
+  A.forEach(a=>{if(a.ops&&a.sub===undefined)a.sub=tcEffect(a.ops)+esc(a.subX||'');});
   return {A,f};}
 function tcSheetVals(x,f){const t=x.text;const mi=t.match(/shows invoice (?:no\.? )?([A-Za-z0-9-]+)/i),mn=t.match(/note ['‘“"]([^'’”"]+)['’”"]/i);return {no:(mi&&mi[1])||x.inv||'',note:mn?mn[1]:''};}
 // ----- stage / save / discard -----
@@ -6579,7 +6594,7 @@ function tcKv(x,f){const r=[];
   r.push(['Budget line',f&&f.it?`<a class="linkline" href="#budget" data-tcbud="${esc(f.it.name)}">${esc(f.it.name)}</a>`:esc(x.line||'—')]);
   r.push(['Invoice sheet',`${esc(x.tab)} tab · ${esc(tcRL(x))}`]);
   if(x.type==='ownline'){r.push(['Receipts',f&&f.it?`${(f.it.invs||[]).length} in the calculator`:'—']);}
-  else if(x.type==='nopay'){r.push(['Paid on',tcFdn(x.date)]);r.push(['Method',esc(f&&f.py?f.py.method||'Not recorded':'—')]);const li=f&&f.py&&f.py.inv&&(f.it.invs||[]).find(v=>v.id===f.py.inv);r.push(['Linked invoice',li?esc((li.vendor||'')+(li.no?' #'+li.no:'')):'None',!li]);}
+  else if(x.type==='nopay'){r.push(['Paid on',esc(tcFdn(x.date))]);r.push(['Method',esc(f&&f.py?f.py.method||'Not recorded':'—')]);const li=f&&f.py&&f.py.inv&&(f.it.invs||[]).find(v=>v.id===f.py.inv);r.push(['Linked invoice',li?esc((li.vendor||'')+(li.no?' #'+li.no:'')):'None',!li]);}
   else{const iv=f&&f.iv;const no=iv?iv.no:x.inv,dt=iv?iv.date:x.date;
     r.push(['Invoice no.',no?esc(no):'None',!no]);r.push(['Date',esc(tcFdn(dt)),!dt||dt>today()]);
     if(x.type!=='dup')r.push(['Category in sheet',x.sheetCat&&!/^\(none\)$/i.test(x.sheetCat)?esc(x.sheetCat):'None',!x.sheetCat||/^\(none\)$/i.test(x.sheetCat)]);
@@ -6593,7 +6608,7 @@ function tcExtra(x,f){if(!f)return '';
   if(x.type==='sheet'&&f.iv){const sv=tcSheetVals(x,f);const rows=[['Invoice no.',f.iv.no||'—',sv.no||'—'],['Note',f.iv.note?'“'+f.iv.note+'”':'—',sv.note?'“'+sv.note+'”':(f.iv.note?'“'+f.iv.note+'”':'—')],['Amount',tcM(f.iv.amt),tcM(x.total)],['Date',tcFdn(f.iv.date),tcFdn(x.date)]];
     return `<div class="cmp"><table><thead><tr><th>Field</th><th>Calculator</th><th>Invoice sheet</th></tr></thead><tbody>${rows.map(z=>{const d=z[1]!==z[2];return `<tr class="${d?'diff':''}"><td>${z[0]}${d?'<span class="tc-tag d">differs</span>':''}</td><td>${esc(z[1])}</td><td>${d?'<b>'+esc(z[2])+'</b>':esc(z[2])}</td></tr>`;}).join('')}</tbody></table></div>`;}
   if((x.type==='date'||(x.type==='nocat'&&(!f.iv.date||!f.iv.no)))&&f.iv){const e=tcS.edits[x.key]||{};const dv=e.date!==undefined?e.date:(x.type==='date'?tcSugDate(x,f):f.iv.date||''),iv=e.no!==undefined?e.no:f.iv.no||'';const fl=[];
-    if(x.type==='date'||!f.iv.date)fl.push(`<div class="fld"><label for="tcd-${x.key}">${x.type==='date'?'Invoice date':'Date (optional)'}</label><input type="date" id="tcd-${x.key}" data-tcedit="date" data-id="${x.key}" value="${esc(dv)}" class="${dv!==(f.iv.date||'')?'changed':''}">${x.type==='date'?`<div class="hint">Filled in our guess: ${tcFd(tcSugDate(x,f))} (month typo?). Was ${tcFdn(f.iv.date)}.</div>`:''}</div>`);
+    if(x.type==='date'||!f.iv.date)fl.push(`<div class="fld"><label for="tcd-${x.key}">${x.type==='date'?'Invoice date':'Date (optional)'}</label><input type="date" id="tcd-${x.key}" data-tcedit="date" data-id="${x.key}" value="${esc(dv)}" class="${dv!==(f.iv.date||'')?'changed':''}">${x.type==='date'?`<div class="hint">Filled in our guess: ${esc(tcFd(tcSugDate(x,f)))} (month typo?). Was ${esc(tcFdn(f.iv.date))}.</div>`:''}</div>`);
     if(x.type==='date'||!f.iv.no)fl.push(`<div class="fld"><label for="tci-${x.key}">Invoice no.${f.iv.no?'':' (optional)'}</label><input type="text" id="tci-${x.key}" data-tcedit="no" data-id="${x.key}" value="${esc(iv)}" placeholder="Not on the invoice" autocomplete="off" class="${iv!==(f.iv.no||'')?'changed':''}"></div>`);
     return `<div class="edit">${fl.join('')}</div>`;}
   if(x.type==='nopay'&&f.it){const ps=(f.it.pays||[]).reduce((s,p)=>s+(+p.amt||0),0);return `<div class="rel">${esc(f.it.name)} right now: invoices <b class="nw">${tcM(f.it.act)}</b>, payments <b class="nw">${tcM(ps)}</b>.</div>`;}
@@ -6671,7 +6686,7 @@ function tcDlgOps(){const s=tcS.dlg,x=tcById(s.key);if(!x)return null;const f=tc
   if(s.kind==='create'){const nm=(s.name||'').trim();if(!nm||v.items.some(i=>tcNorm(i.name)===tcNorm(nm)))return null;
     return [{op:'newline',id:s.newId,name:nm,cat:s.cat,amt:numIn(s.amt)},...(x.type==='nocat'?tcDetailOps(x,f):[]),...tcMoveOps(f,s.newId)];}
   if(s.kind==='split'){const tot=+f.iv.amt||0,sum=s.rows.reduce((a,r)=>a+numIn(r.amt),0);if(Math.abs(sum-tot)>0.004||s.rows.some(r=>!r.line||!(numIn(r.amt)>0)))return null;
-    const parts=s.rows.filter(r=>r.line!==f.it.id).map((r,k)=>({to:r.line,amt:r2(numIn(r.amt)),iv:s.ids[k]}));if(!parts.length)return null;return [{op:'split',item:f.it.id,iv:f.iv.id,parts}];}
+    const parts=s.rows.filter(r=>r.line!==f.it.id).map((r,k)=>({to:r.line,amt:r2(numIn(r.amt)),iv:s.ids[k]||(s.ids[k]=uid())}));if(!parts.length)return null;return [{op:'split',item:f.it.id,iv:f.iv.id,parts}];}
   if(s.kind==='replace'){const a=numIn(s.ramt);if(!s.rvendor.trim()||!s.rinv.trim()||!s.rdate||!(a>0))return null;const ops=[];const iv=f.iv;
     [['vendor',s.rvendor.trim()],['no',s.rinv.trim()],['date',s.rdate],['amt',r2(a)]].forEach(([k,val])=>{if(String(val)!==String(iv[k]??''))ops.push({op:'field',item:f.it.id,iv:iv.id,key:k,from:iv[k],to:val});});return ops.length?ops:null;}
   if(s.kind==='match'){if(!s.sel)return null;const t=(f.it.invs||[]).find(z=>z.id===s.sel);if(!t)return null;return [{op:'pfield',item:f.it.id,py:f.py.id,key:'inv',from:f.py.inv??null,to:t.id,label:(t.vendor||'')+(t.no?' #'+t.no:'')+' · '+tcM(t.amt)}];}
@@ -9120,7 +9135,7 @@ addEventListener('resize',()=>{try{fxtcPbarSpace();}catch(_){}});
 
 // ---------- editor cells and upgrade rows (the budget's own chip and panel) ----------
 function fxuCells(i){const a=+i.amt||0,u=upYes(i);
-  return `<td class="c-ups fxu-ups">${upChip(i)}</td><td class="num fxu-lt${upsOf(i).length?'':' fxu-noup'}" data-l="Line total"><b>${m(a+u)}</b>${u?`<small class="upcap">${m0(a)} + ${m0(u)}</small>`:''}</td>`;}
+  return `<td class="c-ups fxu-ups">${upChip(i)}</td><td class="num fxu-lt${upsOf(i).length?'':' fxu-noup'}" data-l="Line total"><b>${m(a+u)}</b>${u?`<small class="upcap">${m0(a)} ${u<0?'−':'+'} ${m0(Math.abs(u))}</small>`:''}</td>`;}
 function fxuPanel(d,i){if(!bupOpen.has(i.id))return '';
   return `<tr class="fxu-uprow"><td colspan="6">${upPanel(i,{label:'build option '+(d.name||'')},true)}</td></tr>`;}
 
@@ -10368,7 +10383,7 @@ function gtApply(){const t=document.querySelector('#v-budget table.btable');if(!
     const lu=tr.querySelector('td.c-ltups>span.c-ups');if(lu){const am=tr.querySelector('td.c-amt');if(am){lu.classList.add('gt-upin');am.appendChild(lu);}}
     const uc=tr.querySelector('.uchip.none>.t');if(uc&&!uc.querySelector('.gt-ul'))uc.innerHTML='<span class="gt-ui" aria-hidden="true">+</span><span class="gt-ul"> Upgrade</span>';
     const lt=tr.querySelector('td.c-lt'),u=upYes(i);
-    if(lt){const cap=lt.querySelector('small.upcap');if(cap&&u)cap.textContent='incl. +'+m0(u)+' upgrades';}
+    if(lt){const cap=lt.querySelector('small.upcap');if(cap&&u)cap.textContent='incl. '+btPl(u,m0)+' upgrades';}
     const ac=tr.querySelector('td.c-act .actbtn');if(ac){ac.classList.add('gt-box','gt-inv');if(ac.dataset.act==='b-payinv')ac.classList.add('gt-emp');}
     const pb=tr.querySelector('td.c-paid .paybtn');if(pb){pb.classList.add('gt-box','gt-pay');if(!(i.pays||[]).length)pb.classList.add('gt-emp');}
     const ou=tr.querySelector('td.c-ou');if(ou)gtOU(ou);
@@ -10381,7 +10396,7 @@ function gtApply(){const t=document.querySelector('#v-budget table.btable');if(!
   cats.forEach(tr=>{const bt=tr.querySelector('.catbtn');if(!bt)return;const c=bt.dataset.cat,its=v.items.filter(i=>i.cat===c);
     const A=its.reduce((s,i)=>s+(+i.act||0),0),P=its.reduce((s,i)=>s+paid(i),0),L=its.reduce((s,i)=>s+lineTot(i),0),dn=its.filter(i=>i.done).length;
     const parts=[its.length+' item'+(its.length===1?'':'s')];if(bshowAct)parts.push(dn+'/'+its.length+' done');if(T)parts.push((L/T*100).toFixed(1)+'% of budget');const g1=parts.length;
-    if(bshowAct&&A>0.005){parts.push(m0(A)+' invoiced');if(A-P>0.5)parts.push(m0(A-P)+' owed');}
+    if(bshowAct&&A>0.005){parts.push(m0(A)+' invoiced');const OW=btOwed(its).owed;if(OW>0.5)parts.push(m0(OW)+' owed');}
     const open=bt.getAttribute('aria-expanded')==='true';tr.classList.toggle('gt-shut',!open);
     bt.classList.add('gt-tg');bt.innerHTML=GT_CHEV+`<span class="gt-tt"><span class="gt-t">${esc(c)}</span><span class="gt-s">${[parts.slice(0,g1),parts.slice(g1)].filter(g=>g.length).map((g,j,G)=>'<span class="gt-sg">'+g.map((x,k)=>'<span class="gt-sp'+(j===0&&k===1&&bshowAct?' gt-spd':'')+'">'+esc(x)+(j<G.length-1||k<g.length-1?' ·':'')+'</span>').join(' ')+'</span>').join(' ')}</span></span>`;
     bt.setAttribute('aria-label',(open?'Close ':'Open ')+c+': '+parts.join(', '));
@@ -15218,6 +15233,108 @@ if(window.visualViewport){const vv=window.visualViewport;const fmVV=()=>{try{con
   vv.addEventListener('resize',fmVV);vv.addEventListener('scroll',fmVV);fmVV();}
 
 try{window.__fm={parse:x=>moneyParse(x),numIn:x=>numIn(x),BIG:FM_BIG};}catch(_){}
+/* ==================== MODULE: budtab ==================== */
+/* budtab: bug log batch "budtab" (B6 B7 B8 B9 B12 B14 B15 B16 B19 U5 U9 U12 U13): budget table figures and display.
+   Helpers used by budtab.edits.py (renderBudget, upgrades, To check, resolveBudget, moveEntry) and a few wrappers
+   (hmGo / nhMove / fdGo for B12, setB for U9 / U13). Data: one optional new field per budget line, `zero:true`
+   (the user typed 0, see U13); totals read amounts exactly as before. */
+
+// ---------- B6: a project pinned to an older version uses that version's budget amounts and the latest invoices ----------
+// Lines are matched by id, then by category + name (as Compare does). Latest lines with invoices that the pinned
+// version doesn't have are added with no budget, so every invoice counts once. Finished comes from the latest version.
+function btPinItems(v,L){if(!v||!L||v===L)return v?v.items:[];const used=new Set(),hit=new Map();
+  v.items.forEach(i=>{const x=L.items.find(y=>y.id===i.id&&!used.has(y));if(x){used.add(x);hit.set(i,x);}});
+  v.items.forEach(i=>{if(hit.has(i))return;const x=L.items.find(y=>!used.has(y)&&y.cat===i.cat&&y.name===i.name);if(x){used.add(x);hit.set(i,x);}});
+  const out=v.items.map(i=>{const x=hit.get(i);return Object.assign({},i,{act:x?+x.act||0:0,done:x?!!x.done:false});});
+  L.items.forEach(y=>{if(!used.has(y)&&Math.abs(+y.act||0)>0.004)out.push({id:y.id,cat:y.cat,name:y.name,amt:0,act:+y.act||0,done:!!y.done});});
+  return out;}
+
+// ---------- B8: still owed = what is owed line by line; money paid ahead on other lines is shown apart ----------
+function btOwed(list){let owed=0,ahead=0;(list||[]).forEach(i=>{const d=(+i.act||0)-paid(i);if(d>0.005)owed+=d;else if(d<-0.005)ahead-=d;});return {owed,ahead};}
+function btDue(list){const o=btOwed(list),A=(list||[]).reduce((t,i)=>t+(+i.act||0),0),P=[];
+  if(o.owed>0.005)P.push('<span class="owed">'+m(o.owed)+' owed</span>');
+  if(o.ahead>0.005)P.push('<span class="owed">'+m(o.ahead)+' overpaid</span>');
+  if(!P.length)return A?'<span class="paidok">Paid in full</span>':'';
+  return P.join('<span class="psep"> · </span>');}
+
+// ---------- B9: Compare shows lines that are only in the compared version ----------
+function btGone(v,cmp,cmpIt){const R={list:[],cats:[],only:new Set(),by:{}};if(!cmp)return R;const seen=new Set(Object.values(cmpIt||{}));
+  cmp.items.forEach(x=>{if(seen.has(x))return;R.list.push(x);(R.by[x.cat]=R.by[x.cat]||[]).push(x);});
+  const mine=new Set([...v.cats,...v.items.map(i=>i.cat)]);
+  Object.keys(R.by).forEach(c=>{if(!mine.has(c)){R.cats.push(c);R.only.add(c);}});return R;}
+function btGoneSum(G,c){return (G.by[c]||[]).reduce((t,x)=>t+lineTot(x),0);}
+function btGoneRows(G,c,v,cmp,su,ed){const L=G.by[c];if(!cmp||!L||!L.length)return '';
+  try{if(bflt||(typeof bsOn==='function'&&bsOn()))return '';}catch(_){}
+  return L.map(x=>{const lt=lineTot(x);
+    return `<tr class="bitem btgone"><td class="c-name"><span class="btgn">${esc(x.name||'(unnamed line)')}</span><span class="tag btgtag">Removed in ${esc(v.label)}</span></td>`
+      +`<td class="c-cmp" data-l="${esc(cmp.label)}">${m(lt)}</td><td class="num c-amt" data-l="${su?'Base':'Budget'} (${esc(v.label)})"><span class="lbl">—</span></td>`
+      +(su?'<td class="num c-lt" data-l="Line total"><span class="lbl">—</span></td>':'')
+      +`<td class="c-chg ${Math.abs(lt)<0.005?'':lt>0?'down':'up'}" data-l="Change">${Math.abs(lt)<0.005?'—':(lt>0?'−':'+')+m(Math.abs(lt))}<small class="upcap">removed</small></td>`
+      +(bshowAct?'<td class="num c-act" data-l="Invoiced"><span class="lbl">—</span></td><td class="c-done"></td><td class="c-ou" data-l="Invoiced vs budget">—</td><td class="paycell c-paid" data-l="Paid"><span class="lbl">—</span></td>':'')
+      +'<td class="c-note" data-l="Notes"></td>'+(ed?'<td class="c-x"></td>':'')+'</tr>';}).join('');}
+
+// ---------- B16: upgrade prices with their own sign (a credit shows −$500.00, not +-$500.00) ----------
+const btPl=(x,f)=>((+x||0)<-0.004?'−':'+')+(f||m)(Math.abs(+x||0));
+
+// ---------- U5: Undo on the message for removing an upgrade or a budget line ----------
+function btToast(text,undo){const box=$('#toasts');if(!box){status(text);return;}const el=document.createElement('div');el.className='toast bt-undo';el.setAttribute('role','status');
+  const sp=document.createElement('span');sp.textContent=text;const u=document.createElement('button');u.type='button';u.className='bt-ubtn';u.textContent='Undo';
+  const x=document.createElement('button');x.type='button';x.setAttribute('aria-label','Dismiss');x.textContent='×';x.onclick=()=>el.remove();
+  u.onclick=()=>{el.remove();try{undo();}catch(e){console.error(e);status('Could not undo that.','warn');}};
+  el.append(sp,u,x);box.append(el);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>el.remove(),12000);}
+function btLatestOf(bid){const b=(store.budgets||[]).find(x=>x.id===bid);return b&&b.versions.length?{b,v:b.versions[b.versions.length-1]}:null;}
+function btUndoDone(msg){persistClean();try{renderBudget();refresh();}catch(e){console.error(e);}status(msg);}
+// an upgrade removed with its ×: put the line's upgrades back as they were (nothing else on the line changes)
+function btSnapUps(it){const b=curBud(),L=b&&b.versions[b.versions.length-1];return {bid:b&&b.id,vid:L&&L.id,iid:it.id,ups:structuredClone(upsOf(it))};}
+function btUndoUps(s,name){return ()=>{const o=btLatestOf(s.bid),it=o&&o.v.id===s.vid&&o.v.items.find(i=>i.id===s.iid);
+  if(!it){status('Can’t undo: that line is not in the current version any more.','warn');return;}
+  it.ups=structuredClone(s.ups);if(!it.ups.length)delete it.ups;else bupOpen.add(it.id);btUndoDone('Upgrade '+(name?'“'+name+'” ':'')+'is back.');};}
+// a line deleted with ×: put it back where it was
+function btSnapLine(v,it){const b=curBud();return {bid:b&&b.id,vid:v.id,at:v.items.indexOf(it),it:structuredClone(it)};}
+function btUndoLine(s){return ()=>{const o=btLatestOf(s.bid);if(!o||o.v.id!==s.vid){status('Can’t undo: that version is not the current one any more.','warn');return;}
+  if(o.v.items.some(i=>i.id===s.it.id)){status('That line is already there.','warn');return;}
+  o.v.items.splice(Math.max(0,Math.min(s.at,o.v.items.length)),0,structuredClone(s.it));if(!o.v.cats.includes(s.it.cat))o.v.cats.push(s.it.cat);
+  btUndoDone('Item "'+(s.it.name||'line')+'" is back.');};}
+
+// ---------- U9: lines added or edited while a filter or the search is on stay in view, marked ----------
+const BT={keep:new Set(),kept:new Set()};
+function btKeepAdd(id){if(id)BT.keep.add(id);}
+function btKeep(its,res){if(!BT.keep.size)return res;let on=false;try{on=!!bflt||(typeof bsOn==='function'&&bsOn());}catch(_){}if(!on)return res;
+  const add=its.filter(i=>BT.keep.has(i.id)&&!res.includes(i));if(!add.length)return res;
+  add.forEach(i=>BT.kept.add(i.id));try{if(typeof BS!=='undefined'&&BS.q)BS.n+=add.length;}catch(_){}
+  return its.filter(i=>res.includes(i)||add.includes(i));}
+function btKeptTag(i){return BT.kept.has(i.id)?'<span class="tag bt-kept" title="It doesn’t match the filter or search; it stays in view because you added or changed it.">Kept in view</span>':'';}
+// a new filter or search starts a clean list
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v-budget [data-act="b-flt"],#v-budget [data-act="bs-clear"]');if(b)BT.keep.clear();},true);
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='bs-q')BT.keep.clear();},true);
+{const _rb=renderBudget;renderBudget=function(){BT.kept.clear();return _rb.apply(this,arguments);};}
+
+// ---------- U13: a line with no budget yet shows an empty box; a 0 the user typed shows 0 ----------
+// Totals are unchanged (an empty box counts as $0). `zero:true` marks a 0 typed on purpose.
+function btNoBud(i){return !(+i.amt)&&!i.zero;}
+function btAmt(inp,i,a){const h=inp('item:'+i.id+':amt',a,1);if(+a||i.zero)return h;
+  return h.startsWith('<input')?h.replace(' value="0"',' value="" placeholder="No budget"'):'<span class="lbl bt-nob">No budget yet</span>';}
+function btFlts(act,v,BF){const n=v.items.filter(btNoBud).length,L=act?[['','All lines',v.items.length],['over','Over budget',v.items.filter(BF.over).length],['owed','Still owed',v.items.filter(BF.owed).length],['open','Not finished',v.items.filter(BF.open).length]]:[['','All lines',v.items.length]];
+  if(n||bflt==='nob')L.push(['nob','No budget yet',n]);return L.length>1?L:[];}
+try{if(typeof BS_FL==='object')BS_FL.nob='No budget yet';}catch(_){}
+{const _sb=setB;setB=function(path,val){const r=_sb.apply(this,arguments);
+  try{const p=String(path).split(':');if(p[0]==='item'&&r!=='nt'){const b=curBud(),v=b&&(b.versions.find(x=>x.id===bview)||b.versions[b.versions.length-1]),it=v&&v.items.find(i=>i.id===p[1]);
+    if(it){btKeepAdd(it.id);if(p[2]==='amt'){const q=moneyParse(val);if(q.ok&&q.v>=0&&Math.abs((+it.amt||0)-q.v)<0.005){if(!q.empty&&q.v===0)it.zero=true;else delete it.zero;}}}}}catch(e){console.error(e);}
+  return r;};}
+
+// ---------- B12: Back / Forward / Find ask about typed text BEFORE switching budget or project ----------
+function btClearTyped(){document.querySelectorAll('#dn-name,#bnewcat,#nt-input').forEach(x=>{x.value='';});}
+function btAskFirst(fn){if(typeof wnLost!=='function'||!wnLost()){fn();return;}wnLeave(()=>{btClearTyped();fn();});}
+{const _hg=hmGo;hmGo=function(hash,bud,proj){const a=arguments,self=this;
+  const sw=(bud&&bud!==store.curBudget&&store.budgets.some(b=>b.id===bud))||(proj&&proj!==store.cur&&store.projects.some(p=>p.id===proj));
+  if(!sw)return _hg.apply(self,a);btAskFirst(()=>_hg.apply(self,a));};}
+{const _nm=nhMove;nhMove=function(d){const self=this,a=arguments;if(!NH.st[NH.pos+d]||document.querySelector('.modal:not([hidden])'))return _nm.apply(self,a);
+  btAskFirst(()=>_nm.apply(self,a));};}
+{const _fg=fdGo;fdGo=function(x){const self=this,a=arguments;if(!x)return;
+  const sw=(x.budId&&x.budId!==store.curBudget)||(x.t==='budget'&&x.id!==store.curBudget)||(x.t==='project'&&x.id!==store.cur);
+  if(!sw||document.querySelector('.modal:not([hidden])'))return _fg.apply(self,a);btAskFirst(()=>_fg.apply(self,a));};}
+
+try{window.__bt={pinItems:btPinItems,owed:btOwed,keep:BT,noBud:btNoBud};}catch(_){}
 /* ==================== MODULE: bilsend ==================== */
 /* bilsend: client invoice numbers and Gmail send records (bug log C1, C2, C3).
    C1  Two people could give two invoices the same number. Right before numbering, any save in progress is waited for and

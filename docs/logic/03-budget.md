@@ -39,6 +39,13 @@ estimate is below what is already invoiced ("Consider Projected").
 
 The backup's `buildBackup.resolve` repeats this logic (upgrades included) for the Projects tab.
 
+**Pinned version (B6, `btPinItems`).** A project pinned to an older version ("vN · date (stays)") keeps that version's
+budget amounts (and Yes upgrades), but its invoiced amounts and Finished ticks come from the latest version: each pinned
+line is matched to a latest line by id, else by category + name (as Compare does); latest lines with invoices that the
+pinned version doesn't have count with no budget. So "Invoiced so far" = the latest version's invoices, and "Expected
+final cost" = per line max(pinned budget, latest invoiced) (invoiced when finished). Budget only = the pinned amounts, as
+before. Latest / build options are unchanged. The backup's own `resolve` does the same (inline, self-contained).
+
 ## 3.4 Budget page (`#v-budget`, `renderBudget`)
 * **Toolbar** (`#budbar`): budget picker `#bsel`, Rename budget, New budget (from template `BTEMPLATE`: 7 categories,
   52 items, amounts blank), Duplicate (new budget with a copy of the latest version), Delete budget (typed confirm; linked
@@ -264,3 +271,29 @@ A receipt paid on the spot (hardware store, card at the counter) is entered in o
   off an invoice reads "... marked paid in full ($245.10, Visa)").
 * No new data fields; amounts and sums are unchanged. Payment badges in this window: [08-ui.md](08-ui.md#payment-badges).
 * Tests (build workspace): `paynow_test.py`.
+
+## 3.14 Budget table fixes (bug log batch "budtab", module `budtab`)
+* **Still owed (B8).** "Still owed on invoices", the category and Total rows' Paid cells and the grouped table's category
+  summary add up what is owed line by line (`btOwed`: each line's invoiced − paid when above 0), so a deposit or an
+  overpayment on one line no longer cancels what is owed on another. Money paid ahead on other lines is shown apart
+  (tile note "Not taken off: $X paid ahead or overpaid on other lines"; rows "$X owed · $Y overpaid"). This now agrees with
+  the Still owed filter. Bills to pay keeps its own total (all invoices − all payments).
+* **Compare (B9).** Lines that are only in the compared version get a row "Removed in vN" (struck-through name, compared
+  amount, change −$X "removed"); category change and subtotal of the compared version include them. A category that only
+  the compared version has gets its header row (no Add item there). Not shown while a filter or search is on.
+* **Upgrades (B16, U12).** A status other than Approved turns Yes off; Yes makes the status Approved. Prices keep their
+  sign everywhere (`btPl`: "−$500.00", never "+-$500.00"). With Show upgrades off the budget box stays; under it
+  "+$X upgrades · total $Y".
+* **No budget yet (U13).** A line whose budget is 0 shows an empty box ("No budget"); a 0 typed on purpose is kept as 0 and
+  marked with the optional line field `zero:true` (removed when another amount, or nothing, is typed). Totals read the
+  amount as before (empty = 0). Filter chip **No budget yet** (`bflt='nob'`) lists lines with 0 and no `zero` mark; the
+  filter row also shows when there are no invoices yet.
+* **Kept in view (U9).** A line added or edited while a filter or the table search is on stays on screen with a "Kept in
+  view" tag, until a filter chip or the search text is changed (that starts a clean list).
+* **Undo (U5).** Removing an upgrade (×) or deleting a line shows a message with **Undo** (12 s): it puts back just that
+  line's upgrades, or the deleted line at its place, as an unsaved change (`persistClean`). Other actions keep "Discard".
+* **Move line (B19).** The preview's category subtotals and moved amount use line totals (Yes upgrades included).
+* **Back / Forward / Find (B12).** With typed text on the page (new category, new item type, build option name) or in an
+  open window, the "Discard what you typed?" question comes BEFORE the budget or project changes; Go back leaves
+  everything on the current budget. Applies to the app's Back / Forward, Find jumps and every `hmGo` link.
+* Tests: `tests/fix_budtab_test.py`.

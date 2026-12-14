@@ -35,7 +35,7 @@ store
 │   └─ versions[]                   oldest → newest; last = current
 │       ├─ id, label, date, note, above (sq ft), base (basement sq ft), rate (basement $/sq ft), cats[]
 │       └─ items[]
-│           ├─ id, cat, name, amt (base), act (invoiced), note, done?
+│           ├─ id, cat, name, amt (base), act (invoiced), note, done?, zero? (typed 0 on purpose, U13)
 │           ├─ invs[{id, vendor, no, date, kind 'Trade'|'Material'|'Service'|'Other', amt, note, est?}]
 │           ├─ pays[{id, date, method, amt, ref, inv: invoiceId|null, deposit?, grp?, from?, vendor?}]
 │           └─ ups?[{id, name, amt, yes, by 'Buyer'|'Builder', status 'Quoted'|'Approved'|'Declined', note}]
@@ -88,6 +88,7 @@ store
 | `item.act` | equals round2(Σ invs.amt) whenever the line has invoices (re-synced after every invoice change); typed otherwise |
 | `item.pays / invs` | migrate ensures arrays |
 | `item.done` | finished: projected uses invoiced |
+| `item.zero` | optional: 0 typed on purpose; amt 0 without it shows an empty "No budget" box (totals unchanged) |
 | `item.ups` | optional; deleted when empty |
 | `invoice.amt` | negative = refund / credit |
 | `payment.method` | one of Cheque, E-transfer, Visa, Mastercard, Amex, Debit, Cash, Refund / credit, Other, Not recorded |

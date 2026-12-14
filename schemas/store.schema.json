@@ -144,6 +144,7 @@
         "act": { "$ref": "#/$defs/money", "description": "Invoiced. When the line has invoices it is always round2(sum of invoice amounts); otherwise typed" },
         "note": { "type": "string" },
         "done": { "type": "boolean", "description": "Finished: Projected uses the invoiced amount instead of max(line total, invoiced)" },
+        "zero": { "type": "boolean", "description": "Optional (bug log U13): the user typed 0 on purpose. A line with amt 0 and no zero mark shows an empty box (no budget yet). Totals are unchanged" },
         "invs": { "type": "array", "items": { "$ref": "#/$defs/invoice" } },
         "pays": { "type": "array", "items": { "$ref": "#/$defs/payment" } },
         "ups": { "type": "array", "items": { "$ref": "#/$defs/upgrade" }, "description": "Optional; removed (not left empty) when the last upgrade is deleted" }
