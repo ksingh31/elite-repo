@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-13 — Bills to pay and Trades & suppliers (bug-fix batch vendors: V1–V8)
+- Renaming or merging a vendor keeps payments matched by their note: notes are matched against the old names too (V1).
+- Record payment, "Pay more than owed" with a typed row amount: the invoice gets what it owes, the rest is a payment not
+  matched to an invoice (V2); for invoices with no vendor name that extra has no vendor, never "(No vendor)" (V8).
+- "We owe vendors" (Bills to pay, Home, strip) adds up the vendors listed; typed costs with no invoice, overpaid vendors and
+  payments with no vendor name are shown as their own lines, not netted (V3). Trades "Unpaid invoices" adds only vendors
+  still owed; overpaid vendors are their own line (V4).
+- CSV cells starting with = + - @ get an apostrophe (V5). The "Showing" label resets to the whole company when leaving the
+  filtered Vendors page (V6). The statement check counts each placeholder for one vendor only (V7).
+  Tests: `tests/fix_vendors_test.py`; `tests/wmoney_test.py` updated to the new V3/V4 figures.
+
 ## 2026-12-13 — Profit calculator edge cases (bug-fix batch engine: P2–P10)
 - Months below 0 count as 0 in every calculation (P2). The draw loan can't start before the lot is bought: counted as lot
   held + build, with a warning (P3). First realtor rate only on the price up to the tier (P4).

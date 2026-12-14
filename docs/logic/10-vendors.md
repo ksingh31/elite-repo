@@ -5,7 +5,9 @@ Tab **Vendors** (`#vendors`), after Payables. The directory is **built automatic
 `store.vendors[]` only holds optional details. Type = the record's type, else the most common invoice kind.
 
 ## 10.1 List
-Tiles: Vendors · Invoiced · Paid (includes company payments) · Still owed (warn colour, "See in Payables").
+Tiles: Vendors · Invoiced · Paid (includes company payments) · Unpaid invoices (warn colour, "See Bills to pay"). Unpaid
+invoices adds only vendors still owed on their invoices (invoiced − payments tied to them); overpaid vendors are a separate
+"Not taken off" line (bug V4).
 Purple "Tidy up names" strip with counts and "Review and fix". Search: name, trade, contact, tag, old spelling.
 Sort from the select or column headers. Chips: All / Trade / Material / Service / Other / Owed money (sorts by most
 owed) / Needs review, plus "Show archived". Desktop table; phone cards 10 first (25 on desktop), then "Show all".
@@ -40,7 +42,7 @@ on the record.
 ## 10.5 Merge / rename (one mechanism)
 Tick names (box-only), choose the name to keep; the dialog states how many invoices and payments in which budgets
 (and older versions) change. Confirm rewrites `iv.vendor` in all versions of all budgets, `p.vendor`,
-`coPays[].vendor`; merges saved records (kept values win, blanks filled, tags combined, old names into `aka`); sets
+`coPays[].vendor`; payments matched to a vendor only by their note keep matching through the alias (bug V1, the payment is not changed); merges saved records (kept values win, blanks filled, tags combined, old names into `aka`); sets
 `store.vendorAlias[old] = kept` (loops prevented). "Merge all" for exact-key groups asks first and keeps the
 spelling used on most invoices. Diff lines: Merged / Renamed (with counts), Edited details, Added, Archived, etc.
 

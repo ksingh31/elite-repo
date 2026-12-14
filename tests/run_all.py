@@ -13,7 +13,7 @@ REGRESSION = ['bk_test', 'sheetsync_test', 'sync_test', 'inv_test', 'modal_test'
 FEATURES = ['tc_test','tc_dup_test','home_test', 'reopen_test', 'noreload_test', 'move_test', 'up_test', 'up_sheet_test', 'lay_test', 'th_test']
 # later modules; they run against the same app (sample store) and seed their own made-up data where needed
 MODULES = ['fix_engine_test', 'fix_budact_test', 'fix_save_test', 'fix_money_test', 'fix_backups_test',
-           'fix_billsend_test', 'coedit_test', 'fdjump_test', 'drvroot_test', 'gtab_test', 'gmenq_test', 'pick_test',
+           'fix_billsend_test', 'fix_vendors_test', 'coedit_test', 'fdjump_test', 'drvroot_test', 'gtab_test', 'gmenq_test', 'pick_test',
            'bsearch_test', 'paynow_test', 'tfix_test', 'enq_test', 'enqsave_test', 'aimail_test', 'assign_test',
            'bulk_test', 'sandbox_test', 'morning_test', 'gmail_test', 'irep_test', 'irset_test', 'dirty_test',
            'invsave_test', 'invarch_test']

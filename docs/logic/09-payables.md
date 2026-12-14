@@ -10,9 +10,9 @@ Discard and Undo work as everywhere else.
 | Figure | Rule |
 |---|---|
 | Invoice owed | `amt − Σ payments with inv = invoice id` (`invPaidOf`) |
-| We owe in total (tile) | Σ over budgets of (all invoices − all payments) of the current version = the Budget page "Still owed" tile summed. Sub-line: "$X on open invoices − $Y paid but not matched to an invoice", plus "N vendor overpaid by $Z (shown in red)" when any |
-| Vendor owed | its open-invoice owed − its unmatched payments. An unmatched payment belongs to a vendor when `p.vendor` is set, else when its reference or note contains the vendor name (case-insensitive) → pill "matched by note" |
-| Overpaid vendor | shown in red "they owe us", no Record payment. The list's dark total bar adds only what we owe and says "overpaid vendors not counted" (so it can differ from the tile) |
+| We owe vendors (tile) | Added up from the vendors listed (bug V3): Σ over vendors still owed of (open invoices − that vendor's own unmatched payments) = "Listed below" with no filter. Same figure on Home and the Bills and invoices strip (`payModel().total`). Sub-line: "$X on unpaid invoices, less $Y already paid without an invoice number" (vendors still owed only). Never netted in, each its own line (`payOweNotes`): "Not included: $A typed as an actual cost with no invoice (N budget lines)" (line actual − its invoices, less payments with no vendor on that line), "Not taken off: N vendor paid too much, $Z", "Not taken off: $W paid with no vendor name". The old net figure (all actuals − all payments, = the Budget page "Still owed" tile summed) is kept as `payModel().net` |
+| Vendor owed | its open-invoice owed − its unmatched payments. An unmatched payment belongs to a vendor when `p.vendor` is set, else when its reference or note contains the vendor name, or a name it had before a rename / merge (`store.vendorAlias`, bug V1) (case-insensitive) → pill "matched by note" |
+| Overpaid vendor | shown in red "they owe us", no Record payment. Neither the list total nor the tile takes it off |
 | Payments no vendor can be found for | listed under "Payments not matched to a vendor" |
 | Age | days since invoice date. "Older than 30 days" takes unmatched payments off each vendor's oldest invoices first. No date → "No date" + "Add date" (writes the invoice date) |
 
@@ -23,13 +23,17 @@ phones behind "Filters (n)". "Needs a look" chips (spellings, no date, overpaid,
 (default) or by project; sort cycles most owed / oldest / A to Z. A vendor opens to its invoices (project · budget
 line · invoice no. · date + age · invoice · paid · owed · Pay · Open in budget ↗); cards on phones.
 "Same vendor, 2 spellings?" (same `vKey`) links to Vendors (`#vendors`), which owns merging.
-"Download list (CSV)" saves the filtered list (with unmatched rows and a total) via `coSave`.
+"Download list (CSV)" saves the filtered list (with unmatched rows and a total) via `coSave`. A text cell starting with
+= + - @ (or tab / return) gets a leading apostrophe so a spreadsheet never runs it as a formula; plain numbers stay as they are (bug V5).
+The company bar ("Showing") names the budget when filtered, else "Whole company · all projects"; every other company page resets it (bug V6).
 
 ## 9.3 Record payment
 From a vendor (all open invoices ticked) or a row's Pay (that invoice only). Date, method (app list minus "Not
 recorded"), reference, amount prefilled with what is owed. The amount splits oldest first; per-invoice amounts
 editable; can span budgets; the dialog lists which budget lines get written. Above what is owed is blocked unless
-"Pay more than owed" (box-only) is ticked; the extra becomes an unmatched row with `vendor`. Each row:
+"Pay more than owed" (box-only) is ticked; the extra becomes an unmatched row with `vendor`. A row typed above what its
+invoice owes pays that invoice in full and the rest joins the extra (bug V2). Invoices with no vendor name: the extra row
+gets no `vendor` (never "(No vendor)", bug V8). Each row:
 `{id, date, method, amt, ref, inv, grp}` (`grp` shared by one cheque). Paid invoices stay visible as
 "Paid · not saved yet" until saved. Diff line: "Payment $X to Vendor for INV …, Budget · Line".
 
@@ -59,6 +63,8 @@ One cheque often pays several invoices, so the payment has no invoice number. Fo
 such payments (`payStmtLine` / `payStatements`): total of its real invoices vs total paid (tied + bulk). Results: Matched,
 Paid more than invoiced (invoices missing), Still owed. Estimates and "Missing ..." placeholders on the line count as
 "expected, no invoice yet": they cover the overpaid amount and are never added to the invoices, so nothing is counted twice.
+Each placeholder belongs to one vendor only (bug V7): its own vendor when that vendor has bulk payments on the line; a
+"Missing ..." placeholder of no such vendor goes to the vendor paid most over its invoices.
 Shown as a card on Payables, a "Needs a look" chip for mismatches, and a box in the line's Invoices & payments window.
 
 ## 9.8 One-time data patches (`store.seedPatch`)
