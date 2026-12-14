@@ -9,6 +9,17 @@
 - "Mark all lines with invoices finished" asks first with the before/after projected cost (U7).
   Tests: `tests/fix_budact_test.py`.
 
+## 2026-12-13 — Save path fixes (bug log batch "save": S2 S3 S5 S7 S14 S16 S17 K3 C4)
+- A save made from an older copy can no longer silently wipe your last save: it is kept on your device and put back
+  as unsaved changes with a note; a copy that knows a newer one is open elsewhere refuses to save (S2).
+- Client invoice / enquiry / item-type saves build their page when the save really goes, from the newest copy (S3).
+- Invoices and payments and New version windows come back with what was typed after a colleague's save; an open form
+  with typed text holds others' saves like typing (S5). A change made while saving stays unsaved (S7).
+- View-only copies stop retrying, Discard drops their changes, sending/numbering is off with a reason (S14); the same
+  while a restore point is showing, plus no inbox check (C4). No background backup after a failed save (K3).
+- Typing gate and tab lock are one wrapper, installed whenever the host answers (S16); the published page is a clean
+  copy (no device colour mode or extension nodes) (S17). Tests: `tests/fix_save_test.py`.
+
 ## 2026-12-07 — Several people at once: no more reload while typing
 - Saves wait while someone else is typing (room presence), with a note; a freshly opened copy doesn't auto-save for
   15 s while others are here.

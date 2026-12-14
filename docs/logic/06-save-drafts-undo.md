@@ -52,10 +52,18 @@ payments, upgrades, versions, item types) and the set of changed item ids (row m
 2. Busy overlay (`setBusy`: all save/backup/discard buttons disabled; double clicks ignored).
 3. If Google Sheets is available: **back up first** (`writeBackup('Save for team', store)`); a backup failure is only a
    warning toast — the save continues.
-4. `savedAt = now ISO`; `json = JSON.stringify({...store, savedAt})` with `<` escaped as `<`;
-   `html = TEMPLATE` with the store script replaced → `artifact.publish(html)`.
-5. Success: `store.savedAt = savedAt; PRISTINE = json;` clear diff cache, `dirty = false`, `restoreMark = null`, remove draft /
-   undo / stale → "Saved for the team. Everyone now sees these numbers."
+   (Since the background backup (`fastsave`) only budgets without a sheet are backed up first; the message on failure is
+   "The Google Sheets backup didn't work: …" — nothing is "saved" yet.)
+4. `artifact.publish(build)`: the page is built by `build()` **when the save really goes** — inside the save lock,
+   after any typing wait (6.9) — from the newest copy: `savedAt = now ISO`; `json = JSON.stringify({...store, savedAt})`
+   with `<` escaped; `html = TEMPLATE` with the store script replaced. The publish wrapper (6.9) turns it into a clean
+   page before it goes. Manage item types (`saveTypes`) and the client invoice / enquiry autosaves build the same way.
+5. Success: `store.savedAt = savedAt; PRISTINE = json;` clear diff cache, `restoreMark = null`, remove undo / stale.
+   If the store still equals what was saved: `dirty = false`, draft removed → "Saved for the team. Everyone now sees
+   these numbers." Otherwise (something changed while it saved) it stays an unsaved change (`persist()`), with
+   "Saved for the team. A change made while it was saving is not saved yet: click Save for team again." (S7)
+   Only now does the background Google Sheets backup start, with the copy that was saved; a failed save starts no
+   backup (K3).
 6. Errors: `not_granted|not_writer` → "You can view this calculator but not save it"; `conflict` → "Someone saved at the
    same time. The page reloads to their version." (the AWS adapter reloads after 2.5 s; the draft then becomes a stale
    draft with Download); otherwise "Save failed. Your changes are still on this device."
@@ -101,5 +109,33 @@ Every save publishes a new version of the page and the host reloads every open c
   ~2 s after the last key; they go when the person leaves the text field (clicks outside, closes the window, presses
   Save), at most 5 minutes in one field. Search boxes don't count. Budget lines etc. are saved only with Save for team.
 - **Leaving the page** commits the field being typed in (`change` on `pagehide`), so it is in the device copy.
+- **An open form counts as typing** (S5): while the Invoices and payments window has typed text in its new invoice /
+  payment form, or the New version window has a typed note, the presence stays `typing:true`.
+- **Windows come back after the reload** (S5, `coedit`): the Invoices and payments window (line, version, open form,
+  everything typed, focus) and the New version window are kept in `sessionStorage['ec-win-reopen']` (on typing, on
+  open / close, on `pagehide`) and reopened on the next load within 2 minutes, with a note. A window closed on purpose
+  is not reopened; a line that no longer exists is not.
+- **One publish wrapper** (`sync`, S16): set on `artifact` the moment the host answers (and re-checked every 0.2 s for as
+  long as the page is open: no fixed time after which it gives up). In order: the typing gate (`coGate`), one save at a
+  time across tabs (Web Locks), then the caller's `build()` (S3), then:
+  - **refuse a stale save** (S2): presence also carries `ver` (this copy's team save) and `chain` (the saves it was built
+    on). If another open copy's chain holds this copy's `ver`, this save is refused as `conflict`; the change stays
+    unsaved and is merged after the host's reload.
+  - **clean page** (S17): the page is the app as written, not the live page: `<html>` gets its written attributes back
+    (`window.__ecH0`, `data-theme="light"`, no `style`), and nodes the app never writes are dropped (elements beside
+    head/body, custom elements, scripts with attributes other than the data block, extension links/styles).
+  - **which copy it was built on**: `<script id="ec-pub" type="application/json">{base, chain}</script>` right after the
+    store script (not part of the data).
+  - **the last save is kept on this device** (S2): `localStorage[<key>:last] = {at, base, ops, t}` (what this save
+    changed). On a later load: our save is the team copy → keep; the team copy was built on it (chain) or holds those
+    changes → drop; otherwise (someone saved over it from an older copy) the changes are put back as unsaved changes
+    with the note *"Your last save was replaced. … Press Save for team to save them again."* Kept at most 7 days.
+- **View only** (S14): the first `not_granted / not_writer / consent_required / capability_*` refusal marks the copy
+  view only: client invoice and enquiry autosaves stop (no retries), Discard drops their changes, and Send / Mark as
+  sent / numbering / bulk and Gmail-reply sends / the inbox check are off with a short reason.
+- **Restore point showing** (C4): the same actions are off ("A restore point is showing. Sending, marking as sent and
+  numbering are off until you click Save for team or Undo restore."), so no send record or invoice number is made on
+  the restored copy and the inbox check does not run against old data.
+- Tests: `tests/fix_save_test.py` (S2, S3, S5, S7, S14, C4, K3, S16, S17; 2 and 3 people).
 - Nothing about what is saved changes: one shared copy, same data. Without `room` (signed out / public link) only the
   field rule applies.
