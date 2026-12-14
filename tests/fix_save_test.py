@@ -212,9 +212,15 @@ with sync_playwright() as p:
 
     # ---------------- C4: restore point showing ----------------
     print('== C4')
-    c = ctx(); pg = page(c, SEED, '#billing', 1000)
-    pg.evaluate("()=>{const s=JSON.parse(document.getElementById('store').textContent);localStorage.setItem('ec-calc5',JSON.stringify({base:s.savedAt,data:s,at:new Date().toISOString(),restore:{when:'Dec 1, 9:00 AM',source:'Daily backup'}}));}")
-    pg.reload(); pg.wait_for_timeout(1200)
+    # the restore point is put on this device before the page's code runs (a localStorage write made just before a
+    # reload can be lost by the browser, which made this check flaky)
+    s4 = store_of(open(SEED, encoding='utf-8').read())
+    d4 = json.dumps({'base': s4['savedAt'], 'data': s4, 'at': '2026-12-01T16:00:00.000Z', 'restore': {'when': 'Dec 1, 9:00 AM', 'source': 'Daily backup'}})
+    c = ctx(extra="if(location.search.indexOf('c4=1')>=0&&!sessionStorage.getItem('c4done')){sessionStorage.setItem('c4done','1');localStorage.setItem('ec-calc5',%s);}\n" % json.dumps(d4))
+    pg = c.new_page(); pg.errs = []
+    pg.on('pageerror', lambda e: pg.errs.append(str(e)))
+    pg.on('dialog', lambda d: d.accept() if d.type == 'beforeunload' else d.dismiss())
+    pg.goto('file://' + SEED + '?c4=1#billing'); pg.wait_for_timeout(1500)
     pg.evaluate("()=>{window.__bil.go('detail','iv6');const b=document.querySelector('#v-billing [data-act=\"bil-send\"]');if(b)b.click();}"); pg.wait_for_timeout(400)
     check('C4', not ev(pg, "!document.getElementById('comodal').hidden&&!!document.querySelector('#comodal #bil-send')") and 'restore point' in toasts(pg), 'Send is off while a restore point is showing, with the reason', toasts(pg))
     n0 = len([x for x in ev(pg, 'window.__calls', []) if x[0] == 'Gmail'])

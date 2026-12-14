@@ -114,6 +114,9 @@ enquiries · 2 replies"). With nothing to do (both checks off, no form) there is
 The run saves its "running" marker before it reads anything. On a copy that can't save (the save is refused as view
 only, S14) it stops there, reads nothing, and that device skips the morning run for the rest of the day (localStorage
 `ec-mn-ro`), so it does not start again after each reload (O5).
+Two editors open at the set time (retest R30): with other people on the page (room presence), the run is claimed first
+(`presence.claims.mn = {v:day, at, tab, ttl:30 min}`) and the page waits 1.5 s; when someone else here claimed today's
+run first (or already holds a claim), this page does not run it (their marker reaches everyone with their save).
 
 ## 14.8 Home rows
 `inboxglue` adds open enquiries to the Home **Daily inbox check** card ([12](12-home.md)): "<name> wrote back"

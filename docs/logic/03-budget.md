@@ -177,6 +177,12 @@ unsaved changes stay unsaved on the device (the device draft is re-based on the 
 before publishing it writes `sessionStorage['ec-types-reopen']` (scroll, focus target, half-typed names, message, savedAt);
 if the host reloads the page, `tReopen()` (on load, < 2 min old) reopens the window, restores scroll/focus/typed text and
 shows "Saved for the team". Failure keeps the change as an unsaved change. Without team save it stays on the device.
+**Standard vs one-off types (R29)**: each type has a "New budgets" box (only the box is clickable, 44 px). Ticked = a
+standard type: every new budget (`blankVersion`) starts with a $0 line of it. Unticked = a one-off: it stays in the
+dropdowns everywhere but new budgets don't start with it, and building from a build option adds it only if this budget
+already uses it. Stored additively as `catalog[i].once = [names]` (missing = every type is standard, so old data behaves
+as before); rename and delete keep the list in step. A category whose every type is a one-off is not added to new
+budgets either.
 
 ## 3.8 Inline edit rules
 Money inputs show thousands separators and are never truncated; numbers parse by stripping `$ , % spaces`. Budget cell
@@ -243,8 +249,14 @@ additive and optional; a budget without `designs` looks and works as before.
     are kept. The window shows a note with the counts (`#vm-carry`) (B3).
   * Delete version: its invoices, payments and Finished ticks move to the matching lines of the previous version (same
     rule; lines missing there are added at $0). The typed confirm states the counts and where they go (B4).
-  * Adding a new category or a new item type that is not yet in the shared list asks first ("… for all budgets?":
-    every new budget starts with it). An empty category in the editable version has "Remove empty category"; if it was
+  * Adding a new category that is not yet in the shared list asks first ("… for all budgets?": every new budget starts
+    with it). A new item type asks **Only this budget** (a one-off, `catalog.once`, see 3.7) or **Every new budget** (a
+    standard type) (R29).
+  * **Rename category** (under each category of the editable version, beside "+ Add item", R29): asks for the new name
+    (a name already used by another category is refused) and renames it on every line, version category list and
+    build option line of every budget, in the shared list and in the fold state. An unsaved change: the note has Undo
+    (puts the old name back on exactly those entries), Discard undoes it, Save for team shares it; other people's
+    unsaved changes are merged field by field by sync when they reload (tested with 2 and 3 people). An empty category in the editable version has "Remove empty category"; if it was
     added since the last team save and nothing else uses it, it also leaves the shared list (B11).
   * "Mark all N lines with invoices finished" asks first, listing the lines (invoiced of budget) and the projected final
     cost before → after (U7). "Mark the fully paid lines finished" is unchanged.
@@ -323,7 +335,10 @@ A search box in the Items toolbar beside the filters. Filters the grouped table 
   budget amount, upgrades (name, note, requested by, amount), invoices (vendor, invoice no., note, date, amount) and
   payments (reference / cheque no., method, note, date, amount, payee = the vendor of the paid invoice). A number like
   "245" or "245.10" finds those amounts.
-* Matches are highlighted and a "Matches:" hint says what was found. Esc, the × button or "Clear search" clears it;
+* Matches are highlighted and a "Matches:" hint says what was found. When the hint is about an invoice or payment it is
+  a button: it opens the line's invoices and payments window and marks the first matching invoice / payment with the
+  search mark (`hlMark`, see 13.1): the Activity row on phones, the By invoice card on wide screens, whichever shows (a
+  payment past "Show N more" opens the whole list) (R35). Esc, the × button or "Clear search" clears it;
   "/" jumps to the box; focus and caret stay while typing.
 * Categories with matches are shown open while searching, in a fold state of its own: `gtCatOpen` / `gtCatSet` and
   `bopen` are not touched, so the saved open / closed state (All lines and each filter) comes back when the search is

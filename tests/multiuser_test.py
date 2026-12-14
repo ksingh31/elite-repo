@@ -2,7 +2,7 @@
 usage: python3 tests/multiuser_test.py [app.html]
 Each person is a separate browser context; the room (presence) and the host's reload after a save are simulated
 (tests/mu_common.py: tick() delivers presence, go() is the reload to the newest published page).
-Scenarios owned by later batches print "XFAIL <id>" while they fail (not counted) and "XPASS <id>" once they pass:
+Scenarios owned by later batches (R8, R10) print "XFAIL <id>" while they fail (not counted) and "XPASS <id>" once they pass:
 switch them on (xf=None) when that batch lands.
 M1  one save; 5 fast clicks on Save = 1 publish; 10 saves in a row: a colleague's tab does not redraw 10 times
 M2  Save with nothing changed: "Everything is already saved", no publish
@@ -206,7 +206,7 @@ with sync_playwright() as p:
         load_theirs(B, X); Y = H.save(B, wait=8000)
     last = Y or X
     nos = [i.get('no') for i in store_of(open(last, encoding='utf-8').read())['billing']['invoices'] if i['id'] in drafts] if last else []
-    check('M8', len(nos) == 2 and all(nos) and nos[0] != nos[1], 'both invoices end up numbered, with different numbers', nos, xf='R2')
+    check('M8', len(nos) == 2 and all(nos) and nos[0] != nos[1], 'both invoices end up numbered, with different numbers', nos)
     errs += A.errs + B.errs; cA.close(); cB.close()
 
     # ---------------- M9 ----------------

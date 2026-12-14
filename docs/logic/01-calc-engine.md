@@ -84,8 +84,9 @@ with `prePeak = p.lot + buildNet*done + upOther`, `done = bm>0 ? clamp((bm − s
 Note: `build` in `lot+build` is the typed/linked build **including** GST (not `buildNet`).
 
 ### A Lender + Private draws (`sched`)
-`before = min(max(0, sched.before), pre + bm)` when `bm>0` (the loan can't start before the lot is bought; `beforeCut`
-makes the page warn, P3), `T = before + close`, `N = draws.length`. Draw k is taken at
+`before = min(max(0, sched.before), pre + bm)` (the loan can't start before the lot is bought; `beforeCut`
+makes the page warn, P3). Build months of 0 or blank count as not set (0): the start is still capped, at `pre`, and the
+warning says the build time is not set (R27; before, no cap applied and 33 months of interest could be charged), `T = before + close`, `N = draws.length`. Draw k is taken at
 `at_k = N>1 ? k*before/(N−1) : 0` months after the loan starts and is outstanding `out_k = max(0, T − at_k)` months.
 `yrs = Σ share_k*out_k/12` (shares are fractions, warned when they don't add to 100 %). `drawInt = apLoan*ap.rate*yrs`.
 
@@ -134,6 +135,8 @@ typed value and its Max (`pickMax(mx, mn)` = mx when a number else mn), so a ran
 same numbers as "3 to 6" (P7). The backup sheet's Summary uses the same rule. `R = mergeR(RL, RH)` walks both results; every number pair becomes `mkR(a,b)`: equal (|a−b|<1e-9) → a
 number, else an `Rg{lo,hi}` object. Formatters (`m`, `m0`, `pc`, `mo`, `rnum`) print `Rg` as "low – high" (sorted), and
 `add/neg/lo/hi` do arithmetic on ranges. `R.sel` = the merged option with `RL.sel.key`.
+Returns (`roi, roiPeak, annRoi, annPeak, coRoi, coAnn, annInv`) that are null (n/a) at one end only stay a range
+`Rg` with a null end, printed "n/a – 24.51%": n/a only for the end where cash needed is $0 or less (R36).
 
 ## 1.7 Return values used by the UI
 `side, realtorBoth, realtorHD, realtor, netSell, gstIn, gstCredit, gstNet, buildNet, buildGst, tax, taxAuto, ohCalc, ohCo, ohBad,

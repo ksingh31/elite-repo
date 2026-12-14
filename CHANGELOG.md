@@ -11,8 +11,42 @@
   a few times, not once per save.
 - R13: a publish with no answer for 30 s: "Couldn't save, try again", changes kept, screen and lock let go.
 - Tests: `tests/fix_rsync_test.py`, `tests/multiuser_test.py` (new; later batches' scenarios print XFAIL);
-  `fix_save_test` S5 changes data before each save (R12);
+  `fix_save_test` S5 changes data before each save (R12), C4 puts its restore point on the device before the page loads
+  (a write just before a reload could be lost: flaky);
   `fix_merge_test` S8 checks the line's own "Use yours" button.
+
+## 2026-12-14 — Backups and profit retest fixes (batch rmisc: R20 R21 R26 R27 R36)
+- R20: Save for team with a new budget publishes first; the new sheet is made and backed up only after the save worked
+  (a failed save makes no Google call). The new id is kept without an unsaved change and the next save carries it.
+- R21: a budget backup sheet deleted in Google: a new sheet is made, backed up and remembered, and the message says so;
+  no 23-second retries on "not found"; if no new sheet can be made the message says the backup didn't happen.
+- R26: New project asks "Copy financing too?" when the project has financing (unticked = clean financing).
+- R27: build months 0 or blank: the draw loan start is capped at the lot held; the warning says the build time isn't set.
+- R36: ROI shows both ends of a range ("n/a – 24.51%"), n/a only for the end where cash needed is $0 or less.
+- Tests: `tests/fix_rmisc_test.py`; `tests/fix_engine_test.py` lists build months 0 with a late draw start as an edge case.
+
+## 2026-12-14 — Retest batch rbudget (budget screens: R29 R33 R34 R35; R32 kept as is, owner decision)
+- R29: a new item type asks Only this budget (one-off) / Every new budget; Manage item types has a "New budgets" box
+  per type (additive `catalog[i].once`); new budgets start with the standard types only. Rename category (every line,
+  every budget, shared list; Undo, Discard; shared by Save for team, merged for other people).
+- R33: To check bulk answers act only on the selected rows the filter shows.
+- R34: small windows stay inside the screen and scroll (phones too).
+- R35: one reusable search mark (`hlMark` / `hlClear`): kept after clicks and redraws until a new search or Esc; the
+  budget search "Matches: ..." marks the matching invoice / payment (Activity row or By invoice card).
+  Tests: `tests/fix_rbudget_test.py`; `tests/fdjump_test.py` now expects the mark to stay after a click (R35).
+
+## 2026-12-14 — Client invoices and email (retest batch rinv: R2 R19 R22 R23 R28 R30 R31 R37 R38)
+- R2: two people pressing Finish at the same moment no longer get one number: with others on the page, Finish claims the
+  number in the room first (the later one is asked again with the next number); every merge treats one number on two
+  invoices as a clash (the team copy keeps it, the other gets the next free number, history "Number changed", its owner
+  is told). R19: a restore point keeps the client invoices numbered now and the counter.
+- R22: bulk email never resends to people who already got that campaign, whatever "Who gets it?" says. R23: the
+  "may already have been sent" note is written only after Send email is pressed. R38: `isError` from the Gmail tool is a
+  failed send. R37: Mark as sent checks each address after splitting on commas.
+- R28: one local-date helper (`localDay`, `today()`): no next-year number or tomorrow's dates in the Alberta evening.
+- R30: the morning run is claimed in the room; a second editor open at the set time leaves it.
+- R31: "No bulk emails were sent. 1 failed…", a replaced company sheet says to Save for team, a negative upgrade shows
+  "-$500.00" in See what changed. Tests: `tests/fix_rinv_test.py`. Spec: 11.4, 6.6, 15.3, 14.7, 16 (Bulk email), 7.8, 4.
 
 ## 2026-12-14 — Job budget on phones (redesign batch mobud: M1–M7)
 - Phones: 4 summary tiles, category chips (screen only), compact category cards with one bar, an opened category with

@@ -40,7 +40,9 @@ team so the calculator remembers it"). Any folder failure (search or create) fal
 is not remembered, so a backup is never blocked by the folders (`bkFolder`, `bkSheetIn`).
 
 ## 7.1 When backups run
-* **Save for team** → backs up every budget first (failure = warning only, save continues).
+* **Save for team** → publishes first; only a save that worked starts the background backup of the saved copy
+  (`fsBackup`; failure = warning only). A new budget with no sheet is no exception: its sheet is made by that
+  background backup, never before the save (R20; a failed save makes no Google call).
 * **Back up now** (Backups window) → every budget, includes unsaved changes ("This includes your unsaved changes").
 * Both then back up the **company sheet** (7.8) when there is company data. A company failure is reported in the message
   ("The backup of the company sheet stopped while …") and in the Backups window; it never undoes or blocks the budget
@@ -138,8 +140,13 @@ Only these six data tabs (and their "(updating)" copies) are ever deleted. "To c
 data" and any team tab are left alone.
 
 Sheet discovery (`sheetFor(b)`): `b.sheetId`, else Drive search `parentId = '<folder>' and title = '<name> – backup' and
-trashed = false`, else `create_file` (Google Sheet in the folder). A new id is stored on the budget (unsaved change: "click
-Save for team so the calculator remembers it").
+trashed = false`, else `create_file` (Google Sheet in the folder). A new id is stored on the budget (Back up now: unsaved change, "click
+Save for team so the calculator remembers it"; background backup after Save for team: kept like the folder ids below,
+`bksSheetIds` → `ec-bk-ids.sheets`, no unsaved change).
+**Deleted budget sheet (R21):** when Google says the remembered sheet no longer exists (not found), the backup finds or
+makes a new `<name> – backup` (same search), backs up into it, remembers it and says so ("The Google sheet for X could
+not be found (it may have been deleted), so a new sheet was made"). `sheetsCall` does not retry "not found". If no new
+sheet can be made, the message says the backup didn't happen (never "nothing was lost").
 
 Error text (`bkErr`) maps connector errors to plain words (connector not available, needs reconnect, etc.). Retries:
 0 / 2 / 6 / 15 s, not for permanent errors (`server_not_connected|needs_reauth|denied|not_granted|consent`,
@@ -221,6 +228,10 @@ types) carries them. That backup looks folders up in its own copy, so nothing is
 **Up to date:** the app skips the company sheet when the last dated Backup log row has the same hash (F) **and** the same
 `savedAt` (G) ("Company sheet already up to date"). The daily task / Lambda skip when F matches and G matches or the row
 is < 2 h old (a Save for team logs the pre-save `savedAt`).
+
+A remembered company sheet that was deleted in Google is replaced by a new one at the next backup; the message then reads
+"Company sheet backed up (the old one was missing, so a new one was made; click Save for team so the calculator remembers
+it)" (retest R31).
 
 ## 7.9 Daily snapshots and retention (daily task)
 After the sheets, the daily task writes the whole saved store as `planner-snapshot-YYYY-MM-DD-HHMM.json`

@@ -52,7 +52,8 @@ Each action shows its effect preview (`tcEffect`: "Garbage truck −$452.67", ca
 
 ## Stage → save → (reopen / discard)
 * Choosing an action **stages** it ("Resolved — not saved", undo per row, pending bar "Save all (n)", bulk select with a
-  same-kind action e.g. "Move all to Miscellaneous"). Optional note per row; "Your name" (`ec-tc-name`, device) is saved with
+  same-kind action e.g. "Move all to Miscellaneous"). The bulk bar counts and answers only the selected rows the
+  current filter (kind / line) shows; rows a filter hides stay selected but are not touched (R33). Optional note per row; "Your name" (`ec-tc-name`, device) is saved with
   each answer.
 * `tcSave(keys)`: for each staged row write K/L: K = `Resolved` (or `Open` for reopen), L = previous L + new line
   `[YYYY-MM-DD HH:MM] Resolved by <name>: <label> · Budget: <effect> · Note: <note>` (Edmonton time). Then apply the ops to
