@@ -25,8 +25,13 @@ the user clicks through matches; on phones it closes when a match is opened.
   (Over budget / Still owed / Not finished) and the table search are cleared and its category is opened, then the
   row is scrolled to the middle of the screen and highlighted; **invoice / payment** → the line's invoices window,
   no search filter, scrolled to that invoice card or payment row and highlighted.
-- **Highlight** (`.fd-flash`, amber outline + light fill, dark-mode tint): one at a time. It goes on the next jump,
-  any click outside it (not in the Find panel) and when the invoices window closes. Display only.
+- **Highlight / search mark** (`hlMark(el,id,sel)` / `hlClear()` / `hlId()` in module find, also on `window`; class
+  `.hl-mark`: clear yellow fill + outline, dark yellow fill with light text in dark mode) (R35). One at a time. The
+  marked id (`line:<item>`, `inv:<invoice>`, `pay:<payment>` or a selector) is stored, and after every redraw the mark
+  is put back on the new element with that id (a MutationObserver while a mark is on), without scrolling again. It
+  stays after clicks elsewhere and redraws; it goes on the next jump or search (typing in Find or the budget search),
+  Esc, and when the invoices window that holds it closes. On phones a marked line is opened (gtab's scrollIntoView
+  hook). This helper is the base for UI idea 1 (search-and-highlight). Display only.
 
 ## 13.2 Back / Forward
 Two round buttons beside Find. The page keeps its own list (max 60) of places: tab hash + current project + current

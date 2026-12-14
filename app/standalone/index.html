@@ -2115,13 +2115,16 @@ body:has(#v-billing.on .bil-actbar) .fd,body:has(#v-billing.on .bil-actbar) .nh{
 .nh button{width:46px;height:48px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 6px 18px rgba(10,20,32,.2)}
 .nh button[disabled]{opacity:.4;cursor:default;box-shadow:none}.nh button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @media print{.nh{display:none}}
-/* Find: the item you jumped to */
-.fd-flash{outline:3px solid #e0a800;outline-offset:2px;border-radius:8px;background:#fff6cc!important;transition:background .3s}
-tr.fd-flash{outline:3px solid #e0a800;outline-offset:-3px;border-radius:10px}
-tr.fd-flash>td{background:#fff6cc!important}
-:root[data-theme=dark] .fd-flash{background:rgba(224,168,0,.18)!important}
-:root[data-theme=dark] tr.fd-flash>td{background:rgba(224,168,0,.14)!important}
-@media print{.fd-flash,tr.fd-flash>td{outline:none;box-shadow:none;background:none!important}}
+/* Find / search mark (hlMark, R35): clear yellow background + outline, readable in dark mode */
+.hl-mark{outline:3px solid #d49b00!important;outline-offset:2px;border-radius:8px;background:#fff3b0!important;color:var(--ink);transition:background .3s}
+tr.hl-mark{outline-offset:-3px;border-radius:10px}
+tr.hl-mark>td,.hl-mark>.mio-main,.hl-mark>.mio-acts,.hl-mark .ihead:not(.edit){background:#fff3b0!important}
+:root[data-theme=dark] .hl-mark{outline-color:#ffd43b!important;background:#4a3b05!important;color:#fff8dc}
+:root[data-theme=dark] tr.hl-mark>td,:root[data-theme=dark] .hl-mark>.mio-main,:root[data-theme=dark] .hl-mark>.mio-acts,:root[data-theme=dark] .hl-mark .ihead:not(.edit){background:#4a3b05!important}
+/* the budget table rows set their own background with ids: the mark wins over them */
+#v-budget #gt-t tr.bitem.hl-mark.hl-mark.hl-mark.hl-mark{background:#fff3b0!important;outline:3px solid #d49b00!important;outline-offset:-3px}
+:root[data-theme=dark] #v-budget #gt-t tr.bitem.hl-mark.hl-mark.hl-mark.hl-mark{background:#4a3b05!important;outline-color:#ffd43b!important}
+@media print{.hl-mark,tr.hl-mark>td{outline:none;box-shadow:none;background:none!important}}
 /* ==== MODULE: hdr ==== */
 .top.h2{padding:0;position:relative}
 .top.h2>.brandrow,.top.h2>.toprow{display:none}
@@ -2305,6 +2308,24 @@ body:has(.modal:not([hidden])) .hbar .nh{visibility:hidden}
 
 /* budget picker on Inputs: room for "Longmoor Budget · 3 build options" on small phones */
 @media(max-width:420px){#v-inputs .bcpanel{padding-left:12px;padding-right:12px}#v-inputs .bcpanel .in:has(>select[data-bl]){padding-left:8px;padding-right:8px}}
+
+/* R34: small windows (questions, confirmations, New version, Move) keep inside the screen and their body scrolls
+   (phones too: dvh follows the browser bars); bigger windows keep their own rules */
+.modal>.mbox{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}
+@media(max-width:640px){.modal.sheet>.mbox{max-height:92vh;max-height:calc(100dvh - 8px)}}
+
+/* R29: Manage item types "New budgets" box (only the box is clickable), Rename category beside + Add item */
+#tmodal .ptable td.tstd{white-space:nowrap;font-size:12.5px;color:var(--mute);text-align:left;padding-left:6px;padding-right:6px}
+#tmodal .ptable td.tstd input{appearance:none;-webkit-appearance:none;width:44px;height:44px;margin:-6px 0 -6px -10px;border:0;border-radius:6px;background:var(--cbu) center/22px 22px no-repeat;vertical-align:middle;cursor:pointer}
+#tmodal .ptable td.tstd input:checked{background-image:var(--cbc)}
+#tmodal .ptable td.tstd input:focus-visible{outline:2px solid var(--teal);outline-offset:-8px}
+#tmodal .ptable td.tstd span{pointer-events:none;vertical-align:middle}
+@media(max-width:640px){#tmodal .ptable td.tstd{font-size:11px;line-height:1.2;white-space:normal;width:58px;min-width:58px;padding-left:2px;padding-right:2px;text-align:center}
+ #tmodal .ptable td.tstd input{display:block;margin:-8px auto -6px}
+ #tmodal .ptable td.tstd span{display:block}}
+.baddrow .brencat{margin-left:8px!important}
+#v-budget #gt-t tr.baddrow .add.brencat{margin:6px 0 0!important}
+#bt-qalt[hidden]{display:none}
 /* ==== MODULE: fixtc ==== */
 /* fixtc: Invoice review display fixes */
 #v-tocheck .fxtc-steps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--ink);font-size:14.5px}
@@ -5067,7 +5088,10 @@ let PRISTINE=$('#store').textContent;
 const BTEMPLATE=[["Soft costs",["New home warranty","Construction insurance","Permit fees","Architecture and rendering","Interior design","Survey Arc","P2P permit","Engineering"]],["Site and foundation",["Demolition + Excavation","Foundation","Weeping Tile + Basement + garage slab + delta wrap","Services"]],["Structure and envelope",["Lumber + truss package","Framing","Stairs","Windows and doors","Roofing","Metal roofing","Siding (stucco, etc.)","Stone","Insulation w material and spray foam"]],["Mechanical and electrical",["Plumbing material","Plumber","Electrician","HVAC + AC","Lighting","Fireplace"]],["Interior finishes",["Drywall/ mudtape","Paint","Kitchen cabinets","Moulding store","Carpenter Finishing","Countertop","Flooring","Carpet/ additional flooring","Mantel","Glass work","Tiles","Tiles installation","Wallpaper/ plaster/ decorative materials","Appliances"]],["Exterior and garage",["Concrete steps","Outside railing","Garage doors","Garage epoxy","Landscaping"]],["Site operations",["Pit stop","Garbage truck","Construction fence","Cleaning","Staging","Miscellaneous"]]];
 const uid=()=>Math.random().toString(36).slice(2,10);
 const today=()=>new Date().toISOString().slice(0,10);
-const blankVersion=()=>({id:uid(),label:'v1',date:today(),note:'',above:0,base:0,rate:120,cats:store.catalog.map(c=>c.cat),items:store.catalog.flatMap(c=>c.items.map(n=>({id:uid(),cat:c.cat,name:n,amt:0,act:0,note:'',pays:[]})))});
+// R29: an item type in a category's .once list is a one-off: it stays in the dropdowns, but new budgets don't start with it
+// (nor a category whose every type is a one-off)
+const catStd=c=>(c.items||[]).filter(n=>!(c.once||[]).includes(n));
+const blankVersion=()=>({id:uid(),label:'v1',date:today(),note:'',above:0,base:0,rate:120,cats:store.catalog.filter(c=>!(c.items||[]).length||catStd(c).length).map(c=>c.cat),items:store.catalog.flatMap(c=>catStd(c).map(n=>({id:uid(),cat:c.cat,name:n,amt:0,act:0,note:'',pays:[]})))});
 const catTypes=c=>{const e=store.catalog.find(x=>x.cat===c);return e?e.items:[];};
 const addType=(c,n)=>{let e=store.catalog.find(x=>x.cat===c);if(!e){e={cat:c,items:[]};store.catalog.push(e);}if(!e.items.some(x=>x.toLowerCase()===n.toLowerCase()))e.items.push(n);return e.items.find(x=>x.toLowerCase()===n.toLowerCase());};
 // Upgrades: item.ups=[{id,name,amt,yes,by,status,note}] (optional). Line total = base + upgrades set to Yes.
@@ -5144,7 +5168,8 @@ function dBuild(b,id){const d=dsOf(b).find(x=>x.id===id);if(!d)return;const vs=b
   const missU=new Set(),miss=carry.filter(i=>{const t=d.items.find(x=>!missU.has(x)&&x.cat===i.cat&&x.name===i.name);if(t){missU.add(t);return false;}return true;});
   const nI=carry.reduce((t,i)=>t+(i.invs||[]).length,0),nP=carry.reduce((t,i)=>t+(i.pays||[]).length,0);
   const go=()=>{const cp={above:+d.above||0,base:+d.base||0,rate:d.rate==null?120:+d.rate,cats:dCats(d),items:dCopyItems(d.items),design:d.id};
-    store.catalog.forEach(c=>{if(!cp.cats.includes(c.cat))cp.cats.push(c.cat);c.items.forEach(n=>{if(!cp.items.some(x=>x.cat===c.cat&&x.name===n))cp.items.push({id:uid(),cat:c.cat,name:n,amt:0,act:0,note:'',pays:[],invs:[]});});});
+    const mine=(c,n)=>vs.some(x=>x.items.some(i=>i.cat===c&&i.name===n));
+    store.catalog.forEach(c=>{const ns=c.items.filter(n=>!(c.once||[]).includes(n)||mine(c.cat,n));if(!ns.length&&c.items.length&&!vs.some(x=>(x.cats||[]).includes(c.cat)))return;if(!cp.cats.includes(c.cat))cp.cats.push(c.cat);ns.forEach(n=>{if(!cp.items.some(x=>x.cat===c.cat&&x.name===n))cp.items.push({id:uid(),cat:c.cat,name:n,amt:0,act:0,note:'',pays:[],invs:[]});});});
     let tgt;if(empty){tgt=L;Object.assign(L,cp,{date:today(),note:'From build option: '+d.name});}
     else{tgt={id:uid(),label:'v'+(vs.length+1),date:today(),note:'From build option: '+d.name,...cp};
       const usedT=new Set();carry.forEach(i=>{let t=tgt.items.find(x=>!usedT.has(x)&&x.cat===i.cat&&x.name===i.name);if(!t){t={id:uid(),cat:i.cat,name:i.name,amt:0,act:0,note:'',pays:[],invs:[]};tgt.items.push(t);if(!tgt.cats.includes(i.cat))tgt.cats.push(i.cat);}usedT.add(t);
@@ -5625,7 +5650,7 @@ function renderBudget(){const CHG=(typeof curDiff==='function'&&dirty)?curDiff()
     return `<tr class="cat"><td class="c-name"><button class="catbtn" data-act="b-toggle" data-cat="${esc(c)}" aria-expanded="${open}">${open?'▾':'▸'} ${esc(c)} <span class="lbl">${its.length} items</span></button></td>${cmp?`<td class="c-cmp" data-l="${esc(cmp.label)}">${m(subC)}</td>`:''}${su?upCatCells(subB,subU,subN,sub,cmp):`<td class="c-amt" data-l="Budget">${m(sub)}${subU?`<small class="upcap">incl. ${btPl(subU,m0)} upgrades</small>`:''}</td>`}${cmp?`<td class="c-chg ${cl(sub-subC)}" data-l="Change">${sg(sub-subC)}</td>`:''}${bshowAct?`<td class="c-act" data-l="Invoiced">${m(subA)}</td><td class="c-done"></td><td class="c-ou ${subA?cl(subA-sub):''}" data-l="Invoiced vs budget">${subA?ou(subA-sub,sub):'—'}</td><td class="paycell c-paid" data-l="Paid">${m(subP)}<small>${btDue(its)}</small></td>`:''}<td class="lbl c-note">${T?(sub/T*100).toFixed(1)+'% of budget':''}</td>${ed?'<td class="c-x"></td>':''}</tr>`+
     (open?shown.map(i=>{const a=lineTot(i),ac=+i.act||0,inC=cmp&&(i.id in cmpMap),c0=cmpMap[i.id]||0,uo=su&&bupOpen.has(i.id);
       return `<tr class="bitem${CHG.has(CK+i.id)?' chg':''}${i.done?' isdone':''}${uo?' upopen':''}" data-iid="${esc(i.id)}"><td class="c-name">${nameCell(i,c)}<span class="tcchipw" data-id="${esc(i.id)}">${tcChip(i)}</span>${CHG.has(CK+i.id)?'<span class="tag chgtag">Edited</span>':''}${btKeptTag(i)}${cmp&&!inC?'<span class="tag">New in '+esc(v.label)+'</span>':''}</td>${cmp?`<td class="c-cmp" data-l="${esc(cmp.label)}">${inC?m(c0):'—'}</td>`:''}${upItemCells(i,v,ed,su,inp,cmp)}${cmp?`<td class="c-chg ${inC?cl(a-c0):''}" data-l="Change">${inC?sg(a-c0):'new'}${inC?upCmpCap(cmpIt[i.id],i):''}</td>`:''}${bshowAct?`<td class="num c-act" data-l="Invoiced">${(i.invs&&i.invs.length)?`<button class="actbtn" data-act="b-pay" data-id="${esc(i.id)}" aria-label="Open invoices and payments for ${esc(i.name)}" title="Open invoices and payments for ${esc(i.name)}">${m(ac)}<small>${i.invs.length} invoice${i.invs.length>1?'s':''}</small></button>`:`<button class="actbtn" data-act="b-payinv" data-id="${esc(i.id)}" aria-label="${esc(i.name)}: invoiced ${m(ac)}. ${ed?'Add an invoice':'No invoices'}">${m(ac)}<small>${ed?'Add invoice':'No invoices'}</small></button>`}</td><td class="c-done" data-l="Finished">${ed?`<input type="checkbox" class="donebox" data-done="${esc(i.id)}"${i.done?' checked':''} aria-label="Finished: ${esc(i.name||'this line')}" title="Finished: Projected uses this line's invoiced amount"><small class="donehint">Projected uses invoiced</small>`:(i.done?'<span class="donetag">✓ Finished</span>':'<span class="lbl" aria-label="Not finished">—</span>')}</td><td class="c-ou ${ac?cl(ac-a):''}" data-l="Invoiced vs budget">${ac?ou(ac-a,a):'—'}</td><td class="paycell c-paid" data-l="Paid"><button class="paybtn" data-act="b-pay" data-id="${esc(i.id)}" aria-label="Open invoices and payments for ${esc(i.name)}" title="Open invoices and payments for ${esc(i.name)}">${m(paid(i))}<small>${(i.pays||[]).length?(i.pays.length+' payment'+(i.pays.length>1?'s':'')+'<span class="psep"> · </span>'):''}${ac||paid(i)?due(ac,paid(i)):(ed?'Add payment':'No payments')}</small></button></td>`:''}<td class="c-note" data-l="Notes" style="white-space:normal">${inp('item:'+i.id+':note',i.note||'')}</td>${ed?`<td class="c-x"><span class="lacts"><button class="x lmv" data-act="b-moveline" data-id="${esc(i.id)}" aria-label="Move ${esc(i.name)} to another category or item type" title="Move line…"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="x" data-act="b-delitem" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">×</button></span></td>`:''}</tr>${uo?`<tr class="uprow" data-iid="${esc(i.id)}"><td colspan="${cols}">${upPanel(i,v,ed)}</td></tr>`:''}`;}).join('')+btGoneRows(BTG,c,v,cmp,su,ed)+
-      (ed&&!BTG.only.has(c)?`<tr class="baddrow"><td colspan="${cols}"><button class="add" style="margin:2px 0" data-act="b-additem" data-cat="${esc(c)}">+ Add item to ${esc(c)}</button>${its.length?'':`<button class="add" style="margin:6px 0 2px" data-act="b-delcat" data-cat="${esc(c)}">Remove empty category ${esc(c)}</button>`}</td></tr>`:''):'');}).join('');
+      (ed&&!BTG.only.has(c)?`<tr class="baddrow"><td colspan="${cols}"><button class="add" style="margin:2px 0" data-act="b-additem" data-cat="${esc(c)}">+ Add item to ${esc(c)}</button><button class="add brencat" style="margin:2px 0" data-act="b-rencat" data-cat="${esc(c)}" aria-label="Rename the category ${esc(c)}">Rename category</button>${its.length?'':`<button class="add" style="margin:6px 0 2px" data-act="b-delcat" data-cat="${esc(c)}">Remove empty category ${esc(c)}</button>`}</td></tr>`:''):'');}).join('');
   const unlinked=store.projects.filter(p=>!used.includes(p));
   const BTO=btOwed(v.items),PJ=budFigs(v,0).proj,LOOSE=v.items.reduce((t,i)=>t+(i.pays||[]).reduce((q,y)=>q+(!y.inv&&(i.invs||[]).length?(+y.amt||0):0),0),0);
   el.innerHTML=`${tcBanner(b)}${dEmpty(b)?'':`<div class="tiles"><div class="tile"><div class="lbl">Budget total (${esc(v.label)})</div><div class="v">${m0(T)}</div>${v.items.some(i=>upsOf(i).length)?`<small class="upsub">${m0(TB)} base ${TU<0?'−':'+'} ${m0(Math.abs(TU))} upgrades</small>`:''}</div>
@@ -5749,6 +5774,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.b){if(setB(t.dataset.b,t.value)==='nt'){renderBudget();const n=$('#nt-input');if(n)n.focus();return;}persist();setTimeout(()=>{const a=document.activeElement,pth=a&&a.dataset&&a.dataset.b,moved=a&&a!==document.body&&a!==t&&!pth&&!!a.closest('#v-budget');renderBudget();refresh();if(t.dataset.b==='bud:name')buildForm();if(pth){const n=document.querySelector('[data-b="'+CSS.escape(pth)+'"]');if(n)n.focus();}else if(moved){const me=document.querySelector('[data-b="'+CSS.escape(t.dataset.b)+'"]');if(me){const all=[...document.querySelectorAll('#v-budget input,#v-budget select,#v-budget button,#v-budget textarea')].filter(x=>x.offsetParent&&!x.disabled),k=all.indexOf(me);if(k>=0&&all[k+1])all[k+1].focus();}}},0);return;}
   if(t.dataset.pay){const {it}=payCtx();const [id,f]=t.dataset.pay.split(':');const py=it&&it.pays.find(x=>x.id===id);if(py){py[f]=f==='amt'?r2(numIn(t.value)):f==='inv'?(t.value||null):t.value;persist();renderPay();renderBudget();}return;}
   if(t.dataset.type){const [ci,ti]=t.dataset.type.split(':').map(Number);renameType(ci,ti,t.value);return;}
+  if(t.dataset.tstd){const [ci,ti]=t.dataset.tstd.split(':').map(Number);setTypeStd(ci,ti,t.checked);return;}
   if(t.dataset.inv){const {it}=payCtx();const [id,f]=t.dataset.inv.split(':');const iv=it&&it.invs.find(x=>x.id===id);if(iv){iv[f]=f==='amt'?r2(numIn(t.value)):t.value.trim();syncAct(it);persist();renderPay();renderBudget();refresh();}return;}
   if(t.id==='pn-inv'){pFocusInv=t.value||null;const r=pnRemaining(),bt=$('#pn-rest');fmPnFollow(r);if(bt){bt.hidden=!(r>0.004);bt.textContent='Pay remaining '+m(Math.max(0,r));}return;}
   if(t.dataset.pact){const {it}=payCtx();if(it){it.act=r2(numIn(t.value));persist();renderPay();renderBudget();}return;}
@@ -6131,9 +6157,11 @@ function budgetAct(a,b,go){const bud=curBud();
     if(!free)bNewType=it.id;persist();renderBudget();const f=free?document.querySelector('[data-b="item:'+it.id+':name"]'):$('#nt-input');if(f)f.focus();if(free)status('Added "'+free+'". Pick a different item type from its list if needed.');return;}
   if(a==='b-ntadd'){const it=v.items.find(x=>x.id===b.dataset.id),n=($('#nt-input')||{}).value?$('#nt-input').value.trim():'';if(!it)return;if(!n){status('Type a name for the new item type.');return;}
     const dup=v.items.find(x=>x!==it&&x.cat===it.cat&&x.name.toLowerCase()===n.toLowerCase());if(dup){status('"'+dup.name+'" is already in this budget under '+it.cat+'.');return;}
-    const doAdd=()=>{it.name=addType(it.cat,n);bNewType=null;persist();renderBudget();status('"'+it.name+'" added to '+it.cat+'. It is now in the list for every budget.');};
+    const doAdd=once=>{it.name=addType(it.cat,n);if(once===true){const e=store.catalog.find(x=>x.cat===it.cat);if(e){e.once=e.once||[];if(!e.once.includes(it.name))e.once.push(it.name);}}else if(once===false){const e=store.catalog.find(x=>x.cat===it.cat);if(e&&e.once){e.once=e.once.filter(x=>x!==it.name);if(!e.once.length)delete e.once;}}
+      bNewType=null;persist();renderBudget();status('"'+it.name+'" added to '+it.cat+(once===true?' for this budget. New budgets don’t start with it.':once===false?'. Every new budget starts with it.':'.'));};
     if(catTypes(it.cat).some(x=>x.toLowerCase()===n.toLowerCase())){doAdd();return;}
-    askQ('Add "'+n+'" for all budgets?','<p>"'+esc(n)+'" goes into the '+esc(it.cat)+' list of item types. It shows in that list for every budget, and every new budget starts with a $0 "'+esc(n)+'" line.</p><p>Check the spelling first. To change or remove it later, use Manage item types.</p>','Add to the list',doAdd);return;}
+    askQ('Add the item type "'+n+'"?','<p>"'+esc(n)+'" goes into the '+esc(it.cat)+' list of item types, so it can be picked in any budget.</p><p><b>Only this budget</b>: a one-off. New budgets don’t start with it.<br><b>Every new budget</b>: a standard item type. Every new budget starts with a $0 "'+esc(n)+'" line.</p><p>Check the spelling first. To change it later, use Manage item types.</p>','Every new budget',()=>doAdd(false));btQAlt('Only this budget',()=>doAdd(true));return;}
+  if(a==='b-rencat'){btRenCatAsk(b.dataset.cat);return;}
   if(a==='b-delcat'){const c=b.dataset.cat;if(!v.cats.includes(c)||v.items.some(i=>i.cat===c))return;
     const elsewhere=(store.budgets||[]).some(bb=>bb.versions.some(vv=>vv!==v&&((vv.cats||[]).includes(c)||vv.items.some(i=>i.cat===c)))),drop=bCatNew(c)&&!elsewhere;
     askQ('Remove the category "'+c+'"?','<p>'+esc('It has no lines. It is removed from '+v.label+' of "'+bud.name+'"'+(vs.length>1?'; older versions keep it':'')+'.'+(drop?' It was added since the last team save and no other budget uses it, so it is also taken off the shared list and new budgets will not get it.':' It stays in the shared list (Manage item types) for other and new budgets.')+' You can still discard this until you click Save for team.')+'</p>','Remove category',()=>{
@@ -6264,22 +6292,51 @@ document.addEventListener('change',e=>{if(!mv)return;const t=e.target;if(t.id===
 function typeUse(cat,name){let n=0;const lc=name.toLowerCase();(store.budgets||[]).forEach(b=>{if(b.versions.some(v=>v.items.some(i=>i.cat===cat&&i.name.toLowerCase()===lc)))n++;});return n;}
 function catUse(cat){return (store.budgets||[]).filter(b=>b.versions.some(v=>(v.cats||[]).includes(cat)||v.items.some(i=>i.cat===cat))).length;}
 function renderTypes(){const el=$('#tbody');
-  el.innerHTML=`<div class="ctrl" style="justify-content:space-between;align-items:flex-start"><div><h2 id="tmt" style="margin:0">Manage item types</h2><p class="note" style="margin:2px 0 0">Item types are the names in each category's dropdown. Renaming one renames it in every budget. You can delete a type or category only when no budget uses it. <b>Changes here save for the team right away.</b></p></div><button class="ghost" data-act="t-close">Close</button></div>`
+  el.innerHTML=`<div class="ctrl" style="justify-content:space-between;align-items:flex-start"><div><h2 id="tmt" style="margin:0">Manage item types</h2><p class="note" style="margin:2px 0 0">Item types are the names in each category's dropdown. Renaming one renames it in every budget. <b>New budgets</b> ticked: a standard type, every new budget starts with it; unticked: a one-off, still in the dropdown but new budgets don’t start with it. To rename a category, use Rename category under it in a budget. You can delete a type or category only when no budget uses it. <b>Changes here save for the team right away.</b></p></div><button class="ghost" data-act="t-close">Close</button></div>`
   +store.catalog.map((c,ci)=>{const cu=catUse(c.cat);return `<section class="tcat"><div class="ctrl" style="justify-content:space-between;align-items:center"><h3 style="margin:14px 0 6px">${esc(c.cat)}</h3>${cu?`<span class="note">Used in ${cu} budget${cu>1?'s':''}</span>`:`<button class="ghost sm" data-act="t-delcat" data-c="${ci}">Delete category</button>`}</div>
-    <table class="ptable"><tbody>${c.items.map((n,ti)=>{const u=typeUse(c.cat,n);return `<tr><td><input data-type="${ci}:${ti}" value="${esc(n)}" aria-label="Item type name"></td><td style="text-align:left;color:var(--mute);white-space:nowrap">${u?'Used in '+u+' budget'+(u>1?'s':''):'Not used'}</td><td style="width:44px">${u?'':`<button class="x" data-act="t-del" data-c="${ci}" data-t="${ti}" aria-label="Delete ${esc(n)}">×</button>`}</td></tr>`;}).join('')||'<tr><td colspan="3" style="color:var(--mute)">No item types yet.</td></tr>'}</tbody></table>
+    <table class="ptable"><tbody>${c.items.map((n,ti)=>{const u=typeUse(c.cat,n);return `<tr><td><input data-type="${ci}:${ti}" value="${esc(n)}" aria-label="Item type name"></td><td style="text-align:left;color:var(--mute);white-space:nowrap">${u?'Used in '+u+' budget'+(u>1?'s':''):'Not used'}</td><td class="tstd"><input type="checkbox" data-tstd="${ci}:${ti}"${(c.once||[]).includes(n)?'':' checked'} aria-label="Every new budget starts with ${esc(n)}"><span aria-hidden="true">New budgets</span></td><td style="width:44px">${u?'':`<button class="x" data-act="t-del" data-c="${ci}" data-t="${ti}" aria-label="Delete ${esc(n)}">×</button>`}</td></tr>`;}).join('')||'<tr><td colspan="4" style="color:var(--mute)">No item types yet.</td></tr>'}</tbody></table>
     <div class="ctrl" style="margin-top:8px"><span class="in" style="flex:1;max-width:340px"><input id="tadd-${ci}" placeholder="New item type in ${esc(c.cat)}" aria-label="New item type in ${esc(c.cat)}"></span><button class="btn" data-act="t-add" data-c="${ci}">Add</button></div></section>`;}).join('');}
 function typesAct(a,b){
   if(a==='t-open'){tSnap=snapNow();renderTypes();$('#tmodal').hidden=false;const f=$('#tmodal [data-act="t-close"]');if(f)f.focus();return;}
   if(a==='t-close'){requestClose('tmodal');return;}
   const c=store.catalog[+b.dataset.c];if(!c)return;
   if(a==='t-add'){const inp=$('#tadd-'+b.dataset.c),n=inp.value.trim();if(!n)return;if(c.items.some(x=>x.toLowerCase()===n.toLowerCase())){status(n+' is already in '+c.cat+'.');return;}const cat=c.cat;inp.value='';saveTypes(st=>{let e=st.catalog.find(x=>x.cat===cat);if(!e){e={cat,items:[]};st.catalog.push(e);}if(!e.items.some(x=>x.toLowerCase()===n.toLowerCase()))e.items.push(n);},'Item type '+n+' added to '+cat+'.',{kind:'add',cat});return;}
-  if(a==='t-del'){const n=c.items[+b.dataset.t];if(n==null||typeUse(c.cat,n))return;confirmBox('Delete this item type?','This removes "'+n+'" from the '+c.cat+' dropdown. No budget uses it. This saves for the team right away.','Delete type',()=>{const cat=c.cat,ti=+b.dataset.t;saveTypes(st=>{const e=st.catalog.find(x=>x.cat===cat);if(e)e.items=e.items.filter(x=>x!==n);},'Item type '+n+' deleted.',{kind:'type',cat,ti});});return;}
+  if(a==='t-del'){const n=c.items[+b.dataset.t];if(n==null||typeUse(c.cat,n))return;confirmBox('Delete this item type?','This removes "'+n+'" from the '+c.cat+' dropdown. No budget uses it. This saves for the team right away.','Delete type',()=>{const cat=c.cat,ti=+b.dataset.t;saveTypes(st=>{const e=st.catalog.find(x=>x.cat===cat);if(e){e.items=e.items.filter(x=>x!==n);if(e.once){e.once=e.once.filter(x=>x!==n);if(!e.once.length)delete e.once;}}},'Item type '+n+' deleted.',{kind:'type',cat,ti});});return;}
   if(a==='t-delcat'){if(catUse(c.cat))return;confirmBox('Delete this category?','This removes the '+c.cat+' category and its '+c.items.length+' item type'+(c.items.length===1?'':'s')+'. No budget uses it. This saves for the team right away.','Delete category',()=>{const cat=c.cat,ci=+b.dataset.c;saveTypes(st=>{st.catalog=st.catalog.filter(x=>x.cat!==cat);},'Category '+cat+' deleted.',{kind:'cat',ci});});return;}}
 function renameType(ci,ti,val){const c=store.catalog[ci];if(!c)return;const old=c.items[ti],n=val.trim();if(!n||n===old){renderTypes();return;}
   if(c.items.some((x,k)=>k!==ti&&x.toLowerCase()===n.toLowerCase())){status(n+' is already in '+c.cat+'.');renderTypes();return;}
   const cat=c.cat;let k=0;(store.budgets||[]).forEach(b=>b.versions.forEach(v=>v.items.forEach(i=>{if(i.cat===cat&&i.name===old)k++;})));
-  saveTypes(st=>{const e=st.catalog.find(x=>x.cat===cat);if(e){const j=e.items.indexOf(old);if(j>=0)e.items[j]=n;else if(!e.items.includes(n))e.items.push(n);}
+  saveTypes(st=>{const e=st.catalog.find(x=>x.cat===cat);if(e){const j=e.items.indexOf(old);if(j>=0)e.items[j]=n;else if(!e.items.includes(n))e.items.push(n);if(e.once)e.once=e.once.map(x=>x===old?n:x);}
     (st.budgets||[]).forEach(b=>b.versions.forEach(v=>v.items.forEach(i=>{if(i.cat===cat&&i.name===old)i.name=n;})));},'Renamed '+old+' to '+n+(k?' in '+k+' budget line'+(k>1?'s':''):'')+'.',{kind:'type',cat,name:n,ti});}
+// R29: Manage item types "New budgets" box: unticked = one-off (catalog entry .once, additive), saved for the team like every change here
+function setTypeStd(ci,ti,on){const c=store.catalog[ci];if(!c)return;const n=c.items[ti];if(n==null){renderTypes();return;}const cat=c.cat;
+  saveTypes(st=>{const e=st.catalog.find(x=>x.cat===cat);if(!e||!e.items.includes(n))return;const o=(e.once||[]).filter(x=>x!==n);if(!on)o.push(n);if(o.length)e.once=o;else delete e.once;},
+    on?'New budgets start with '+n+'.':n+' is now a one-off: new budgets don’t start with it.',{kind:'type',cat,name:n,ti});}
+// R29: a second answer in the shared question window (#qmodal), used once: "Only this budget" beside "Every new budget"
+function btQAlt(label,fn){const ok=$('#qmok');if(!ok)return;let x=$('#bt-qalt');
+  if(!x){x=document.createElement('button');x.type='button';x.id='bt-qalt';x.className='btn';ok.parentNode.insertBefore(x,ok);
+    x.addEventListener('click',()=>{const f=x._fn;x._fn=null;x.hidden=true;qFn=null;$('#qmodal').hidden=true;if(f)f();});}
+  x.textContent=label;x._fn=fn;x.hidden=false;try{x.focus();}catch(_){}}
+// R29: rename a category: every line, build option line and version category list in every budget, and the shared list.
+// An unsaved change like any other edit (Discard undoes it; Undo in the note puts the old name back); other people get it
+// with Save for team (sync merges it with their own unsaved changes field by field).
+function btRenCat(old,n){const hit={c:[],v:[],i:[]};
+  (store.catalog||[]).forEach(e=>{if(e.cat===old){e.cat=n;hit.c.push(e);}});
+  (store.budgets||[]).forEach(b=>{b.versions.forEach(v=>{const k=(v.cats||[]).indexOf(old);if(k>=0){v.cats[k]=n;hit.v.push(v);}v.items.forEach(i=>{if(i.cat===old){i.cat=n;hit.i.push(i);}});});
+    (typeof dsOf==='function'?dsOf(b):[]).forEach(d=>{const k=(d.cats||[]).indexOf(old);if(k>=0){d.cats[k]=n;hit.v.push(d);}(d.items||[]).forEach(i=>{if(i.cat===old){i.cat=n;hit.i.push(i);}});});});
+  [bopen].concat(typeof gtFO==='object'?Object.values(gtFO).map(s=>s.cats):[]).forEach(o=>{if(o&&old in o){o[n]=o[old];delete o[old];}});
+  return hit;}
+function btRenCatAsk(old,typed,err){const b=curBud();if(!b)return;let nl=0,nb=0;(store.budgets||[]).forEach(x=>{let k=0;x.versions.forEach(v=>v.items.forEach(i=>{if(i.cat===old)k++;}));(typeof dsOf==='function'?dsOf(x):[]).forEach(d=>(d.items||[]).forEach(i=>{if(i.cat===old)k++;}));nl+=k;if(k||x.versions.some(v=>(v.cats||[]).includes(old)))nb++;});
+  askQ('Rename the category "'+old+'"',`<label class="f"><span>New name</span><span class="in"><input id="brc-in" maxlength="80" autocomplete="off" value="${esc(typed!=null?typed:old)}"></span></label><p class="bnm-err" id="brc-err" role="alert"${err?'':' hidden'}>${esc(err||'')}</p><p class="note">${nl?'Its '+nl+' line'+(nl===1?'':'s')+' in '+nb+' budget'+(nb===1?'':'s')+' (every version and build option) move to the new name, with their amounts, invoices and payments.':'It has no lines yet.'} The shared list of categories changes too. Undo it from the note, or Discard, until you click Save for team.</p>`,'Rename',()=>{
+    const n=String(($('#brc-in')||{}).value||'').trim().replace(/\s+/g,' ');
+    if(!n){btRenCatAsk(old,'','Type a name for the category.');return;}if(n===old)return;
+    const clash=(store.catalog||[]).some(e=>e.cat!==old&&e.cat.toLowerCase()===n.toLowerCase())||(store.budgets||[]).some(x=>x.versions.some(v=>(v.cats||[]).some(c=>c!==old&&c.toLowerCase()===n.toLowerCase())||v.items.some(i=>i.cat!==old&&i.cat.toLowerCase()===n.toLowerCase())));
+    if(clash){btRenCatAsk(old,n,'There is already a category called "'+n+'". Pick a different name.');return;}
+    const hit=btRenCat(old,n);persist();renderBudget();try{refresh();}catch(_){}
+    const undo=()=>{const back={c:[],v:[],i:[]};hit.c.forEach(e=>{if(e.cat===n)e.cat=old;});hit.v.forEach(v=>{const k=(v.cats||[]).indexOf(n);if(k>=0)v.cats[k]=old;});hit.i.forEach(i=>{if(i.cat===n)i.cat=old;});
+      [bopen].concat(typeof gtFO==='object'?Object.values(gtFO).map(s=>s.cats):[]).forEach(o=>{if(o&&n in o){o[old]=o[n];delete o[n];}});persist();renderBudget();try{refresh();}catch(_){}status('Category "'+old+'" is back.');};
+    if(typeof btToast==='function')btToast('Category "'+old+'" renamed to "'+n+'". Not saved for the team yet.',undo);else status('Category renamed to '+n+'.');});
+  const i=$('#brc-in');if(i){i.focus();try{i.select();}catch(_){}i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const o=$('#qmok');if(o)o.click();}});}}
 // The Manage item types window stays open while it saves. Publishing can make the host reload the page from the new HTML,
 // so before publishing we note in sessionStorage what to bring back (window open, scroll, focus, half-typed names, the "Saved" message);
 // on load tReopen() restores it. The flag is cleared when the window is closed or the save fails.
@@ -6466,7 +6523,7 @@ try{const nx=JSON.parse(sessionStorage.getItem('ec-next')||'null');if(nx){sessio
 
 // ---------- unsaved changes: what changed, notice bar, leave warning ----------
 let qFn=null;
-function askQ(title,html,ok,fn){qFn=fn;$('#qmt').textContent=title;$('#qmx').innerHTML=html;$('#qmok').textContent=ok;$('#qmodal').hidden=false;$('#qmok').focus();}
+function askQ(title,html,ok,fn){qFn=fn;{const x=document.getElementById('bt-qalt');if(x){x.hidden=true;x._fn=null;}}$('#qmt').textContent=title;$('#qmx').innerHTML=html;$('#qmok').textContent=ok;$('#qmodal').hidden=false;$('#qmok').focus();}
 const words=k=>({sell:'sale price',lot:'lot price',build:'build cost',close:'closing months',lawyer:'lawyer fees',buildGst:'GST on build',sale:'sale type',taxWait:'tax timing',taxOv:'tax override',buildMonths:'build months',sched:'draw schedule',use:'financing',lotLoan:'lot loan',ap:'A Lender + Private loan',priv:'Private loan',cp:'Cash + Private loan',preBuildMax:'months before build (to)',buildMonthsMax:'build months (to)',closeMax:'closing months (to)',extras:'extra costs',investors:'investors',ohOv:'overhead override',co:'company settings',budget:'linked budget',preBuild:'months before build',name:'name'}[k]||k.replace(/([A-Z])/g,' $1').toLowerCase());
 function diffStores(A,B){const out=[],items=new Set(),J=x=>JSON.stringify(x==null?null:x);let ck='';const add=(g,t,c,iid)=>{out.push({g,t,c:c||''});if(iid){items.add(iid);if(ck)items.add(ck+iid);}};
   if(J(A.company)!==J(B.company))add('Company','Company settings changed');
@@ -6941,7 +6998,8 @@ function tcBulkDefs(items){const types=[...new Set(items.map(i=>i.type))];if(typ
   if(t==='est')mk('keepest','Keep all as estimates','pri');
   if(items.every(i=>!tcFind(i)))mk('mark','Mark all resolved','pri');
   return {mixed:false,type:t,acts:D};}
-function tcRenderBulk(){const el=$('#tcbulk');if(!el)return;const items=[...tcS.sel].map(tcById).filter(i=>i&&!i.pending&&tcOpen(i));
+// R33: only the selected rows the filter still shows are answered together (rows a filter hides stay selected but untouched)
+function tcRenderBulk(){const el=$('#tcbulk');if(!el)return;const items=[...tcS.sel].map(tcById).filter(i=>i&&!i.pending&&tcOpen(i)&&tcInF(i));
   if(curView!=='tocheck'||!items.length){el.classList.remove('open');el.innerHTML='';document.documentElement.style.setProperty('--tcbh','0px');return;}
   const B=tcBulkDefs(items);
   el.innerHTML=`<div class="r1"><b>${items.length} selected${B.mixed?'':' · '+TC_TYPES[B.type].pill}</b><button class="ghost sm" data-act="tc-clearsel">Clear</button></div>
@@ -7035,7 +7093,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="tc-"
     case 'tc-saveall':tcSave(tcPending().map(i=>i.key));break;
     case 'tc-discardall':tcDiscard(tcPending().map(i=>i.key));break;
     case 'tc-clearsel':tcS.sel.clear();tcPaint();break;
-    case 'tc-bulkdo':{const items=[...tcS.sel].map(tcById).filter(Boolean);const d=tcBulkDefs(items).acts.find(z=>z.k===b.dataset.k);if(!d)return;d.list.forEach(z=>tcStage(z.it,z.ops,z.res,undefined,true));tcS.flash=null;tcPaint();status(items.length+' rows: '+d.label.toLowerCase()+'. Not saved yet.');break;}
+    case 'tc-bulkdo':{const items=[...tcS.sel].map(tcById).filter(i=>i&&tcInF(i));const d=tcBulkDefs(items).acts.find(z=>z.k===b.dataset.k);if(!d)return;d.list.forEach(z=>tcStage(z.it,z.ops,z.res,undefined,true));tcS.flash=null;tcPaint();status(items.length+' rows: '+d.label.toLowerCase()+'. Not saved yet.');break;}
     case 'tc-dlgclose':tcCloseDlg();break;
     case 'tc-dlgok':tcDlgOk();break;
     case 'tc-pick':tcS.dlg.sel=b.dataset.line;tcRenderDlg();break;
@@ -9112,25 +9170,59 @@ async function fdAsk(){const q=FD.q.trim();if(!q||FD.busy)return;if(!FD.ai){FD.f
   FD.busy=false;FD.ctl=null;FD.more=false;fdDraw(true);}
 /* Jump to a found item: first close any popup still open from before (the usual close, so unsaved changes still ask
    Save / Discard / Go back; if that question is showing, stay put), clear the last highlight, go there, scroll the item
-   into the middle of the screen and highlight it. The highlight goes on the next jump, a click elsewhere, or closing
-   the popup. Budget line: its row in the Job budget table (filters and the table search are cleared, its category is
+   into the middle of the screen and highlight it (hlMark below). The highlight stays until the next search or jump, or
+   Esc (R35); it comes back after every redraw; a mark inside the invoices and payments window goes when that closes. Budget line: its row in the Job budget table (filters and the table search are cleared, its category is
    opened). Invoice / payment: the line's invoices and payments popup, scrolled to that invoice or payment. */
 const FD_MODALS=['pmodal','modal','tmodal','vmodal','mvmodal','chmodal','dmodal','qmodal','bkmodal','comodal'];
-function fdUnflash(){document.querySelectorAll('.fd-flash').forEach(n=>n.classList.remove('fd-flash'));FD.flash=null;}
-function fdFlash(el){fdUnflash();if(!el)return false;el.classList.add('fd-flash');FD.flash=el;
+/* ---------- hl: the search mark (R35; the base for search-and-highlight) ----------
+   hlMark(el,id,sel)  marks el (yellow background + outline, readable in dark mode) and scrolls it to the middle of the
+                      screen. One mark at a time: the last one goes. id = what is marked, as 'line:<item id>',
+                      'inv:<invoice id>', 'pay:<payment id>' or a CSS selector; sel (optional) = the selector that finds it
+                      again (worked out from id when left out). After any redraw the mark is put back on the new element
+                      with the same id (a MutationObserver while a mark is on), without scrolling again.
+   hlClear()          removes the mark (a new search, Esc). hlId() = the marked id or null.
+   Phones: scrolling to a line opens its folded row (gtab's scrollIntoView hook). Display only. */
+const HL={id:null,sel:null,el:null,mo:null,tok:0};
+function hlSelOf(id){const s=String(id||''),k=s.indexOf(':'),t=k>0?s.slice(0,k):'',v=k>0?CSS.escape(s.slice(k+1)):'';
+  return t==='line'?'#v-budget tr.bitem[data-iid="'+v+'"]':t==='inv'?'#pmodal [data-pbi="'+v+'"]':t==='pay'?'#pmodal [data-pbp="'+v+'"]':s;}
+function hlFind(){if(!HL.sel)return null;try{return document.querySelector(HL.sel);}catch(_){return null;}}
+function hlApply(){if(!HL.id)return;const e=hlFind();
+  // a payment past "Show N more" in the Activity list (the window switched views): the whole list opens once
+  if(!e&&/^pay:/.test(HL.id)&&HL.more!==HL.id&&document.querySelector('#pmodal:not([hidden]) [data-act="mio-more"]')){HL.more=HL.id;try{if(typeof mioAllFor!=='undefined'&&pItem){mioAllFor=pItem;renderPay();return;}}catch(_){}}if(HL.el&&HL.el!==e)HL.el.classList.remove('hl-mark');if(e&&!e.classList.contains('hl-mark'))e.classList.add('hl-mark');HL.el=e;}
+function hlWatch(on){if(on&&!HL.mo&&typeof MutationObserver==='function'){HL.mo=new MutationObserver(()=>{if(HL.id&&!(HL.el&&HL.el.isConnected&&HL.el.classList.contains('hl-mark')&&HL.el===hlFind()))hlApply();});HL.mo.observe(document.body,{childList:true,subtree:true});}
+  else if(!on&&HL.mo){HL.mo.disconnect();HL.mo=null;}}
+function hlClear(){HL.tok++;document.querySelectorAll('.hl-mark').forEach(n=>n.classList.remove('hl-mark'));HL.id=HL.sel=HL.el=null;hlWatch(false);FD.flash=null;}
+function hlMark(el,id,sel){hlClear();if(!el)return false;HL.id=id||(el.id?'#'+CSS.escape(el.id):null);HL.sel=sel||(HL.id?hlSelOf(HL.id):null);
+  el.classList.add('hl-mark');HL.el=el;FD.flash=el;if(HL.id)hlWatch(true);
   try{el.scrollIntoView({block:'center'});}catch(_){el.scrollIntoView();}return true;}
+const hlId=()=>HL.id;
+// wait (up to ~1.5 s) for the element with this id to be drawn, then mark it
+// (a newer search or mark in between wins: the wait is dropped)
+function hlMarkWhen(id,tries,tok){if(tok==null)tok=HL.tok;else if(tok!==HL.tok)return;const sel=hlSelOf(id),el=document.querySelector(sel);if(el){hlMark(el,id,sel);return;}if((tries||0)<15)setTimeout(()=>hlMarkWhen(id,(tries||0)+1,tok),100);}
+// an invoice or payment in the open invoices and payments window: shown first (Activity list: an invoice is kept in the
+// short list, a payment past "Show N more" opens the whole list), then marked; works for the Activity rows and the
+// By invoice cards, whichever is showing
+function hlPayEntry(t,id){if(!id)return;if(t==='invoice'||t==='inv'){pFocusInv=id;renderPay();hlMarkWhen('inv:'+id);return;}
+  const sel=hlSelOf('pay:'+id);if(!document.querySelector(sel)){try{if(typeof mioAllFor!=='undefined'&&pItem){mioAllFor=pItem;renderPay();}}catch(_){}}
+  hlMarkWhen('pay:'+id);}
+try{window.hlMark=hlMark;window.hlClear=hlClear;window.hlId=hlId;}catch(_){}
+// Esc anywhere removes the mark (any window it closes too)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&HL.id)hlClear();},true);
+// older names, kept for the Find code below
+function fdUnflash(){hlClear();}
+function fdFlash(el,id){return hlMark(el,id);}
 function fdCloseAll(){const vis=id=>{const m=document.getElementById(id);return !!(m&&!m.hidden);};
   for(const id of FD_MODALS){if(!vis(id))continue;try{requestClose(id);}catch(e){console.error(e);}
     if(vis(id)||vis('cmodal')||vis('dmodal'))return false;}   // a Save / Discard / Go back question is showing: stay put
   return true;}
 // wait (up to ~1.5 s) for an element to be drawn, then highlight it
-function fdFlashWhen(sel,tries){const el=document.querySelector(sel);if(el){fdFlash(el);return;}if((tries||0)<15)setTimeout(()=>fdFlashWhen(sel,(tries||0)+1),100);}
+function fdFlashWhen(sel){hlMarkWhen(sel);}
 function fdShowLine(id){const b=curBud&&curBud();let it=null;(b&&b.versions||[]).slice().reverse().some(v=>(it=(v.items||[]).find(i=>i.id===id)));
   if(!it)return;let re=false;
   if(typeof bflt!=='undefined'&&bflt){bflt='';re=true;}
   if(typeof BS!=='undefined'&&BS.q){bsSet('');re=true;}
   if(typeof gtCatOpen==='function'&&!gtCatOpen(it.cat)){gtCatSet(it.cat,true);re=true;}
-  if(re)renderBudget();fdFlashWhen('tr.bitem[data-iid="'+CSS.escape(id)+'"]');}
+  if(re)renderBudget();hlMarkWhen('line:'+id);}
 function fdGo(x){if(!x)return;const phone=innerWidth<=768,after=fn=>setTimeout(()=>{try{fn();}catch(e){console.error(e);}},60);
   fdUnflash();if(!fdCloseAll())return;
   const go=()=>{switch(x.t){
@@ -9140,16 +9232,14 @@ function fdGo(x){if(!x)return;const phone=innerWidth<=768,after=fn=>setTimeout((
     case 'custinv':hmGo('#billing');after(()=>bilOpen(x.id));break;
     case 'line':hmGo('#budget',x.budId);after(()=>{if(curView==='budget')fdShowLine(x.lineId);});break;
     default:hmGo('#budget',x.budId);after(()=>{if(curView!=='budget')return;openPay(x.lineId);
-      if(x.t==='invoice'){pFocusInv=x.id;renderPay();fdFlashWhen('#pmodal [data-pbi="'+CSS.escape(x.id)+'"]');}
-      else if(x.t==='payment')fdFlashWhen('#pmodal [data-pbp="'+CSS.escape(x.id)+'"]');});}};
+      if(x.t==='invoice'||x.t==='payment')hlPayEntry(x.t,x.id);});}};
   if(phone)fdClose();go();}
-// a click away from the highlighted item (not in the Find box) removes the highlight
-document.addEventListener('pointerdown',e=>{if(!FD.flash)return;const t=e.target;if(t.closest&&(t.closest('.fd-flash')||t.closest('#fdbox')))return;fdUnflash();},true);
-{const _cp=closePay;closePay=function(){fdUnflash();return _cp.apply(this,arguments);};}
+// R35: a click elsewhere keeps the mark; closing the invoices and payments window removes a mark that was inside it
+{const _cp=closePay;closePay=function(){if(HL.id&&/^(inv|pay):/.test(HL.id))hlClear();return _cp.apply(this,arguments);};}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#fdbox [data-fdact],#fdbox .fd-hit');if(!t)return;
   if(t.classList.contains('fd-hit')){fdGo((FD.hits||[])[+t.dataset.fd]);return;}
   const a=t.dataset.fdact;if(a==='open')fdOpen();else if(a==='close')fdClose();else if(a==='more'){FD.more=true;fdDraw(true);}});
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='fd-q'){FD.q=e.target.value;FD.f=null;FD.say='';FD.more=false;fdDraw(true);}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='fd-q'){hlClear();FD.q=e.target.value;FD.f=null;FD.say='';FD.more=false;fdDraw(true);}});
 document.addEventListener('submit',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('fd-form')){e.preventDefault();fdAsk();}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FD.open&&e.target.closest&&e.target.closest('#fdbox')){e.stopPropagation();fdClose();return;}
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.key==='k'||e.key==='K')){e.preventDefault();if(FD.open){const i=$('#fd-q');if(i)i.focus();}else fdOpen();}});
@@ -13598,11 +13688,11 @@ function bsLine(i){if(!BS.q)return true;const vis=bsTxt(i.name)||bsTxt(i.note),R
     if(bsTxt(u.name)||ex.length||bsAmt(u.amt))R.push({t:'upgrade '+(u.name||'(no name)')+', '+m(+u.amt||0)+(ex.length?' · '+ex.join(' · '):''),k:'up'});});
   const IV=i.invs||[];
   IV.forEach(v=>{const ex=[bsTxt(v.note)&&v.note,bsTxt(v.date)&&v.date].filter(Boolean);
-    if(bsTxt(v.vendor)||bsTxt(v.no)||ex.length||bsAmt(v.amt))R.push({t:(v.vendor||'')+(v.vendor?' ':'')+'invoice'+(v.no?' #'+v.no:'')+', '+m(+v.amt||0)+(ex.length?' · '+ex.join(' · '):''),k:'pay'});});
+    if(bsTxt(v.vendor)||bsTxt(v.no)||ex.length||bsAmt(v.amt))R.push({t:(v.vendor||'')+(v.vendor?' ':'')+'invoice'+(v.no?' #'+v.no:'')+', '+m(+v.amt||0)+(ex.length?' · '+ex.join(' · '):''),k:'pay',hl:'inv:'+v.id});});
   (i.pays||[]).forEach(p=>{const iv=p.inv?IV.find(x=>x.id===p.inv):null,who=p.vendor||(iv&&iv.vendor)||'',mt=p.method&&p.method!=='Not recorded'?p.method:'';
     const ex=[bsTxt(p.note)&&p.note,bsTxt(p.date)&&p.date].filter(Boolean);
     if(bsTxt(p.ref)||bsTxt(mt)||bsTxt(who)||ex.length||bsAmt(p.amt))
-      R.push({t:'payment '+m(+p.amt||0)+(mt?' by '+mt:'')+(p.ref?' '+p.ref:'')+(who?' to '+who:'')+(ex.length?' · '+ex.join(' · '):''),k:'pay'});});
+      R.push({t:'payment '+m(+p.amt||0)+(mt?' by '+mt:'')+(p.ref?' '+p.ref:'')+(who?' to '+who:'')+(ex.length?' · '+ex.join(' · '):''),k:'pay',hl:'pay:'+p.id});});
   if(R.length)BS.why.set(i.id,R);if(vis)BS.vis.add(i.id);return vis||R.length>0;}
 // called by renderBudget (bsearch.edits.py) for each category with the lines the filter shows
 function bsShown(c,list){if(!BS.q){BS.n+=list.length;BS.m+=list.length;return list;}
@@ -13635,7 +13725,7 @@ function bsDecorate(){const t=document.getElementById('gt-t');if(!t||!BS.q)retur
     const pay=R.find(r=>r.k==='pay'),txt='Matches: '+R[0].t+(R.length>1?' (+'+(R.length-1)+' more)':'');
     const anchor=nc.querySelector('.gt-nmw,.gt-nm')||nc.firstChild,h=document.createElement(pay?'button':'span');
     h.className='bs-why';h.textContent=txt;
-    if(pay){h.type='button';h.dataset.act='b-pay';h.dataset.id=id;h.setAttribute('aria-label',txt+'. Open invoices and payments');}
+    if(pay){h.type='button';h.dataset.act='b-pay';h.dataset.id=id;if(pay.hl)h.dataset.hl=pay.hl;h.setAttribute('aria-label',txt+'. Open invoices and payments');}
     if(anchor&&anchor.parentNode===nc)anchor.after(h);else nc.prepend(h);bsMark(h,re);});}
 // live region outside the page so screen readers hear the count after each redraw
 function bsSay(s){let r=document.getElementById('bs-live');if(!r){r=document.createElement('div');r.id='bs-live';r.className='gt-sr';r.setAttribute('role','status');r.setAttribute('aria-live','polite');document.body.appendChild(r);}
@@ -13650,8 +13740,12 @@ function bsSay(s){let r=document.getElementById('bs-live');if(!r){r=document.cre
     if(Math.abs(window.scrollY-sy)>1)window.scrollTo(window.scrollX,sy);
     if(i){const b=i.getBoundingClientRect();if(b.top<0||b.bottom>innerHeight)i.scrollIntoView({block:'nearest'});}}
   return r;};}
-function bsRun(raw){bsSet(raw);renderBudget();if(BS.q)bsSay(BS.n?('Showing '+BS.n+' of '+BS.m+' lines'):'No lines match');else bsSay('Search cleared');}
+function bsRun(raw){if(bsNorm(raw)!==BS.q&&typeof hlClear==='function')hlClear();bsSet(raw);renderBudget();if(BS.q)bsSay(BS.n?('Showing '+BS.n+' of '+BS.m+' lines'):'No lines match');else bsSay('Search cleared');}
 document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='bs-q')return;if(e.isComposing)return;bsRun(t.value);});
+// R35: "Matches: ..." opens the line's invoices and payments window (b-pay) and marks the matching invoice or payment
+// (Activity row on phones, By invoice card on wide screens: whichever is showing)
+document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('#v-budget .bs-why[data-hl]');if(!h)return;const k=h.dataset.hl,i=k.indexOf(':');
+  setTimeout(()=>{try{if(document.getElementById('pmodal').hidden)return;hlClear();hlPayEntry(k.slice(0,i),k.slice(i+1));}catch(err){console.error(err);}},0);});
 document.addEventListener('compositionend',e=>{const t=e.target;if(t&&t.id==='bs-q')bsRun(t.value);});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v-budget [data-act="bs-clear"]');if(!b)return;
   e.preventDefault();bsRun('');const i=document.getElementById('bs-q');if(i)i.focus();});
