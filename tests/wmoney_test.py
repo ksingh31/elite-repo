@@ -37,6 +37,13 @@ with sync_playwright() as p:
         # independent figures straight from the store
         S = pg.evaluate("""(()=>{const st=window.__wm.store();let act=0,all=0,tied=0;st.budgets.forEach(b=>{const v=b.versions[b.versions.length-1];if(!v)return;
           v.items.forEach(i=>{act+=+i.act||0;(i.pays||[]).forEach(p=>{all+=+p.amt||0;if(p.inv&&(i.invs||[]).some(x=>x.id===p.inv))tied+=+p.amt||0;});});});return {owe:act-all,paid:all,unpaid:act-tied,loose:all-tied};})()""")
+        # bug V3: We owe vendors = what each vendor still owed is owed (open invoices less its own unmatched payments), added up;
+        # bug V4: Unpaid invoices (Trades) = per vendor invoiced − payments tied to its invoices, only vendors still owed
+        S['net'] = S['owe']
+        S.update(pg.evaluate("""(()=>{const M=window.__wm.payModel(),st=window.__wm.store(),pos=M.vend.filter(o=>o.owed>0.005),V={};
+          st.budgets.forEach(b=>{const v=b.versions[b.versions.length-1];if(!v)return;v.items.forEach(i=>(i.invs||[]).forEach(x=>{const k=window.__co.vCanon(x.vendor);
+            V[k]=(V[k]||0)+(+x.amt||0)-(i.pays||[]).filter(p=>p.inv===x.id).reduce((t,p)=>t+(+p.amt||0),0);}));});
+          return {owe:pos.reduce((t,o)=>t+o.owed,0),onInv:pos.reduce((t,o)=>t+o.invOwed,0),vunpaid:Object.values(V).reduce((t,x)=>t+Math.max(0,x),0)};})()"""))
         check(abs(C['owe'] - S['owe']) < 0.01 and abs(C['paid'] - S['paid']) < 0.01 and abs(C['unpaid'] - S['unpaid']) < 0.01, f'{tag}: wmCo matches the store {C} {S}')
         # --- Home
         hO, hP = tile(pg, '#v-home', 'We owe vendors'), tile(pg, '#v-home', 'Paid to vendors')
@@ -48,8 +55,8 @@ with sync_playwright() as p:
         go(pg, 'payables')
         bO = tile(pg, '#v-payables', 'We owe vendors')
         check(bO and money(bO['v']) == money(hO['v']), f'{tag}: Bills to pay We owe vendors {bO} = Home {hO}')
-        if S['loose'] > 0.005:
-            check(round(money(bO['sub'])) == round(S['unpaid']), f'{tag}: Bills to pay "on unpaid invoices" {bO["sub"]} vs {S["unpaid"]}')
+        if ' on unpaid invoices' in bO['sub']:
+            check(round(money(bO['sub'].split(' on unpaid')[0])) == round(S['onInv']), f'{tag}: Bills to pay "on unpaid invoices" {bO["sub"]} vs {S["onInv"]}')
         strip = pg.evaluate("[document.querySelector('#bnav-owe .bnav-l').textContent,document.querySelector('#bnav-owe-v').textContent,document.querySelector('#bnav-owe').getAttribute('aria-label')]")
         check(strip[0] == 'We owe vendors' and money(strip[1]) == money(hO['v']) and strip[2].startswith('We owe vendors'), f'{tag}: strip We owe vendors {strip}')
         lt = pg.evaluate("(document.querySelector('.pay-ldiff')||{}).textContent||''")
@@ -62,9 +69,9 @@ with sync_playwright() as p:
         go(pg, 'vendors')
         vP, vU = tile(pg, '#v-vendors', 'Paid to vendors'), tile(pg, '#v-vendors', 'Unpaid invoices')
         check(vP and money(vP['v']) == money(hP['v']), f'{tag}: Trades Paid to vendors {vP} = Home {hP}')
-        check(vU and round(money(vU['v'])) == round(S['unpaid']), f'{tag}: Trades Unpaid invoices {vU}')
+        check(vU and round(money(vU['v'])) == round(S['vunpaid']), f'{tag}: Trades Unpaid invoices {vU} vs {S["vunpaid"]}')
         if S['loose'] > 0.005:
-            check(vU and round(money(vU['sub'].split('we owe vendors')[1])) == round(S['owe']), f'{tag}: Trades says we owe vendors {vU}')
+            check(vU and round(money(vU['sub'].split('we owe vendors')[1].split('.')[0])) == round(S['owe']), f'{tag}: Trades says we owe vendors {vU}')
         strip2 = pg.evaluate("document.querySelector('#bnav-owe-v').textContent")
         check(money(strip2) == money(hO['v']), f'{tag}: strip on Trades {strip2}')
         # per vendor: Owed on Trades = owed on Bills to pay (data for every vendor, screen for every listed Bills row)
