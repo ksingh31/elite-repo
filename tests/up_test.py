@@ -96,7 +96,8 @@ with sync_playwright() as p:
   chk('clicking the label text does not toggle Show upgrades',pg.is_checked('#bups'))
   pg.click('#bups');pg.wait_for_timeout(200)
   chk('toggle off: no upgrades column',pg.locator('#v-budget td.c-ups').count()==0)
-  chk('toggle off: budget column shows line total incl. upgrades','$69,150.00' in row(pg,W).locator('td.c-amt').inner_text() and 'incl. +$4,200 upgrades' in row(pg,W).locator('td.c-amt').inner_text())
+  # bug log U12: the budget box stays with Show upgrades off; the line total and upgrades show under it
+  chk('toggle off: budget box kept, line total incl. upgrades under it',row(pg,W).locator('td.c-amt input').count()==1 and '$69,150.00' in row(pg,W).locator('td.c-amt').inner_text() and '+$4,200 upgrades' in row(pg,W).locator('td.c-amt').inner_text())
   chk('toggle off: other lines still editable inputs',row(pg,'Framing').locator('td.c-amt input').count()==1)
   pg.click('#bups');pg.wait_for_timeout(200)
   # new version copies, old keeps; compare

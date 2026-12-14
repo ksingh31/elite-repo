@@ -33,3 +33,10 @@ See [07-backups-sheets.md](07-backups-sheets.md#budget-tab): line row "(base)", 
 (price when Yes, 0 and greyed "– $x not added" when No; column J `up:<item>:<upgrade>`), then a bold "Line total: … (base + Yes
 upgrades)" row (column J `sub:<item>`) carrying invoiced / variance / paid / balance. The sync check ignores `up:`/`sub:` rows.
 Restore points (`Backup data`) hold the full JSON, so restore round-trips upgrades exactly.
+
+## Status and Yes (bug log batch "budtab", B16 / U12 / U5)
+- Status other than Approved (Quoted, Declined, No status) sets Yes off; Yes sets the status to Approved. Saved upgrades
+  load as they are.
+- Negative prices (credits) show "−$500.00" in the chip, panel, totals and messages.
+- Show upgrades off: the budget box stays, with "+$X upgrades · total $Y" under it.
+- Removing an upgrade shows a message with Undo (puts back that line's upgrades).

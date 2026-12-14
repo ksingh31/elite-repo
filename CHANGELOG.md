@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-13 — Budget table figures and small budget windows (bug-fix batch budtab)
+- A project pinned to an older version keeps that version's budget amounts but counts the latest invoices (B6, also in the
+  backup). To check shows item names, vendors, labels and dates as text (B7); its Odd date guess is a real date (B15) and
+  a split over more than 6 lines works (B14).
+- Still owed adds up per line; overpaid / paid ahead money is shown apart (B8). Compare shows lines removed since the
+  compared version (B9). Back / Forward / Find ask about typed text before switching budget (B12).
+- Upgrades: a status other than Approved turns Yes off, negative prices show −$ (B16); Move line preview counts Yes
+  upgrades (B19); Show upgrades off keeps the budget box (U12).
+- Undo on the message after removing an upgrade or a line (U5). Lines added / edited under a filter or search stay in
+  view, marked (U9). Lines with no budget show an empty box and have a "No budget yet" filter (U13).
+  Tests: `tests/fix_budtab_test.py`.
+
 ## 2026-12-13 — Profit calculator edge cases (bug-fix batch engine: P2–P10)
 - Months below 0 count as 0 in every calculation (P2). The draw loan can't start before the lot is bought: counted as lot
   held + build, with a warning (P3). First realtor rate only on the price up to the tier (P4).
