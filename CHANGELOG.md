@@ -95,6 +95,7 @@
   Tests: `tests/fix_budact_test.py`.
 
 ## 2026-12-13 — Save path fixes (bug log batch "save": S2 S3 S5 S7 S14 S16 S17 K3 C4)
+- Follow-up: an enquiry backup interrupted by the host's reload runs again (its note is mirrored in sessionStorage).
 - Follow-up: ids found by the background backup (K5) no longer leave the page with unsaved changes; they are kept
   on the device and in the last team copy and go out with the next save.
 - A save made from an older copy can no longer silently wipe your last save: it is kept on your device and put back

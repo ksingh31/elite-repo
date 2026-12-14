@@ -92,7 +92,9 @@ Won / Lost set `closedAt`. Every status change is a timeline note and a `statusH
 * **Backup sheet**: after each save the "Enquiries backup" Google Sheet is rewritten. It lives in an "Enquiries" folder inside
   the company backup folder (7, was "Sales"); the app makes both itself. Tabs: **Enquiries** (last column Assigned to), **Emails sent**,
   **Replies**, **Status history**, **Read me**. Only the sheet this module made (or found in its own folder with its own
-  Read me) is written. Queued and coalesced, resumes after a reload, Retry on failure; a deleted sheet is made again.
+  Read me) is written. Queued and coalesced, resumes after a reload (the note `ec-es` — sheet ids, backup still to do — is kept in
+  localStorage and mirrored in sessionStorage, newer wins, because a page reloaded right after a save can read an older
+  localStorage copy), Retry on failure; a deleted sheet is made again.
   Ids in `salesSettings.backup {folder, sheet}`. Text that starts with `= + - @` is written as plain text.
 
 ## 14.7 Morning check (`morning`)

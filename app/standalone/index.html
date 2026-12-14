@@ -12045,8 +12045,13 @@ const esChanged=()=>esJ(store)!==esSavedJ();
 const esCan=()=>!!artifact&&!restoreMark&&!(typeof syViewOnly==='function'&&syViewOnly());
 const esIdle=()=>new Promise(res=>{const t0=Date.now();(function w(){if(!saving||Date.now()-t0>180000)return res();setTimeout(w,150);})();});
 const esQuiet=fn=>{ESS.mute++;try{return fn();}finally{ESS.mute--;}};
-function esLs(){try{const o=JSON.parse(localStorage.getItem(ES_LSK)||'{}');return o&&typeof o==='object'?o:{};}catch(_){return {};}}
-function esLsSet(o){try{localStorage.setItem(ES_LSK,JSON.stringify(Object.assign(esLs(),o)));}catch(_){}}
+// The backup note (sheet ids, a backup still to do) is also mirrored in sessionStorage: the browser commits localStorage
+// writes a while later, and a page reloaded meanwhile (the host's reload after a save) could read an older copy or
+// none at all, so an interrupted backup never ran again and the sheet ids were looked up afresh. The newer copy wins.
+function esLsRead(st){try{const o=JSON.parse(st.getItem(ES_LSK)||'null');return o&&typeof o==='object'?o:null;}catch(_){return null;}}
+function esLs(){let a=null,b=null;try{a=esLsRead(localStorage);}catch(_){}try{b=esLsRead(sessionStorage);}catch(_){}
+  if(!a)return b?Object.assign({},b):{};if(!b)return a;return (+b.w||0)>(+a.w||0)?Object.assign({},b):a;}
+function esLsSet(o){const j=JSON.stringify(Object.assign(esLs(),o,{w:Date.now()}));try{localStorage.setItem(ES_LSK,j);}catch(_){}try{sessionStorage.setItem(ES_LSK,j);}catch(_){}}
 // one publish at a time in this window (the client-invoice save takes the same lock)
 function esLock(fn){const p=esLockP.then(()=>fn());esLockP=p.then(()=>{},()=>{});return p;}
 try{if(typeof isPublish==='function'){const esIP0=isPublish;isPublish=function(){const a=arguments,t=this;return esLock(()=>esIP0.apply(t,a));};}}catch(e){console.error(e);}
