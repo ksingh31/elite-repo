@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-14 — Opening the planner no longer shows Gmail enquiries as unsaved (batch openfix: O1–O4)
+- O1: enquiries the automatic Gmail check finds are saved for the team on their own even when the host hands the page
+  its save connection late (the on-open save keeps waiting for it; a 15 s safety net saves any enquiry change that has
+  no save planned, running or failed). The check no longer leaves a "recheck" bookkeeping change for the next open.
+- O2: the check changes an enquiry only for a really new email (nothing is rewritten on records with nothing new); a
+  reply sent from here and read back from Gmail replaces its local copy instead of being added twice; a new Gmail
+  enquiry's id comes from its Gmail conversation and its notes / times from the emails, so two devices make the same
+  record; two people opening at once: only one reads Gmail (room claim, like the morning run).
+- O3: the pill leaves "Saving…" after every automatic save (saved, nothing to save, refused, failed, timed out) — checked.
+- O4: what the app changes by itself (Gmail check, morning run, automatic Typeform sync / reply checks, the daily client
+  invoice reply check) is not counted as the person's own unsaved change: no yellow bar or pill count for it, leaving
+  and Discard ask only about own edits; the yellow bar names the page when the own edits are on another page
+  ("1 unsaved change on Job budget"); See what changed lists everything grouped by page, background lines marked
+  "Found in Gmail, saving automatically" (new module mods/bgchg; device note localStorage ec-bg).
+- Tests: `tests/fix_openfix_test.py`.
+
 ## 2026-12-14 — Search that takes you to the box (UI batch uisearch: UI1, UI14)
 - UI1: the budget search and Find go to the exact box (amount cell, line row, category row, invoice / payment card or
   Activity row) and mark it, one at a time; "3 of 7" bar with Previous / Next; Enter / Down and Shift+Enter / Up;
