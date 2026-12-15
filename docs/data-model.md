@@ -39,7 +39,7 @@ store
 │           ├─ invs[{id, vendor, no, date, kind 'Trade'|'Material'|'Service'|'Other', amt, note, est?}]
 │           ├─ pays[{id, date, method, amt, ref, inv: invoiceId|null, deposit?, grp?, from?, vendor?}]
 │           └─ ups?[{id, name, amt, yes, by 'Buyer'|'Builder', status 'Quoted'|'Approved'|'Declined', note}]
-├─ catalog[{cat, items[]}]          item types per category (Manage item types)
+├─ catalog[{cat, items[], once?[]}] item types per category (Manage item types); once = one-off types new budgets skip
 ├─ vendors[{id, name, type, contact, phone, email, addr, gst, wcb, ins, pay, notes, tags[], archived, placeholder, aka[]}]   optional vendor details (the directory itself is built from invoices)
 ├─ vendorAlias {oldName: keptName}  names merged on the Vendors page
 ├─ vendorNotSame [[keyA, keyB]]     pairs marked "these are different"
@@ -114,7 +114,7 @@ store
 ## Defaults for new things
 * New project: copy of company defaults; `sched {before:4, draws:[0.3333,0.3333,0.3334]}`, `lotLoan {ltv:0.8, rate:0.04,
   months:18}`, `ap {lotMonths:6, ltv:0.65, fee:0.03, rate:0.0702}`, `priv {ltv:0.65, fee:0.04, rate:0.0902, first:200000, ms:[0.3,0.6,1]}`.
-* New budget: `{id, name:'New budget', versions:[blankVersion()]}`; blank version = every catalog item at 0, `rate:120`.
+* New budget: `{id, name:'New budget', versions:[blankVersion()]}`; blank version = every standard catalog item (not in `once`) at 0, `rate:120`.
 * New line: first unused item type of that category, `{amt:0, act:0, note:'', pays:[]}`.
 * New upgrade: `{name, amt, yes:false, status:'Quoted', by:'Buyer', note:''}`.
 

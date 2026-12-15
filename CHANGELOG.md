@@ -1,5 +1,130 @@
 # Changelog
 
+## 2026-12-14 — Opening the planner no longer shows Gmail enquiries as unsaved (batch openfix: O1–O4)
+- O1: enquiries the automatic Gmail check finds are saved for the team on their own even when the host hands the page
+  its save connection late (the on-open save keeps waiting for it; a 15 s safety net saves any enquiry change that has
+  no save planned, running or failed). The check no longer leaves a "recheck" bookkeeping change for the next open.
+- O2: the check changes an enquiry only for a really new email (nothing is rewritten on records with nothing new); a
+  reply sent from here and read back from Gmail replaces its local copy instead of being added twice; a new Gmail
+  enquiry's id comes from its Gmail conversation and its notes / times from the emails, so two devices make the same
+  record; two people opening at once: only one reads Gmail (room claim, like the morning run).
+- O3: the pill leaves "Saving…" after every automatic save (saved, nothing to save, refused, failed, timed out) — checked.
+- O4: what the app changes by itself (Gmail check, morning run, automatic Typeform sync / reply checks, the daily client
+  invoice reply check) is not counted as the person's own unsaved change: no yellow bar or pill count for it, leaving
+  and Discard ask only about own edits; the yellow bar names the page when the own edits are on another page
+  ("1 unsaved change on Job budget"); See what changed lists everything grouped by page, background lines marked
+  "Found in Gmail, saving automatically" (new module mods/bgchg; device note localStorage ec-bg).
+- Tests: `tests/fix_openfix_test.py`.
+
+## 2026-12-14 — Search that takes you to the box (UI batch uisearch: UI1, UI14)
+- UI1: the budget search and Find go to the exact box (amount cell, line row, category row, invoice / payment card or
+  Activity row) and mark it, one at a time; "3 of 7" bar with Previous / Next; Enter / Down and Shift+Enter / Up;
+  focus moves to the marked box with an aria-live "Match 3 of 7, Framing amount"; phones open the folded line and
+  category; "/" and Ctrl+F put the cursor in search (not while typing in a field); last 5 searches on this device only;
+  Find results grouped by type with the typed words in bold. Esc in Find now also clears its search.
+- UI14: "No lines match “roofng”. Did you mean Roofing?" in the budget search, Find and the invoices and payments
+  window search; empty filters say why and offer Show all lines / Search all lines / Show all categories.
+- Tests: `tests/ui_uisearch_test.py`.
+
+## 2026-12-14 — Undo, keyboard entry, line history, empty states (UI batch uiedit: UI6 UI10 UI13 UI14)
+- UI6: Undo on the message after every delete and bulk change (invoices, payments, versions, budgets, projects, vendors,
+  vendor merges, company payments, client invoice drafts / payments, Mark ... finished, Bills to pay bulk payments); the
+  typed "delete" only for a large delete (a budget or project, $25,000 or more, more than 5 entries). Undo is an ordinary
+  unsaved edit and saves / merges like one.
+- UI10: Enter adds the invoice / Money in / out entry / budget line and puts the cursor in a new empty row; New invoice
+  Tab order Vendor -> Invoice no. -> Amount -> Date.
+- UI13: line History (who changed the budget amount, from what to what, when; last 20; `item.amtLog`, additive).
+- UI14: empty budget, empty category, no vendors, no supplier invoices say why and what to do.
+- Tests: `tests/ui_uiedit_test.py`; fix_budact_test, inv_test and gtab_test type "delete" only when it is asked (small
+  deletes are now plain Delete / Cancel).
+
+## 2026-12-14 — Saving and working together, made visible (UI batch uisave: UI2 UI5 UI11 UI12)
+- UI2: the header pill is the one save status: "All changes saved · 4:12 pm", "Unsaved changes (3)", "Saving…",
+  "Couldn’t save, try again" (also on the yellow bar; the pill retries).
+- UI5: "Ana is editing Framing" at the top and a tag on the line (presence carries name + what is being edited); a name
+  is asked once, on the device, only when someone else is here.
+- UI11: a page open 3 hours (or left behind a colleague's save) says "This page is out of date, reload to get the
+  latest"; Reload keeps unsaved changes.
+- UI12: "Ana saved 2 minutes ago" with what that save changed (carried in the published page's meta).
+- Tests: `tests/ui_uisave_test.py`; pill wording checks in older tests now use startswith (time / count added);
+  "Someone else saved changes" / "Ana Test saved changes" checks now "... saved".
+
+## 2026-12-14 — Merge and recovery (retest batch rmerge: R5 R6 R7 R9 R10 R14 R15)
+- R5: "Your last save was replaced" goes through the same merge: values someone changed after the save are listed
+  (Yours / Theirs, Use theirs) instead of being overwritten without asking.
+- R6 / R9: the last save keeps an outline of the copy it was built on; the recovery merge gets it as the base, so
+  invoices / payments added to a version that a new version made old are copied to the current one.
+- R7: Delete it again for a budget also stops its projects using it; link fields have plain names (no "financing").
+- R10: Manage item types refused as out of date closes its window so Load their version can be reached; multiuser_test
+  M7 R10 is now a real check (stopped, then merged).
+- R14: the "replaced" note is kept on the device until Close / save / discard.
+- R15: Invoiced on a line with invoices is left out of the "changed after you saved" list.
+- Reload (fix_save_test C4): a device draft / restore point written just before a reload could be dropped by Chromium;
+  it is mirrored in sessionStorage and put back. fix_save_test C4 uses its original steps again.
+- Tests: `tests/fix_rmerge_test.py`.
+
+## 2026-12-14 — Save messages and forms (retest batch rforms: R8 R16 R17 R18 R24 R25)
+- R8: every open form keeps its half-typed text over a colleague's save (any #comodal / #qmodal window by replaying
+  its opener, page forms, Money in / out mode, New invoice credit note, New version name).
+- R16: a red (refused) amount blocks Save for team (scrolled to, highlighted, focused); leaving asks first.
+- R17: "Press Save for team" said once; failure messages cleared by a successful save; "within 15 seconds"; the
+  "someone saved" note names the person (Sales "Who are you?" name in presence).
+- R18: failure messages use the warning / error style (explicit kinds + status() safety net).
+- R24: phones with a window open: messages at the top of the visible screen, above the keyboard.
+- R25: the Undo message stays 10 s and pauses on hover / focus.
+- Tests: `tests/fix_rforms_test.py`; `multiuser_test` R8 checks are real checks now.
+
+## 2026-12-14 — Presence and stale check (retest batch rsync: R1 R3 R4 R11 R12 R13)
+- R1: after a save the saver announces the new copy (ver + chain), also from a tab that follows the save; a colleague's
+  out-of-date save is refused instead of wiping the change (2 and 3 people).
+- R3: copies heard of are kept and passed on in the room, so the check works after the saver closed; when nobody could
+  know, the person whose save replaced another is told too.
+- R4: a refused save shows an error-style note with "Load their version" (changes kept, put back on top after the reload).
+- R11: the app code carries a build id; a page opened before newer code was published can't save (changes kept, Reload).
+- R3 (follow-up): what the room says is read on its `onPeers` signal as well as every second: a copy announced by
+  someone who left within the second was missed (multiuser_test M6 flaky). The test harness now serves its pages from
+  one local http origin (file:// pages did not reliably share device storage) and its room fires `onPeers`.
+- R12: Save with nothing changed: "Everything is already saved", nothing published; tabs following many saves redraw
+  a few times, not once per save.
+- R13: a publish with no answer for 30 s: "Couldn't save, try again", changes kept, screen and lock let go.
+- Tests: `tests/fix_rsync_test.py`, `tests/multiuser_test.py` (new; later batches' scenarios print XFAIL);
+  `fix_save_test` S5 changes data before each save (R12), C4 puts its restore point on the device before the page loads
+  (a write just before a reload could be lost: flaky);
+  `fix_merge_test` S8 checks the line's own "Use yours" button.
+
+## 2026-12-14 — Backups and profit retest fixes (batch rmisc: R20 R21 R26 R27 R36)
+- R20: Save for team with a new budget publishes first; the new sheet is made and backed up only after the save worked
+  (a failed save makes no Google call). The new id is kept without an unsaved change and the next save carries it.
+- R21: a budget backup sheet deleted in Google: a new sheet is made, backed up and remembered, and the message says so;
+  no 23-second retries on "not found"; if no new sheet can be made the message says the backup didn't happen.
+- R26: New project asks "Copy financing too?" when the project has financing (unticked = clean financing).
+- R27: build months 0 or blank: the draw loan start is capped at the lot held; the warning says the build time isn't set.
+- R36: ROI shows both ends of a range ("n/a – 24.51%"), n/a only for the end where cash needed is $0 or less.
+- Tests: `tests/fix_rmisc_test.py`; `tests/fix_engine_test.py` lists build months 0 with a late draw start as an edge case.
+
+## 2026-12-14 — Retest batch rbudget (budget screens: R29 R33 R34 R35; R32 kept as is, owner decision)
+- R29: a new item type asks Only this budget (one-off) / Every new budget; Manage item types has a "New budgets" box
+  per type (additive `catalog[i].once`); new budgets start with the standard types only. Rename category (every line,
+  every budget, shared list; Undo, Discard; shared by Save for team, merged for other people).
+- R33: To check bulk answers act only on the selected rows the filter shows.
+- R34: small windows stay inside the screen and scroll (phones too).
+- R35: one reusable search mark (`hlMark` / `hlClear`): kept after clicks and redraws until a new search or Esc; the
+  budget search "Matches: ..." marks the matching invoice / payment (Activity row or By invoice card).
+  Tests: `tests/fix_rbudget_test.py`; `tests/fdjump_test.py` now expects the mark to stay after a click (R35).
+
+## 2026-12-14 — Client invoices and email (retest batch rinv: R2 R19 R22 R23 R28 R30 R31 R37 R38)
+- R2: two people pressing Finish at the same moment no longer get one number: with others on the page, Finish claims the
+  number in the room first (the later one is asked again with the next number); every merge treats one number on two
+  invoices as a clash (the team copy keeps it, the other gets the next free number, history "Number changed", its owner
+  is told). R19: a restore point keeps the client invoices numbered now and the counter.
+- R22: bulk email never resends to people who already got that campaign, whatever "Who gets it?" says. R23: the
+  "may already have been sent" note is written only after Send email is pressed. R38: `isError` from the Gmail tool is a
+  failed send. R37: Mark as sent checks each address after splitting on commas.
+- R28: one local-date helper (`localDay`, `today()`): no next-year number or tomorrow's dates in the Alberta evening.
+- R30: the morning run is claimed in the room; a second editor open at the set time leaves it.
+- R31: "No bulk emails were sent. 1 failed…", a replaced company sheet says to Save for team, a negative upgrade shows
+  "-$500.00" in See what changed. Tests: `tests/fix_rinv_test.py`. Spec: 11.4, 6.6, 15.3, 14.7, 16 (Bulk email), 7.8, 4.
+
 ## 2026-12-14 — Job budget on phones (redesign batch mobud: M1–M7)
 - Phones: 4 summary tiles, category chips (screen only), compact category cards with one bar, an opened category with
   its summary and two-row lines that open the full line card. Figures wrap inside their cards (the "$27,078.14 owed ·
@@ -7,7 +132,8 @@
   no text inflation, budget box never wider than its card). Tablet and desktop unchanged. Tests:
   `tests/redesign_mobud_test.py`; `tests/gtab_test.py`, `inv_test.py`, `up_test.py`, `up_sheet_test.py` and
   `th_test.py` open the phone lines before clicking a line button. Every jump to a line (Find, "Open in budget", the
-  invoices and payments window, focus coming back) opens the line on phones.
+  invoices and payments window, focus coming back) opens the line on phones. An opened category on phones is one outlined
+  section (header + lines as inset-divided rows, opened line nested), with a short slide-in and chevron turn.
 
 ## 2026-12-14 — Line window on phones: activity, Money in / out, refunds (redesign batch refund: R1-R6)
 - Invoices and payments window: status pill (Owe / Overpaid / Credit / Paid) and Budget · Invoiced · Paid on phones (R1);

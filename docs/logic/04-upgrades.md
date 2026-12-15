@@ -24,7 +24,8 @@ version); older versions keep theirs.
 * Summary card above the table: "N upgrades on M lines · Approved / Quoted / Declined" (`upSummary`).
 * "Show upgrades" toggle: off = compact table where the budget column shows the line total with "incl. +$X upgrades".
 * Version compare shows the line-total change and upgrade changes (`upCmpCap`: added / removed / changed).
-* "See what changed" lists upgrade changes in plain words, e.g. `new upgrade “Triple-pane upgrade” +$4,200.00 (Yes)`.
+* "See what changed" lists upgrade changes in plain words, e.g. `new upgrade “Triple-pane upgrade” +$4,200.00 (Yes)`; a
+  negative one (a credit) reads `-$500.00` (retest R31, not `+-$500.00`).
 * Edits are normal unsaved changes. They use `persistClean()`: if an edit brings the store back to exactly the saved
   version (e.g. add then delete an upgrade) the page is clean again (no "Edited" tag).
 

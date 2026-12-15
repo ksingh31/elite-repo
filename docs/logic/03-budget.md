@@ -97,8 +97,8 @@ not added values asks (`requestClose`).
   until the user types their own figure. No separate "Pay remaining" button.
 * Error messages (`Enter…`, `Type…`, `Pick…`, `Choose…`, `… is already in …`) show as amber warnings; on phones the
   message box moves above the on-screen keyboard (`visualViewport`).
-* Deleting **one payment** or a line with **no money** (no amount, invoices, payments or priced upgrades) asks with a plain
-  Delete / Cancel (`confirmBox(..., plain)`); budgets, versions, invoices and lines with money still need "delete" typed.
+* Deleting asks with a plain Delete / Cancel (`confirmBox(..., plain)`) and offers **Undo** right after (§3.15); the typed
+  "delete" is asked only for a **large delete** (§3.15: a budget or project, $25,000 or more, more than 5 entries).
 * Phones (≤ 640 px): the window sits on the bottom of the screen and is never taller than the visible screen
   (`100dvh` / `--fm-vvh` = visual viewport height), so Close is never under the browser bar.
 * Enter / Go in the payment amount or reference adds the payment; in New category adds the category. Budget boxes are
@@ -177,6 +177,12 @@ unsaved changes stay unsaved on the device (the device draft is re-based on the 
 before publishing it writes `sessionStorage['ec-types-reopen']` (scroll, focus target, half-typed names, message, savedAt);
 if the host reloads the page, `tReopen()` (on load, < 2 min old) reopens the window, restores scroll/focus/typed text and
 shows "Saved for the team". Failure keeps the change as an unsaved change. Without team save it stays on the device.
+**Standard vs one-off types (R29)**: each type has a "New budgets" box (only the box is clickable, 44 px). Ticked = a
+standard type: every new budget (`blankVersion`) starts with a $0 line of it. Unticked = a one-off: it stays in the
+dropdowns everywhere but new budgets don't start with it, and building from a build option adds it only if this budget
+already uses it. Stored additively as `catalog[i].once = [names]` (missing = every type is standard, so old data behaves
+as before); rename and delete keep the list in step. A category whose every type is a one-off is not added to new
+budgets either.
 
 ## 3.8 Inline edit rules
 Money inputs show thousands separators and are never truncated; numbers parse by stripping `$ , % spaces`. Budget cell
@@ -243,8 +249,14 @@ additive and optional; a budget without `designs` looks and works as before.
     are kept. The window shows a note with the counts (`#vm-carry`) (B3).
   * Delete version: its invoices, payments and Finished ticks move to the matching lines of the previous version (same
     rule; lines missing there are added at $0). The typed confirm states the counts and where they go (B4).
-  * Adding a new category or a new item type that is not yet in the shared list asks first ("… for all budgets?":
-    every new budget starts with it). An empty category in the editable version has "Remove empty category"; if it was
+  * Adding a new category that is not yet in the shared list asks first ("… for all budgets?": every new budget starts
+    with it). A new item type asks **Only this budget** (a one-off, `catalog.once`, see 3.7) or **Every new budget** (a
+    standard type) (R29).
+  * **Rename category** (under each category of the editable version, beside "+ Add item", R29): asks for the new name
+    (a name already used by another category is refused) and renames it on every line, version category list and
+    build option line of every budget, in the shared list and in the fold state. An unsaved change: the note has Undo
+    (puts the old name back on exactly those entries), Discard undoes it, Save for team shares it; other people's
+    unsaved changes are merged field by field by sync when they reload (tested with 2 and 3 people). An empty category in the editable version has "Remove empty category"; if it was
     added since the last team save and nothing else uses it, it also leaves the shared list (B11).
   * "Mark all N lines with invoices finished" asks first, listing the lines (invoiced of budget) and the projected final
     cost before → after (U7). "Mark the fully paid lines finished" is unchanged.
@@ -314,6 +326,12 @@ check flag work unchanged. No figure is worked out differently: each one is the 
     reopened after a sync), and any focus or scroll sent to an element of a folded line (focus back from a window,
     upgrades refocus, Find's flash). The To check flag and the Edited / Kept in view tags stay on the short row.
   * Category and Total cards: owed and overpaid each on their own line in the Paid box (no lone "·").
+  * An opened category reads as one outlined section (owner feedback): the header card and every row of the
+    category (short lines, an opened line, its upgrades panel, + Add item and the category's other buttons) share one
+    outer border and radius; rows inside are separated by thin inset dividers (no per-line card outline or gap); an
+    opened line sits nested in a subtle inner panel. gtab.js marks the rows `mb-in` / `mb-last` after each render and
+    when a line opens. Closed categories stay compact cards. Opening slides the rows in (0.18 s) and turns the chevron;
+    an opened line's card fades in; no animation with prefers-reduced-motion.
   * Figures in every card wrap inside it (amount never split); note box 16 px (no iPhone zoom); no text inflation.
 * Tests (build workspace): `gtab_test.py`; phones: `redesign_mobud_test.py`.
 
@@ -323,13 +341,28 @@ A search box in the Items toolbar beside the filters. Filters the grouped table 
   budget amount, upgrades (name, note, requested by, amount), invoices (vendor, invoice no., note, date, amount) and
   payments (reference / cheque no., method, note, date, amount, payee = the vendor of the paid invoice). A number like
   "245" or "245.10" finds those amounts.
-* Matches are highlighted and a "Matches:" hint says what was found. Esc, the × button or "Clear search" clears it;
+* Matches are highlighted and a "Matches:" hint says what was found. When the hint is about an invoice or payment it is
+  a button: it opens the line's invoices and payments window and marks the first matching invoice / payment with the
+  search mark (`hlMark`, see 13.1): the Activity row on phones, the By invoice card on wide screens, whichever shows (a
+  payment past "Show N more" opens the whole list) (R35). Esc, the × button or "Clear search" clears it;
   "/" jumps to the box; focus and caret stay while typing.
 * Categories with matches are shown open while searching, in a fold state of its own: `gtCatOpen` / `gtCatSet` and
   `bopen` are not touched, so the saved open / closed state (All lines and each filter) comes back when the search is
   cleared.
+* Go to the box (UI1): Enter / Down goes to the next match, Shift+Enter / Up to the previous one ("3 of 7" bar,
+  Next / Previous, see 13.1 "Going through the matches"). Matches in table order: a category name → the category row;
+  item name, note or an upgrade → the line row; the budget figure → the line's Budget amount box; each matching
+  invoice / payment → the invoices and payments window opens on that line with it marked (Activity row on phones, card
+  on wide screens). The category opens (search fold state) and on phones the folded line opens.
+* Recent searches (UI1): under the empty box while it has focus, the last 5 (this device only).
+* Nothing found (UI14): "No lines match “roofng”. Did you mean Roofing?" (button runs it; offered only when it finds
+  lines; "… in all lines" when only the filter hides them) plus what to try; under a filter also **Search all lines**
+  (clears the filter, keeps the search). A filter with no lines and no search says why ("No line is over budget right
+  now.", "Nothing is still owed on any line.", "Every line is marked finished.", "Every line has a budget amount.") with
+  **Show all lines**. Phones: the category chips that leave nothing get **Show all categories**. The invoices and
+  payments window search's "Nothing matches" / "No invoices match" gets "Did you mean …?" and **Clear search**.
 * Display only: category and total rows keep their real totals; no data or saving changes.
-* Tests (build workspace): `bsearch_test.py`.
+* Tests (build workspace): `bsearch_test.py`, `ui_uisearch_test.py`.
 
 ## 3.13 Paid receipt and Paid in full (`paynow`)
 A receipt paid on the spot (hardware store, card at the counter) is entered in one step.
@@ -371,3 +404,46 @@ A receipt paid on the spot (hardware store, card at the counter) is entered in o
   open window, the "Discard what you typed?" question comes BEFORE the budget or project changes; Go back leaves
   everything on the current budget. Applies to the app's Back / Forward, Find jumps and every `hmGo` link.
 * Tests: `tests/fix_budtab_test.py`.
+
+## 3.15 Undo, keyboard entry, line history, empty states (UI batch "uiedit": UI6 UI10 UI13 UI14, module `uiedit`)
+* **Undo for every delete and bulk change (UI6).** The message after the change carries **Undo** (the budtab message:
+  about 10 s, paused while the pointer is on it or a button in it has focus). Covered: invoices, payments, expected
+  refunds, credit notes, lines and upgrades (budtab's own Undo), versions, budgets, projects, categories, build options,
+  vendor records and vendor merges / renames / "different vendors", company payments, client invoice drafts and payments,
+  "Mark the N fully paid lines finished", "Mark all N lines with invoices finished", Bills to pay "one payment for several
+  invoices" and "apply unmatched payments". How: `ueRun(fn)` keeps a copy of each top-level part of the data before the
+  change and, after it, the list of differences (`syDiff`, by id; a removed entry remembers the ids before it). Undo puts
+  back only those differences (`ueApplyBack`), newest first; a place someone changed since keeps its new value and the
+  message says "Undone, except N changes made since then, which were kept". Undo is an ordinary edit: it marks the page
+  unsaved (or clean again when it brings back the team copy exactly, `persistClean`), goes into the device draft and is
+  shared with Save for team; after a team save, Undo + Save for team brings the entry back for everyone (by id, so the
+  co-edit merge treats it like any added entry). Manage item types saves for the team at once, so its deletes keep the
+  typed confirmation and have no Undo.
+* **Large delete = typed "delete"** (`ueBig`, `UE_BIG` = $25,000, `UE_MANY` = 5): a whole budget or project; an invoice or
+  payment of $25,000 or more; a line whose line total, invoiced or paid is $25,000 or more, or that has more than 5
+  invoices and payments together; a version whose lines differ from the version before it by $25,000 or more in total, or
+  in more than 5 lines (added, removed, renamed, moved or a different amount). Anything else: plain Delete / Cancel. The
+  question says "You can undo it right after." or "This is a large delete, so type delete to confirm."
+* **Keyboard flow (UI10).** New invoice: Tab goes Vendor → Invoice no. → Amount → Date (the Amount box sits before Date),
+  then Type. **Enter** in Vendor, Invoice no., Amount or Date (or the Paid now reference) adds the invoice and opens a new
+  empty New invoice with the cursor in Vendor ("Added. Type the next one, or press Escape to stop."); Escape in that empty
+  form closes it. Money in / out: Enter in Vendor, Credit note no., Amount, Date or Reference saves and opens a new empty
+  form in the same mode (We paid: cursor in For invoice; Refund back / Credit note: in Vendor; Tab goes Vendor → Credit
+  note no. → Amount → Date). A refused amount or a "Is $X right?" question keeps the form as typed; after Yes the new row
+  opens. Budget line: Enter in a line's budget amount saves it and adds a new line in the same category under it (as
+  "+ Add item to …") with the cursor on its item; a refused amount adds nothing. Clicking the buttons works as before.
+* **Line history (UI13).** `item.amtLog` (optional, additive) = the last 20 changes of the line's budget amount:
+  `{id, at (ISO time), who, from, to}`; `who` = the name picked under Sales "Who are you?" on this browser, else
+  "Someone". Recorded when the amount box is changed (`setB`); changes by the same person on this page before the next
+  team save are one entry (from the first to the last amount; removed when it ends where it started). Nothing adds it up;
+  it is saved with the team data, copied with a new version (and kept by Undo). Each line has a **History** link (with the
+  number of changes) beside "+ note"; on phones inside the opened line. The window lists who, from, to and when, newest
+  first. Several people: entries have ids, so the merge keeps both people's entries (first entries on both sides: the
+  list merge `syListMerge`; later ones: added by id). No sync.js change was needed.
+* **Empty states (UI14).** Budget with no lines: a note above the table (why, and "+ Add item to …" / New category).
+  Category with no lines: a row "No lines in X yet. Click + Add item to X …, or remove the empty category". Trades and
+  suppliers with no vendor at all: "No vendors yet" (the list builds itself from invoices; + Add vendor) and Open Job
+  budget. Bills to pay with no supplier invoice at all: "No supplier invoices yet" (where to add them) and Open Job budget.
+  A line with no invoices and Client invoices with none already explain what to do. Search / filter empty states: batch
+  uisearch.
+* Tests: `tests/ui_uiedit_test.py`.

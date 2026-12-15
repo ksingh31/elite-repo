@@ -1,5 +1,5 @@
 """Find box jumps (module find): the item is scrolled into view and highlighted, a popup left open from the
-previous jump is closed first, and the highlight goes away. usage: python3 tests/fdjump_test.py [app.html]"""
+previous jump is closed first, and the highlight stays until a new search or Esc (R35). usage: python3 tests/fdjump_test.py [app.html]"""
 import sys, os
 from playwright.sync_api import sync_playwright
 T = os.path.dirname(os.path.abspath(__file__))
@@ -16,7 +16,7 @@ def check(c, msg, extra=''):
 
 IN_VIEW = """sel=>{const e=document.querySelector(sel);if(!e)return false;const r=e.getBoundingClientRect();
   return r.height>0&&r.top>=-2&&r.bottom<=innerHeight+2;}"""
-FLASH = "()=>[...document.querySelectorAll('.fd-flash')].map(e=>e.tagName+'|'+(e.dataset.iid||e.dataset.pbi||e.dataset.pbp||e.id||''))"
+FLASH = "()=>[...document.querySelectorAll('.hl-mark')].map(e=>e.tagName+'|'+(e.dataset.iid||e.dataset.pbi||e.dataset.pbp||e.id||''))"
 
 def find_click(pg, q, kind):
     # the real way: open Find, type, click the first hit of that kind
@@ -58,9 +58,11 @@ with sync_playwright() as p:
         check(pg.evaluate(FLASH) == ['TR|' + d['last']], tag + ': only the line row is highlighted (old one removed)', pg.evaluate(FLASH))
         check(pg.evaluate(IN_VIEW, rsel), tag + ': the line row is scrolled into view')
         pg.screenshot(path=os.path.join(SHOTS, 'line-%d-%s.png' % (w, theme)))
-        # 3. click elsewhere: highlight goes
+        # 3. click elsewhere: the mark stays (R35: until a new search or Esc); Esc removes it
         pg.mouse.click(5, 5); pg.wait_for_timeout(150)
-        check(pg.evaluate(FLASH) == [], tag + ': a click elsewhere removes the highlight')
+        check(pg.evaluate(FLASH) == ['TR|' + d['last']], tag + ': a click elsewhere keeps the highlight (R35)', pg.evaluate(FLASH))
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
+        check(pg.evaluate(FLASH) == [], tag + ': Esc removes the highlight')
         # 4. line hidden by a filter + table search + closed category: still shown
         pg.evaluate("x=>{bflt='over';}", d)
         pg.evaluate("x=>{try{bsSet('zzzz-nothing');}catch(_){};gtCatSet(x.lastCat,false);renderBudget();}", d); pg.wait_for_timeout(300)

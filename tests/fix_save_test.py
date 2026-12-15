@@ -152,6 +152,7 @@ with sync_playwright() as p:
     B.wait_for_timeout(7500)   # pauses to check the paper invoice (longer than the 6 s typing note)
     pres = ev(B, 'window.__pres', []) or []
     check('S5', bool(pres) and pres[-1].get('typing') is True, 'an open form with typed text still counts as typing for the others', pres[-1:] if pres else pres)
+    A.evaluate("window.__sync.edit(s=>{s.budgets[0].versions.at(-1).items[0].note='S5 A 1';})")   # (R12: a save with nothing changed publishes nothing)
     X = save_file('s5-x.html', save(A))
     go(B, X, wait=1500)
     vals = ev(B, "(()=>{const g=id=>{const e=document.getElementById(id);return e?e.value:null};return {open:!document.getElementById('pmodal').hidden,v:g('in-vendor'),n:g('in-no'),a:g('in-amt')}})()", {})
@@ -163,6 +164,7 @@ with sync_playwright() as p:
     B.evaluate("()=>{const b=document.querySelector('[data-act=\"b-newver\"]');if(b)b.click();}"); B.wait_for_timeout(300)
     check('S5', ev(B, "!document.getElementById('vmodal').hidden"), 'B opened New version')
     B.fill('#vm-label', 'v2 after tender'); B.fill('#vm-note', 'Framing re-quoted')
+    A.evaluate("window.__sync.edit(s=>{s.budgets[0].versions.at(-1).items[0].note='S5 A 2';})")
     X2 = save_file('s5-x2.html', save(A))
     go(B, X2, wait=1500)
     vv = ev(B, "({open:!document.getElementById('vmodal').hidden,l:document.getElementById('vm-label').value,n:document.getElementById('vm-note').value})", {})
@@ -210,6 +212,8 @@ with sync_playwright() as p:
 
     # ---------------- C4: restore point showing ----------------
     print('== C4')
+    # the original steps: the restore point is written, then the page reloads (the app keeps a device-draft write made just
+    # before a reload: see tests/fix_rmerge_test.py RL)
     c = ctx(); pg = page(c, SEED, '#billing', 1000)
     pg.evaluate("()=>{const s=JSON.parse(document.getElementById('store').textContent);localStorage.setItem('ec-calc5',JSON.stringify({base:s.savedAt,data:s,at:new Date().toISOString(),restore:{when:'Dec 1, 9:00 AM',source:'Daily backup'}}));}")
     pg.reload(); pg.wait_for_timeout(1200)

@@ -30,14 +30,14 @@ def idle(pg):
 def close(pg): pg.locator('#chbtns [data-act="ch-close"]').click(); pg.wait_for_timeout(100)
 def clean(pg, tag):
     chip, body, b = popup(pg)
-    check(chip == 'All changes saved', tag + ': chip says All changes saved (%s)' % chip)
+    check(chip.startswith('All changes saved'), tag + ': chip says All changes saved (%s)' % chip)
     check('No unsaved changes' in body, tag + ': popup says no unsaved changes')
     check(b == ['Close'], tag + ': only a Close button %s' % b)
     check(not pg.is_visible('#nbar'), tag + ': no yellow bar')
     close(pg)
 def listed(pg, tag, want):
     chip, body, b = popup(pg)
-    check(chip == 'Unsaved changes', tag + ': chip says Unsaved changes (%s)' % chip)
+    check(chip.startswith('Unsaved changes'), tag + ': chip says Unsaved changes (%s)' % chip)
     check('No unsaved changes' not in body and want in body, tag + ': popup lists "%s" (%s)' % (want, body.replace('\n', ' | ')[-160:]))
     check('Save for team' in b and 'Discard all changes' in b, tag + ': Save / Discard offered %s' % b)
     close(pg)

@@ -65,6 +65,21 @@ The data saves through enqsave's enquiry-only publish (`esPublish`/`ESS`) and it
 ## Bulk email
 The Quick pick in the list adds Gmail: all / build enquiries / open house RSVPs, and All enquiries (Typeform and Gmail). The Bulk email window gets "1. Who gets it?" (Typeform enquiries · Gmail enquiries · All enquiries, people counted once by address, "(K in both)") and Quick pick chips (Open house RSVPs · N, Build enquiries · N, New this month, Gone quiet). Gmail enquiries get the email as a reply in their own newest conversation. Unchanged: the 1.5 s gap, at most 100 per run, Do not email, the STOP line, the confirm step, and never sending on its own. To check and hidden enquiries are left out.
 Campaigns > **Send to the N not sent** with a different "Who gets it?" group: people who were not in that campaign are added to it (pending, or skipped with the reason) before the run, so everyone is emailed and recorded (O2).
+Whatever "Who gets it?" says, people who already got this campaign's email (`sent` in its recipients, or an email with this `campaignId` on their record) are left out on the confirm step ("N people already got this email and are left out", the count on Send N emails) and again right before the run (retest R22). The result message says what was and wasn't sent: "2 bulk emails sent from Gmail. 1 failed: see the summary." / "No bulk emails were sent. 1 failed: see the summary." (R31).
 
 ## Note for merging
 bulk.js keeps its functions inside `__bmMod`, so it needs one hook line (`window.__bmX`, read and replace) for gmenq to extend it.
+
+## Opening the planner (openfix O1/O2)
+- A new record's id is `gmet<thread id>` (older random ids stay); notes written by the check have ids from the
+  conversation / email and the email's time; `updatedAt` / `summaryAt` are the newest email's time. Two devices reading the
+  same new email make the same record.
+- A record changes only when its conversation has an email it does not have yet. A reply sent from here kept as
+  `local-…` is replaced by the same email read back from Gmail (id, time, address), not added again.
+- The automatic check (daily tick, opening the Gmail list) is claimed in the room first (key `gq`, 3 minutes): when
+  someone else here claimed it, this page leaves it to them. Not run on a restore point.
+- A successful check sets `gmail.recheckV = 3` (records it made follow the current rules), so the one-time recheck does
+  not leave a change behind on the next open.
+- Timing (unchanged, intended): the automatic daily check runs from the morning time (8:00 America/Edmonton, the client
+  invoice check's time) once per Edmonton day (`lastSync` compared by the Edmonton day, not the UTC day). Opened between
+  midnight and 8:00 it does not run on its own; opening the Gmail list still checks when the last check is over 1 hour old.

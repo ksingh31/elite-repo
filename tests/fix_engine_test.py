@@ -46,7 +46,7 @@ __T.edge=(e)=>{const co=__T.co(e),why=[],n=v=>+v||0,pk=(mx,mn)=>mx!==null&&mx!==
   if(months.some(v=>+v<0))why.push('P2 negative months');
   if([['preBuild','preBuildMax'],['buildMonths','buildMonthsMax'],['close','closeMax']].some(([k,x])=>pk(e[x],n(e[k]))<n(e[k])))why.push('P7 range typed high-to-low');
   const H=__T.oldHi(e);
-  for(const q of [e,H]){const bm=Math.max(0,n(q.buildMonths)),pre=Math.max(0,n(q.preBuild));if(bm>0&&Math.max(0,n(q.sched&&q.sched.before))>pre+bm)why.push('P3 draw loan starts before the lot is bought');}
+  for(const q of [e,H]){const bm=Math.max(0,n(q.buildMonths)),pre=Math.max(0,n(q.preBuild));if(Math.max(0,n(q.sched&&q.sched.before))>pre+bm)why.push(bm>0?'P3 draw loan starts before the lot is bought':'R27 build months 0 or blank, draw start past the lot held');}
   if(e.sell/(1+co.gstRate)<co.tier)why.push('P4 net price below the realtor tier');
   if(co.ohMode!=='flat'&&!(+co.projects>0))why.push('P10 projects per year 0 or less');
   for(const q of [e,H]){const r=__T.old(q,co);

@@ -37,7 +37,7 @@ with sync_playwright() as p:
   chk('row K4:L4 = Resolved + resolution text',w[1]['range']=="'To check'!K4:L4" and w[1]['values'][0][0]=='Resolved' and 'Deleted the duplicate' in w[1]['values'][0][1])
   g1=item(pg,'Garbage truck')
   chk('dup: invoice entry deleted, act -452.67',len(g1['invs'])==len(g0['invs'])-1 and abs(g0['act']-g1['act']-452.67)<0.01 and len(g1['pays'])==len(g0['pays'])-1)
-  chk('budget change is an unsaved change (yellow bar)',pg.inner_text('#savestate')=='Unsaved changes' and pg.is_visible('#nbar'))
+  chk('budget change is an unsaved change (yellow bar)',pg.inner_text('#savestate').startswith('Unsaved changes') and pg.is_visible('#nbar'))
   chk('resolved card with Reopen',pg.locator('#tc-r4 [data-act=tc-reopen]').count()==1)
   chk('tab count 16',pg.inner_text('#tccnt').strip()=='16')
   # reopen
@@ -199,7 +199,7 @@ with sync_playwright() as p:
   # --- write failure
   pg=new(b,";window.__tcFailWrite=1;")
   g0=item(pg,'Garbage truck');act(pg,4,'deldup');save(pg,4);pg.wait_for_timeout(2500)
-  chk('write failure: stays staged, budget unchanged',staged(pg,4) and item(pg,'Garbage truck')['act']==g0['act'] and pg.inner_text('#savestate')=='All changes saved')
+  chk('write failure: stays staged, budget unchanged',staged(pg,4) and item(pg,'Garbage truck')['act']==g0['act'] and pg.inner_text('#savestate').startswith('All changes saved'))
   allerr+=pg.errs;pg.close()
   # --- error states
   pg=new(b,";window.__noMcp=1;");chk('no connector: friendly message',"Google Sheets isn’t connected" in pg.inner_text('#v-tocheck'));allerr+=pg.errs;pg.close()
