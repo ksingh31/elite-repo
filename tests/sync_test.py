@@ -92,7 +92,7 @@ with sync_playwright() as p:
     check(pg.evaluate('window.__co.store().savedAt') == '2026-11-27T10:00:00.000Z' and '2026-11-27T10:00:00' in pg.evaluate('window.__sync.pristine()'), 'b: their save is now the team copy (baseline)')
     check(pg.evaluate('window.__co.isDirty()'), 'b: my changes are unsaved changes')
     t = bantext(pg)
-    check('Someone else saved changes' in t and 'kept yours' in t and 'Press Save for team' in t, 'b: banner says what happened')
+    check('Someone else saved' in t and 'kept yours' in t and 'Press Save for team' in t, 'b: banner says what happened')
     bn = ban(pg)
     check(bn and bn['kind'] == 'merged' and len(bn['conf']) == 1 and 'amount' in bn['conf'][0]['t'], 'b: the place changed by both is listed: %s' % (bn and bn['conf']))
     check(pg.evaluate("localStorage.getItem('ec-calc5-stale')") is None and pg.evaluate("document.getElementById('nbar').innerText").find('weren') < 0, 'b: draft not set aside as "not loaded"')
@@ -118,7 +118,7 @@ with sync_playwright() as p:
     pg.goto('file://' + T2 + '#budget')
     pg.wait_for_timeout(1200)
     check(it(pg, 3)['amt'] == 12345 and it(pg, 4)['amt'] == 55555, 'c: after losing a conflict: winner loaded, my change put back (%s, %s)' % (it(pg, 3)['amt'], it(pg, 4)['amt']))
-    check('Someone else saved changes' in bantext(pg) and pg.evaluate('window.__co.isDirty()'), 'c: banner shown, my change is unsaved (Save again)')
+    check('Someone else saved' in bantext(pg) and pg.evaluate('window.__co.isDirty()'), 'c: banner shown, my change is unsaved (Save again)')
     check(pg.evaluate('window.__pub') == 0, 'c: nothing published on load')
     c.close()
 

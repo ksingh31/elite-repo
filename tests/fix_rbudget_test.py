@@ -132,7 +132,7 @@ with sync_playwright() as p:
     ck(isinstance(st, dict) and 'Site running costs' in st['cats'] and 'Site operations' not in st['cats'] and 'Site running costs' in st['cat'] and 'Site operations' not in st['cat'],
        'R29 the budget and the shared list use the new name')
     ck(pg.locator('#v-budget .catbtn[data-cat="Site running costs"]').count() == 1, 'R29 the category shows with its new name')
-    ck(S(pg, "document.getElementById('savestate').innerText") == 'Unsaved changes', 'R29 the rename is an unsaved change (yellow bar)')
+    ck((S(pg, "document.getElementById('savestate').innerText") or '').startswith('Unsaved changes'), 'R29 the rename is an unsaved change (yellow bar)')
     u = pg.locator('#toasts .bt-undo .bt-ubtn')
     ck(u.count() >= 1, 'R29 the note has Undo')
     if u.count():

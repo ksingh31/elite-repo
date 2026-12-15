@@ -22,6 +22,17 @@
 - Tests: `tests/ui_uiedit_test.py`; fix_budact_test, inv_test and gtab_test type "delete" only when it is asked (small
   deletes are now plain Delete / Cancel).
 
+## 2026-12-14 — Saving and working together, made visible (UI batch uisave: UI2 UI5 UI11 UI12)
+- UI2: the header pill is the one save status: "All changes saved · 4:12 pm", "Unsaved changes (3)", "Saving…",
+  "Couldn’t save, try again" (also on the yellow bar; the pill retries).
+- UI5: "Ana is editing Framing" at the top and a tag on the line (presence carries name + what is being edited); a name
+  is asked once, on the device, only when someone else is here.
+- UI11: a page open 3 hours (or left behind a colleague's save) says "This page is out of date, reload to get the
+  latest"; Reload keeps unsaved changes.
+- UI12: "Ana saved 2 minutes ago" with what that save changed (carried in the published page's meta).
+- Tests: `tests/ui_uisave_test.py`; pill wording checks in older tests now use startswith (time / count added);
+  "Someone else saved changes" / "Ana Test saved changes" checks now "... saved".
+
 ## 2026-12-14 — Merge and recovery (retest batch rmerge: R5 R6 R7 R9 R10 R14 R15)
 - R5: "Your last save was replaced" goes through the same merge: values someone changed after the save are listed
   (Yours / Theirs, Use theirs) instead of being overwritten without asking.
