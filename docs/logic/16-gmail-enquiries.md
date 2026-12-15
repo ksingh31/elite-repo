@@ -69,3 +69,14 @@ Whatever "Who gets it?" says, people who already got this campaign's email (`sen
 
 ## Note for merging
 bulk.js keeps its functions inside `__bmMod`, so it needs one hook line (`window.__bmX`, read and replace) for gmenq to extend it.
+
+## Opening the planner (openfix O1/O2)
+- A new record's id is `gmet<thread id>` (older random ids stay); notes written by the check have ids from the
+  conversation / email and the email's time; `updatedAt` / `summaryAt` are the newest email's time. Two devices reading the
+  same new email make the same record.
+- A record changes only when its conversation has an email it does not have yet. A reply sent from here kept as
+  `local-…` is replaced by the same email read back from Gmail (id, time, address), not added again.
+- The automatic check (daily tick, opening the Gmail list) is claimed in the room first (key `gq`, 3 minutes): when
+  someone else here claimed it, this page leaves it to them. Not run on a restore point.
+- A successful check sets `gmail.recheckV = 3` (records it made follow the current rules), so the one-time recheck does
+  not leave a change behind on the next open.

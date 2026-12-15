@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REGRESSION = ['bk_test', 'sheetsync_test', 'sync_test', 'inv_test', 'modal_test', 'cp_test', 'bc_test', 'save_test', 'audit', 'report_test_src']
 FEATURES = ['tc_test','tc_dup_test','home_test', 'reopen_test', 'noreload_test', 'move_test', 'up_test', 'up_sheet_test', 'lay_test', 'th_test']
 # later modules; they run against the same app (sample store) and seed their own made-up data where needed
-MODULES = ['fix_engine_test', 'fix_rforms_test', 'fix_rmisc_test', 'fix_budact_test', 'fix_save_test',
+MODULES = ['fix_openfix_test', 'fix_engine_test', 'fix_rforms_test', 'fix_rmisc_test', 'fix_budact_test', 'fix_save_test',
            'fix_money_test', 'fix_backups_test', 'fix_billsend_test', 'fix_billmoney_test', 'fix_budtab_test',
            'fix_vendors_test', 'fix_merge_test', 'fix_sales_test', 'fix_rbudget_test', 'fix_rinv_test',
            'fix_rsync_test', 'fix_rmerge_test', 'coedit_test', 'fdjump_test', 'drvroot_test', 'gtab_test',

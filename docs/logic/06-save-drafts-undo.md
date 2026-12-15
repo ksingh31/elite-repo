@@ -278,3 +278,19 @@ published on load; everything below is an unsaved change until Save for team.
   "Ana saved 2 minutes ago." (presence name first, else the page's `by`; relative time redrawn every 3 s) and lists the
   first 3 changes with "Show N more"; also on the merge note. Older pages without `us` keep "Someone else saved ...".
 - Tests: `tests/ui_uisave_test.py` (2 and 3 people, 375/390/768/1300 light + dark).
+
+## Background changes (openfix O4, module bgchg)
+Changes the app makes by itself — the automatic Gmail enquiry check, the morning run (Typeform sync, enquiry reply
+check, client invoice reply check), the Sales view's automatic Typeform sync / reply check — are saved for the team by
+the usual autosaves (enqsave / invsave) and are **not** the person's own unsaved changes:
+- each background run notes what it changed (syDiff of the parts it may change, before / after); the person's own edits
+  are the differences from the team copy with those changes put on it (syApply). A background value the person edits
+  afterwards counts as their edit again. The note is kept on this device (localStorage `ec-bg`) until the device copy is
+  the team copy again.
+- the yellow bar, the pill's "Unsaved changes (N)", the leave-page question and Discard's count use only own edits; with
+  only background changes there is no yellow bar and the pill says "All changes saved" (tooltip: being saved on its own).
+- own edits all on another page: "N unsaved changes on <page>".
+- See what changed lists every line, grouped by page ("On this page (…)" first), background lines marked
+  "Found in Gmail, saving automatically" or "Automatic check, saving automatically".
+- enqsave: the on-open save waits for the host's save connection however late it comes, and a 15 s safety net saves an
+  enquiry change with no save planned, running or failed.
