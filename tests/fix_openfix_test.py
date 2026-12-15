@@ -14,8 +14,12 @@ O3  after any automatic save ends (saved, nothing to save, refused, failed, time
     an automatic save waits for someone typing it does not say "Saving...".
 O4  background changes are not the person's own unsaved changes: no yellow bar / pill count for them; the person's own
     edits on another page are named ("1 unsaved change on Job budget"); See what changed lists everything by page with the
-    background lines marked "Found in Gmail, saving automatically"; at 375 / 390 / 768 / 1300, light and dark."""
+    background lines marked "Found in Gmail, saving automatically"; at 375 / 390 / 768 / 1300, light and dark.
+The page clock is set by an init script (Date moved to a fixed instant, then running), so the result does not depend
+on when the test runs. The automatic check is daily at the morning time (8:00 America/Edmonton, the client invoice
+check's time): the "clock" part of O1 checks 00:10 (not yet: intended), 23:50, and both sides of the UTC date change."""
 import sys, os, json, re
+from datetime import datetime, timedelta, timezone
 from playwright.sync_api import sync_playwright
 T = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, T)
 import paths
@@ -46,10 +50,25 @@ def watch(pg, ms, step=250):
         if t and (not seen or seen[-1] != t): seen.append(t)
         pg.wait_for_timeout(step)
     return seen
-YDAY = '2026-01-01T15:00:00.000Z'
+# the page's Date moved to a fixed instant (and running from there)
+CLOCK = "(()=>{const D=Date,off=%d-D.now();class FD extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+off);}static now(){return D.now()+off;}}window.Date=FD;})();"
+def edm_off(br):
+    """minutes America/Edmonton is ahead of UTC (negative), as this browser works it out"""
+    pg = br.new_page()
+    o = pg.evaluate("""(()=>{const d=new Date(Date.UTC(2026,11,15,12,0)),f=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Edmonton',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d),
+      g=t=>+f.find(x=>x.type===t).value;return (g('day')-15)*1440+g('hour')*60+g('minute')-720;})()""")
+    pg.close(); return o
+def edm(local, off):
+    """'2026-12-15T10:00' in Edmonton -> epoch ms / ISO"""
+    u = datetime.strptime(local, '%Y-%m-%dT%H:%M').replace(tzinfo=timezone.utc) - timedelta(minutes=off)
+    return int(u.timestamp() * 1000), u.strftime('%Y-%m-%dT%H:%M:00.000Z')
 
 with sync_playwright() as p:
     br = p.chromium.launch()
+    OFF = edm_off(br)
+    SALES0 = SALES
+    SALES = CLOCK % edm('2026-12-15T10:00', OFF)[0] + SALES0
+    YDAY = edm('2026-12-14T10:00', OFF)[1]
     H = Harness(br, TMP)
     A0 = H.file('a0.html', open(APP, encoding='utf-8').read())
     # ---- a team copy that already has Gmail enquiries (synced by hand once, saved) ----
@@ -96,6 +115,23 @@ with sync_playwright() as p:
     check('O1', not nbar(d) and pill(d).startswith('All changes saved') and not changes(d), 'next open: no unsaved changes', (nbar(d), pill(d), changes(d)))
     check('O1', (ev(d, 'window.__pub', default=0) or 0) == 0, 'next open: nothing to save', ev(d, 'window.__pub'))
     c3.close()
+
+    # (d) the clock: the automatic check runs once a day from the morning time, by the Edmonton day (not the UTC day)
+    for now, last, runs, why in (('2026-12-15T00:10', '2026-12-13T10:00', False, '00:10, last check 2 days ago: not before the morning time (intended)'),
+                                 ('2026-12-14T23:50', '2026-12-13T10:00', True, '23:50, last check yesterday: runs'),
+                                 ('2026-12-14T23:50', '2026-12-14T09:00', False, '23:50 (already the next day in UTC), checked at 9:00 today: not again'),
+                                 ('2026-12-15T08:30', '2026-12-14T23:50', True, '8:30, last check 23:50 yesterday (the same UTC day): runs')):
+        def lastsync(s, v=edm(last, OFF)[1]):
+            s['salesSettings']['gmail']['lastSync'] = v
+            s['salesSettings']['gmailEnquiries'] = [e for e in s['salesSettings'].get('gmailEnquiries', []) if e.get('threadId') != 'th-b2']
+        PC = write_store(P1, os.path.join(H.tmp, 'pc.html'), lastsync)
+        cc = H.ctx(extra=CLOCK % edm(now, OFF)[0] + SALES0); cc.add_init_script(WRAP)
+        k = H.page(cc, PC, '#home', 9000)
+        ran = len([c for c in (ev(k, 'window.__calls', default=[]) or []) if c[0] == 'Gmail' and c[1] == 'search_threads']) > 0
+        ok = ran == runs and (not runs or any(e['th'] == 'th-b2' for e in gm(k)))
+        k.wait_for_timeout(3000 if runs else 0)
+        check('O1', ok and not nbar(k), 'clock ' + why, (ran, gm(k), nbar(k)))
+        cc.close()
 
     # ================= O2 =================
     print('== O2')

@@ -80,3 +80,6 @@ bulk.js keeps its functions inside `__bmMod`, so it needs one hook line (`window
   someone else here claimed it, this page leaves it to them. Not run on a restore point.
 - A successful check sets `gmail.recheckV = 3` (records it made follow the current rules), so the one-time recheck does
   not leave a change behind on the next open.
+- Timing (unchanged, intended): the automatic daily check runs from the morning time (8:00 America/Edmonton, the client
+  invoice check's time) once per Edmonton day (`lastSync` compared by the Edmonton day, not the UTC day). Opened between
+  midnight and 8:00 it does not run on its own; opening the Gmail list still checks when the last check is over 1 hour old.
