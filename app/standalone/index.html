@@ -4553,6 +4553,38 @@ button.mio-main:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
 .bil-itab .bsn-pill{display:block;width:fit-content;max-width:9em;white-space:normal;margin:3px 0 0;line-height:1.2}
 .bil-icard .bsn-pill{display:inline-block;margin-top:2px}
 @media (max-width:600px){#bsn-hold .bil-mf .ghost,#bsn-dup .bil-mf .ghost,.bsn-f .enq-btn,.bsn-f .enq-pri{flex:1 1 100%}}
+/* ==== MODULE: uiedit ==== */
+/* uiedit: line History link + dialog (UI13), keyboard-flow note (UI10), empty states (UI14) */
+#v-budget .ue-nrow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 4px;min-width:0}
+#v-budget .ue-nrow>.gt-notew{flex:0 1 auto;min-width:0;max-width:100%}
+#v-budget .ue-nrow>.gt-notew:has(>input.gt-ni:focus){flex:1 1 100%}
+#v-budget .ue-hb{display:inline-flex;align-items:center;gap:5px;min-height:44px;margin:0 0 0 -4px;padding:4px 8px;border:0;border-radius:8px;background:transparent;color:var(--mute);font:inherit;font-size:13px;font-weight:600;line-height:1.3;cursor:pointer;white-space:nowrap}
+#v-budget .ue-hb.has{color:var(--teal)}
+#v-budget .ue-hb:hover{background:var(--alt);color:var(--teal)}
+#v-budget .ue-hb:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+#v-budget .ue-hn{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;border:1px solid var(--teal);background:transparent;color:var(--teal);font-size:12px;font-weight:700}
+#cobody .ue-hd .lead{margin:4px 0 12px}
+#cobody .ue-nw{white-space:nowrap;font-variant-numeric:tabular-nums}
+#cobody .ue-hl{list-style:none;margin:0 0 12px;padding:0;border-top:1px solid var(--line)}
+#cobody .ue-hl li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#cobody .ue-hl .ue-ht{color:var(--mute);font-size:13px;white-space:nowrap}
+#cobody .ue-hnone{padding:12px 14px;margin:0 0 12px;border:1px dashed var(--line);border-radius:10px;background:var(--alt);color:var(--ink);line-height:1.45}
+#cobody .ue-hctl{display:flex;justify-content:flex-end;margin-top:8px}
+#cobody .ue-hctl .btn{min-height:44px;min-width:110px}
+#pbody .ue-kbn{margin:-4px 0 8px;color:var(--mute)}
+/* empty states */
+#v-budget #gt-t tr.ue-ecat,#v-budget tr.ue-ecat{display:block!important;text-align:left!important;justify-content:flex-start!important;width:auto!important;grid-column:1/-1}
+#v-budget #gt-t tr.ue-ecat td,#v-budget tr.ue-ecat td{display:block!important;width:auto!important;max-width:none!important;grid-column:1/-1;padding:10px 12px!important;border:0!important;text-align:left!important}
+#v-budget .ue-empty.ue-ebud{margin:0 0 12px;padding:14px 16px;border:1px dashed var(--teal);border-radius:12px;background:var(--alt);color:var(--ink);line-height:1.5}
+#v-budget tr.ue-ecat td{padding:12px 14px;color:var(--mute);font-size:14px;line-height:1.45;text-align:left;white-space:normal;background:transparent}
+#v-budget tr.ue-ecat td b{color:var(--ink)}
+#v-payables .pay-empty.ue-pnone{line-height:1.5}
+#v-payables .ue-ectl{display:flex;justify-content:center;margin-top:10px}
+#v-payables .ue-ectl .ghost,#v-vendors .ue-vnone .ghost{min-height:44px}
+@media (max-width:640px){
+  #cobody .ue-hctl .btn{width:100%}
+}
+#v-budget #gt-t.gt-card tr.bitem .ue-nrow .ue-hb{margin-top:-4px}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -17333,6 +17365,217 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 // on load (after the sync module merged a newer team copy): fix clashes from a numbering that did not reach the team
 try{if(store.billing)bsnRenum();}catch(e){console.error(e);}
 try{window.__bsn={dups:()=>[...bsnDups().keys()],renum:()=>bsnRenum(),pend:k=>bsnPend(k),pends:()=>gmPends()};}catch(_){}
+/* ==================== MODULE: uiedit ==================== */
+/* uiedit: UI ideas batch "uiedit" (UI6 UI10 UI13 UI14).
+   UI6  Undo for every delete and bulk change, on the existing Undo message (btToast: about 10 s, paused on hover/focus).
+        A change is recorded as the list of differences it made to the data (sync.js syDiff, by id); Undo puts back only
+        those, and only where nobody changed them since (a value changed since keeps its new value and the message says
+        so). Undo marks the page unsaved like any edit (or clean again when it brings back the team copy exactly).
+        Covered: invoices, payments, expected refunds, lines, versions, budgets, projects, categories, build options,
+        vendor records and vendor merges / renames, company payments, client invoice drafts and payments, "Mark ... finished",
+        Bills to pay "record a payment for several invoices" and "apply unmatched payments". Manage item types saves for the
+        team at once, so its deletes keep the typed confirmation and have no Undo.
+        The typed "delete" is asked only for a LARGE delete (UE_BIG / UE_MANY): a whole budget or project; an invoice,
+        payment or line of $25,000 or more, or a line with more than 5 invoices and payments; a version whose lines differ
+        from the version before by $25,000 or more in total or in more than 5 lines. Everything else: plain Delete / Cancel.
+   UI10 Keyboard flow: Enter in New invoice (vendor, invoice no., amount, date), in Money in / out (vendor, credit note no.,
+        amount, date, reference) and in a budget line's amount adds it and puts the cursor in a new empty row (the form
+        opens again, empty; a budget line gets a new line under it in the same category). New invoice's Tab order is
+        vendor -> invoice no. -> amount -> date (the amount box moves before the date box).
+   UI13 Line history: each budget line keeps the last UE_HMAX changes of its budget amount in item.amtLog
+        [{id, at (ISO time), who ("Who are you?" name or "Someone"), from, to}] (additive; old data loads; no sum reads it).
+        Edits by the same person on this page before the next team save are kept as one entry (from the first to the last
+        amount; none when it ends where it started). A "History" link on each line (phones: inside the opened line) lists
+        them. Entries have ids, so the co-edit merge keeps both people's entries (sync.js syListMerge / add by id).
+   UI14 Empty states with why + what to do: empty budget, empty category, no vendors, no supplier invoices (Bills to pay).
+        (Search / filter empty states are batch uisearch's.) */
+const UE_BIG=25000,UE_MANY=5,UE_HMAX=20;
+const UE={depth:0,kb:null,focus:null,mine:new Map()};
+
+/* ---------- UI6: Undo for deletes and bulk changes ---------- */
+function ueSnap(){const o={};Object.keys(store).forEach(k=>{if(k!=='savedAt')o[k]=JSON.stringify(store[k]);});return o;}
+// the differences between the copy taken before and the data now, by id (sync.js syDiff); a removed entry keeps the ids
+// of the entries before it, so Undo can put it back in the same place
+function ueOps(B){const ops=[],ks=new Set([...Object.keys(B),...Object.keys(store)]);ks.delete('savedAt');
+  ks.forEach(k=>{const was=B[k],now=store[k]===undefined?undefined:JSON.stringify(store[k]);if(was===now)return;
+    const a=was===undefined?undefined:JSON.parse(was),b=now===undefined?undefined:JSON.parse(now);
+    const L=syDiff(a,b,[k],[],false);
+    L.forEach(op=>{if(op.t==='del'){const arr=syNav({[k]:a},op.p);if(Array.isArray(arr)){const ks2=arr.map(syKeyOf),i=ks2.indexOf(op.k);op.prevs=i>0?ks2.slice(0,i).reverse():[];}}ops.push(op);});});
+  return ops;}
+function ueSetAt(par,last,val,del){if(typeof last==='string'){if(del)delete par[last];else par[last]=syClone(val);return;}
+  if(!Array.isArray(par))return;const j=par.findIndex(e=>syKeyOf(e)===last.k);if(del){if(j>=0)par.splice(j,1);}else if(j>=0)par[j]=syClone(val);}
+// put back what the change did, newest first; a place changed since keeps its new value (counted in `kept`)
+function ueApplyBack(ops){let kept=0,n=0;
+  for(let i=ops.length-1;i>=0;i--){const op=ops[i];try{
+    if(op.t==='set'){const pp=op.p.slice(0,-1),last=op.p[op.p.length-1],par=pp.length?syNav(store,pp):store;
+      if(par==null||typeof par!=='object'){kept++;continue;}const cur=syStep(par,last),after=op.d?undefined:op.v;
+      if(!syEq(cur,after)){if(!syEq(cur,op.o))kept++;continue;}ueSetAt(par,last,op.o,op.o===undefined);n++;}
+    else if(op.t==='add'){const arr=syNav(store,op.p);if(!Array.isArray(arr))continue;const j=arr.findIndex(e=>syKeyOf(e)===op.k);if(j<0)continue;
+      if(!syEq(arr[j],op.v)){kept++;continue;}arr.splice(j,1);n++;}
+    else if(op.t==='del'){const arr=syNav(store,op.p);if(!Array.isArray(arr)){kept++;continue;}if(arr.some(e=>syKeyOf(e)===op.k))continue;
+      const ks=arr.map(syKeyOf);let at=0;for(const k of op.prevs||[]){const j=ks.indexOf(k);if(j>=0){at=j+1;break;}}
+      arr.splice(at,0,syClone(op.o));n++;}
+    else if(op.t==='ord'){const arr=syNav(store,op.p);if(!Array.isArray(arr))continue;const ks=arr.map(syKeyOf),os=new Set(op.o);
+      const want=op.o.filter(k=>ks.includes(k)),slots=[],by=new Map();ks.forEach((k,j)=>{if(os.has(k)){slots.push(j);by.set(k,arr[j]);}});
+      want.forEach((k,j)=>{arr[slots[j]]=by.get(k);});n++;}
+  }catch(e){console.error(e);kept++;}}
+  return {n,kept};}
+function ueRedraw(){try{if(typeof bview!=='undefined'){const b=curBud();if(b&&bview&&!b.versions.some(v=>v.id===bview))bview=null;}}catch(_){}
+  try{renderBudget();}catch(e){console.error(e);}try{refresh();}catch(_){}try{buildForm();}catch(_){}
+  try{const pm=$('#pmodal');if(pm&&!pm.hidden){const c=payCtx();if(c&&c.it)renderPay();else closePay();}}catch(_){}
+  try{if(['payables','vendors','billing','home'].includes(curView))coRender(curView);}catch(_){}}
+function ueUndo(ops,txt){const r=ueApplyBack(ops);if(!r.n&&!r.kept){status('Nothing to undo: it is already back.','warn');return;}
+  persistClean();ueRedraw();
+  const what=String(txt||'').replace(/\s*(Not saved for the team yet\.|Click Save for team to share it\.|Save for team to make it permanent, or discard\.)\s*$/,'').replace(/\.\s*$/,'').trim();
+  status((r.kept?'Undone, except '+r.kept+' change'+(r.kept===1?'':'s')+' made since then, which '+(r.kept===1?'was':'were')+' kept.':'Undid “'+(what.length>90?what.slice(0,89)+'…':what||'the change')+'”. Everything is back as it was.')
+    +(dirty?' Not saved for the team yet.':''),r.kept?'warn':'ok');}
+// run a change and offer Undo on its message (the plain "done" message it shows is replaced by the Undo one)
+function ueRun(fn,msg){if(UE.depth)return fn();let B;try{B=ueSnap();}catch(e){return fn();}
+  const box=$('#toasts'),had=new Set(box?[...box.children]:[]);UE.depth++;let r;
+  try{r=fn();}finally{UE.depth--;}
+  const fin=()=>{let ops;try{ops=ueOps(B);}catch(e){console.error(e);return;}if(!ops.length)return;
+    const nw=box?[...box.children].filter(x=>!had.has(x)):[];if(nw.some(x=>x.classList.contains('bt-undo')))return;// it has its own Undo already
+    const ok=nw.filter(x=>x.className==='toast');const sp=ok.length?ok[ok.length-1].querySelector('span'):null;const txt=(sp&&sp.textContent)||msg||'Changed.';
+    ok.forEach(x=>x.remove());btToast(txt,()=>ueUndo(ops,txt));};
+  if(r&&typeof r.then==='function')r.then(fin,()=>{});else fin();return r;}
+// how big a delete is (true = large: typed "delete"; false = plain Delete / Cancel; null = not known, as before)
+function ueBig(title,ev){if(/^Delete (budget|project) /.test(title))return true;
+  const b=ev&&ev.target&&ev.target.closest?ev.target.closest('[data-act]'):null,a=b?b.dataset.act:'';const A=x=>Math.abs(+x||0);
+  try{
+    if(a==='p-invdel'||a==='p-del'){const {it}=payCtx(),L=it&&(a==='p-invdel'?it.invs:it.pays),x=L&&L.find(y=>y.id===b.dataset.id);return x?A(x.amt)>=UE_BIG:null;}
+    if(a==='mio-xdel')return false;
+    const bud=curBud(),vs=bud&&bud.versions,v=vs&&vs[vs.length-1];
+    if(a==='b-delitem'){const it=v&&v.items.find(i=>i.id===b.dataset.id);if(!it)return null;
+      return Math.max(A(lineTot(it)),A(it.act),A(paid(it)))>=UE_BIG||((it.invs||[]).length+(it.pays||[]).length)>UE_MANY;}
+    if(a==='b-delver'){if(!v||vs.length<2)return null;const p=vs[vs.length-2],pm=new Map(p.items.map(i=>[i.id,i]));let n=0;
+      v.items.forEach(i=>{const o=pm.get(i.id);if(!o||Math.abs(lineTot(o)-lineTot(i))>0.004||o.name!==i.name||o.cat!==i.cat)n++;});
+      const ids=new Set(v.items.map(i=>i.id));p.items.forEach(i=>{if(!ids.has(i.id))n++;});
+      return Math.abs(vTotal(v)-vTotal(p))>=UE_BIG||n>UE_MANY;}
+  }catch(e){console.error(e);}return null;}
+const UE_NOUNDO=/^Delete this (item type|category)\?/;// Manage item types: saved for the team at once
+{const cb0=confirmBox;confirmBox=function(title,text,ok,fn,plain){const t=String(title||'');
+  if(UE_NOUNDO.test(t)||typeof fn!=='function')return cb0.apply(this,arguments);
+  let big=null;try{big=ueBig(t,window.event);}catch(_){}
+  const p=big===null?!!plain:!big;
+  const tx=String(text||'')+(p?' You can undo it right after.':' This is a large delete, so type delete to confirm. You can still undo it right after.');
+  return cb0.call(this,title,tx,ok,function(){return ueRun(()=>fn.apply(this,arguments));},p);};}
+{const aq0=askQ;askQ=function(title,html,ok,fn){if(typeof fn==='function'&&/^(Delete|Remove) /.test(String(title||''))&&!UE_NOUNDO.test(String(title))){const f=fn;fn=function(){return ueRun(()=>f.apply(this,arguments));};
+    const a=[...arguments];a[3]=fn;return aq0.apply(this,a);}
+  return aq0.apply(this,arguments);};}
+// bulk: Mark ... finished (with or without its question)
+{const ba0=budgetAct;budgetAct=function(a,b,go){if(a==='b-finpaid'||(a==='b-fininv'&&go)){const self=this,args=arguments;return ueRun(()=>ba0.apply(self,args));}return ba0.apply(this,arguments);};}
+// bulk: Bills to pay, one payment over several invoices / unmatched payments applied to invoices
+if(typeof payRecSave==='function'){const f0=payRecSave;payRecSave=function(){const s=this,a=arguments;return ueRun(()=>f0.apply(s,a));};}
+if(typeof payApplySave==='function'){const f0=payApplySave;payApplySave=function(){const s=this,a=arguments;return ueRun(()=>f0.apply(s,a));};}
+// vendors: merges, renames (every invoice with that name changes), "different vendors", deleted records
+if(typeof venChange==='function'){const f0=venChange;venChange=function(msg){const s=this,a=arguments;if(/^(Merged|Renamed|Deleted|Marked as different)/.test(String(msg||'')))return ueRun(()=>f0.apply(s,a));return f0.apply(s,a);};}
+
+/* ---------- UI10: keyboard flow for entering lines and invoices ---------- */
+const UE_INV_IDS=new Set(['in-vendor','in-no','in-amt','in-date','pw-ref']),UE_MIO_IDS=new Set(['mio-vendor','mio-no','pn-amt','pn-date','pn-ref']);
+function ueCount(it){return (it.invs||[]).length+(it.pays||[]).length+(it.expRefunds||[]).length;}
+// New invoice: vendor -> invoice no. -> amount -> date (the amount box moves before the date box)
+function ueInvOrder(){const P=$('#pbody'),a=P&&P.querySelector('#in-amt'),d=P&&P.querySelector('#in-date');if(!a||!d)return;
+  const la=a.closest('label.f'),ld=d.closest('label.f');if(!la||!ld||la.parentElement!==ld.parentElement||la.nextElementSibling===ld)return;ld.before(la);}
+document.addEventListener('keydown',e=>{const t=e.target;
+  if(e.key!=='Enter'||e.isComposing||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey||!t||!t.id){if(!(t&&t.closest&&t.closest('#qmodal')))UE.kb=null;return;}
+  if(t.closest&&t.closest('#qmodal'))return;
+  const inv=UE_INV_IDS.has(t.id)&&t.closest('#pbody'),mio=!inv&&UE_MIO_IDS.has(t.id)&&t.closest('#pbody .mio-form');
+  if(!inv&&!mio){UE.kb=null;return;}
+  const {it,ed}=payCtx();if(!it||!ed)return;
+  UE.kb={kind:inv?'inv':'pay',it:it.id,n:ueCount(it),at:Date.now(),mode:typeof MIO==='object'&&MIO?MIO.mode:'pay',recv:typeof MIO==='object'&&MIO?MIO.recv:true,cn:typeof mioInvCNOn!=='undefined'?mioInvCNOn:false};
+  // the date box (and Money in / out's vendor / credit note no.) had no Enter before: press the form's add button
+  if(t.id==='in-date'||t.id==='pn-date'||t.id==='mio-vendor'||t.id==='mio-no'){const b=document.querySelector(inv?'#pbody [data-act="p-invadd"]':'#pbody .mio-form [data-act="p-add"]');if(b&&b.offsetParent){e.preventDefault();b.click();}}},true);
+document.addEventListener('pointerdown',e=>{if(!(e.target&&e.target.closest&&e.target.closest('#qmodal')))UE.kb=null;},true);
+{const rp0=renderPay;renderPay=function(){const k=UE.kb;
+  try{if(k&&pForm==null&&Date.now()-k.at<120000){const {it,ed}=payCtx();if(it&&ed&&it.id===k.it&&ueCount(it)>k.n){UE.kb=null;
+    pForm=k.kind==='inv'?'inv':'pay';pFocusInv=null;
+    if(k.kind==='pay'&&typeof MIO==='object'&&MIO){MIO.mode=k.mode||'pay';MIO.recv=k.recv!==false;}
+    if(k.kind==='inv'&&typeof mioInvCNOn!=='undefined')mioInvCNOn=!!k.cn;
+    UE.focus=k.kind==='inv'?'#in-vendor':(k.mode==='pay'?'#pn-inv':'#mio-vendor');}}}catch(e){console.error(e);}
+  const r=rp0.apply(this,arguments);
+  try{ueInvOrder();}catch(e){console.error(e);}
+  if(UE.focus){const sel=UE.focus;UE.focus=null;const go=()=>{const f=document.querySelector('#pbody '+sel);if(f&&f.offsetParent){f.focus();try{f.scrollIntoView({block:'nearest'});}catch(_){}}};go();setTimeout(go,0);
+    const n=document.querySelector('#pbody .addbox h3');if(n&&!document.querySelector('#pbody .ue-kbn'))n.insertAdjacentHTML('afterend','<p class="note ue-kbn" role="status">Added. Type the next one, or press Escape to stop.</p>');}
+  return r;};}
+// Escape in an empty re-opened form closes it (nothing typed, so nothing to lose)
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const n=document.querySelector('#pbody .ue-kbn');if(!n||!e.target||!e.target.closest||!e.target.closest('#pbody .addbox'))return;
+  if(typeof payPending==='function'&&payPending())return;e.preventDefault();e.stopPropagation();pForm=null;renderPay();},true);
+// a budget line: Enter in its amount saves it and adds a new empty line under it in the same category
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||e.isComposing||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey||!t||!t.matches)return;
+  if(!t.matches('#v-budget input[data-b^="item:"][data-b$=":amt"]'))return;const id=t.dataset.b.split(':')[1];
+  const b=curBud(),vs=b&&b.versions,v=vs&&vs[vs.length-1];if(!v||(bview&&bview!==v.id))return;const it=v.items.find(i=>i.id===id);if(!it)return;
+  e.preventDefault();e.stopPropagation();const cat=it.cat;
+  if(t.value!==t.defaultValue)t.dispatchEvent(new Event('change',{bubbles:true}));
+  setTimeout(()=>{const bad=document.querySelector('#v-budget input[data-b="item:'+CSS.escape(id)+':amt"].fm-bad,#v-budget input[data-b="item:'+CSS.escape(id)+':amt"][aria-invalid="true"]');if(bad){bad.focus();return;}
+    if(!b.versions.includes(v)||v!==b.versions[b.versions.length-1])return;
+    const before=new Set(v.items.map(i=>i.id));const add=[...document.querySelectorAll('#v-budget [data-act="b-additem"]')].find(x=>x.dataset.cat===cat);if(!add)return;
+    add.click();const nw=v.items.find(i=>!before.has(i.id));
+    if(nw){const fo=()=>{const f=document.querySelector('#v-budget [data-b="item:'+CSS.escape(nw.id)+':name"]')||$('#nt-input');if(f&&document.activeElement!==f){try{f.focus();f.scrollIntoView({block:'nearest'});}catch(_){}}};setTimeout(fo,0);
+      status('Line added to '+cat+'. Pick or type its item, then Tab to its amount.');}},0);},true);
+
+/* ---------- UI13: line history (who changed the budget amount, from what to what, when) ---------- */
+function ueWho(){try{const id=typeof asMe==='function'?asMe():'';const n=id&&typeof asName==='function'?asName(id):'';if(n)return String(n).slice(0,60);}catch(_){}return 'Someone';}
+function ueLog(it,from,to){const who=ueWho(),L=Array.isArray(it.amtLog)?it.amtLog:[],last=L[L.length-1],at=new Date().toISOString();
+  const mine=last&&UE.mine.get(last.id);
+  if(mine&&mine===String(store.savedAt||'')&&last.who===who){last.to=to;last.at=at;if(Math.abs((+last.from||0)-to)<0.005){L.pop();UE.mine.delete(last.id);}}
+  else{const e={id:uid(),at,who,from:Math.round(from*100)/100,to:Math.round(to*100)/100};L.push(e);UE.mine.set(e.id,String(store.savedAt||''));}
+  while(L.length>UE_HMAX)L.shift();if(L.length)it.amtLog=L;else delete it.amtLog;}
+{const sb0=setB;setB=function(path,val){const p=String(path).split(':');let it=null,old=0;
+  if(p[0]==='item'&&p[2]==='amt'){try{const b=curBud(),v=b&&(b.versions.find(x=>x.id===bview)||b.versions[b.versions.length-1]);it=v&&v.items.find(i=>i.id===p[1]);old=it?+it.amt||0:0;}catch(_){it=null;}}
+  const r=sb0.apply(this,arguments);
+  try{if(it&&r!=='nt'){const nw=+it.amt||0;if(Math.abs(nw-old)>0.004)ueLog(it,old,nw);}}catch(e){console.error(e);}
+  return r;};}
+const ueWhen=at=>{const d=new Date(at);if(isNaN(d))return '';try{return d.toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});}catch(_){return d.toISOString().slice(0,16).replace('T',' ');}};
+function ueHistItem(id){const b=curBud();if(!b)return null;const v=b.versions.find(x=>x.id===bview)||b.versions[b.versions.length-1];return v&&v.items.find(i=>i.id===id);}
+function ueHistOpen(id,back){const it=ueHistItem(id);if(!it)return;const L=(Array.isArray(it.amtLog)?it.amtLog:[]).slice().reverse();
+  const nm=it.name||'(no name)';
+  coOpen('<div class="ue-hd"><h2 id="comt">History of “'+esc(nm)+'”</h2><p class="lead">'+esc(it.cat||'')+' · budget amount now <b class="ue-nw">'+m(+it.amt||0)+'</b></p>'
+    +(L.length?'<ol class="ue-hl">'+L.map(x=>'<li><span class="ue-hw"><b>'+esc(x.who||'Someone')+'</b> changed the budget from <b class="ue-nw">'+m(+x.from||0)+'</b> to <b class="ue-nw">'+m(+x.to||0)+'</b></span><span class="ue-ht">'+esc(ueWhen(x.at))+'</span></li>').join('')+'</ol>'
+      :'<div class="ue-hnone"><b>No changes recorded yet.</b> When someone changes this line’s budget amount, it is listed here: who, from what to what, and when. Changes made before 14 Dec 2026 were not recorded.</div>')
+    +'<p class="note">Newest first. The last '+UE_HMAX+' changes are kept. The name is the one picked under “Who are you?” (Sales); without one it says “Someone”.</p>'
+    +'<div class="ue-hctl"><button type="button" class="btn pri" data-act="ue-hclose">Close</button></div></div>',
+    {onClose:()=>{if(back&&document.contains(back))try{back.focus();}catch(_){}}});
+  const c=document.querySelector('#cobody [data-act="ue-hclose"]');if(c)c.focus();}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="ue-hist"],[data-act="ue-hclose"]');if(!b)return;
+  if(b.dataset.act==='ue-hclose'){coClose();return;}e.preventDefault();ueHistOpen(b.dataset.id,b);});
+function ueHistBtns(){const t=$('#gt-t')||document.querySelector('#v-budget table');if(!t)return;
+  t.querySelectorAll('tr.bitem[data-iid]').forEach(tr=>{const nc=tr.querySelector('td.c-name');if(!nc||nc.querySelector('.ue-hb'))return;const it=ueHistItem(tr.dataset.iid);if(!it)return;
+    const n=Array.isArray(it.amtLog)?it.amtLog.length:0;const row=document.createElement('div');row.className='ue-nrow';
+    const w=nc.querySelector(':scope>.gt-notew');if(w)row.appendChild(w);
+    row.insertAdjacentHTML('beforeend','<button type="button" class="ue-hb'+(n?' has':'')+'" data-act="ue-hist" data-id="'+esc(it.id)+'" aria-label="History of '+esc(it.name||'this line')+': '+(n?n+' change'+(n===1?'':'s')+' to the budget amount':'no changes recorded yet')+'">History'+(n?' <span class="ue-hn">'+n+'</span>':'')+'</button>');
+    nc.appendChild(row);});}
+
+/* ---------- UI14: empty states (why, and what to do) ---------- */
+function ueBudEmpty(){const V=$('#v-budget');if(!V)return;V.querySelectorAll('.ue-empty').forEach(x=>x.remove());
+  const b=curBud();if(!b)return;const vs=b.versions,latest=vs[vs.length-1],v=vs.find(x=>x.id===bview)||latest,ed=v===latest;
+  let on=false;try{on=!!bflt||(typeof bsOn==='function'&&bsOn());}catch(_){}if(on)return;// search / filter: batch uisearch
+  const t=$('#gt-t')||V.querySelector('table.btable')||V.querySelector('table');if(!t)return;
+  if(!v.items.length){const wrap=t.closest('.gt-wrap')||t.parentElement;const cats=v.cats||[];
+    const h='<div class="ue-empty ue-ebud" role="note"><b>'+(ed?'This budget has no lines yet.':'This version has no lines.')+'</b> '
+      +(ed?(cats.length?'Its categories are empty. Click <b>+ Add item to …</b> under a category below to add the first line, then type its budget amount (Enter adds the next line).':'Add a category at the bottom (<b>New category</b>), then add lines to it.')
+        +(vs.length>1?' Or open an older version under Versions if lines were there.':''):'Open the current version to add lines.')+'</div>';
+    wrap.insertAdjacentHTML('beforebegin',h);}
+  if(!ed)return;
+  t.querySelectorAll('tr.cat').forEach(tr=>{const bt=tr.querySelector('[data-cat]');const c=bt&&bt.dataset.cat;if(!c||v.items.some(i=>i.cat===c))return;
+    if(bt.getAttribute&&bt.getAttribute('aria-expanded')==='false')return;
+    const cols=Math.max(1,[...tr.children].reduce((s,td)=>s+(+td.colSpan||1),0));
+    tr.insertAdjacentHTML('afterend','<tr class="ue-empty ue-ecat"><td colspan="'+cols+'"><b>No lines in '+esc(c)+' yet.</b> Click <b>+ Add item to '+esc(c)+'</b> to add one, or remove the empty category if this budget does not need it.</td></tr>');});}
+{const rb0=renderBudget;renderBudget=function(){const r=rb0.apply(this,arguments);try{ueHistBtns();}catch(e){console.error(e);}try{ueBudEmpty();}catch(e){console.error(e);}return r;};}
+// Trades and suppliers with no vendor at all (not a search or filter): say why the list is empty
+function ueVenEmpty(){const el=$('#v-vendors');if(!el)return;const x=el.querySelector('.ven-empty');if(!x||x.classList.contains('ue-vnone'))return;
+  let none=false;try{const D=venGet();none=!D.V.size&&!vClean(VUI.q)&&!VUI.proj;}catch(_){}if(!none)return;
+  x.classList.add('ue-vnone');x.innerHTML='<p style="margin:0 0 10px"><b>No vendors yet.</b><br>This list builds itself from supplier invoices: add an invoice on a budget line (<b>Job budget</b>, open a line, <b>+ Add invoice</b>) and its vendor shows here. To keep a vendor’s phone or email before the first invoice, use <b>+ Add vendor</b>.</p>'
+    +'<div class="ven-ctrl" style="justify-content:center"><button type="button" class="ghost" data-act="ue-gobud">Open Job budget</button></div>';}
+if(typeof venRender==='function'){const f0=venRender;venRender=function(){const r=f0.apply(this,arguments);try{ueVenEmpty();}catch(e){console.error(e);}return r;};}
+// Bills to pay with no supplier invoice anywhere: not "every invoice is paid"
+function uePayEmpty(){const el=$('#v-payables');if(!el)return;const x=el.querySelector('.pay-empty');if(!x||x.classList.contains('ue-pnone'))return;
+  let any=false;try{any=allInvs().length>0;}catch(_){any=true;}if(any)return;
+  x.classList.add('ue-pnone');x.innerHTML='<b>No supplier invoices yet.</b> Bills to pay lists the invoices we still owe on. Add each bill on its budget line (<b>Job budget</b>, open a line, <b>+ Add invoice</b>), or from Home with <b>+ Add a vendor invoice</b>; it shows here until it is paid.'
+    +'<div class="ue-ectl"><button type="button" class="ghost" data-act="ue-gobud">Open Job budget</button></div>';}
+if(typeof renderPayables==='function'){const f0=renderPayables;renderPayables=function(){const r=f0.apply(this,arguments);try{uePayEmpty();}catch(e){console.error(e);}return r;};}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="ue-gobud"]');if(!b)return;e.preventDefault();location.hash='#budget';});
+
+try{window.__ue={ops:ueOps,undo:ueUndo,run:ueRun,big:ueBig,log:ueLog,who:ueWho,S:UE,BIG:UE_BIG,MANY:UE_MANY,HMAX:UE_HMAX};}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}

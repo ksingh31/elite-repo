@@ -239,7 +239,8 @@ with sync_playwright() as p:
     n = E(pg, f'{CUR}.items.length'); rid = pg.locator('#gt-t tr.bitem').nth(2).get_attribute('data-iid')
     pg.locator(f'#gt-t [data-act=b-delitem][data-id="{rid}"]').click(); W(pg, 300)
     ck(pg.locator('#cmodal').is_visible(), 'Remove asks first')
-    pg.fill('#cmtype', 'delete'); pg.click('#cmok'); W(pg, 400)
+    if pg.is_visible('#cmtype'): pg.fill('#cmtype', 'delete')  # UI6: typed only for a large delete
+    pg.click('#cmok'); W(pg, 400)
     ck(E(pg, f'{CUR}.items.length') == n - 1 and pg.locator(f'#gt-t tr.bitem[data-iid="{rid}"]').count() == 0, 'Remove deletes the line')
     # add item
     cat = pg.locator('#gt-t [data-act=b-additem]').first.get_attribute('data-cat'); n = E(pg, f'{CUR}.items.length')

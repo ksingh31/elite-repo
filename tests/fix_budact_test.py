@@ -105,7 +105,8 @@ with sync_playwright() as p:
     view_ver(pg, -1); pg.click('[data-act="b-delver"]'); pg.wait_for_timeout(250)
     txt = S(pg, "document.getElementById('cmx').textContent")
     ck('invoice' in txt and 'payment' in txt, 'B4 the question counts the invoices and payments: ' + txt[-140:])
-    pg.fill('#cmtype', 'delete'); pg.wait_for_timeout(100); pg.click('#cmok'); pg.wait_for_timeout(400)
+    if pg.is_visible('#cmtype'): pg.fill('#cmtype', 'delete')  # UI6: typed only for a large delete
+    pg.wait_for_timeout(100); pg.click('#cmok'); pg.wait_for_timeout(400)
     vs = S(pg, "window.__co.store().budgets.find(x=>x.id==='b-demo').versions")
     ck(len(vs) == 1, 'B4 version deleted')
     L1 = [i for i in vs[0]['items'] if i['id'] == lid][0]

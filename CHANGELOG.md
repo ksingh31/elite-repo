@@ -10,6 +10,18 @@
   window search; empty filters say why and offer Show all lines / Search all lines / Show all categories.
 - Tests: `tests/ui_uisearch_test.py`.
 
+## 2026-12-14 — Undo, keyboard entry, line history, empty states (UI batch uiedit: UI6 UI10 UI13 UI14)
+- UI6: Undo on the message after every delete and bulk change (invoices, payments, versions, budgets, projects, vendors,
+  vendor merges, company payments, client invoice drafts / payments, Mark ... finished, Bills to pay bulk payments); the
+  typed "delete" only for a large delete (a budget or project, $25,000 or more, more than 5 entries). Undo is an ordinary
+  unsaved edit and saves / merges like one.
+- UI10: Enter adds the invoice / Money in / out entry / budget line and puts the cursor in a new empty row; New invoice
+  Tab order Vendor -> Invoice no. -> Amount -> Date.
+- UI13: line History (who changed the budget amount, from what to what, when; last 20; `item.amtLog`, additive).
+- UI14: empty budget, empty category, no vendors, no supplier invoices say why and what to do.
+- Tests: `tests/ui_uiedit_test.py`; fix_budact_test, inv_test and gtab_test type "delete" only when it is asked (small
+  deletes are now plain Delete / Cancel).
+
 ## 2026-12-14 — Merge and recovery (retest batch rmerge: R5 R6 R7 R9 R10 R14 R15)
 - R5: "Your last save was replaced" goes through the same merge: values someone changed after the save are listed
   (Yours / Theirs, Use theirs) instead of being overwritten without asking.
