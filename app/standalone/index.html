@@ -17878,7 +17878,7 @@ try{window.__us={state:()=>usState(),err:()=>US.err,ed:()=>US.ed,people:()=>usPe
    background value the person edits afterwards counts as their edit again. The note is kept on this device next to the
    device copy (localStorage ec-bg), so a reload before the save keeps the same split. Nothing saved changes. */
 const BG_LS='ec-bg';
-const BG={ops:[],src:{},live:[],n:0,ck:null,cv:null};
+var BG={ops:[],src:{},live:[],n:0,ck:null,cv:null};
 try{const o=JSON.parse(localStorage.getItem(BG_LS)||'null');if(o&&Array.isArray(o.ops)){BG.ops=o.ops;BG.src=o.src&&typeof o.src==='object'?o.src:{};}}catch(_){}
 function bgPut(){try{if(!BG.ops.length){localStorage.removeItem(BG_LS);return;}const j=JSON.stringify({ops:BG.ops,src:BG.src});
   if(j.length<3e6)localStorage.setItem(BG_LS,j);else localStorage.removeItem(BG_LS);}catch(_){}}
@@ -17909,7 +17909,7 @@ function bgOps(){let ops=BG.ops;BG.live.forEach(t=>{try{ops=ops.concat(syDiff(t.
     const v={list:out,items:r.items};BG.ck=k;BG.cp=PRISTINE;BG.cv=v;return v;}
   catch(e){console.error(e);return r;}};}
 // the person's own unsaved edits (null: no background change noted, everything counts as before)
-function bgUserN(){if(!BG.ops.length&&!BG.live.length)return null;if(!dirty)return 0;let L=[];try{L=curDiff().list;}catch(_){return null;}return L.filter(x=>!x.bg).length;}
+function bgUserN(){if(!BG)return null;if(!BG.ops.length&&!BG.live.length)return null;if(!dirty)return 0;let L=[];try{L=curDiff().list;}catch(_){return null;}return L.filter(x=>!x.bg).length;}
 function bgOnlyN(){if(!dirty)return 0;try{return curDiff().list.filter(x=>x.bg).length;}catch(_){return 0;}}
 // the team copy holds every noted background change (they were saved): the note is done. Not merely because nothing
 // is unsaved: Discard empties the list for a moment and then puts the enquiries back (module enqsave).
