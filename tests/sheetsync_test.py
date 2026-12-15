@@ -32,7 +32,7 @@ with sync_playwright() as p:
   ok('budget amount applied','150' in pg.locator('#v-budget').inner_html())
   pg.locator('button.actbtn[aria-label="Open invoices and payments for Drywall/ mudtape"]').dispatch_event('click');pg.wait_for_timeout(200)
   ok('payment added','$27,479.04' in pg.inner_text('#pbody'),pg.inner_text('#pbody')[:200])
-  ok('unsaved state',pg.inner_text('#savestate')=='Unsaved changes')
+  ok('unsaved state',pg.inner_text('#savestate').startswith('Unsaved changes'))
   # guard: sheet older than the calculator -> warn, nothing ticked, source sheet shown
   pg.evaluate("()=>{document.querySelectorAll('#toasts .toast').forEach(t=>t.remove());['pmodal','modal','dmodal'].forEach(id=>{const m=document.getElementById(id);if(m)m.hidden=true;});}");pg.wait_for_timeout(200)
   if pg.locator('#d-discard').is_visible(): pg.click('#d-discard')

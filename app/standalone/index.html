@@ -4498,6 +4498,50 @@ button.mio-main:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
 .bil-itab .bsn-pill{display:block;width:fit-content;max-width:9em;white-space:normal;margin:3px 0 0;line-height:1.2}
 .bil-icard .bsn-pill{display:inline-block;margin-top:2px}
 @media (max-width:600px){#bsn-hold .bil-mf .ghost,#bsn-dup .bil-mf .ghost,.bsn-f .enq-btn,.bsn-f .enq-pri{flex:1 1 100%}}
+/* ==== MODULE: uisave ==== */
+/* uisave: save pill states, who is here, out-of-date note, what a colleague's save changed */
+#savestate .us-w{display:inline;white-space:nowrap}
+#savestate.us-saving{background:#2a4a6e;color:#fff}
+#savestate.us-saving::before{animation:us-pulse 1s ease-in-out infinite}
+#savestate.us-err{background:#ffd9d6;color:#7a1010}
+@keyframes us-pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){#savestate.us-saving::before{animation:none}}
+/* phones: the saved time goes under the words, so the pill stays narrow */
+@media(max-width:560px){#savestate .us-w{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+ #savestate .us-sep{display:none}#savestate .us-at{font-weight:600;opacity:.9}#savestate.dirty .us-w{flex-direction:row;align-items:center}}
+.nbar .us-nerr{color:#a1140c}
+/* who else is here */
+.us-who{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:6px 24px;background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.35}
+.us-who[hidden]{display:none}
+.us-who .us-ps{display:flex;flex-wrap:wrap;gap:4px 16px;flex:1 1 260px;min-width:0}
+.us-who .us-p{display:inline-flex;align-items:center;min-width:0;overflow-wrap:anywhere}
+.us-who .us-pe{font-weight:700}
+.us-dot{flex:none;display:inline-block;width:9px;height:9px;border-radius:50%;background:#e8a33d;margin-right:7px}
+.us-dot.us-di{background:var(--teal)}
+.us-who .us-ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;flex:1 1 360px;min-width:0}
+.us-who .us-ask label{font-weight:600}
+.us-who .us-ask input{min-height:44px;box-sizing:border-box;flex:1 1 140px;min-width:0;max-width:240px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.us-who .us-b{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--teal);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.us-who .us-bp{background:var(--teal);color:var(--card)}
+.us-who .us-b:focus-visible,.us-who input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media(max-width:640px){.us-who{padding:6px 12px;font-size:13px}}
+/* the tag beside a line someone else is editing */
+.us-tag{display:inline-flex;align-items:center;gap:6px;margin:4px 0 0;padding:2px 9px;border-radius:999px;background:#fff1c2;color:#5a3d00;font-size:12.5px;font-weight:700;line-height:1.4;white-space:normal;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}
+.us-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:#e8a33d;flex:none}
+:root[data-theme=dark] .us-tag{background:#4a3a12;color:#ffe3a3}
+td.c-name>.us-tag{display:flex;width:max-content}
+/* what a colleague's save changed (in module sync's note) */
+.sync-ban .us-ch{flex:1 1 100%;min-width:0}
+.sync-ban .us-ch ul{margin:4px 0 2px;padding-left:20px}
+.sync-ban .us-ch li{margin:3px 0;overflow-wrap:anywhere}
+.sync-ban .us-ch .us-g{font-weight:600}
+.sync-ban .us-ch li.us-add::marker{color:var(--teal)}
+.sync-ban .us-ch li.us-del::marker{color:var(--red)}
+.sync-ban .us-more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+.us-old[hidden]{display:none}
+/* phones: a closed line shows only its summary button; the tag stays visible under it */
+#v-budget #gt-t.mb tr.bitem.mb-li:not(.mb-x):not(.us-x)>td.c-name>.us-tag.us-tag.us-tag{display:flex!important;margin:0 0 6px 12px}
+@media(max-width:640px){.us-who .us-ask label{flex:1 1 100%}.us-who .us-ask input{flex:1 1 120px;max-width:none}.us-who .us-b{flex:0 0 auto}}
 </style></head><body>
 <header class="top">
   <div class="brandrow"><div class="brand">ELITECRAFT / REAL ESTATE</div><div class="thsw" role="group" aria-label="Colour mode"><button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button></div></div>
@@ -14595,6 +14639,8 @@ function syStale(){try{syHear();const me=syVer().ver;if(!me)return false;
   return coOthers().some(p=>{const q=p&&p.presence;return !!(q&&q.ver&&q.ver!==me&&Array.isArray(q.chain)&&q.chain.indexOf(me)>=0);});}catch(_){return false;}}
 function syWrapArt(a0){if(!a0||SY_WRAPPED.has(a0))return a0;let f=null;try{f=a0.publish;}catch(_){f=null;}if(typeof f!=='function')return a0;
   const pub=async function(x){
+    // UI2: the save status in the header says "Saving…" from here until the publish ends (mods/uisave.js)
+    try{if(typeof usPubHook==='function')usPubHook('start');}catch(_){}
     try{if(typeof coGate==='function')await coGate();}catch(e){console.error(e);}
     let ran=false,sAt=null,json=null,P=null,last=null,meta=null;
     const go=async()=>{ran=true;
@@ -14607,6 +14653,8 @@ function syWrapArt(a0){if(!a0||SY_WRAPPED.has(a0))return a0;let f=null;try{f=a0.
       if(P&&syStale()){const e=new Error('A newer team copy is open elsewhere');e.code='conflict';e.stale=true;throw e;}
       if(sAt){const B=syBase(),bAt=B&&B.savedAt||'';
         meta={base:bAt,chain:[...syChainOf(bAt),bAt].filter(Boolean).slice(-40)};
+        // UI12: who saved and a short list of what this save changed, for the colleagues' "Ana saved ..." note (additive)
+        try{if(typeof usPubMeta==='function'){const u=usPubMeta(B,P,sAt);if(u)meta.us=u;}}catch(e){console.error(e);}
         html=syPage(json,meta);
         try{let PM=P;try{PM=migrate(syClone(P));}catch(_){}last={at:sAt,base:bAt,ops:B?syDiff(B,PM,[],[],true):[],sk:sySkel(B),t:Date.now()};}catch(e){console.error(e);last=null;}
         try{syPubAdd(sAt);SY.pend={base:sAt,P:migrate(syClone(P))};syRecord(true);}catch(e){console.error(e);}}
@@ -14621,6 +14669,7 @@ function syWrapArt(a0){if(!a0||SY_WRAPPED.has(a0))return a0;let f=null;try{f=a0.
       try{return await (opt?L.request(SY_K+':pub',opt,go):L.request(SY_K+':pub',go));}
       catch(e){if(ran)throw e;console.warn('[sync] saving without the tab lock:',e&&e.name,e&&e.message);return go();}};
     try{const r=await run();
+      try{if(typeof usPubHook==='function')usPubHook(r&&r.skipped?'skip':'ok');}catch(_){}
       if(r&&r.skipped)return r;
       SY.pend=null;
       if(sAt){if(meta)SY.chain={at:sAt,list:meta.chain};
@@ -14633,6 +14682,7 @@ function syWrapArt(a0){if(!a0||SY_WRAPPED.has(a0))return a0;let f=null;try{f=a0.
         try{if(typeof coPres==='function')coPres(meta?{ver:sAt,chain:meta.chain.slice(-12),typing:false,at:Date.now()}:{typing:false,at:Date.now()});}catch(_){}}
       if(SY.ban)SY.ban=null;setTimeout(()=>{try{syRecord(true);syPaint();}catch(_){}},0);return r;}
     catch(err){SY.pend=null;try{syRecord(true);}catch(_){}
+      try{if(typeof usPubHook==='function')usPubHook('err',err);}catch(_){}
       try{const c=String(err&&(err.code||err.message)||'');if(SY_ROCODE.test(c))sySetRO();}catch(_){}
       // R4 / R11: a refused save says so in the error style, with the way out (changes are kept on this device)
       try{if(err&&err.build)syBan('build');else if(err&&(err.stale||/conflict/.test(String(err.code||''))))syBan('refused');}catch(_){}
@@ -17071,6 +17121,205 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 // on load (after the sync module merged a newer team copy): fix clashes from a numbering that did not reach the team
 try{if(store.billing)bsnRenum();}catch(e){console.error(e);}
 try{window.__bsn={dups:()=>[...bsnDups().keys()],renum:()=>bsnRenum(),pend:k=>bsnPend(k),pends:()=>gmPends()};}catch(_){}
+/* ==================== MODULE: uisave ==================== */
+/* uisave: saving and working together, made visible (UI ideas 2, 5, 11, 12 of the Dec 14 retest).
+   UI2  The header's save pill (#savestate, the one that was there) is the one save status, in the same spot on every page:
+        "All changes saved · 4:12 pm" (the time of the team copy on screen), "Unsaved changes (3)" (the same count as the
+        yellow bar and See what changed), "Saving…" (while any save runs: Save for team and the automatic saves, through
+        module sync's one publish wrapper), "Couldn’t save, try again" (after a save that failed, until one works or the
+        changes are gone). The yellow bar (#nbar) says "Couldn’t save" too; its Save for team button is the retry.
+   UI5  Who is editing what, by name: each page adds to its room presence (module coedit) what it is editing (a budget
+        line, the line's Invoices and payments window, or a page) and its name (the Sales "Who are you?" name, else a name
+        typed once on this device). Others see "Ana is editing Framing" in a slim line at the top and a tag on the line.
+        A name is asked for once (only when someone else is here), in that line; it never blocks anything.
+   UI11 A page open for hours without a reload says "This page is out of date, reload to get the latest" (also when
+        someone here has a newer team copy for a while). It shows as soon as it is true, and again as a message when the
+        person starts editing. Reload keeps the unsaved changes (module sync's Load their version: draft + list of changes).
+   UI12 The note after a colleague's save says "Ana saved 2 minutes ago" (kept up to date) and lists what that save
+        changed: the saver's page puts its name and a short change list (diffStores, the See what changed words) into the
+        page it publishes (#ec-pub, beside the copy ids module sync keeps there).
+   Data, calculations and what is saved are unchanged; only this device's name (localStorage) is new. */
+const US_NAME='ec-my-name',US_OLD_DEF=3*3600*1000,US_NEWER_WAIT=30000,US_SNOOZE=3600*1000;
+const US={pub:0,err:null,okAt:0,ed:null,edK:'',whoK:'',oldShown:false,oldSnooze:0,oldTold:0,newerAt:0,askOff:false};
+const usNow=()=>Date.now()+(+window.__usSkew||0);
+const usOldAfter=()=>+window.__ecOldAfter>0?+window.__ecOldAfter:US_OLD_DEF;
+/* ---------- words for times ---------- */
+function usClock(iso){try{const d=new Date(iso);if(isNaN(d))return '';const n=new Date(usNow());
+  const t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/\s?AM$/,' am').replace(/\s?PM$/,' pm');
+  return d.toDateString()===n.toDateString()?t:d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+t;}catch(_){return '';}}
+function usAgo(iso){const t=Date.parse(iso||'');if(!(t>0))return '';const s=Math.max(0,(usNow()-t)/1000);
+  if(s<45)return 'just now';const mi=Math.round(s/60);if(mi<60)return mi+' minute'+(mi===1?'':'s')+' ago';
+  const h=Math.round(s/3600);if(h<24)return h+' hour'+(h===1?'':'s')+' ago';return 'on '+usClock(iso);}
+function usFor(ms){const h=Math.floor(ms/3600000);if(h>=1)return h+' hour'+(h===1?'':'s');const mi=Math.max(1,Math.round(ms/60000));return mi+' minute'+(mi===1?'':'s');}
+/* ---------- UI2: the save pill ---------- */
+function usState(){let busy=false;try{const b=$('#busy');busy=!!saving&&!!b&&!b.hidden;}catch(_){}
+  if(US.pub>0||busy)return 'saving';if(dirty)return US.err?'err':'dirty';return 'clean';}
+function usPill(){const e=$('#savestate');if(!e)return;const st=usState();let n=0;
+  if(st==='dirty'||st==='err'){try{n=curDiff().list.length;}catch(_){n=0;}}
+  const at=store&&store.savedAt?usClock(store.savedAt):'';
+  let h,cls,tip;
+  if(st==='saving'){h='<span class="us-t">Saving…</span>';cls='dirty us-saving';tip='Saving for the team. Please wait.';}
+  else if(st==='err'){h='<span class="us-t">Couldn’t save, try again</span>';cls='dirty us-err';tip='The last save didn’t work. Your changes are still on this device. Click to try again.';}
+  else if(st==='dirty'){h='<span class="us-t">Unsaved changes</span>'+(n?'<span class="us-d"> ('+n+')</span>':'');cls='dirty';tip='Only on this device until you click Save for team. Click to see what changed.';}
+  else{h='<span class="us-t">All changes saved</span>'+(at?'<span class="us-d us-at"><span class="us-sep" aria-hidden="true"> · </span>'+esc(at)+'</span>':'');cls='clean';
+    tip='Everyone sees the same numbers.'+(at?' Last saved for the team at '+at+'.':'');}
+  h='<span class="us-w">'+h+'</span>';
+  const c='savestate '+cls;if(e.className!==c)e.className=c;const fc=e.firstElementChild;if(e._us!==h||!fc||!fc.classList.contains('us-w')||e.childNodes.length!==1){e._us=h;e.innerHTML=h;}if(e.title!==tip)e.title=tip;e.dataset.us=st;}
+// every change of the unsaved state repaints the pill (and the yellow bar, through markDirty)
+{const usMD0=markDirty;markDirty=function(){const r=usMD0.apply(this,arguments);try{if(!dirty)US.err=null;usPill();if(US.oldShown)usOld();}catch(e){console.error(e);}return r;};}
+// called by module sync's publish wrapper: start / ok / skip / err
+function usPubHook(k,err){if(k==='start')US.pub++;else{US.pub=Math.max(0,US.pub-1);
+    if(k==='ok'){US.err=null;US.okAt=Date.now();}
+    else if(k==='err'){const c=String(err&&(err.code||err.message)||'');US.err={stale:!!(err&&err.stale),build:!!(err&&err.build),timeout:!!(err&&err.timeout),ro:/not_granted|not_writer/.test(c),at:Date.now()};
+      // a refused save: its note (Load their version / Reload) is the way out, so it is brought into view when off screen
+      if(US.err.stale||US.err.build)setTimeout(()=>{try{const b=document.getElementById('sync-ban');if(!b||b.hidden)return;const r=b.getBoundingClientRect();
+        if(r.bottom<=0||r.top>=innerHeight)b.scrollIntoView({block:'start'});}catch(_){}},80);}}
+  try{usPill();renderNbar();}catch(_){}}
+// the yellow bar says it too, and its Save for team button is the retry
+{const usNb0=renderNbar;renderNbar=function(){const r=usNb0.apply(this,arguments);try{const el=$('#nbar'),sp=el&&el.querySelector('.sp');
+    const old=el&&el.querySelector('.us-nerr');const want=!!(US.err&&dirty&&!restoreMark&&el&&!el.hidden&&sp);
+    if(old&&!want)old.remove();
+    if(want&&!old){const b=document.createElement('b');b.className='us-nerr';b.textContent='Couldn’t save, try again. ';sp.insertBefore(b,sp.firstChild);}}
+  catch(e){console.error(e);}return r;};}
+// the pill in the "Couldn't save" state is the retry (a refused save points at its note instead: Load their version / Reload)
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('#savestate');if(!t||t.dataset.us!=='err')return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const ban=document.getElementById('sync-ban');
+  if(US.err&&(US.err.stale||US.err.build)&&ban&&!ban.hidden){const p=ban.querySelector('.sync-p')||ban;try{ban.scrollIntoView({block:'start'});p.focus();}catch(_){}return;}
+  if(US.err&&US.err.ro){try{openChanges();}catch(_){}return;}
+  try{saveTeam();}catch(er){console.error(er);}},true);
+// the Save for team overlay going away repaints the pill (a failed save does not call markDirty)
+{const usSB0=setBusy;setBusy=function(){const r=usSB0.apply(this,arguments);try{usPill();}catch(_){}return r;};}
+setInterval(()=>{try{usPill();}catch(_){}},30000);
+/* ---------- UI12: who saved, and what that save changed ---------- */
+// on the saver's page: put in the published page (meta.us) the saver's name and a short list of what this save changed
+function usPubMeta(B,P,at){const nm=usMyName();if(!B||!P)return nm?{at:at||'',by:nm}:null;let PM=P;try{PM=migrate(JSON.parse(JSON.stringify(P)));}catch(_){}
+  let L=[];try{L=diffStores(B,PM).list||[];}catch(e){console.error(e);L=[];}
+  const o={at:at||'',n:L.length,ch:L.slice(0,30).map(x=>({g:String(x.g||'').slice(0,80),t:String(x.t||'').slice(0,160),c:x.c||''}))};
+  if(nm)o.by=nm;return o;}
+const US_META=(()=>{try{const m=typeof SY_META!=='undefined'?SY_META:null;return m&&m.us&&typeof m.us==='object'?m.us:null;}catch(_){return null;}})();
+// the save this page shows came with its saver's note (published by a page with this module)
+function usMetaNow(){const m=US_META;return m&&store&&m.at&&m.at===store.savedAt?m:null;}
+function usSaverName(){try{const s=typeof coSaver==='function'?coSaver():null;if(s&&s.name)return s.name;}catch(_){}
+  const m=usMetaNow();return m&&typeof m.by==='string'&&m.by?m.by:'';}
+// R17 kept (names the saver when known), with when: "Ana saved 2 minutes ago." (module sync redraws it every 3 s)
+coSavedBy=function(){const n=usSaverName(),w=store&&store.savedAt?usAgo(store.savedAt):'';return (n||'Someone else')+' saved'+(w?' '+w:' changes')+'.';};
+function usChHtml(){const m=usMetaNow();if(!m||!Array.isArray(m.ch)||!m.ch.length)return '';
+  const B=(typeof SY!=='undefined'&&SY.boot)||{},seen=B.seen||'',base=SY_META&&SY_META.base||'',direct=!seen||!base||seen===base;
+  const li=x=>'<li class="'+(x.c==='add'?'us-add':x.c==='del'?'us-del':'')+'"><span class="us-g">'+esc(x.g)+':</span> '+esc(x.t)+'</li>';
+  const first=m.ch.slice(0,3),rest=m.ch.slice(3),more=Math.max(0,(+m.n||m.ch.length)-m.ch.length);
+  return '<div class="us-ch"><b>'+(direct?'What changed':'What the latest save changed')+' ('+(+m.n||m.ch.length)+'):</b><ul>'+first.map(li).join('')+'</ul>'+
+    (rest.length?'<details class="us-more"><summary>Show '+(rest.length+more)+' more</summary><ul>'+rest.map(li).join('')+(more?'<li>…and '+more+' more</li>':'')+'</ul></details>':'')+'</div>';}
+{const usSP0=syPaint;syPaint=function(){const r=usSP0.apply(this,arguments);try{const el=document.getElementById('sync-ban'),b=SY.ban;
+    if(el&&!el.hidden&&b&&(b.kind==='info'||b.kind==='merged')&&!el.querySelector('.us-ch')){const h=usChHtml();
+      if(h){const t=el.querySelector('.sync-t');const d=document.createElement('div');d.innerHTML=h;const c=d.firstChild;if(t&&t.nextSibling)el.insertBefore(c,t.nextSibling);else el.appendChild(c);}}}
+  catch(e){console.error(e);}return r;};}
+try{if(SY.ban)syPaint();}catch(_){}
+/* ---------- UI5: who is editing what ---------- */
+function usMyName(){try{const id=typeof asMe==='function'?asMe():'';const n=id&&typeof asName==='function'?asName(id):'';if(n)return String(n).slice(0,60);}catch(_){}
+  try{const v=localStorage.getItem(US_NAME)||'';return v&&v!=='-'?v.slice(0,60):'';}catch(_){return '';}}
+function usNameAsked(){try{return !!localStorage.getItem(US_NAME);}catch(_){return true;}}
+function usSetName(v){v=String(v||'').replace(/\s+/g,' ').trim().slice(0,60);
+  try{if(v){localStorage.setItem(US_NAME,v);
+      // a name on the Sales team list is the Sales "Who are you?" too
+      const T=typeof asTeam==='function'?asTeam():[],p=T.find(x=>String(x.name).trim().toLowerCase()===v.toLowerCase());
+      if(p&&typeof asSetMe==='function'&&(typeof asMe!=='function'||!asMe()))asSetMe(p.id);}
+    else localStorage.setItem(US_NAME,'-');}catch(_){}}
+// what this page is editing now (null: nothing). Searching, the header pickers and buttons are not editing.
+function usPageName(){try{const a=document.querySelector('.tabs a[aria-current=page]');const t=a&&((a.querySelector('.ntx')||a).textContent||'').trim();if(t)return t.slice(0,40);}catch(_){}
+  return typeof curView==='string'&&curView?curView:'the planner';}
+function usItem(id){try{const b=curBud();if(!b)return null;for(let k=b.versions.length-1;k>=0;k--){const it=(b.versions[k].items||[]).find(x=>x&&x.id===id);if(it)return {b,it};}}catch(_){}return null;}
+function usLine(id,w){const x=usItem(id);if(!x)return null;return {k:'line',w:w||'',b:x.b.id,bn:String(x.b.name||'').slice(0,60),i:id,n:String(x.it.name||'a line').slice(0,60)};}
+function usEdNow(){try{const pm=document.getElementById('pmodal');if(pm&&!pm.hidden&&typeof pItem!=='undefined'&&pItem){const l=usLine(pItem,'pay');if(l)return l;}
+    const a=document.activeElement;if(!a||a===document.body)return null;
+    const field=(typeof coEditable==='function'&&coEditable(a))||(a.tagName==='SELECT');if(!field||a.type==='search')return null;
+    if(a.closest&&a.closest('header,.top,#fdbox,.bs-wrap,[role=search],#us-who,#hmenu'))return null;
+    let id=null;const tr=a.closest('tr[data-iid]');if(tr)id=tr.dataset.iid;
+    if(!id){const db=a.getAttribute('data-b')||'';const m=/^item:([^:]+):/.exec(db);if(m)id=m[1];}
+    if(id&&curView==='budget'){const l=usLine(id);if(l)return l;}
+    const md=a.closest('.modal:not([hidden])');let n=usPageName();
+    if(md){const h=md.querySelector('h2,h3,[id$="mt"]');const t=h&&(h.textContent||'').trim();if(t)n=t.slice(0,60);}
+    return {k:'page',n};}catch(_){return null;}}
+const usEdKey=e=>e?[e.k,e.w,e.b,e.i,e.n].join('\u0001'):'';
+function usEdCheck(){const e=usEdNow(),k=usEdKey(e);if(k===US.edK)return;US.edK=k;US.ed=e?Object.assign({at:Date.now()},e):null;
+  try{if(typeof syAnnounce==='function')syAnnounce();else if(typeof coPres==='function')coPres({});}catch(_){}}
+// every presence note carries the name (Sales "Who are you?", else the name typed here) and what is being edited
+{const usMN0=coMeNote;coMeNote=function(){const o=usMN0.apply(this,arguments)||{};try{if(!o.name){const n=usMyName();if(n)o.name=n;}o.ed=US.ed||null;}catch(_){}return o;};}
+document.addEventListener('focusin',()=>setTimeout(()=>{try{usEdCheck();}catch(_){}},0),true);
+document.addEventListener('focusout',()=>setTimeout(()=>{try{usEdCheck();}catch(_){}},60),true);
+// the others: who is here and what they are editing
+function usPeople(){let L=[];try{L=typeof coOthers==='function'?coOthers():[];}catch(_){L=[];}
+  const out=[];L.forEach(p=>{const q=p&&p.presence;if(!q||typeof q!=='object')return;const nm=typeof q.name==='string'?q.name.slice(0,60):'';
+    const ed=q.ed&&typeof q.ed==='object'&&(q.ed.k==='line'||q.ed.k==='page')?q.ed:null;out.push({name:nm,ed});});
+  return out;}
+function usEdText(p,full){const who=p.name||'Someone',e=p.ed;if(!e)return '';
+  if(e.k==='line'){let t=who+' is editing '+(e.n||'a line');if(e.w==='pay')t+=' (invoices and payments)';
+    if(full&&e.b&&store&&e.b!==store.curBudget&&e.bn)t+=' in '+e.bn;return t;}
+  return who+' is editing '+(e.n||'the planner');}
+function usWhoEl(){let el=document.getElementById('us-who');if(el)return el;const nb=document.getElementById('nbar');if(!nb)return null;
+  el=document.createElement('div');el.id='us-who';el.className='us-who';el.hidden=true;el.setAttribute('role','region');el.setAttribute('aria-label','Who else has the planner open');
+  nb.parentNode.insertBefore(el,nb);return el;}
+function usWho(){const el=usWhoEl();if(!el)return;const P=usPeople();
+  const askNow=P.length&&!usMyName()&&!usNameAsked()&&!US.askOff;
+  const editing=P.filter(p=>p.ed),idle=P.filter(p=>!p.ed),named=idle.filter(p=>p.name),anon=idle.length-named.length;
+  const parts=editing.map(p=>'<span class="us-p us-pe"><span class="us-dot" aria-hidden="true"></span>'+esc(usEdText(p,true))+'</span>');
+  if(idle.length){const w=named.map(p=>esc(p.name));if(anon)w.push(named.length?anon+' other'+(anon>1?'s':''):anon+' other '+(anon>1?'people':'person'));
+    const txt=w.length>1?w.slice(0,-1).join(', ')+' and '+w[w.length-1]:w[0];
+    parts.push('<span class="us-p"><span class="us-dot us-di" aria-hidden="true"></span>'+txt+(idle.length>1?' have':' has')+' the planner open</span>');}
+  const ask=askNow?'<span class="us-ask"><label for="us-name">Let others see your name:</label><input id="us-name" maxlength="60" autocomplete="name" placeholder="Your name"'+
+    (typeof asTeam==='function'&&asTeam().length?' list="us-team"':'')+'><button type="button" class="us-b us-bp" data-act="us-name-ok">Save name</button><button type="button" class="us-b" data-act="us-name-no">Not now</button>'+
+    (typeof asTeam==='function'&&asTeam().length?'<datalist id="us-team">'+asTeam().map(p=>'<option value="'+esc(p.name)+'">').join('')+'</datalist>':'')+'</span>':'';
+  const k=P.length?parts.join('|')+'#'+(askNow?1:0):'';
+  if(k===US.whoK)return;
+  // never redraw under the person's typing in the name box
+  const nm=document.getElementById('us-name');if(nm&&document.activeElement===nm&&askNow&&el.querySelector('.us-ask')){const ps=el.querySelector('.us-ps');if(ps)ps.innerHTML=parts.join('');US.whoK=k;return;}
+  US.whoK=k;if(!P.length){el.hidden=true;el.innerHTML='';return;}
+  el.innerHTML='<span class="us-ps">'+parts.join('')+'</span>'+ask;el.hidden=false;}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-act="us-name-ok"],[data-act="us-name-no"]');if(!t)return;e.preventDefault();
+  if(t.dataset.act==='us-name-ok'){const v=(document.getElementById('us-name')||{}).value||'';if(!v.trim()){const i=document.getElementById('us-name');if(i)i.focus();return;}
+    usSetName(v);try{status('Thanks. Others now see you as '+usMyName()+'.','ok');}catch(_){}}
+  else{usSetName('');US.askOff=true;}
+  US.whoK=null;try{usWho();if(typeof syAnnounce==='function')syAnnounce();}catch(_){}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='us-name'){e.preventDefault();const b=document.querySelector('[data-act="us-name-ok"]');if(b)b.click();}});
+// the tag beside the line someone else is editing (the budget on screen only)
+function usTags(){const v=document.getElementById('v-budget');if(!v)return;const want=new Map();
+  try{const cb=store.curBudget;usPeople().forEach(p=>{const e=p.ed;if(!e||e.k!=='line'||e.b!==cb||!e.i)return;const t=(p.name||'Someone')+' is editing'+(e.w==='pay'?' invoices':'');
+    want.set(e.i,want.has(e.i)?want.get(e.i)+' · '+t:t);});}catch(_){}
+  v.querySelectorAll('.us-tag').forEach(x=>{const tr=x.closest('tr[data-iid]');if(!tr||want.get(tr.dataset.iid)!==x.textContent)x.remove();});
+  want.forEach((t,id)=>{let tr=null;try{tr=v.querySelector('tr[data-iid="'+CSS.escape(id)+'"]');}catch(_){}if(!tr)return;const td=tr.querySelector('td.c-name')||tr.firstElementChild;if(!td||td.querySelector('.us-tag'))return;
+    const s=document.createElement('span');s.className='us-tag';s.textContent=t;td.appendChild(s);});}
+{const usRB0=renderBudget;renderBudget=function(){const r=usRB0.apply(this,arguments);try{usTags();}catch(e){console.error(e);}return r;};}
+/* ---------- UI11: a page open a long time ---------- */
+function usOldEl(){let el=document.getElementById('us-old');if(el)return el;const nb=document.getElementById('nbar');if(!nb)return null;
+  el=document.createElement('div');el.id='us-old';el.className='sync-ban sync-warn us-old';el.hidden=true;el.setAttribute('role','status');nb.parentNode.insertBefore(el,nb);return el;}
+function usOldWhy(){const now=Date.now(),open=now-(typeof SY_T0==='number'?SY_T0:now);
+  // module sync's own "planner was updated" note already asks for a reload
+  try{if(SY.ban&&(SY.ban.kind==='build'||SY.ban.kind==='refused'))return null;}catch(_){}
+  let newer=false;try{newer=typeof syStale==='function'&&syStale();}catch(_){}
+  if(newer){if(!US.newerAt)US.newerAt=now;}else US.newerAt=0;
+  if(US.newerAt&&now-US.newerAt>=(+window.__ecNewerWait>=0&&window.__ecNewerWait!==undefined?+window.__ecNewerWait:US_NEWER_WAIT))return 'newer';
+  if(open>=usOldAfter())return 'old';return null;}
+function usOld(){const el=usOldEl();if(!el)return;const why=usOldWhy();
+  const on=!!why&&Date.now()>=US.oldSnooze;
+  if(!on){if(!el.hidden){el.hidden=true;el.innerHTML='';el._h='';}US.oldShown=false;return;}
+  const open=Date.now()-SY_T0;
+  const sub=why==='newer'?'Someone saved a newer version and this page didn’t reload.':'It has been open for '+usFor(open)+' without a reload, so colleagues’ saves may be missing.';
+  const keep=dirty?' Your unsaved changes are kept.':' Nothing is lost.';
+  const h='<span class="sync-t"><b>This page is out of date, reload to get the latest.</b> '+esc(sub)+keep+'</span><span class="sync-b"><button type="button" class="sync-p" data-act="us-reload">Reload</button><button type="button" data-act="us-old-x">Not now</button></span>';
+  if(el._h!==h){el._h=h;el.innerHTML=h;}el.hidden=false;US.oldShown=true;}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-act="us-reload"],[data-act="us-old-x"]');if(!t)return;e.preventDefault();
+  if(t.dataset.act==='us-reload'){try{syLoadTheirs();}catch(er){console.error(er);try{location.reload();}catch(_){}}return;}
+  US.oldSnooze=Date.now()+US_SNOOZE;US.oldTold=0;usOld();});
+// starting to edit an out-of-date page: say it where the person is looking (once per "Not now")
+document.addEventListener('focusin',e=>{try{if(!(typeof coEditable==='function'&&coEditable(e.target)))return;if(e.target.closest&&e.target.closest('#us-who,header,.top'))return;
+  if(!usOldWhy()||US.oldTold)return;US.oldTold=Date.now();if(Date.now()<US.oldSnooze)return;usOld();
+  status('This page is out of date, reload to get the latest. Use Reload at the top: your unsaved changes are kept.','warn');}catch(_){}},true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{usOld();}catch(_){}});
+/* ---------- one timer for all of it ---------- */
+function usTick(){try{usEdCheck();}catch(e){console.error(e);}try{usWho();}catch(e){console.error(e);}try{usTags();}catch(e){console.error(e);}try{usOld();}catch(e){console.error(e);}}
+setInterval(usTick,1000);
+try{usPill();renderNbar();usTick();}catch(e){console.error(e);}
+try{window.__us={state:()=>usState(),err:()=>US.err,ed:()=>US.ed,people:()=>usPeople(),name:()=>usMyName(),setName:v=>usSetName(v),ago:usAgo,clock:usClock,meta:()=>US_META,oldWhy:()=>usOldWhy(),tick:usTick,unsnooze:()=>{US.oldSnooze=0;US.oldTold=0;usOld();}};}catch(_){}
 
 try{window.__co={store:()=>store,allInvs,allLoosePays,vCanon,vKey,isDirty:()=>dirty,curView:()=>curView};}catch(_){}
 try{window.__tcdbg={store:()=>store,TC:()=>TC,writes:()=>tcWrites,tcWrite:(a,b,c)=>tcWrite(a,b,c)};}catch(_){}

@@ -88,7 +88,7 @@ with sync_playwright() as p:
     check(any(h['t'] == 'replycheck' for h in a['hist']), 'history line for the check')
     # invsave (expectation changed on purpose): client invoices save for the team on their own, reply-check results included
     pg.wait_for_function('()=>!window.__is||(!window.__is.saving()&&!window.__is.queued())', timeout=20000); pg.wait_for_timeout(300)
-    check(not pg.evaluate('window.__co.isDirty()') and pg.locator('#savestate').inner_text().strip() == 'All changes saved', 'reply-check results saved for the team on their own (invsave), chip clean')
+    check(not pg.evaluate('window.__co.isDirty()') and pg.locator('#savestate').inner_text().strip().startswith('All changes saved'), 'reply-check results saved for the team on their own (invsave), chip clean')
     check('"replyRuns"' in pg.evaluate("(window.__html||'')") and 'thC' in pg.evaluate("(window.__html||'')"), 'team copy holds the check results')
     runs = pg.evaluate('window.__co.store().billing.replyRuns'); check(len(runs) == 1 and runs[0]['ok'] and runs[0]['threads'] == 3 and runs[0]['newMsgs'] == 3, 'run logged: %s' % runs[-1])
     # second run: nothing new, nothing duplicated

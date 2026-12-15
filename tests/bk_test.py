@@ -105,7 +105,7 @@ def main():
     chk('discard asks to confirm',pg.locator('#qmodal').is_visible())
     pg.click('#qmok');pg.wait_for_timeout(500)
     print('after discard:',pg.locator('#nbar').is_visible(),pg.inner_text('#nbar')[:150],pg.inner_text('#savestate'))
-    chk('discard clears bar and state',not pg.locator('#nbar').is_visible() and pg.inner_text('#savestate')=='All changes saved')
+    chk('discard clears bar and state',not pg.locator('#nbar').is_visible() and pg.inner_text('#savestate').startswith('All changes saved'))
     chk('no leave warning when clean',not pg.evaluate("(()=>{const e=new Event('beforeunload',{cancelable:true});dispatchEvent(e);return e.defaultPrevented;})()"))
     # edited budget line is highlighted
     pg.evaluate("document.querySelector('.tabs a[href=\\\"#budget\\\"]').click()");pg.wait_for_timeout(300)
@@ -138,7 +138,7 @@ def main():
     html=pg.evaluate('window.__html||""')
     chk('published',pg.evaluate('window.__pub')>=1)
     chk('published store keeps sample sheetId',K in html)
-    chk('after save: clean state and no leave warning',pg.inner_text('#savestate')=='All changes saved' and not pg.evaluate("(()=>{const e=new Event('beforeunload',{cancelable:true});dispatchEvent(e);return e.defaultPrevented;})()"))
+    chk('after save: clean state and no leave warning',pg.inner_text('#savestate').startswith('All changes saved') and not pg.evaluate("(()=>{const e=new Event('beforeunload',{cancelable:true});dispatchEvent(e);return e.defaultPrevented;})()"))
     chk('no page errors',not errs);print(errs)
     b.close()
   print(len(ok),'/',len(ok)+len(bad))

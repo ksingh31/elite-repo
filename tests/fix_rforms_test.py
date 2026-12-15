@@ -208,7 +208,7 @@ with sync_playwright() as p:
     A.wait_for_timeout(1500); X = H.file('named-x.html', A.evaluate('window.__html')) if ev(A, 'window.__pub') else None
     if X:
         H.go(B, X, wait=1500); H.tick([A, B]); B.wait_for_timeout(3600)
-    check('R17', X is not None and 'Ana Test saved changes' in ban(B), 'the "someone saved" note names the person who saved', ban(B)[:200])
+    check('R17', X is not None and 'Ana Test saved' in ban(B), 'the "someone saved" note names the person who saved', ban(B)[:200])
     errs += A.errs + B.errs; cA.close(); cB.close()
 
     # ---------------- R18 ----------------

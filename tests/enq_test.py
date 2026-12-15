@@ -189,7 +189,7 @@ with sync_playwright() as p:
     check(fu.count('Follow up') == due_n, 'follow-ups due show on Home too (%d)' % due_n)
     dl = pg.evaluate('window.__dirty.list()')
     check('m-in-1' in (pg.evaluate('window.__html') or '') and not any(l.startswith('Other') for l in dl), 'reply check saved for the team on its own (enqsave), no "Other" lines %s' % dl)
-    check(pg.locator('#savestate').inner_text().strip() == ('Unsaved changes' if dl else 'All changes saved'), 'header chip agrees with the list')
+    check(pg.locator('#savestate').inner_text().strip().startswith('Unsaved changes' if dl else 'All changes saved'), 'header chip agrees with the list')
     hb = hr.locator('button[data-act="enq-open"]')
     check(hb.count() == 1 and hb.get_attribute('data-id') == dh['id'] and hb.bounding_box()['height'] >= 43.5, 'Open enquiry button on the Home row (>= 44px)')
     hb.click(); pg.wait_for_timeout(500)

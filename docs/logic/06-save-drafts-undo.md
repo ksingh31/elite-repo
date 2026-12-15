@@ -252,3 +252,29 @@ published on load; everything below is an unsaved change until Save for team.
 - The device copy is also kept in this tab's sessionStorage (`<key>:mine`), because the localStorage copy can be lost in
   the reload; it is only read by the merge.
 - Tests: `tests/fix_merge_test.py` (2 and 3 people, two tabs, banner at 375/390/768/1300 light + dark).
+
+## 6.11 Save status, who is editing, out-of-date page, who saved (`uisave`, UI2 UI5 UI11 UI12)
+- **UI2 one save status.** The header pill `#savestate` (same spot on every page; still opens See what changed) reads:
+  `All changes saved · 4:12 pm` (time of the team copy on screen; date added when not today; on phones the time sits
+  under the words), `Unsaved changes (3)` (the `curDiff()` count, the same as the yellow bar), `Saving…` (while any
+  publish runs: Save for team and the automatic saves, via `usPubHook` in module sync's publish wrapper, or the Save for
+  team overlay), `Couldn’t save, try again` (after a failed / timed-out / refused publish while changes remain; the
+  yellow bar starts with the same words; clicking the pill saves again, or for a refused save goes to Load their version
+  / Reload). A good save, Discard or no changes left clear it. No second bar.
+- **UI5 who is editing.** Presence (`coPres` → `coMeNote`) also carries `name` (Sales "Who are you?", else
+  localStorage `ec-my-name`, typed once on the device; `-` = Not now) and `ed` = what this page is editing:
+  `{k:'line', b, bn, i, n, w:'pay'?}` (a budget line's field, or its Invoices and payments window) or `{k:'page', n}`
+  (a field on another page / window; search, header pickers and buttons don't count). Others see a slim line above the
+  yellow bar (`#us-who`: "Ana is editing Framing (invoices and payments) · Ben has the planner open") and a tag
+  "Ana is editing" on that line of the budget on screen (also on a closed phone line). The name is asked in that line
+  only when someone else is here; never a popup, never blocks. A typed name that is on the Sales team list also sets
+  Sales "Who are you?" (if not picked).
+- **UI11 out-of-date page.** Open 3 hours since load (`SY_T0`), or someone here has had a newer team copy for 30 s
+  (`syStale`): `#us-old` "This page is out of date, reload to get the latest" with Reload (module sync's
+  `syLoadTheirs`: draft + list of changes kept, no leave question) and Not now (1 hour). Starting to type in a field on
+  an out-of-date page also shows a warning message. Not shown while sync's own "planner was updated" / refused note is.
+- **UI12 who saved.** The published page's `#ec-pub` meta gets `us:{at, by, n, ch:[{g,t,c}] (≤30)}`: the saver's name
+  and the save's change list (`diffStores(base, saved)`, the See what changed words). The receiving page's note says
+  "Ana saved 2 minutes ago." (presence name first, else the page's `by`; relative time redrawn every 3 s) and lists the
+  first 3 changes with "Show N more"; also on the merge note. Older pages without `us` keep "Someone else saved ...".
+- Tests: `tests/ui_uisave_test.py` (2 and 3 people, 375/390/768/1300 light + dark).
