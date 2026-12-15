@@ -17745,7 +17745,7 @@ function usEdNow(){try{const pm=document.getElementById('pmodal');if(pm&&!pm.hid
     const md=a.closest('.modal:not([hidden])');let n=usPageName();
     if(md){const h=md.querySelector('h2,h3,[id$="mt"]');const t=h&&(h.textContent||'').trim();if(t)n=t.slice(0,60);}
     return {k:'page',n};}catch(_){return null;}}
-const usEdKey=e=>e?[e.k,e.w,e.b,e.i,e.n].join('\u0001'):'';
+const usEdKey=e=>e?[e.k,e.w,e.b,e.i,e.n].join('\x01'):'';
 function usEdCheck(){const e=usEdNow(),k=usEdKey(e);if(k===US.edK)return;US.edK=k;US.ed=e?Object.assign({at:Date.now()},e):null;
   try{if(typeof syAnnounce==='function')syAnnounce();else if(typeof coPres==='function')coPres({});}catch(_){}}
 // every presence note carries the name (Sales "Who are you?", else the name typed here) and what is being edited
