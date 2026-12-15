@@ -2125,6 +2125,40 @@ tr.hl-mark>td,.hl-mark>.mio-main,.hl-mark>.mio-acts,.hl-mark .ihead:not(.edit){b
 #v-budget #gt-t tr.bitem.hl-mark.hl-mark.hl-mark.hl-mark{background:#fff3b0!important;outline:3px solid #d49b00!important;outline-offset:-3px}
 :root[data-theme=dark] #v-budget #gt-t tr.bitem.hl-mark.hl-mark.hl-mark.hl-mark{background:#4a3b05!important;outline-color:#ffd43b!important}
 @media print{.hl-mark,tr.hl-mark>td{outline:none;box-shadow:none;background:none!important}}
+/* UI1: the budget amount box and category rows can be marked too; the marked box shows a focus ring when focus is on it */
+#v-budget #gt-t tr.bitem>td.c-amt.hl-mark.hl-mark{background:#fff3b0!important;outline:3px solid #d49b00!important;outline-offset:-3px;border-radius:10px}
+:root[data-theme=dark] #v-budget #gt-t tr.bitem>td.c-amt.hl-mark.hl-mark{background:#4a3b05!important;outline-color:#ffd43b!important}
+#v-budget #gt-t tr.cat.hl-mark.hl-mark>td{background:#fff3b0!important}
+:root[data-theme=dark] #v-budget #gt-t tr.cat.hl-mark.hl-mark>td{background:#4a3b05!important}
+#v-budget #gt-t tr.cat.hl-mark.hl-mark{outline:3px solid #d49b00!important;outline-offset:-3px}
+:root[data-theme=dark] #v-budget #gt-t tr.cat.hl-mark.hl-mark{outline-color:#ffd43b!important}
+.hl-mark:focus{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--teal)!important}
+/* UI1: "3 of 7" with Previous / Next (fixed, above windows so it can be used while one is open) */
+.sx-bar{position:fixed;right:16px;bottom:calc(16px + var(--tcbh,0px));z-index:30;display:flex;align-items:center;gap:6px;max-width:min(560px,calc(100vw - 32px));box-sizing:border-box;padding:6px 6px 6px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 10px 30px rgba(10,20,32,.3)}
+.sx-bar[hidden]{display:none}
+.sx-n{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.sx-c{font-size:15px;white-space:nowrap}.sx-l{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.sx-b{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.sx-b:hover{border-color:var(--teal)}.sx-b[disabled]{opacity:.45;cursor:default}
+.sx-b:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.sx-x{padding:0;width:44px;border-color:transparent}
+@media(max-width:560px){.sx-bar{left:10px;right:10px;max-width:none;bottom:calc(68px + var(--tcbh,0px));padding-left:12px}.sx-bt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  body:has(.fd.open) .sx-bar{display:none}}
+@media print{.sx-bar{display:none}}
+/* UI1: Find results grouped by type, typed words in bold, the match being shown, recent searches; UI14 "Did you mean" */
+.fd-gh{display:flex;align-items:center;gap:6px;margin:10px 2px 6px;font-size:12.5px;font-weight:700;color:var(--mute);letter-spacing:.02em}
+.fd-gh:first-of-type{margin-top:2px}
+.fd-gn{border-radius:999px;padding:0 7px;background:var(--tealbg);color:var(--ink);font-size:12px}
+.fd-tt{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}
+strong.fd-w{font-weight:800;background:light-dark(#fde68a,#6b5310);color:light-dark(#3b2f00,#fff7d6);border-radius:3px;padding:0 1px}
+.fd-hit.fd-cur{border-color:#d49b00;box-shadow:inset 0 0 0 1px #d49b00;background:light-dark(#fffbe6,#2e2605)}
+.fd-rec{margin-top:10px}.fd-rech{margin:0 2px 6px;font-size:12.5px;font-weight:700;color:var(--mute)}
+.fd-recl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.fd-recb{width:100%;min-height:44px;display:flex;align-items:center;gap:10px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;font:inherit;font-size:14.5px;text-align:left;cursor:pointer}
+.fd-recb span{overflow-wrap:anywhere;min-width:0}.fd-recb svg{flex:none;color:var(--mute)}
+.fd-recb:hover{border-color:var(--teal)}.fd-recb:focus-visible,.fd-dym:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.fd-recx{margin-top:6px;min-height:44px}
+.fd-dym{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;margin:2px 0;border:1px solid var(--teal);border-radius:8px;background:var(--tealbg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;overflow-wrap:anywhere}
 /* ==== MODULE: hdr ==== */
 .top.h2{padding:0;position:relative}
 .top.h2>.brandrow,.top.h2>.toprow{display:none}
@@ -4007,6 +4041,16 @@ mark.bs-hl{background:light-dark(#fde68a,#6b5310);color:light-dark(#3b2f00,#fff7
 #gt-t button.bs-why{width:100%;min-height:44px;padding:4px 8px;border:1px dashed var(--line);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer;font:inherit;font-size:13px}
 #gt-t button.bs-why:hover{background:var(--alt)}
 #gt-t button.bs-why:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+/* UI1: recent searches under the box (this device only) */
+#v-budget .bs-rec{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:8;display:flex;flex-direction:column;gap:2px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--card);box-shadow:0 10px 26px rgba(10,20,32,.22)}
+#v-budget .bs-rec[hidden]{display:none}
+#v-budget .bs-rech{margin:2px 6px 4px;font-size:12.5px;font-weight:700;color:var(--mute)}
+#v-budget .bs-recb{min-height:44px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+#v-budget .bs-recb:hover{background:var(--alt)}#v-budget .bs-recb:focus-visible{outline:3px solid var(--teal);outline-offset:-3px}
+/* UI14: "Did you mean ...?" and the way back from an empty filter */
+.bs-dym{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;margin:2px 0;border:1px solid var(--teal);border-radius:8px;background:var(--tealbg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;overflow-wrap:anywhere}
+.bs-dym:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+#pbody .bs-pqhost .bs-pqx,.mb-none .bs-mball{min-height:44px;margin-left:6px}
 /* ==== MODULE: paynow ==== */
 /* paynow: Paid receipt (invoice + payment in one step), Paid in full */
 #pbody .pbtns{flex-wrap:wrap}
@@ -5728,7 +5772,7 @@ function renderBudget(){const CHG=(typeof curDiff==='function'&&dirty)?curDiff()
     <div class="calc"><span>Basement: ${bs.toLocaleString('en-CA')} sq ft × $${rt}</span><b>${m(bc)}</b></div>
     <div class="calc"><span>Above grade: (total − basement) ÷ ${ab.toLocaleString('en-CA')} sq ft</span><b>${ab?m((T-bc)/ab)+' / sq ft':'Enter sq ft'}</b></div>
     <div class="calc"><span>All floors: total ÷ ${(ab+bs).toLocaleString('en-CA')} sq ft</span><b>${ab+bs?m(T/(ab+bs))+' / sq ft':'Enter sq ft'}</b></div></div>
-  ${upSummary(v)}<div class="card"><h2>Items</h2>${`<div class="bflt" role="group" aria-label="Show lines">${bsBox()}${btFlts(bshowAct&&TA>0,v,BF).map(([k,l,n])=>`<button type="button" class="ghost" data-act="b-flt" data-f="${k}" aria-pressed="${bflt===k}">${l} <b>${n}</b></button>`).join('')}${(bflt||bsOn())&&!rows?'':`<button type="button" class="ghost bcall" data-act="b-catall">${catList.filter(c=>!bflt||v.items.some(i=>i.cat===c&&BF[bflt](i))).filter(bsHas).every(c=>bsOpen(c))?'Close all categories':'Open all categories'}</button>`}</div>`}${bsAfter(rows)}${bflt&&!rows&&!bsOn()?'<p class="note">No lines match this filter.</p>':''}<div class="scroll"><table class="btable${cmp?' cmp':''}${su?' ups':''}${bshowAct?' act':''}"><thead><tr><th>Item</th>${cmp?`<th>${esc(cmp.label)}${su?' total':''}</th>`:''}<th>${cmp?(su?'Budget ('+esc(v.label)+')':esc(v.label)):'Budget'}</th>${su?(cmp?'<th>Line total</th>':'<th class="uph">Upgrades</th><th>Line total</th>'):''}${cmp?'<th>Change</th>':''}${bshowAct?'<th>Invoiced</th><th class="doneh">Finished<button type="button" class="info" data-act="b-info" title="Tick when the work on a line is finished: the Projected final cost then uses that line\'s invoiced amount instead of its budget." aria-label="What Finished means">ⓘ</button></th><th>Invoiced vs budget</th><th>Paid</th>':''}<th class="noteh" style="text-align:left">Notes</th>${ed?'<th class="xh"></th>':''}</tr></thead>
+  ${upSummary(v)}<div class="card"><h2>Items</h2>${`<div class="bflt" role="group" aria-label="Show lines">${bsBox()}${btFlts(bshowAct&&TA>0,v,BF).map(([k,l,n])=>`<button type="button" class="ghost" data-act="b-flt" data-f="${k}" aria-pressed="${bflt===k}">${l} <b>${n}</b></button>`).join('')}${(bflt||bsOn())&&!rows?'':`<button type="button" class="ghost bcall" data-act="b-catall">${catList.filter(c=>!bflt||v.items.some(i=>i.cat===c&&BF[bflt](i))).filter(bsHas).every(c=>bsOpen(c))?'Close all categories':'Open all categories'}</button>`}</div>`}${bsAfter(rows)}${bflt&&!rows&&!bsOn()?bsFltNone():''}<div class="scroll"><table class="btable${cmp?' cmp':''}${su?' ups':''}${bshowAct?' act':''}"><thead><tr><th>Item</th>${cmp?`<th>${esc(cmp.label)}${su?' total':''}</th>`:''}<th>${cmp?(su?'Budget ('+esc(v.label)+')':esc(v.label)):'Budget'}</th>${su?(cmp?'<th>Line total</th>':'<th class="uph">Upgrades</th><th>Line total</th>'):''}${cmp?'<th>Change</th>':''}${bshowAct?'<th>Invoiced</th><th class="doneh">Finished<button type="button" class="info" data-act="b-info" title="Tick when the work on a line is finished: the Projected final cost then uses that line\'s invoiced amount instead of its budget." aria-label="What Finished means">ⓘ</button></th><th>Invoiced vs budget</th><th>Paid</th>':''}<th class="noteh" style="text-align:left">Notes</th>${ed?'<th class="xh"></th>':''}</tr></thead>
     <tbody>${rows}<tr class="tot"><td class="c-name">Total build cost</td>${cmp?`<td class="c-cmp" data-l="${esc(cmp.label)}">${m(TC)}</td>`:''}${su?upCatCells(TB,TU,v.items.reduce((t,i)=>t+upsOf(i).length,0),T,cmp):`<td class="c-amt" data-l="Budget">${m(T)}${TU?`<small class="upcap">incl. ${btPl(TU,m0)} upgrades</small>`:''}</td>`}${cmp?`<td class="c-chg" data-l="Change">${sg(T-TC)}</td>`:''}${bshowAct?`<td class="c-act" data-l="Invoiced">${m(TA)}</td><td class="c-done"></td><td class="c-ou" data-l="Invoiced vs budget">${TA?ou(TA-T,T):'—'}</td><td class="paycell c-paid" data-l="Paid">${m(TP)}<small>${btDue(v.items)}</small></td>`:''}<td class="c-note"></td>${ed?'<td class="c-x"></td>':''}</tr></tbody></table></div>
     ${ed?`<div class="ctrl" style="margin-top:12px"><label class="f" style="min-width:240px"><span>New category</span><span class="in"><input id="bnewcat" list="bcatlist" placeholder="e.g. Upgrades"></span><datalist id="bcatlist">${store.catalog.filter(x=>!catList.includes(x.cat)).map(x=>`<option value="${esc(x.cat)}">`).join('')}</datalist></label><button class="add" data-act="b-addcat">+ Add category</button></div>`:''}</div>`;}
 /* Upgrades (Pattern A: inline rows under the budget line) */
@@ -9185,12 +9229,42 @@ function fdChips(f){const c=[];if(f.type&&FD_TYPES[f.type])c.push(FD_TYPES[f.typ
   if(f.vendor)c.push('Vendor: '+f.vendor);if(f.project)c.push('Project: '+f.project);if(f.budget)c.push('Budget: '+f.budget);
   if(f.amt!=null)c.push(m0(f.amt));if(f.min!=null)c.push('From '+m0(+f.min));if(f.max!=null)c.push('Up to '+m0(+f.max));if(f.from)c.push('Since '+f.from);if(f.to)c.push('Until '+f.to);
   (f.words||[]).forEach(w=>c.push('“'+w+'”'));return c.filter(Boolean);}
-function fdList(){const f=FD.f||fdParse(FD.q);if(fdEmpty(f))return `<p class="fd-hint">Type what you are looking for, for example <b>unpaid lumber invoices</b>, <b>$5,670</b>, an invoice number or a vendor. Press Enter to ask in your own words.</p>`;
-  const L=fdRun(f),cap=FD.more?200:12,S=L.slice(0,cap),money=L.filter(x=>x.t==='invoice'||x.t==='payment'||x.t==='custinv'),sameT=money.length===L.length&&L.length>1&&new Set(L.map(x=>x.t)).size===1;
-  const chips=fdChips(f).map(c=>`<span class="fd-chip">${esc(c)}</span>`).join('');
-  let h=`<div class="fd-sum" role="status">${FD.say?`<b>${esc(FD.say)}</b> `:''}${L.length?L.length+' match'+(L.length===1?'':'es')+(sameT?' · '+m0(L.reduce((t,x)=>t+(x.amt||0),0))+' in total':''):'No matches'}${chips?`<span class="fd-chips">${chips}</span>`:''}</div>`;
-  if(!L.length)return h+`<p class="fd-hint">Nothing matches. Try fewer words, or only the vendor name or the amount.</p>`;
-  h+='<ul class="fd-res">'+S.map((x,i)=>`<li><button type="button" class="fd-hit" data-fd="${i}"><span class="fd-ty t-${x.t}">${FD_TYPES[x.t]}</span><span class="fd-main"><b>${esc(x.title)}</b><small>${esc(x.sub||'')}${x.date?' · '+esc(x.date):''}${x.st&&(x.t==='invoice'||x.t==='custinv')?' · '+({paid:'paid',unpaid:'not paid',partly:'partly paid'}[x.st]):''}</small></span>${x.amt!=null?`<span class="fd-amt">${m0(x.amt)}</span>`:''}</button></li>`).join('')+'</ul>';
+/* UI1: results grouped by type (Projects, Budgets, Vendors, Customer invoices, Invoices, Payments, Budget lines), the
+   typed words in bold; an empty box lists the last 5 searches (this device only); no match says why and offers
+   "Did you mean ...?" (UI14). FD.all = every match in the order shown, for "3 of 7" and Next / Previous (SX). */
+const FD_GRP={project:'Projects',budget:'Budgets',vendor:'Vendors',custinv:'Customer invoices',invoice:'Invoices',payment:'Payments',line:'Budget lines'};
+function fdWords(f){return (f&&f.words||[]).map(fdN).filter(w=>w.length>0);}
+function fdBold(t,W){t=String(t==null?'':t);if(!W||!W.length)return esc(t);const lo=t.toLowerCase(),R=[];
+  W.forEach(w=>{let k=0;while(w&&(k=lo.indexOf(w,k))>=0){R.push([k,k+w.length]);k+=w.length;}});
+  if(!R.length)return esc(t);R.sort((x,y)=>x[0]-y[0]);const M=[];R.forEach(r=>{const l=M[M.length-1];if(l&&r[0]<=l[1])l[1]=Math.max(l[1],r[1]);else M.push(r.slice());});
+  let h='',i=0;M.forEach(([x,y])=>{h+=esc(t.slice(i,x))+'<strong class="fd-w">'+esc(t.slice(x,y))+'</strong>';i=y;});return h+esc(t.slice(i));}
+// a budget line found by its amount (and not by its words) is marked on its Budget amount box
+function fdBox(x,f){if(x.t!=='line')return '';const W=fdWords(f);const num=f.amt!=null||W.some(w=>/^\d{3,}$/.test(w));
+  return num&&!W.filter(w=>!/^\d+$/.test(w)).length&&!W.some(w=>x.hay.includes(w))?'amt':'';}
+function fdRecHtml(){const R=recList();if(!R.length)return '';
+  return `<div class="fd-rec"><p class="fd-rech" id="fd-rech">Recent searches</p><ul class="fd-recl" aria-labelledby="fd-rech">${R.map(q=>`<li><button type="button" class="fd-recb" data-fdrec="${esc(q)}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>${esc(q)}</span></button></li>`).join('')}</ul><button type="button" class="ghost fd-recx" data-fdact="recclear">Clear recent searches</button></div>`;}
+function fdDym(f){const q=(f&&f.words||[]).join(' ');if(!q)return '';const X=fdIndex(),C=new Set();
+  X.forEach(x=>{if(x.t==='line'){C.add(x.title);}else if(x.t!=='payment')C.add(x.title);if(x.vendor)C.add(x.vendor);if(x.bud)C.add(x.bud);});
+  allLines().forEach(({it})=>{if(it.cat)C.add(it.cat);});
+  return dymFind(q,[...C],s=>fdRun({...f,words:fdParse(s).words}).length>0);}
+function fdList(){const f=FD.f||fdParse(FD.q);FD.all=[];FD.hits=[];
+  if(fdEmpty(f))return `<p class="fd-hint">Type what you are looking for, for example <b>unpaid lumber invoices</b>, <b>$5,670</b>, an invoice number or a vendor. Press Enter to go to the first match.</p>`+fdRecHtml();
+  const L0=fdRun(f),rank={project:0,budget:1,vendor:2,custinv:3,invoice:4,payment:5,line:6},G=new Map();
+  L0.forEach(x=>{if(!G.has(x.t))G.set(x.t,[]);G.get(x.t).push(x);});
+  // a group with a name that starts with the typed words comes first ("framing": the Framing line before invoices)
+  const q1=fdWords(f).join(' '),top=t=>q1&&G.get(t).some(x=>fdN(x.title).startsWith(q1))?0:1;
+  const order=[...G.keys()].sort((a,b)=>top(a)-top(b)||rank[a]-rank[b]),L=[].concat(...order.map(t=>G.get(t)));
+  L.forEach(x=>{x.box=fdBox(x,f);});FD.all=L;
+  // up to 5 of each kind (all of them after "Show all")
+  const S=FD.more?L.slice(0,200):[].concat(...order.map(t=>G.get(t).slice(0,order.length===1?12:5))),money=L.filter(x=>x.t==='invoice'||x.t==='payment'||x.t==='custinv'),sameT=money.length===L.length&&L.length>1&&new Set(L.map(x=>x.t)).size===1;
+  const chips=fdChips(f).map(c=>`<span class="fd-chip">${esc(c)}</span>`).join(''),W=fdWords(f);
+  const at=SX.src==='fd'&&SX.i>=0&&SX.L.length===L.length?' · Match '+(SX.i+1)+' of '+L.length:'';
+  let h=`<div class="fd-sum" role="status">${FD.say?`<b>${esc(FD.say)}</b> `:''}${L.length?L.length+' match'+(L.length===1?'':'es')+(sameT?' · '+m0(L.reduce((t,x)=>t+(x.amt||0),0))+' in total':'')+at:'No matches'}${chips?`<span class="fd-chips">${chips}</span>`:''}</div>`;
+  if(!L.length){const q=FD.q.trim(),s=fdDym(f);
+    return h+`<div class="fd-none"><p class="fd-hint">No matches for “${esc(q)}”.${s?' Did you mean <button type="button" class="fd-dym" data-fdrec="'+esc(s)+'">'+esc(s)+'</button>?':''}</p><p class="fd-hint">Check the spelling, try fewer words, or only the vendor name, the invoice number or the amount.</p></div>`;}
+  let k=0;h+=order.map(t=>{const g=G.get(t).filter(x=>S.includes(x));if(!g.length)return '';
+    return `<h3 class="fd-gh"><span>${FD_GRP[t]}</span> <span class="fd-gn">${G.get(t).length}</span></h3><ul class="fd-res">`+g.map(x=>{const i=k++;const cur=SX.src==='fd'&&SX.i===L.indexOf(x)&&SX.L.length===L.length;
+      return `<li><button type="button" class="fd-hit${cur?' fd-cur':''}" data-fd="${i}"${cur?' aria-current="true"':''}><span class="fd-ty t-${x.t}">${FD_TYPES[x.t]}</span><span class="fd-main"><span class="fd-tt">${fdBold(x.title,W)}</span><small>${fdBold(x.sub||'',W)}${x.date?' · '+fdBold(x.date,W):''}${x.st&&(x.t==='invoice'||x.t==='custinv')?' · '+({paid:'paid',unpaid:'not paid',partly:'partly paid'}[x.st]):''}</small></span>${x.amt!=null?`<span class="fd-amt">${m0(x.amt)}</span>`:''}</button></li>`;}).join('')+'</ul>';}).join('');
   if(L.length>S.length)h+=`<button type="button" class="ghost fd-morebtn" data-fdact="more">Show all ${L.length}</button>`;
   FD.hits=S;return h;}
 function fdDraw(keep){let el=$('#fdbox');if(!el){el=document.createElement('div');el.id='fdbox';document.body.appendChild(el);}
@@ -9233,20 +9307,28 @@ const FD_MODALS=['pmodal','modal','tmodal','vmodal','mvmodal','chmodal','dmodal'
                       again (worked out from id when left out). After any redraw the mark is put back on the new element
                       with the same id (a MutationObserver while a mark is on), without scrolling again.
    hlClear()          removes the mark (a new search, Esc). hlId() = the marked id or null.
+   UI1 adds 'amt:<item id>' (the line's Budget amount cell) and 'cat:<category>' (the category row). When the search
+   moved focus to the marked box and a redraw replaces it, focus goes to the new one (only if nothing else took it).
    Phones: scrolling to a line opens its folded row (gtab's scrollIntoView hook). Display only. */
-const HL={id:null,sel:null,el:null,mo:null,tok:0};
+const HL={id:null,sel:null,el:null,mo:null,tok:0,foc:false};
+// SX: the list of matches being stepped through (UI1, see below)
+const SX={src:'',q:'',L:[],i:-1,pf:0};
 function hlSelOf(id){const s=String(id||''),k=s.indexOf(':'),t=k>0?s.slice(0,k):'',v=k>0?CSS.escape(s.slice(k+1)):'';
-  return t==='line'?'#v-budget tr.bitem[data-iid="'+v+'"]':t==='inv'?'#pmodal [data-pbi="'+v+'"]':t==='pay'?'#pmodal [data-pbp="'+v+'"]':s;}
+  return t==='line'?'#v-budget tr.bitem[data-iid="'+v+'"]':t==='amt'?'#v-budget tr.bitem[data-iid="'+v+'"]>td.c-amt'
+    :t==='cat'?'#gt-t tr.cat:has(>td>.catbtn[data-cat="'+v+'"])':t==='inv'?'#pmodal [data-pbi="'+v+'"]':t==='pay'?'#pmodal [data-pbp="'+v+'"]':s;}
 function hlFind(){if(!HL.sel)return null;try{return document.querySelector(HL.sel);}catch(_){return null;}}
 function hlApply(){if(!HL.id)return;const e=hlFind();
   // a payment past "Show N more" in the Activity list (the window switched views): the whole list opens once
-  if(!e&&/^pay:/.test(HL.id)&&HL.more!==HL.id&&document.querySelector('#pmodal:not([hidden]) [data-act="mio-more"]')){HL.more=HL.id;try{if(typeof mioAllFor!=='undefined'&&pItem){mioAllFor=pItem;renderPay();return;}}catch(_){}}if(HL.el&&HL.el!==e)HL.el.classList.remove('hl-mark');if(e&&!e.classList.contains('hl-mark'))e.classList.add('hl-mark');HL.el=e;}
+  if(!e&&/^pay:/.test(HL.id)&&HL.more!==HL.id&&document.querySelector('#pmodal:not([hidden]) [data-act="mio-more"]')){HL.more=HL.id;try{if(typeof mioAllFor!=='undefined'&&pItem){mioAllFor=pItem;renderPay();return;}}catch(_){}}const had=!!(HL.el&&HL.el!==e&&HL.foc&&(document.activeElement===HL.el||document.activeElement===document.body||!document.activeElement));
+  if(HL.el&&HL.el!==e)HL.el.classList.remove('hl-mark');if(e&&!e.classList.contains('hl-mark'))e.classList.add('hl-mark');HL.el=e;
+  if(e&&had)sxFocus(e);}
 function hlWatch(on){if(on&&!HL.mo&&typeof MutationObserver==='function'){HL.mo=new MutationObserver(()=>{if(HL.id&&!(HL.el&&HL.el.isConnected&&HL.el.classList.contains('hl-mark')&&HL.el===hlFind()))hlApply();});HL.mo.observe(document.body,{childList:true,subtree:true});}
   else if(!on&&HL.mo){HL.mo.disconnect();HL.mo=null;}}
-function hlClear(){HL.tok++;document.querySelectorAll('.hl-mark').forEach(n=>n.classList.remove('hl-mark'));HL.id=HL.sel=HL.el=null;hlWatch(false);FD.flash=null;}
+function hlClear(){HL.tok++;document.querySelectorAll('.hl-mark').forEach(n=>n.classList.remove('hl-mark'));HL.id=HL.sel=HL.el=null;HL.foc=false;hlWatch(false);FD.flash=null;}
 function hlMark(el,id,sel){hlClear();if(!el)return false;HL.id=id||(el.id?'#'+CSS.escape(el.id):null);HL.sel=sel||(HL.id?hlSelOf(HL.id):null);
   el.classList.add('hl-mark');HL.el=el;FD.flash=el;if(HL.id)hlWatch(true);
-  try{el.scrollIntoView({block:'center'});}catch(_){el.scrollIntoView();}return true;}
+  try{el.scrollIntoView({block:'center'});}catch(_){el.scrollIntoView();}
+  if(SX.pf&&Date.now()-SX.pf<2500){SX.pf=0;sxFocus(el);}return true;}
 const hlId=()=>HL.id;
 // wait (up to ~1.5 s) for the element with this id to be drawn, then mark it
 // (a newer search or mark in between wins: the wait is dropped)
@@ -9269,12 +9351,12 @@ function fdCloseAll(){const vis=id=>{const m=document.getElementById(id);return 
   return true;}
 // wait (up to ~1.5 s) for an element to be drawn, then highlight it
 function fdFlashWhen(sel){hlMarkWhen(sel);}
-function fdShowLine(id){const b=curBud&&curBud();let it=null;(b&&b.versions||[]).slice().reverse().some(v=>(it=(v.items||[]).find(i=>i.id===id)));
+function fdShowLine(id,box){const b=curBud&&curBud();let it=null;(b&&b.versions||[]).slice().reverse().some(v=>(it=(v.items||[]).find(i=>i.id===id)));
   if(!it)return;let re=false;
   if(typeof bflt!=='undefined'&&bflt){bflt='';re=true;}
   if(typeof BS!=='undefined'&&BS.q){bsSet('');re=true;}
   if(typeof gtCatOpen==='function'&&!gtCatOpen(it.cat)){gtCatSet(it.cat,true);re=true;}
-  if(re)renderBudget();hlMarkWhen('line:'+id);}
+  if(re)renderBudget();hlMarkWhen((box==='amt'?'amt:':'line:')+id);}
 function fdGo(x){if(!x)return;const phone=innerWidth<=768,after=fn=>setTimeout(()=>{try{fn();}catch(e){console.error(e);}},60);
   fdUnflash();if(!fdCloseAll())return;
   const go=()=>{switch(x.t){
@@ -9282,21 +9364,109 @@ function fdGo(x){if(!x)return;const phone=innerWidth<=768,after=fn=>setTimeout((
     case 'budget':hmGo('#budget',x.id);break;
     case 'vendor':hmGo('#vendors');after(()=>{venGo('card',x.vendor);fdFlashWhen('#ven-ch');});break;
     case 'custinv':hmGo('#billing');after(()=>bilOpen(x.id));break;
-    case 'line':hmGo('#budget',x.budId);after(()=>{if(curView==='budget')fdShowLine(x.lineId);});break;
+    case 'line':hmGo('#budget',x.budId);after(()=>{if(curView==='budget')fdShowLine(x.lineId,x.box);});break;
     default:hmGo('#budget',x.budId);after(()=>{if(curView!=='budget')return;openPay(x.lineId);
       if(x.t==='invoice'||x.t==='payment')hlPayEntry(x.t,x.id);});}};
   if(phone)fdClose();go();}
 // R35: a click elsewhere keeps the mark; closing the invoices and payments window removes a mark that was inside it
 {const _cp=closePay;closePay=function(){if(HL.id&&/^(inv|pay):/.test(HL.id))hlClear();return _cp.apply(this,arguments);};}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#fdbox [data-fdact],#fdbox .fd-hit');if(!t)return;
-  if(t.classList.contains('fd-hit')){fdGo((FD.hits||[])[+t.dataset.fd]);return;}
-  const a=t.dataset.fdact;if(a==='open')fdOpen();else if(a==='close')fdClose();else if(a==='more'){FD.more=true;fdDraw(true);}});
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='fd-q'){hlClear();FD.q=e.target.value;FD.f=null;FD.say='';FD.more=false;fdDraw(true);}});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#fdbox [data-fdact],#fdbox .fd-hit,#fdbox [data-fdrec]');if(!t)return;
+  if(t.dataset.fdrec!=null){FD.q=t.dataset.fdrec;FD.f=null;FD.say='';FD.more=false;hlClear();if(SX.src==='fd')sxOff();const i=$('#fd-q');if(i){i.value=FD.q;i.focus();}fdDraw(true);const a=$('#fd-ask');if(a)a.disabled=!FD.q.trim();return;}
+  if(t.classList.contains('fd-hit')){const x=(FD.hits||[])[+t.dataset.fd],k=(FD.all||[]).indexOf(x);if(k>=0)fdStep(k);else fdGo(x);return;}
+  const a=t.dataset.fdact;if(a==='recclear'){recClear();fdDraw(true);const i=$('#fd-q');if(i)i.focus();return;}if(a==='open')fdOpen();else if(a==='close')fdClose();else if(a==='more'){FD.more=true;fdDraw(true);}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='fd-q'){hlClear();if(SX.src==='fd')sxOff();FD.q=e.target.value;FD.f=null;FD.say='';FD.more=false;fdDraw(true);}});
 document.addEventListener('submit',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('fd-form')){e.preventDefault();fdAsk();}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FD.open&&e.target.closest&&e.target.closest('#fdbox')){e.stopPropagation();fdClose();return;}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FD.open&&e.target.closest&&e.target.closest('#fdbox')){e.stopPropagation();hlClear();if(SX.src==='fd')sxOff();FD.q='';FD.f=null;FD.say='';FD.more=false;fdClose();return;}
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.key==='k'||e.key==='K')){e.preventDefault();if(FD.open){const i=$('#fd-q');if(i)i.focus();}else fdOpen();}});
 try{fdDraw();}catch(_){}
 try{window.__fd={go:fdGo,state:()=>FD,parse:fdParse,run:fdRun,clean:fdClean,index:fdIndex,setAi:x=>{FD.ai=x;},open:fdOpen};}catch(_){}
+/* ---------- UI1: step through the matches ("3 of 7"), recent searches, shortcuts ----------
+   SX holds one list of matches at a time (Find or the budget search, src 'fd' / 'bs'); each has a label ("Framing
+   amount") and go() that opens and marks it. sxGo(k): go to match k, mark it (hlMark: one mark at a time), move focus
+   to the marked box and announce "Match 3 of 7, Framing amount" (aria-live). A bar shows "3 of 7" with Previous /
+   Next; Enter or Down = next, Shift+Enter or Up = previous, in the search box and on the marked box. Esc clears.
+   Recent searches: the last 5, kept on this device only (localStorage 'ec-recent-search'), never in the team data. */
+const REC_KEY='ec-recent-search';
+function recList(){try{const a=JSON.parse(localStorage.getItem(REC_KEY)||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.trim()).slice(0,5):[];}catch(_){return [];}}
+function recAdd(q){q=String(q||'').replace(/\s+/g,' ').trim().slice(0,80);if(q.length<2)return;
+  const L=[q,...recList().filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,5);try{localStorage.setItem(REC_KEY,JSON.stringify(L));}catch(_){}}
+function recClear(){try{localStorage.removeItem(REC_KEY);}catch(_){}}
+function sxLive(s){let r=document.getElementById('sx-live');if(!r){r=document.createElement('div');r.id='sx-live';r.className='fd-vh';r.setAttribute('role','status');r.setAttribute('aria-live','polite');r.setAttribute('aria-atomic','true');document.body.appendChild(r);}
+  r.textContent='';clearTimeout(sxLive.t);sxLive.t=setTimeout(()=>{r.textContent=s;},80);}
+function sxFocus(el){if(!el||!el.isConnected)return;HL.foc=true;
+  if(!el.matches('a[href],button,input,select,textarea,[tabindex]'))el.setAttribute('tabindex','-1');
+  try{el.focus({preventScroll:true});}catch(_){}}
+function sxSet(src,q,L){SX.src=src;SX.q=q;SX.L=L||[];SX.i=-1;sxBar();}
+function sxOff(){if(!SX.src&&!SX.L.length)return;SX.src='';SX.q='';SX.L=[];SX.i=-1;SX.pf=0;sxBar();}
+// keep the place when the same search's list is drawn again (a redraw or an edit)
+function sxKeep(src,q,L){if(SX.src!==src||SX.q!==q)return false;const id=SX.i>=0&&SX.L[SX.i]?SX.L[SX.i].id:null;SX.L=L;
+  SX.i=id?L.findIndex(x=>x.id===id):-1;sxBar();return true;}
+function sxGo(k){const x=SX.L[k];if(!x)return false;SX.i=k;SX.pf=Date.now();recAdd(SX.q);
+  let ok=true;try{ok=x.go()!==false;}catch(e){console.error(e);}
+  if(!ok){SX.pf=0;sxBar();return false;}
+  sxBar();sxLive('Match '+(k+1)+' of '+SX.L.length+', '+x.label);
+  if(SX.src==='fd'&&FD.open&&$('#fd-out'))fdDraw(true);
+  return true;}
+function sxStep(d){const n=SX.L.length;if(!n)return false;const k=SX.i<0?(d<0?n-1:0):((SX.i+d)%n+n)%n;return sxGo(k);}
+function sxOn(){return SX.L.length>0&&SX.i>=0&&!(SX.src==='bs'&&typeof curView!=='undefined'&&curView!=='budget');}
+function sxBar(){let b=document.getElementById('sx-bar');const on=sxOn();
+  if(!on){if(b)b.hidden=true;return;}
+  if(!b){b=document.createElement('div');b.id='sx-bar';b.className='sx-bar';b.setAttribute('role','group');b.setAttribute('aria-label','Search matches');document.body.appendChild(b);}
+  const x=SX.L[SX.i]||{},n=SX.L.length,ic=d=>`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  b.innerHTML=`<span class="sx-n"><b class="sx-c">${SX.i+1} of ${n}</b><span class="sx-l">${esc(x.label||'')}</span></span>`
+    +`<button type="button" class="sx-b" data-sx="prev" aria-label="Previous match" title="Previous match (Shift+Enter or Up)"${n<2?' disabled':''}>${ic('M6 15l6-6 6 6')}<span class="sx-bt">Previous</span></button>`
+    +`<button type="button" class="sx-b" data-sx="next" aria-label="Next match" title="Next match (Enter or Down)"${n<2?' disabled':''}>${ic('M6 9l6 6 6-6')}<span class="sx-bt">Next</span></button>`
+    +`<button type="button" class="sx-b sx-x" data-sx="done" aria-label="Stop and remove the mark" title="Remove the mark (Esc)">${ic('M6 6l12 12M18 6 6 18')}</button>`;
+  b.hidden=false;}
+// Find: step through FD.all (the list shown, grouped)
+function fdSxList(){return (FD.all||[]).map(x=>({id:x.t+':'+(x.id||x.lineId||x.title),label:FD_TYPES[x.t]+' '+x.title+(x.box==='amt'?' amount':''),go:()=>{fdGo(x);}}));}
+function fdStep(k,d){if(!(FD.all||[]).length)return false;const L=fdSxList();if(!sxKeep('fd',FD.q.trim(),L))sxSet('fd',FD.q.trim(),L);
+  return k!=null?sxGo(k):sxStep(d||1);}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#sx-bar [data-sx]');if(!t)return;const a=t.dataset.sx;
+  if(a==='done'){hlClear();sxOff();return;}sxStep(a==='prev'?-1:1);});
+function sxTyping(t){return !!(t&&t.closest&&(t.isContentEditable||t.closest('input,textarea,select,[contenteditable=""],[contenteditable=true]')));}
+function sxModalOpen(){return [...document.querySelectorAll('.modal')].some(m=>!m.hidden&&m.getClientRects().length);}
+document.addEventListener('keydown',e=>{const t=e.target,k=e.key;
+  // Find box: Enter / Down = first or next match, Shift+Enter / Up = previous (Enter asks when nothing matches here)
+  if(t&&t.id==='fd-q'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&(k==='Enter'||k==='ArrowDown'||k==='ArrowUp')){
+    if(e.isComposing)return;FD.q=t.value;const f=FD.f||fdParse(FD.q);if(!FD.all||!FD.all.length){if(k==='Enter'&&!fdEmpty(f)){e.preventDefault();fdAsk();}return;}
+    e.preventDefault();fdStep(null,k==='ArrowUp'||(k==='Enter'&&e.shiftKey)?-1:1);return;}
+  // on the marked box itself (focus moved there): the same keys keep stepping
+  if(SX.L.length&&SX.i>=0&&HL.el&&t===HL.el&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&(k==='Enter'||k==='ArrowDown'||k==='ArrowUp')){
+    e.preventDefault();sxStep(k==='ArrowUp'||(k==='Enter'&&e.shiftKey)?-1:1);return;}
+  if(k==='Escape'&&SX.L.length&&!(t&&t.id==='bs-q'))sxOff();
+  // "/" or Ctrl+F: the cursor goes into search (the budget search on Job budget, else Find). Not while typing in a
+  // field; Ctrl+F in the Find box (or in a window without a search) is left to the browser.
+  const slash=k==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey,cf=(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(k==='f'||k==='F');
+  if(!slash&&!cf)return;
+  if(cf&&t&&t.id==='bs-q'){e.preventDefault();FD.q=t.value;FD.f=null;FD.more=false;fdOpen();const i=$('#fd-q');if(i){i.value=FD.q;fdDraw(true);}return;}
+  if(sxTyping(t))return;
+  if(sxModalOpen()){if(!cf)return;const pq=document.querySelector('.modal:not([hidden]) #pq');if(pq&&pq.getClientRects().length){e.preventDefault();pq.focus();try{pq.select();}catch(_){}}return;}
+  const bq=document.getElementById('bs-q');if(typeof curView!=='undefined'&&curView==='budget'&&bq&&bq.getClientRects().length&&!(FD.open&&t&&t.closest&&t.closest('#fdbox'))){
+    if(slash)return;   // bsearch's own "/" handler
+    e.preventDefault();bq.focus();try{bq.select();}catch(_){}const r=bq.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)bq.scrollIntoView({block:'center'});return;}
+  e.preventDefault();if(FD.open){const i=$('#fd-q');if(i){i.focus();i.select();}}else fdOpen();},true);
+// the Find box remembers the search when a match was opened from it or the box closes with matches
+document.addEventListener('focusout',e=>{const t=e.target;if(t&&(t.id==='fd-q'||t.id==='bs-q')){const v=t.value.trim();
+  if(v.length>=2&&(t.id==='fd-q'?(FD.all||[]).length:(typeof BS!=='undefined'&&BS.n>0)))recAdd(v);}});
+addEventListener('hashchange',()=>setTimeout(sxBar,60));
+// UI14: "Did you mean ...?" Each typed word that is not found is compared with the words of the names in cands
+// (edit distance 1 for short words, 2 from 5 letters, 3 from 9); test(s) says whether a suggestion finds something.
+function dymDist(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>3)return 9;const D=[];for(let i=0;i<=m;i++){D[i]=[i];}for(let j=0;j<=n;j++)D[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){const c=a[i-1]===b[j-1]?0:1;D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+c);
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])D[i][j]=Math.min(D[i][j],D[i-2][j-2]+1);}
+  return D[m][n];}
+function dymFind(q,cands,test){q=fdN(q).replace(/\s+/g,' ').trim();if(q.length<3)return '';
+  const V=new Map();(cands||[]).forEach(c=>String(c||'').split(/[^A-Za-z0-9#'’-]+/).forEach(w=>{const l=w.toLowerCase();if(l.length>=3&&!V.has(l))V.set(l,w);}));
+  const all=(cands||[]).map(c=>fdN(c)).join('\n'),lim=w=>w.length<=4?1:w.length<=8?2:3;
+  const QW=q.split(' ');let changed=0;const out=QW.map(w=>{if(all.includes(w))return w;let best=null,bd=9;
+    V.forEach((orig,l)=>{let d=dymDist(w,l);if(l.length>w.length+1){const p=dymDist(w,l.slice(0,w.length));if(p+1<d)d=p+1;}
+      if(d<bd||(d===bd&&best&&l.length<best[0].length)){bd=d;best=[l,orig];}});
+    if(best&&bd<=lim(w)){changed++;return QW.length===1?best[1]:best[0];}return null;});
+  if(!changed||out.some(x=>x==null))return '';const s=out.join(' ');
+  if(test&&!test(s)){if(changed===1&&QW.length>1){const one=out.find((x,i)=>x!==QW[i]);if(one&&test(one))return one;}return '';}
+  return s;}
+try{window.__sx={state:()=>({src:SX.src,q:SX.q,i:SX.i,n:SX.L.length,ids:SX.L.map(x=>x.id),labels:SX.L.map(x=>x.label)}),step:d=>sxStep(d),go:k=>sxGo(k),rec:()=>recList(),dym:(q,c,t)=>dymFind(q,c,t)};}catch(_){}
 /* ---- Back / Forward inside the app (next to Find). The page keeps its own list of places visited: tab (URL #hash) +
    project + budget. It works the same wherever the page is shown, including inside Claude where the browser's own
    Back button belongs to the outer page. Device-only, not saved. */
@@ -13768,14 +13938,14 @@ if(typeof renderBilling==='function'){const pbRB=renderBilling;renderBilling=fun
    Categories with matches are shown open while searching, in a fold state of its own (gtCatOpen / gtCatSet and
    bopen are not touched, so the saved open / closed state comes back when the search is cleared).
    Display only: no figure, data or saving changes. Category and total rows keep their real totals. */
-const BS={raw:'',q:'',fold:{},all:null,bid:null,n:0,m:0,hit:new Set(),why:new Map(),vis:new Set()};
+const BS={raw:'',q:'',fold:{},all:null,bid:null,n:0,m:0,hit:new Set(),why:new Map(),vis:new Set(),order:[],rec:false};
 const bsNorm=s=>String(s==null?'':s).toLowerCase().replace(/\s+/g,' ').trim();
 function bsOn(){return !!BS.q;}
 function bsNum(){const s=BS.q.replace(/[$,\s]/g,'');return /^-?\d+(\.\d{0,2})?$/.test(s)&&/\d/.test(s)?s.replace(/^-/,''):null;}
 function bsTxt(s){const t=bsNorm(s);if(!t)return false;if(t.includes(BS.q))return true;const a=BS.q.replace(/^#\s*/,'');return a!==BS.q&&!!a&&t.includes(a);}
 function bsAmt(x){const n=bsNum();if(n==null||x===''||x==null||isNaN(+x))return false;const a=Math.abs(+x).toFixed(2);
   return a===n||a.startsWith(n+'.')||(n.includes('.')&&a.startsWith(n));}
-function bsReset(){BS.n=0;BS.m=0;BS.hit=new Set();BS.why=new Map();BS.vis=new Set();}
+function bsReset(){BS.n=0;BS.m=0;BS.hit=new Set();BS.why=new Map();BS.vis=new Set();BS.order=[];}
 // why a line matches when the match is not on screen (invoices, payments, upgrades, the budget figure)
 function bsLine(i){if(!BS.q)return true;const vis=bsTxt(i.name)||bsTxt(i.note),R=[];
   if(bsAmt(i.amt))R.push({t:'Budget '+m(+i.amt||0),k:'amt'});
@@ -13791,17 +13961,20 @@ function bsLine(i){if(!BS.q)return true;const vis=bsTxt(i.name)||bsTxt(i.note),R
   if(R.length)BS.why.set(i.id,R);if(vis)BS.vis.add(i.id);return vis||R.length>0;}
 // called by renderBudget (bsearch.edits.py) for each category with the lines the filter shows
 function bsShown(c,list){if(!BS.q){BS.n+=list.length;BS.m+=list.length;return list;}
-  const ch=bsTxt(c),res=list.filter(i=>bsLine(i)||ch);BS.n+=res.length;BS.m+=list.length;if(res.length)BS.hit.add(c);return res;}
+  const ch=bsTxt(c),res=list.filter(i=>bsLine(i)||ch);BS.n+=res.length;BS.m+=list.length;if(res.length)BS.hit.add(c);res.forEach(i=>BS.order.push({c,i}));return res;}
 function bsHas(c){return !BS.q||BS.hit.has(c);}
 function bsOpen(c){if(!BS.q)return gtCatOpen(c);return c in BS.fold?BS.fold[c]:BS.all!==false;}
 function bsToggle(c){BS.fold[c]=!bsOpen(c);}
 function bsFoldAll(o){BS.all=o;BS.fold={};}
 function bsSet(raw){const q=bsNorm(raw);BS.raw=String(raw||'');if(!q){BS.fold={};BS.all=null;}BS.q=q;}
 const BS_ICON='<svg class="bs-ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
-function bsBox(){return `<div class="bs-box" role="search"><label class="bs-lab" for="bs-q">${BS_ICON}<span class="gt-sr">Search lines</span></label><input type="search" id="bs-q" value="${esc(BS.raw)}" placeholder="Search item, vendor, invoice, amount" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-describedby="bs-hint" aria-keyshortcuts="/"><button type="button" class="bs-x" data-act="bs-clear" aria-label="Clear search"${BS.q?'':' hidden'}><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><span id="bs-hint" class="gt-sr">Finds category, item, note, upgrade, invoice vendor or number, payment reference or amount. Press slash to jump here, Escape to clear.</span></div>`;}
+function bsBox(){return `<div class="bs-box" role="search"><label class="bs-lab" for="bs-q">${BS_ICON}<span class="gt-sr">Search lines</span></label><input type="search" id="bs-q" value="${esc(BS.raw)}" placeholder="Search item, vendor, invoice, amount" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-describedby="bs-hint" aria-keyshortcuts="/"><button type="button" class="bs-x" data-act="bs-clear" aria-label="Clear search"${BS.q?'':' hidden'}><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><span id="bs-hint" class="gt-sr">Finds category, item, note, upgrade, invoice vendor or number, payment reference or amount. Enter or Down goes to the next match, Shift+Enter or Up to the previous one. Press slash to jump here, Escape to clear.</span>${bsRecHtml()}</div>`;}
+function bsRecHtml(){const R=recList();if(!R.length)return '';
+  return `<div class="bs-rec" id="bs-rec" role="group" aria-label="Recent searches"${BS.rec&&!BS.q?'':' hidden'}><p class="bs-rech" aria-hidden="true">Recent searches</p>${R.map(q=>`<button type="button" class="bs-recb" data-act="bs-rec" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;}
+function bsRecShow(on){BS.rec=!!on;const r=document.getElementById('bs-rec');if(r)r.hidden=!(on&&!BS.q);}
 const BS_FL={over:'Over budget',owed:'Still owed',open:'Not finished'};
 function bsAfter(rows){if(!BS.q)return '';const fl=BS_FL[bflt]?' in '+BS_FL[bflt]:'',q=esc(BS.raw.trim());
-  if(!rows)return `<div class="bs-none" role="note"><p>No lines match “${q}”${fl}.</p><button type="button" class="ghost" data-act="bs-clear">Clear search</button></div>`;
+  if(!rows){const s=bsDym();return `<div class="bs-none" role="note"><p>No lines match “${q}”${fl}.${s?` Did you mean <button type="button" class="bs-dym" data-act="bs-dym" data-q="${esc(s.q)}"${s.all?' data-all="1"':''}>${esc(s.q)}</button>${s.all?' in all lines':''}?`:''}${fl?' This filter hides other lines.':' Check the spelling, or try part of a name, a vendor or an amount.'}</p>${fl?'<button type="button" class="ghost" data-act="bs-allf">Search all lines</button>':''}<button type="button" class="ghost" data-act="bs-clear">Clear search</button></div>`;}
   return `<p class="bs-count">Showing <b>${BS.n}</b> of ${BS.m} line${BS.m===1?'':'s'}${fl}</p>`;}
 // highlight: the query as typed (spaces flexible); a number also matches with thousands commas ("1245" in "$1,245.10")
 function bsRe(){const parts=[BS.q];const a=BS.q.replace(/^#\s*/,'');if(a&&a!==BS.q)parts.push(a);const n=bsNum();
@@ -13856,6 +14029,78 @@ document.addEventListener('keydown',e=>{const t=e.target;
 // going to a line from another page (open in budget) shows it, so the search is cleared first
 try{if(typeof openInBudget==='function'){const _ob=openInBudget;openInBudget=function(){bsSet('');return _ob.apply(this,arguments);};}}catch(_){}
 try{window.__bs={q:()=>BS.q,set:v=>bsRun(v),counts:()=>({n:BS.n,m:BS.m}),fold:()=>({...BS.fold}),why:id=>BS.why.get(id)||null};}catch(_){}
+/* ---------- UI1: go to the exact box of each match, "3 of 7", Next / Previous (SX in find.js) ----------
+   The matches, in table order (BS.order = the lines the search shows, as drawn): a category name -> the category
+   row; item name, note or an upgrade -> the line row; the budget figure -> the line's Budget amount box; an invoice
+   or payment -> the invoices and payments window opens with that invoice or payment marked. Going to a match
+   opens its category (the search's own fold state) and, on phones, its folded line. Display only. */
+const BS_FF={over:i=>(+i.act||0)>lineTot(i)+0.005,owed:i=>(+i.act||0)-paid(i)>0.005,open:i=>!i.done,nob:i=>typeof btNoBud==='function'&&btNoBud(i)};
+function bsVer(){try{const b=curBud();if(!b)return null;const vs=b.versions;return vs.find(x=>x.id===bview)||vs[vs.length-1];}catch(_){return null;}}
+function bsHitsOf(i){const H=[],IV=i.invs||[];
+  const up=upsOf(i).some(u=>bsTxt(u.name)||bsTxt(u.note)||bsTxt(u.by)||bsAmt(u.amt));
+  if(bsTxt(i.name)||bsTxt(i.note)||up)H.push({k:'line'});
+  if(bsAmt(i.amt))H.push({k:'amt'});
+  IV.forEach(v=>{if(bsTxt(v.vendor)||bsTxt(v.no)||bsTxt(v.note)||bsTxt(v.date)||bsAmt(v.amt))H.push({k:'inv',e:v,eid:v.id});});
+  (i.pays||[]).forEach(p=>{const iv=p.inv?IV.find(x=>x.id===p.inv):null,who=p.vendor||(iv&&iv.vendor)||'',mt=p.method&&p.method!=='Not recorded'?p.method:'';
+    if(bsTxt(p.ref)||bsTxt(mt)||bsTxt(who)||bsTxt(p.note)||bsTxt(p.date)||bsAmt(p.amt))H.push({k:'pay',e:p,eid:p.id,who});});
+  return H;}
+function bsMatchList(){const L=[],cs=new Set();
+  BS.order.forEach(({c,i})=>{if(bsTxt(c)&&!cs.has(c)){cs.add(c);L.push({id:'cat:'+c,label:c+' category',go:()=>bsGoHit({k:'cat',id:'cat:'+c,cat:c})});}
+    const nm=i.name||'Line with no item type';
+    bsHitsOf(i).forEach(h=>{const id=h.k==='line'?'line:'+i.id:h.k==='amt'?'amt:'+i.id:h.k+':'+h.eid;
+      const label=h.k==='line'?nm+' line':h.k==='amt'?nm+' amount':h.k==='inv'?nm+' invoice'+(h.e.no?' #'+h.e.no:'')+(h.e.vendor?' from '+h.e.vendor:''):nm+' payment '+m(+h.e.amt||0)+(h.who?' to '+h.who:'');
+      L.push({id,label,go:()=>bsGoHit({k:h.k,id,cat:c,iid:i.id,eid:h.eid})});});});
+  return L;}
+function bsReveal(c,iid){let re=false;
+  if(c!=null&&!bsOpen(c)){if(BS.q)bsToggle(c);else gtCatSet(c,true);re=true;}
+  if(iid&&typeof mbX!=='undefined'&&!mbX.has(iid)){mbX.add(iid);const t=document.getElementById('gt-t');if(t&&t.classList.contains('mb'))re=true;}
+  if(re)renderBudget();}
+function bsGoHit(h){if(typeof curView!=='undefined'&&curView!=='budget')return false;const pm=document.getElementById('pmodal');
+  if(h.k==='inv'||h.k==='pay'){if(pm&&!pm.hidden&&pItem!==h.iid&&!fdCloseAll())return false;
+    if(pm&&!pm.hidden&&pItem===h.iid){}else{if(!fdCloseAll())return false;bsReveal(h.cat,h.iid);openPay(h.iid);}
+    hlClear();hlPayEntry(h.k,h.eid);return true;}
+  if(!fdCloseAll())return false;bsReveal(h.cat,h.k==='cat'?null:h.iid);hlClear();hlMarkWhen(h.id);return true;}
+function bsStep(d){if(!BS.q)return false;const L=bsMatchList();if(!L.length)return false;if(!sxKeep('bs',BS.q,L))sxSet('bs',BS.q,L);bsRecShow(false);return sxStep(d);}
+// after each draw: the same search keeps its place in the list; another search ends the old one
+{const _rb=renderBudget;renderBudget=function(){const r=_rb.apply(this,arguments);
+  try{if(SX.src==='bs'){if(SX.q!==BS.q)sxOff();else sxKeep('bs',BS.q,bsMatchList());}}catch(e){console.error(e);}return r;};}
+document.addEventListener('keydown',e=>{const t=e.target;if(!t||t.id!=='bs-q'||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;const k=e.key;
+  if(k==='Enter'||((k==='ArrowDown'||k==='ArrowUp')&&BS.q)){e.preventDefault();e.stopPropagation();
+    if(!bsStep(k==='ArrowUp'||(k==='Enter'&&e.shiftKey)?-1:1)&&BS.q&&!BS.n)bsSay('No lines match');return;}
+  if(k==='ArrowDown'&&!BS.q){const b=document.querySelector('#bs-rec:not([hidden]) .bs-recb');if(b){e.preventDefault();b.focus();}}},true);
+// recent searches under the box (shown while the box is empty and in use)
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.id==='bs-q')bsRecShow(!t.value);});
+document.addEventListener('focusout',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#v-budget .bs-box'))return;
+  const n=e.relatedTarget;if(n&&n.closest&&n.closest('#v-budget .bs-box'))return;setTimeout(()=>{const a=document.activeElement;if(!(a&&a.closest&&a.closest('#v-budget .bs-box')))bsRecShow(false);},0);});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='bs-q'){if(SX.src==='bs'&&bsNorm(t.value)!==SX.q)sxOff();bsRecShow(!t.value);}});
+document.addEventListener('keydown',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('bs-recb'))return;const B=[...document.querySelectorAll('#bs-rec .bs-recb')],k=B.indexOf(t);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=B[k+(e.key==='ArrowDown'?1:-1)];if(n)n.focus();else if(e.key==='ArrowUp'){const i=document.getElementById('bs-q');if(i)i.focus();}}
+  else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();bsRecShow(false);const i=document.getElementById('bs-q');if(i)i.focus();}});
+/* UI14: empty search / filter: say why and what to do ("Did you mean Roofing?", Search all lines, Show all lines) */
+function bsCountFor(s,flt){const keep=BS.q;BS.q=bsNorm(s);let n=0;try{const v=bsVer();(v?v.items:[]).forEach(i=>{if(flt&&BS_FF[flt]&&!BS_FF[flt](i))return;if(bsTxt(i.cat)||bsHitsOf(i).length)n++;});}finally{BS.q=keep;}return n;}
+function bsDym(){const v=bsVer();if(!v)return null;const C=new Set();v.items.forEach(i=>{[i.cat,i.name,i.note].forEach(x=>x&&C.add(x));(i.invs||[]).forEach(x=>{if(x.vendor)C.add(x.vendor);if(x.no)C.add(x.no);});(i.pays||[]).forEach(p=>{if(p.vendor)C.add(p.vendor);if(p.method)C.add(p.method);});});
+  const f=BS_FF[bflt]?bflt:'';let s=dymFind(BS.raw,[...C],x=>bsCountFor(x,f)>0);if(s)return {q:s,all:false};
+  if(f){s=dymFind(BS.raw,[...C],x=>bsCountFor(x,'')>0);if(s)return {q:s,all:true};}return null;}
+const BS_FN={over:'No line is over budget right now.',owed:'Nothing is still owed on any line.',open:'Every line is marked finished.',nob:'Every line has a budget amount.'};
+function bsFltNone(){return `<div class="bs-none bs-fnone" role="note"><p>${BS_FN[bflt]||'No lines match this filter.'} This filter shows only those lines.</p><button type="button" class="ghost" data-act="bs-allf">Show all lines</button></div>`;}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v-budget [data-act="bs-dym"],#v-budget [data-act="bs-allf"],#v-budget [data-act="bs-rec"],#v-budget [data-act="bs-mball"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
+  if(a==='bs-mball'){try{window.__mb.setFlt('');}catch(_){}const c=document.querySelector('#v-budget .mb-chip[aria-pressed="true"]');if(c)c.focus();return;}
+  if(a==='bs-allf'){bflt='';renderBudget();}
+  else{if(a==='bs-dym'&&b.dataset.all)bflt='';bsRecShow(false);bsRun(b.dataset.q||'');}
+  const i=document.getElementById('bs-q');if(i){i.focus();try{const n=i.value.length;i.setSelectionRange(n,n);}catch(_){}}},true);
+// phones: the category chips (Over budget / Still owed) that leave nothing get a way back
+if(typeof mbFilter==='function'){const _mf=mbFilter;mbFilter=function(t){const r=_mf.apply(this,arguments);
+  try{const T=t||document.getElementById('gt-t'),ic=T&&T.closest('.card'),no=ic&&ic.querySelector('.mb-none');
+    if(no&&!no.hidden&&!no.querySelector('[data-act="bs-mball"]'))no.insertAdjacentHTML('beforeend',' <button type="button" class="ghost bs-mball" data-act="bs-mball">Show all categories</button>');}catch(_){}return r;};}
+// the invoices and payments window search: "Nothing matches" gets "Did you mean ...?" and Clear search
+function bsPayNone(){const n=document.querySelector('#pbody .mio-none')||[...document.querySelectorAll('#pbody p.note')].find(x=>/^No invoices match/.test(x.textContent.trim()));if(n)n.classList.add('bs-pqhost');if(!n||typeof pQ==='undefined'||!String(pQ||'').trim()||n.querySelector('.bs-pqx'))return;
+  let it=null;try{it=payCtx().it;}catch(_){}if(!it)return;const C=[];(it.invs||[]).forEach(v=>C.push(v.vendor,v.no,v.note));(it.pays||[]).forEach(p=>C.push(p.vendor,p.ref,p.method,p.note));
+  const s=dymFind(pQ,C.filter(Boolean));
+  n.insertAdjacentHTML('beforeend',(s?` Did you mean <button type="button" class="bs-dym" data-act="bs-pqdym" data-q="${esc(s)}">${esc(s)}</button>?`:'')+` <button type="button" class="ghost bs-pqx" data-act="bs-pqclear">Clear search</button>`);}
+{const _rp=renderPay;renderPay=function(){const r=_rp.apply(this,arguments);try{queueMicrotask(bsPayNone);}catch(_){}return r;};}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#pmodal [data-act="bs-pqdym"],#pmodal [data-act="bs-pqclear"]');if(!b)return;e.preventDefault();e.stopPropagation();
+  pQ=b.dataset.act==='bs-pqdym'?b.dataset.q:'';renderPay();const f=document.getElementById('pq');if(f){f.focus();try{f.setSelectionRange(f.value.length,f.value.length);}catch(_){}}},true);
+try{Object.assign(window.__bs,{matches:()=>bsMatchList().map(x=>({id:x.id,label:x.label})),step:d=>bsStep(d),dym:()=>bsDym()});}catch(_){}
 /* ==================== MODULE: paynow ==================== */
 /* paynow: a receipt paid on the spot (RONA, Home Depot...) is entered in one step.
    1. Invoices and payments window: "+ Paid receipt" next to "+ Add invoice", and a "Paid now" box in the New invoice form.

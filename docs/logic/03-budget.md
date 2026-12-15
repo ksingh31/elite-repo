@@ -349,8 +349,20 @@ A search box in the Items toolbar beside the filters. Filters the grouped table 
 * Categories with matches are shown open while searching, in a fold state of its own: `gtCatOpen` / `gtCatSet` and
   `bopen` are not touched, so the saved open / closed state (All lines and each filter) comes back when the search is
   cleared.
+* Go to the box (UI1): Enter / Down goes to the next match, Shift+Enter / Up to the previous one ("3 of 7" bar,
+  Next / Previous, see 13.1 "Going through the matches"). Matches in table order: a category name → the category row;
+  item name, note or an upgrade → the line row; the budget figure → the line's Budget amount box; each matching
+  invoice / payment → the invoices and payments window opens on that line with it marked (Activity row on phones, card
+  on wide screens). The category opens (search fold state) and on phones the folded line opens.
+* Recent searches (UI1): under the empty box while it has focus, the last 5 (this device only).
+* Nothing found (UI14): "No lines match “roofng”. Did you mean Roofing?" (button runs it; offered only when it finds
+  lines; "… in all lines" when only the filter hides them) plus what to try; under a filter also **Search all lines**
+  (clears the filter, keeps the search). A filter with no lines and no search says why ("No line is over budget right
+  now.", "Nothing is still owed on any line.", "Every line is marked finished.", "Every line has a budget amount.") with
+  **Show all lines**. Phones: the category chips that leave nothing get **Show all categories**. The invoices and
+  payments window search's "Nothing matches" / "No invoices match" gets "Did you mean …?" and **Clear search**.
 * Display only: category and total rows keep their real totals; no data or saving changes.
-* Tests (build workspace): `bsearch_test.py`.
+* Tests (build workspace): `bsearch_test.py`, `ui_uisearch_test.py`.
 
 ## 3.13 Paid receipt and Paid in full (`paynow`)
 A receipt paid on the spot (hardware store, card at the counter) is entered in one step.

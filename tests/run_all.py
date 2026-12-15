@@ -19,7 +19,7 @@ MODULES = ['fix_engine_test', 'fix_rforms_test', 'fix_rmisc_test', 'fix_budact_t
            'aimail_test', 'assign_test', 'bulk_test', 'sandbox_test', 'morning_test', 'gmail_test', 'irep_test',
            'irset_test', 'dirty_test', 'fix_rbudget_test', 'fix_rinv_test', 'invsave_test', 'invarch_test',
            'redesign_mobud_test', 'redesign_refund_test',
-           'fix_rsync_test', 'multiuser_test', 'fix_rmerge_test']
+           'fix_rsync_test', 'multiuser_test', 'fix_rmerge_test', 'ui_uisearch_test']
 SMOKE = ['standalone_smoke']
 GROUPS = {'regression': REGRESSION, 'features': FEATURES, 'modules': MODULES, 'smoke': SMOKE}
 args = sys.argv[1:] or ['all']

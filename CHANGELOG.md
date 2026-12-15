@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-14 — Search that takes you to the box (UI batch uisearch: UI1, UI14)
+- UI1: the budget search and Find go to the exact box (amount cell, line row, category row, invoice / payment card or
+  Activity row) and mark it, one at a time; "3 of 7" bar with Previous / Next; Enter / Down and Shift+Enter / Up;
+  focus moves to the marked box with an aria-live "Match 3 of 7, Framing amount"; phones open the folded line and
+  category; "/" and Ctrl+F put the cursor in search (not while typing in a field); last 5 searches on this device only;
+  Find results grouped by type with the typed words in bold. Esc in Find now also clears its search.
+- UI14: "No lines match “roofng”. Did you mean Roofing?" in the budget search, Find and the invoices and payments
+  window search; empty filters say why and offer Show all lines / Search all lines / Show all categories.
+- Tests: `tests/ui_uisearch_test.py`.
+
 ## 2026-12-14 — Merge and recovery (retest batch rmerge: R5 R6 R7 R9 R10 R14 R15)
 - R5: "Your last save was replaced" goes through the same merge: values someone changed after the save are listed
   (Yours / Theirs, Use theirs) instead of being overwritten without asking.
