@@ -2159,6 +2159,17 @@ strong.fd-w{font-weight:800;background:light-dark(#fde68a,#6b5310);color:light-d
 .fd-recb:hover{border-color:var(--teal)}.fd-recb:focus-visible,.fd-dym:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .fd-recx{margin-top:6px;min-height:44px}
 .fd-dym{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;margin:2px 0;border:1px solid var(--teal);border-radius:8px;background:var(--tealbg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;overflow-wrap:anywhere}
+/* the phone line card is drawn by the row's ::after layer: the mark fills it too (light + dark) */
+#v-budget #gt-t.mb tr.bitem.hl-mark.hl-mark::after{background:#fff3b0!important;border-color:#d49b00!important}
+:root[data-theme=dark] #v-budget #gt-t.mb tr.bitem.hl-mark.hl-mark::after{background:#4a3b05!important;border-color:#ffd43b!important}
+/* UI1: while the "3 of 7" bar shows, the page and any open window can scroll clear of it (--sxpad = its height
+   from the bottom of the screen), and a marked box is centred above it (scroll-margin only: a scroll-padding as
+   well would count the bar twice) */
+html.sx-on body{padding-bottom:var(--sxpad,0px)}
+html.sx-on .modal:not([hidden]) .mbox::after{content:"";display:block;height:var(--sxpad,0px)}
+html.sx-on .hl-mark{scroll-margin-bottom:var(--sxpad,0px)}
+#v-budget #gt-t.mb.mb tr.bitem.hl-mark.hl-mark.hl-mark.hl-mark{background:#fff3b0!important}
+:root[data-theme=dark] #v-budget #gt-t.mb.mb tr.bitem.hl-mark.hl-mark.hl-mark.hl-mark{background:#4a3b05!important}
 /* ==== MODULE: hdr ==== */
 .top.h2{padding:0;position:relative}
 .top.h2>.brandrow,.top.h2>.toprow{display:none}
@@ -9328,6 +9339,8 @@ function hlClear(){HL.tok++;document.querySelectorAll('.hl-mark').forEach(n=>n.c
 function hlMark(el,id,sel){hlClear();if(!el)return false;HL.id=id||(el.id?'#'+CSS.escape(el.id):null);HL.sel=sel||(HL.id?hlSelOf(HL.id):null);
   el.classList.add('hl-mark');HL.el=el;FD.flash=el;if(HL.id)hlWatch(true);
   try{el.scrollIntoView({block:'center'});}catch(_){el.scrollIntoView();}
+  // taller than the room above the bar: its top stays on screen
+  try{if(el.getBoundingClientRect().top<0)el.scrollIntoView({block:'start'});}catch(_){}
   if(SX.pf&&Date.now()-SX.pf<2500){SX.pf=0;sxFocus(el);}return true;}
 const hlId=()=>HL.id;
 // wait (up to ~1.5 s) for the element with this id to be drawn, then mark it
@@ -9401,23 +9414,27 @@ function sxOff(){if(!SX.src&&!SX.L.length)return;SX.src='';SX.q='';SX.L=[];SX.i=
 // keep the place when the same search's list is drawn again (a redraw or an edit)
 function sxKeep(src,q,L){if(SX.src!==src||SX.q!==q)return false;const id=SX.i>=0&&SX.L[SX.i]?SX.L[SX.i].id:null;SX.L=L;
   SX.i=id?L.findIndex(x=>x.id===id):-1;sxBar();return true;}
-function sxGo(k){const x=SX.L[k];if(!x)return false;SX.i=k;SX.pf=Date.now();recAdd(SX.q);
+function sxGo(k){const x=SX.L[k];if(!x)return false;const was=SX.i;SX.i=k;SX.pf=Date.now();recAdd(SX.q);sxBar();
   let ok=true;try{ok=x.go()!==false;}catch(e){console.error(e);}
-  if(!ok){SX.pf=0;sxBar();return false;}
+  if(!ok){SX.pf=0;SX.i=was;sxBar();return false;}
   sxBar();sxLive('Match '+(k+1)+' of '+SX.L.length+', '+x.label);
   if(SX.src==='fd'&&FD.open&&$('#fd-out'))fdDraw(true);
   return true;}
 function sxStep(d){const n=SX.L.length;if(!n)return false;const k=SX.i<0?(d<0?n-1:0):((SX.i+d)%n+n)%n;return sxGo(k);}
 function sxOn(){return SX.L.length>0&&SX.i>=0&&!(SX.src==='bs'&&typeof curView!=='undefined'&&curView!=='budget');}
 function sxBar(){let b=document.getElementById('sx-bar');const on=sxOn();
-  if(!on){if(b)b.hidden=true;return;}
+  if(!on){if(b)b.hidden=true;sxPad();return;}
   if(!b){b=document.createElement('div');b.id='sx-bar';b.className='sx-bar';b.setAttribute('role','group');b.setAttribute('aria-label','Search matches');document.body.appendChild(b);}
   const x=SX.L[SX.i]||{},n=SX.L.length,ic=d=>`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   b.innerHTML=`<span class="sx-n"><b class="sx-c">${SX.i+1} of ${n}</b><span class="sx-l">${esc(x.label||'')}</span></span>`
     +`<button type="button" class="sx-b" data-sx="prev" aria-label="Previous match" title="Previous match (Shift+Enter or Up)"${n<2?' disabled':''}>${ic('M6 15l6-6 6 6')}<span class="sx-bt">Previous</span></button>`
     +`<button type="button" class="sx-b" data-sx="next" aria-label="Next match" title="Next match (Enter or Down)"${n<2?' disabled':''}>${ic('M6 9l6 6 6-6')}<span class="sx-bt">Next</span></button>`
     +`<button type="button" class="sx-b sx-x" data-sx="done" aria-label="Stop and remove the mark" title="Remove the mark (Esc)">${ic('M6 6l12 12M18 6 6 18')}</button>`;
-  b.hidden=false;}
+  b.hidden=false;sxPad();}
+// room under the page and open windows for the bar (its top to the bottom of the screen, plus a small gap)
+function sxPad(){const r=document.documentElement,b=document.getElementById('sx-bar'),on=!!(b&&!b.hidden&&b.getClientRects().length);
+  r.classList.toggle('sx-on',on);if(on)r.style.setProperty('--sxpad',Math.ceil(innerHeight-b.getBoundingClientRect().top+12)+'px');else r.style.removeProperty('--sxpad');}
+addEventListener('resize',()=>{try{sxPad();}catch(_){}});
 // Find: step through FD.all (the list shown, grouped)
 function fdSxList(){return (FD.all||[]).map(x=>({id:x.t+':'+(x.id||x.lineId||x.title),label:FD_TYPES[x.t]+' '+x.title+(x.box==='amt'?' amount':''),go:()=>{fdGo(x);}}));}
 function fdStep(k,d){if(!(FD.all||[]).length)return false;const L=fdSxList();if(!sxKeep('fd',FD.q.trim(),L))sxSet('fd',FD.q.trim(),L);

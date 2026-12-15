@@ -50,6 +50,11 @@ the user clicks through matches; on phones it closes when a match is opened.
   - A bar (`#sx-bar`, fixed bottom right; on phones full width above the bottom buttons, icon-only buttons, hidden
     while Find is open) shows "3 of 7", the match name, Previous, Next and × (removes the mark). The Find box also
     says "Match 3 of 7" and outlines the current result.
+    While the bar shows (`html.sx-on`, `--sxpad` = its top to the bottom of the screen + 12 px) the page and any open
+    window (`.mbox`) get that much room at the bottom, so everything can be scrolled clear of it, and the marked
+    box has a matching scroll-margin-bottom, so it is centred above the bar (a box taller than that keeps its top on
+    screen).
+  - On phones the marked line card is filled with the mark colour too (its ::after card layer), light and dark.
   - The list ends on a new search, Esc, × or leaving Job budget (budget search list).
 - **Shortcuts**: "/" or Ctrl/Cmd+F puts the cursor in search: the budget search on Job budget, else Find. Ctrl+F in
   the budget search opens Find with the same words; in a window with its own search (invoices and payments) it goes

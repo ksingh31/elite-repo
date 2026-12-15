@@ -29,6 +29,17 @@ FOCUS_ON_MARK = "()=>{const m=document.querySelector('.hl-mark');return !!m&&doc
 LIVE = "(document.getElementById('sx-live')||{}).textContent||''"
 BAR = "(()=>{const b=document.getElementById('sx-bar');return b&&!b.hidden&&b.getClientRects().length?b.querySelector('.sx-c').textContent:''})()"
 INVIEW = """()=>{const e=document.querySelector('.hl-mark');if(!e)return false;const r=e.getBoundingClientRect();return r.height>0&&r.top>=-2&&r.top<innerHeight-40}"""
+# controls the bar still covers once the page (or the open window) is scrolled to the end
+COVERED = """()=>{const bar=document.getElementById('sx-bar');if(!bar||bar.hidden)return ['no bar'];const b=bar.getBoundingClientRect();
+  const m=document.querySelector('.modal:not([hidden])'),box=m&&m.querySelector('.mbox');
+  if(box)box.scrollTop=box.scrollHeight;else window.scrollTo(0,document.documentElement.scrollHeight);
+  bar.style.visibility='hidden';const out=[];
+  document.querySelectorAll('button,input,select,textarea,a[href]').forEach(e=>{if(e.closest('#sx-bar,#fdbox,#nhbox,#toasts,#tcpbar,#tcbulk,#hbar,header'))return;if(m&&!m.contains(e))return;
+    const r=e.getBoundingClientRect();if(!r.width||!r.height)return;const top=Math.max(r.top,b.top+1),bot=Math.min(r.bottom,b.bottom-1);if(bot<=top||r.right<=b.left||r.left>=b.right)return;
+    const x=Math.min(Math.max(r.left+r.width/2,b.left+1),b.right-1),y=(top+bot)/2,h=document.elementFromPoint(x,y);
+    if(h&&(h===e||e.contains(h)))out.push((e.className||e.tagName)+' '+(e.textContent||e.value||'').trim().slice(0,20));});
+  bar.style.visibility='';return out;}"""
+MARKBG = """()=>{const t=document.querySelector('#gt-t tr.bitem.hl-mark');if(!t)return null;return [getComputedStyle(t).backgroundColor,getComputedStyle(t,'::after').backgroundColor]}"""
 NOHSCROLL = "document.documentElement.scrollWidth<=innerWidth+1"
 SMALL = """sel=>[...document.querySelectorAll(sel)].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height&&(r.height<43.5||r.width<43.5)}).map(e=>e.className+' '+e.textContent.trim().slice(0,20))"""
 CONTRAST = """sel=>{const e=document.querySelector(sel);if(!e)return null;const L=c=>{const m=c.match(/[\\d.]+/g).map(Number);const f=x=>{x/=255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4)};return 0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2]);};
@@ -75,6 +86,17 @@ with sync_playwright() as p:
         pg.keyboard.press('Enter'); pg.wait_for_timeout(800)
         ck(S(pg, MARKED) == ['TR|i17'], tag + ': UI1 Enter goes to the first match (the Roofing line row)', S(pg, MARKED))
         ck(S(pg, BAR) == '1 of %d' % n and S(pg, LIVE) == 'Match 1 of %d, Roofing line' % n, tag + ': UI1 "1 of %d" and the announcement' % n, (S(pg, BAR), S(pg, LIVE)))
+        mk = '(74, 59, 5)' if dark else '(255, 243, 176)'
+        bg = S(pg, MARKBG)
+        ck(isinstance(bg, list) and all(mk in x for x in (bg if w < 600 else bg[:1])), tag + ': UI1 the marked line (and its card on phones) is filled with the mark colour', bg)
+        for sel in ('.mb-ln', '.gt-nm span', 'td.c-amt'):
+            cr = S(pg, CONTRAST, '#gt-t tr.bitem.hl-mark ' + sel) if w < 600 or sel != '.mb-ln' else 5
+            ck(cr is None or (isinstance(cr, (int, float)) and cr >= 4.5), tag + ': UI1 text on the mark is readable (%s %.1f)' % (sel, cr or 0), cr)
+        bar_r = S(pg, "(()=>{const b=document.getElementById('sx-bar').getBoundingClientRect(),m=document.querySelector('.hl-mark').getBoundingClientRect();return m.top<b.top-4})()")
+        ck(bar_r is True, tag + ': UI1 the marked box starts above the bar')
+        cov = S(pg, COVERED)
+        ck(cov == [], tag + ': UI1 scrolled to the end, nothing on the page is under the bar', cov)
+        S(pg, "document.querySelector('.hl-mark').scrollIntoView({block:'center'})"); S(pg, "document.querySelector('.hl-mark').focus()")
         # the keys work on the marked box itself (focus moved there)
         pg.keyboard.press('ArrowDown'); pg.wait_for_timeout(1300)
         second = L[1]['id']; kind, eid = second.split(':', 1)
@@ -87,6 +109,10 @@ with sync_playwright() as p:
         pg.screenshot(path=os.path.join(SHOTS, 'ui1-inv-%d-%s.png' % (w, 'dark' if dark else 'light')))
         ck(S(pg, NOHSCROLL) is True, tag + ': UI1 no sideways scroll with the window and the bar')
         ck(S(pg, SMALL, '#sx-bar button') == [], tag + ': UI1 Previous / Next / close are >= 44 px', S(pg, SMALL, '#sx-bar button'))
+        if kind in ('inv', 'pay'):
+            cov = S(pg, COVERED)
+            ck(cov == [], tag + ': UI1 scrolled to the end, nothing in Invoices and payments is under the bar', cov)
+            S(pg, "document.querySelector('.hl-mark').scrollIntoView({block:'center'})"); S(pg, "document.querySelector('.hl-mark').focus()")
         # Next button, then Shift+Enter and Up go back
         pg.click('#sx-bar [data-sx=next]'); pg.wait_for_timeout(1300)
         ck(S(pg, BAR) == '3 of %d' % n and len(S(pg, MARKED)) == 1, tag + ': UI1 the Next button goes to match 3, still one mark', (S(pg, BAR), S(pg, MARKED)))
