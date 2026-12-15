@@ -39,7 +39,8 @@ with sync_playwright() as p:
   ok('invoice paid',('PAID' in row.inner_text().upper() and 'DUE' not in row.inner_text().upper()),row.inner_text())
   # delete invoice -> payments unlinked
   row.locator('[data-act="p-invedit"]').click();pg.wait_for_timeout(100);pg.click('[data-act="p-invdel"]');pg.wait_for_timeout(100)
-  pg.fill('#cmtype','delete');pg.click('#cmok');pg.wait_for_timeout(200)
+  if pg.is_visible('#cmtype'):pg.fill('#cmtype','delete')  # UI6: typed only for a large delete
+  pg.click('#cmok');pg.wait_for_timeout(200)
   body=pg.locator('#pbody').inner_text()
   ok('after delete invoiced back','$32,857.03' in body)
   ok('unlinked payments shown','without an invoice number' in body.lower() and 'Not linked' in body)

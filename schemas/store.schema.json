@@ -145,6 +145,8 @@
         "note": { "type": "string" },
         "done": { "type": "boolean", "description": "Finished: Projected uses the invoiced amount instead of max(line total, invoiced)" },
         "zero": { "type": "boolean", "description": "Optional (bug log U13): the user typed 0 on purpose. A line with amt 0 and no zero mark shows an empty box (no budget yet). Totals are unchanged" },
+        "amtLog": { "type": "array", "description": "Optional (UI13): the last 20 changes of the budget amount, oldest first. Display only: no sum reads it", "maxItems": 40,
+          "items": { "type": "object", "required": ["id", "at", "who", "from", "to"], "properties": { "id": { "type": "string" }, "at": { "type": "string" }, "who": { "type": "string" }, "from": { "type": "number" }, "to": { "type": "number" } } } },
         "invs": { "type": "array", "items": { "$ref": "#/$defs/invoice" } },
         "pays": { "type": "array", "items": { "$ref": "#/$defs/payment" } },
         "ups": { "type": "array", "items": { "$ref": "#/$defs/upgrade" }, "description": "Optional; removed (not left empty) when the last upgrade is deleted" },

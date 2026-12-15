@@ -97,8 +97,8 @@ not added values asks (`requestClose`).
   until the user types their own figure. No separate "Pay remaining" button.
 * Error messages (`Enter…`, `Type…`, `Pick…`, `Choose…`, `… is already in …`) show as amber warnings; on phones the
   message box moves above the on-screen keyboard (`visualViewport`).
-* Deleting **one payment** or a line with **no money** (no amount, invoices, payments or priced upgrades) asks with a plain
-  Delete / Cancel (`confirmBox(..., plain)`); budgets, versions, invoices and lines with money still need "delete" typed.
+* Deleting asks with a plain Delete / Cancel (`confirmBox(..., plain)`) and offers **Undo** right after (§3.15); the typed
+  "delete" is asked only for a **large delete** (§3.15: a budget or project, $25,000 or more, more than 5 entries).
 * Phones (≤ 640 px): the window sits on the bottom of the screen and is never taller than the visible screen
   (`100dvh` / `--fm-vvh` = visual viewport height), so Close is never under the browser bar.
 * Enter / Go in the payment amount or reference adds the payment; in New category adds the category. Budget boxes are
@@ -392,3 +392,46 @@ A receipt paid on the spot (hardware store, card at the counter) is entered in o
   open window, the "Discard what you typed?" question comes BEFORE the budget or project changes; Go back leaves
   everything on the current budget. Applies to the app's Back / Forward, Find jumps and every `hmGo` link.
 * Tests: `tests/fix_budtab_test.py`.
+
+## 3.15 Undo, keyboard entry, line history, empty states (UI batch "uiedit": UI6 UI10 UI13 UI14, module `uiedit`)
+* **Undo for every delete and bulk change (UI6).** The message after the change carries **Undo** (the budtab message:
+  about 10 s, paused while the pointer is on it or a button in it has focus). Covered: invoices, payments, expected
+  refunds, credit notes, lines and upgrades (budtab's own Undo), versions, budgets, projects, categories, build options,
+  vendor records and vendor merges / renames / "different vendors", company payments, client invoice drafts and payments,
+  "Mark the N fully paid lines finished", "Mark all N lines with invoices finished", Bills to pay "one payment for several
+  invoices" and "apply unmatched payments". How: `ueRun(fn)` keeps a copy of each top-level part of the data before the
+  change and, after it, the list of differences (`syDiff`, by id; a removed entry remembers the ids before it). Undo puts
+  back only those differences (`ueApplyBack`), newest first; a place someone changed since keeps its new value and the
+  message says "Undone, except N changes made since then, which were kept". Undo is an ordinary edit: it marks the page
+  unsaved (or clean again when it brings back the team copy exactly, `persistClean`), goes into the device draft and is
+  shared with Save for team; after a team save, Undo + Save for team brings the entry back for everyone (by id, so the
+  co-edit merge treats it like any added entry). Manage item types saves for the team at once, so its deletes keep the
+  typed confirmation and have no Undo.
+* **Large delete = typed "delete"** (`ueBig`, `UE_BIG` = $25,000, `UE_MANY` = 5): a whole budget or project; an invoice or
+  payment of $25,000 or more; a line whose line total, invoiced or paid is $25,000 or more, or that has more than 5
+  invoices and payments together; a version whose lines differ from the version before it by $25,000 or more in total, or
+  in more than 5 lines (added, removed, renamed, moved or a different amount). Anything else: plain Delete / Cancel. The
+  question says "You can undo it right after." or "This is a large delete, so type delete to confirm."
+* **Keyboard flow (UI10).** New invoice: Tab goes Vendor → Invoice no. → Amount → Date (the Amount box sits before Date),
+  then Type. **Enter** in Vendor, Invoice no., Amount or Date (or the Paid now reference) adds the invoice and opens a new
+  empty New invoice with the cursor in Vendor ("Added. Type the next one, or press Escape to stop."); Escape in that empty
+  form closes it. Money in / out: Enter in Vendor, Credit note no., Amount, Date or Reference saves and opens a new empty
+  form in the same mode (We paid: cursor in For invoice; Refund back / Credit note: in Vendor; Tab goes Vendor → Credit
+  note no. → Amount → Date). A refused amount or a "Is $X right?" question keeps the form as typed; after Yes the new row
+  opens. Budget line: Enter in a line's budget amount saves it and adds a new line in the same category under it (as
+  "+ Add item to …") with the cursor on its item; a refused amount adds nothing. Clicking the buttons works as before.
+* **Line history (UI13).** `item.amtLog` (optional, additive) = the last 20 changes of the line's budget amount:
+  `{id, at (ISO time), who, from, to}`; `who` = the name picked under Sales "Who are you?" on this browser, else
+  "Someone". Recorded when the amount box is changed (`setB`); changes by the same person on this page before the next
+  team save are one entry (from the first to the last amount; removed when it ends where it started). Nothing adds it up;
+  it is saved with the team data, copied with a new version (and kept by Undo). Each line has a **History** link (with the
+  number of changes) beside "+ note"; on phones inside the opened line. The window lists who, from, to and when, newest
+  first. Several people: entries have ids, so the merge keeps both people's entries (first entries on both sides: the
+  list merge `syListMerge`; later ones: added by id). No sync.js change was needed.
+* **Empty states (UI14).** Budget with no lines: a note above the table (why, and "+ Add item to …" / New category).
+  Category with no lines: a row "No lines in X yet. Click + Add item to X …, or remove the empty category". Trades and
+  suppliers with no vendor at all: "No vendors yet" (the list builds itself from invoices; + Add vendor) and Open Job
+  budget. Bills to pay with no supplier invoice at all: "No supplier invoices yet" (where to add them) and Open Job budget.
+  A line with no invoices and Client invoices with none already explain what to do. Search / filter empty states: batch
+  uisearch.
+* Tests: `tests/ui_uiedit_test.py`.
